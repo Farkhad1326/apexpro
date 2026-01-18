@@ -41,7 +41,7 @@ import ProgressTracker from './pages/dashboard/ProgressTracker/index';
 
 function App() {
   return (
-    <AuthProvider>
+    
       <Routes>
         
         {/* PUBLIC ZONE */}
@@ -87,7 +87,7 @@ function App() {
         <Route path="/profile" element={<Navigate to="/dashboard" replace />} />
 
       </Routes>
-    </AuthProvider>
+    
   );
 }
 

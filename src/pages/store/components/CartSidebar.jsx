@@ -1,29 +1,53 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../../context/CartContext';
 import { Button } from '../../../components/ui/shared/button';
 
 const CartSidebar = () => {
-  const { 
-    cart, 
-    cartCount, 
-    cartSubtotal, 
-    cartTax, 
-    cartShipping, 
-    cartTotal, 
-    isCartOpen, 
-    closeCart, 
-    updateQuantity, 
-    removeFromCart 
+  const {
+    cart,
+    cartCount,
+    cartSubtotal,
+    cartTax,
+    cartShipping,
+    cartTotal,
+    isCartOpen,
+    closeCart,
+    updateQuantity,
+    removeFromCart,
   } = useCart();
 
   if (!isCartOpen) return null;
 
+  const makeKey = (item) =>
+    `${item.product.id}-${item.selectedFlavor ?? 'noflavor'}-${item.selectedSize ?? 'nosize'}`;
+
+  const handleDecrement = (item) => {
+    if (item.quantity <= 1) {
+      removeFromCart(item.product.id, item.selectedFlavor, item.selectedSize);
+      return;
+    }
+    updateQuantity(
+      item.product.id,
+      item.selectedFlavor,
+      item.selectedSize,
+      item.quantity - 1
+    );
+  };
+
+  const handleIncrement = (item) => {
+    updateQuantity(
+      item.product.id,
+      item.selectedFlavor,
+      item.selectedSize,
+      item.quantity + 1
+    );
+  };
+
   return (
     <>
       {/* Overlay */}
-      <div 
+      <div
         className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
         onClick={closeCart}
       />
@@ -42,6 +66,8 @@ const CartSidebar = () => {
           <button
             onClick={closeCart}
             className="text-gray-400 hover:text-white transition-colors"
+            aria-label="Close cart"
+            type="button"
           >
             <X className="w-6 h-6" />
           </button>
@@ -57,17 +83,18 @@ const CartSidebar = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              {cart.map((item, index) => (
-                <div 
-                  key={`${item.product.id}-${item.selectedFlavor}-${item.selectedSize}-${index}`}
+              {cart.map((item) => (
+                <div
+                  key={makeKey(item)}
                   className="bg-white/5 border border-white/10 rounded-lg p-4"
                 >
                   <div className="flex gap-4">
                     {/* Product Image */}
                     <img
-                      src={item.product.images[0]}
+                      src={item.product.images?.[0]}
                       alt={item.product.name}
                       className="w-20 h-20 object-cover rounded-lg"
+                      loading="lazy"
                     />
 
                     {/* Product Info */}
@@ -75,14 +102,14 @@ const CartSidebar = () => {
                       <h3 className="text-white font-semibold text-sm mb-1">
                         {item.product.name}
                       </h3>
-                      <p className="text-gray-400 text-xs mb-2">
-                        {item.product.brand}
-                      </p>
-                      
+                      <p className="text-gray-400 text-xs mb-2">{item.product.brand}</p>
+
                       {/* Options */}
                       {(item.selectedFlavor || item.selectedSize) && (
                         <div className="flex gap-2 text-xs text-gray-500 mb-2">
-                          {item.selectedFlavor && <span>Flavor: {item.selectedFlavor}</span>}
+                          {item.selectedFlavor && (
+                            <span>Flavor: {item.selectedFlavor}</span>
+                          )}
                           {item.selectedSize && <span>Size: {item.selectedSize}</span>}
                         </div>
                       )}
@@ -91,27 +118,23 @@ const CartSidebar = () => {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => updateQuantity(
-                              item.product.id, 
-                              item.selectedFlavor, 
-                              item.selectedSize, 
-                              item.quantity - 1
-                            )}
+                            onClick={() => handleDecrement(item)}
                             className="w-7 h-7 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded text-white transition-colors"
+                            aria-label="Decrease quantity"
+                            type="button"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
+
                           <span className="text-white font-medium w-8 text-center">
                             {item.quantity}
                           </span>
+
                           <button
-                            onClick={() => updateQuantity(
-                              item.product.id, 
-                              item.selectedFlavor, 
-                              item.selectedSize, 
-                              item.quantity + 1
-                            )}
+                            onClick={() => handleIncrement(item)}
                             className="w-7 h-7 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded text-white transition-colors"
+                            aria-label="Increase quantity"
+                            type="button"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -122,12 +145,16 @@ const CartSidebar = () => {
                             ${(item.product.price * item.quantity).toFixed(2)}
                           </span>
                           <button
-                            onClick={() => removeFromCart(
-                              item.product.id, 
-                              item.selectedFlavor, 
-                              item.selectedSize
-                            )}
+                            onClick={() =>
+                              removeFromCart(
+                                item.product.id,
+                                item.selectedFlavor,
+                                item.selectedSize
+                              )
+                            }
                             className="text-red-400 hover:text-red-300 transition-colors"
+                            aria-label="Remove item"
+                            type="button"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -179,6 +206,7 @@ const CartSidebar = () => {
             <button
               onClick={closeCart}
               className="w-full text-gray-400 hover:text-white transition-colors text-sm"
+              type="button"
             >
               Continue Shopping
             </button>
