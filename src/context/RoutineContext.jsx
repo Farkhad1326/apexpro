@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useAuth } from './AuthContext';
+import { useAuth } from '../features/auth/model/AuthContext';
 
 const RoutineContext = createContext();
 

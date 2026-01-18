@@ -24,13 +24,13 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from "@/components/ui/shared/sidebar"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/shared/avatar"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/shared/dropdown-menu"
+} from "@/shared/ui/shared/sidebar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/shared/avatar"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/shared/dropdown-menu"
 import { useLocation, Link } from "react-router-dom"
 
 // --- YENİ HİSSƏ: Auth Context ---
-import { useAuth } from "@/context/AuthContext" // Yolun düzgünlüyünü yoxla (src/context/AuthContext)
+import { useAuth } from "@/features/auth/model/AuthContext" // Yolun düzgünlüyünü yoxla (src/context/AuthContext)
 
 const data = {
   main: [

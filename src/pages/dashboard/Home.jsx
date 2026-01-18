@@ -3,7 +3,7 @@ import { Bell, Search } from 'lucide-react';
 import StatsGrid from './components/StatsGrid';
 import ActivityChart from './components/ActivityChart';
 import NextMission from './components/NextMission';
-import BlurIn from "@/components/ui/magicui/blur-in"; // Magic UI
+import BlurIn from "@/shared/ui/magicui/blur-in"; // Magic UI
 
 const DashboardHome = () => {
   return (

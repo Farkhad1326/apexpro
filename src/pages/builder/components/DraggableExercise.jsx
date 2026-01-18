@@ -1,7 +1,7 @@
 import React from 'react';
 import { FaPlus } from 'react-icons/fa';
-import { Button } from '@/components/ui/shared/button';
-import { Card } from '@/components/ui/shared/card';
+import { Button } from '@/shared/ui/shared/button';
+import { Card } from '@/shared/ui/shared/card';
 
 const DraggableExercise = ({ exercise, onAdd }) => {
   const handleDragStart = (e) => {

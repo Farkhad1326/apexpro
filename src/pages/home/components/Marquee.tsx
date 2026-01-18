@@ -1,6 +1,6 @@
 import React from 'react';
-import Marquee from "@/components/ui/magicui/marquee";
-import { cn } from "@/lib/utils";
+import Marquee from "@/shared/ui/magicui/marquee";
+import { cn } from "@/shared/lib/utils";
 
 interface LogoData {
   text: string;

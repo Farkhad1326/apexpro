@@ -1,6 +1,6 @@
 import React from 'react';
 import { Play, CalendarDays, Target } from 'lucide-react';
-import { ShinyButton } from '@/components/ui/magicui/shiny-button';  // Adjust path if needed; use alias like @/for cleanliness
+import { ShinyButton } from '@/shared/ui/magicui/shiny-button';  // Adjust path if needed; use alias like @/for cleanliness
 const NextMission = () => {
     return (
         // Əgər Aceternity BackgroundGradient varsa, bu div-i onunla əvəz et

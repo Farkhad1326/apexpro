@@ -4,8 +4,8 @@ import {
   Dumbbell, ShoppingCart, User as UserIcon, ChevronDown, Menu, X, LogIn, 
   Layers, BookOpen, HelpCircle 
 } from 'lucide-react';
-import { Button } from '@/components/ui/shared/button';
-import { useAuth } from "@/context/AuthContext";
+import { Button } from '@/shared/ui/shared/button';
+import { useAuth } from "@/features/auth/model/AuthContext";
 
 const Navbar = () => {
     // --- STATE ---

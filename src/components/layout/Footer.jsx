@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 
 // Shadcn komponentləri
-import { Button } from "@/components/ui/shared/button";
-import { Input } from "@/components/ui/shared/input";
+import { Button } from "@/shared/ui/shared/button";
+import { Input } from "@/shared/ui/shared/input";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();

@@ -2,23 +2,23 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 // Auth Imports
-import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './pages/auth/ProtectedRoute';
+import { AuthProvider } from './features/auth/model/AuthContext';
+import ProtectedRoute from './features/auth/ProtectedRoute';
 
 // Public Layouts & Pages
 import Layout from './components/layout/Layout';
 import Home from './pages/home/Home';
-import BrowseWorkouts from './pages/workouts/BrowseWorkouts';
-import WorkoutDetail from './pages/workouts/WorkoutDetail';
+import BrowseWorkouts from './features/workouts/pages/BrowseWorkouts';
+import WorkoutDetail from './features/workouts/pages/WorkoutDetail';
 import ExerciseLibrary from './pages/exercises/ExerciseLibrary';
 import RoutineBuilder from './pages/builder/RoutineBuilder';
-import Store from './pages/store/Store';
-import ProductDetail from './pages/store/ProductDetail';
-import Checkout from './pages/store/Checkout';
-import OrderConfirmation from './pages/store/OrderConfirmation';
+import Store from './features/store/Store';
+import ProductDetail from './features/store/ProductDetail';
+import Checkout from './features/store/Checkout';
+import OrderConfirmation from './features/store/OrderConfirmation';
 import Blog from './pages/blog/Blog';
 import FAQ from './pages/FAQsec/FAQ';
-import AuthPage from './pages/auth/AuthPage';
+import AuthPage from './features/auth/AuthPage';
 import NotFound from './pages/NotFound';
 
 // --- DASHBOARD SİSTEMİ ---
@@ -30,13 +30,13 @@ import DashboardLayout from './components/layout/DashboardLayout';
 
 // 1. KÖHNƏLƏR (Bunlar hələ də 'pages' qovluğundadır)
 import DashboardHome from './pages/dashboard/Home'; 
-import MyRoutines from './pages/dashboard/MyRoutines';   // <-- DÜZƏLDİ
-import MyExercises from './pages/dashboard/MyExercises'; // <-- DÜZƏLDİ
+import MyRoutines from './features/workouts/MyRoutines';   // <-- DÜZƏLDİ
+import MyExercises from './features/workouts/MyExercises'; // <-- DÜZƏLDİ
 
 // 2. YENİLƏR (Bunları bayaq 'src/dashboard' içində yaratdıq)
 // Əgər xəta versə, deməli bunları da 'pages' içinə atmısan. 
 // O zaman başındakı './' yerinə './pages/' yaz.
-import DietPlan from './pages/dashboard/DietPlan/index';         
+import DietPlan from './features/nutrition/DietPlan/index';         
 import ProgressTracker from './pages/dashboard/ProgressTracker/index'; 
 
 function App() {

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useAuth } from './AuthContext'; // İstifadəçi ID-si lazımdır
+import { useAuth } from '../features/auth/model/AuthContext'; // İstifadəçi ID-si lazımdır
 
 const PlanContext = createContext();
 

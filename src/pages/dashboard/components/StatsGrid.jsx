@@ -1,6 +1,6 @@
 import React from 'react';
 import { Activity, Flame, Timer, Dumbbell } from 'lucide-react';
-import { NumberTicker } from "@/components/ui/magicui/number-ticker";
+import { NumberTicker } from "@/shared/ui/magicui/number-ticker";
 const stats = [
     {
         label: "Active Streak",

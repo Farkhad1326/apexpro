@@ -7,7 +7,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/shared/accordion";   // ← "shared/" silindi
+} from "@/shared/ui/shared/accordion";   // ← "shared/" silindi
 
 const faqData = [
   {

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { exercises } from '@/data/exercises';
+import { exercises } from '@/features/exercises/data/exercises';
 import { FaSearch, FaDumbbell, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 // Shadcn komponentləri
-import { Input } from "@/components/ui/shared/input";
-import { Button } from "@/components/ui/shared/button";
-import { Card, CardContent } from "@/components/ui/shared/card";
+import { Input } from "@/shared/ui/shared/input";
+import { Button } from "@/shared/ui/shared/button";
+import { Card, CardContent } from "@/shared/ui/shared/card";
 
 const ITEMS_PER_PAGE = 24;
 

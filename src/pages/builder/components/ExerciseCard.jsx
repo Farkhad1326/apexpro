@@ -1,8 +1,8 @@
 import React from 'react';
 import { FaTrash, FaPlus, FaMinus } from 'react-icons/fa';
-import { Card } from '@/components/ui/shared/card';
-import { Input } from '@/components/ui/shared/input';
-import { Button } from '@/components/ui/shared/button';
+import { Card } from '@/shared/ui/shared/card';
+import { Input } from '@/shared/ui/shared/input';
+import { Button } from '@/shared/ui/shared/button';
 
 const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets }) => {
   

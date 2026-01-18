@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useAuth } from './AuthContext';
+import { useAuth } from '../features/auth/model/AuthContext';
 // Database-dən gələn statik hərəkətləri də bura import edə bilərik (məsələn: exercises.js)
-import { exercises as defaultExercises } from '@/data/exercises';
-
+import { exercises as defaultExercises } from '@/features/exercises/data/exercises';
 const ExerciseContext = createContext();
 
 export const ExerciseProvider = ({ children }) => {

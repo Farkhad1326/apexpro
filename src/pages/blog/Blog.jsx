@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar, User, ArrowRight } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '@/components/ui/shared/card';
-import { Button } from '@/components/ui/shared/button';
+import { Card, CardContent, CardHeader } from '@/shared/ui/shared/card';
+import { Button } from '@/shared/ui/shared/button';
 
 const blogPosts = [
   {

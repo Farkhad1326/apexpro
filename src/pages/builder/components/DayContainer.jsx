@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { FaTrash, FaDumbbell, FaPen, FaTimes, FaChevronDown, FaChevronUp } from 'react-icons/fa';
-import { Card } from '@/components/ui/shared/card';
-import { Input } from '@/components/ui/shared/input';
-import { Button } from '@/components/ui/shared/button';
+import { Card } from '@/shared/ui/shared/card';
+import { Input } from '@/shared/ui/shared/input';
+import { Button } from '@/shared/ui/shared/button';
 import ExerciseCard from './ExerciseCard';
 
 const DayContainer = ({ day, isActive, onClick, onDropExercise, onRemoveExercise, onUpdateSets, onRenameDay, onDeleteDay }) => {

@@ -1,8 +1,8 @@
 import React from "react"
 import { Outlet } from "react-router-dom"
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/shared/sidebar"
+import { SidebarProvider, SidebarTrigger } from "@/shared/ui/shared/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
-import { Separator } from "@/components/ui/shared/separator"
+import { Separator } from "@/shared/ui/shared/separator"
 
 export default function DashboardLayout() {
   return (
