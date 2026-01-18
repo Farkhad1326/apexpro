@@ -2,7 +2,7 @@ import React from 'react';
 import { PenTool, Database } from 'lucide-react';
 // Diqqət: DashboardPlanCard ortaq komponent olduğu üçün onu tapmalıyıq.
 // Əgər o fayl 'src/pages/dashboard/components/DashboardPlanCard.jsx' yerindədirsə:
-import DashboardPlanCard from "../../components/DashboardPlanCard";
+import DashboardPlanCard from "../components/DashboardPlanCard";
 const ActivePlansList = ({ customPlans, libraryPlans }) => {
     return (
         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-500">

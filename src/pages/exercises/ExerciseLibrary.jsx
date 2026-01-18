@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { exercises } from '../../data/exercises';
+import { exercises } from '@/data/exercises';
 import { FaSearch, FaDumbbell, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 // Shadcn komponentləri

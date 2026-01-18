@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Star, ChevronLeft, Check, Package, Truck, Shield } from 'lucide-react';
-import { products } from '../../data/products';
-import { useCart } from '../../context/CartContext';
-import { Button } from '../../components/ui/shared/button';
-import { Badge } from '../../components/ui/shared/badge';
+import { products } from '@/data/products';
+import { useCart } from "@/context/CartContext";
+import { Button } from "@/components/ui/shared/button";
+import { Badge } from "@/components/ui/shared/badge";
 import CartSidebar from './components/CartSidebar';
 import ReviewsList from './components/ReviewsList';
 

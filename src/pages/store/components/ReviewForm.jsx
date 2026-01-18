@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Star } from 'lucide-react';
-import { useAuth } from '../../../context/AuthContext';
-import { Button } from '../../../components/ui/shared/button';
-import { Input } from '../../../components/ui/shared/input';
-import { Label } from '../../../components/ui/shared/label';
+import { useAuth } from "@/context/AuthContext";
+import { Button } from "@/components/ui/shared/button";
+import { Input } from "@/components/ui/shared/input";
+import { Label } from "@/components/ui/shared/label";
 import toast from 'react-hot-toast';
 
 const ReviewForm = ({ productId, onReviewSubmitted }) => {

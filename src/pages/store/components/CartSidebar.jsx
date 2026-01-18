@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
-import { useCart } from '../../../context/CartContext';
-import { Button } from '../../../components/ui/shared/button';
+import { useCart } from "@/context/CartContext";
+import { Button } from "@/components/ui/shared/button";
 
 const CartSidebar = () => {
   const {

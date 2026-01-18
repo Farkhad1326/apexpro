@@ -14,7 +14,8 @@ import { Badge } from "@/components/ui/shared/badge"; // Əgər varsa, yoxdursa 
 import { Separator } from "@/components/ui/shared/separator";
 
 // --- DATA ---
-import { foodDatabase } from '../data/foodDatabase';
+// Əgər fayl src/dashboard/DietPlan/data içindədirsə:
+import { foodDatabase } from "../data/foodDatabase";
 
 const FoodSearchModal = ({ isOpen, onClose, onAdd }) => {
   const [searchTerm, setSearchTerm] = useState("");

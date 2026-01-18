@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingCart, Star, Tag } from 'lucide-react';
-import { useCart } from '../../../context/CartContext';
-import { Button } from '../../../components/ui/shared/button';
-import { Badge } from '../../../components/ui/shared/badge';
+import { useCart } from "@/context/CartContext";
+import { Button } from "@/components/ui/shared/button";
+import { Badge } from "@/components/ui/shared/badge";
 
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();

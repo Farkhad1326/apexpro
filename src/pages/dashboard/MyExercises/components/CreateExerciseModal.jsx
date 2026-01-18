@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Save, Dumbbell } from 'lucide-react';
-import { useExercise } from '../../../../context/ExerciseContext';
+import { useExercise } from "@/context/ExerciseContext";
 import MuscleMap from './MuscleMap'; // <--- YENİ IMPORT
 
 const EQUIPMENTS = ["Barbell", "Dumbbell", "Machine", "Cable", "Bodyweight", "Kettlebell", "Band"];

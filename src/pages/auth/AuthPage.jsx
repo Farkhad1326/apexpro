@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-// Yolu öz layihənə uyğun yoxla (məs: ../context/AuthContext)
+// Yolu öz layihənə uyğun yoxla (məs: @/context/AuthContext)
 import { useAuth } from '@/context/AuthContext'; 
 import { useNavigate, useLocation } from 'react-router-dom';
 import { User, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Star } from 'lucide-react';
 import ReviewCard from './ReviewCard';
 import ReviewForm from './ReviewForm';
-import { getProductReviews } from '../../../data/reviews';
+import { getProductReviews } from '@/data/reviews';
 
 const ReviewsList = ({ productId, productRating, productReviewCount }) => {
   const [reviews, setReviews] = useState(getProductReviews(productId));

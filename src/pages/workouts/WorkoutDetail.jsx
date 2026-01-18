@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { workouts } from '../../data/workouts';
+import { workouts } from '@/data/workouts';
 import { 
   FaArrowLeft, FaClock, FaDumbbell, FaSignal, FaCheckCircle, 
   FaChevronDown, FaChevronUp, FaBurn, FaTimes 

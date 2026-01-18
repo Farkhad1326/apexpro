@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CreditCard, Lock, ChevronLeft } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
-import { useAuth } from '../../context/AuthContext';
-import { Button } from '../../components/ui/shared/button';
-import { Input } from '../../components/ui/shared/input';
-import { Label } from '../../components/ui/shared/label';
+import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
+import { Button } from "@/components/ui/shared/button";
+import { Input } from "@/components/ui/shared/input";
+import { Label } from "@/components/ui/shared/label";
 import toast from 'react-hot-toast';
 
 const Checkout = () => {

@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { Search, Filter, SlidersHorizontal, X } from 'lucide-react';
-import { products, categories, brands } from '../../data/products';
+import { products, categories, brands } from '@/data/products';
 import ProductCard from './components/ProductCard';
 import CartSidebar from './components/CartSidebar';
-import { useCart } from '../../context/CartContext';
-import { Button } from '../../components/ui/shared/button';
-import { Input } from '../../components/ui/shared/input';
-import { Badge } from '../../components/ui/shared/badge';
+import { useCart } from "@/context/CartContext";
+import { Button } from "@/components/ui/shared/button";
+import { Input } from "@/components/ui/shared/input";
+import { Badge } from "@/components/ui/shared/badge";
 
 const Store = () => {
   const { cartCount, openCart } = useCart();

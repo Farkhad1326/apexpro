@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Play, Star, Users, Dumbbell } from 'lucide-react';
-import heroBg from '../../../assets/images/apex-hero-bg.jpg'; // ⚠️ Yol dəyişdi (daha dərinə getdik)
+import heroBg from "@/assets/images/apex-hero-bg.jpg"; // ⚠️ Yol dəyişdi (daha dərinə getdik)
 
 const Hero = () => {
   return (

@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { Search, Database, Activity, Tag, ChevronDown, Info } from 'lucide-react';
-import { useExercise } from '../../../../context/ExerciseContext';
+import { useExercise } from "@/context/ExerciseContext";
 
 // Modalın import edilməsi (Yolu yoxla, əgər dashboard/components içindədirsə bu yol düzdür)
-import ExerciseDetailModal from '../../components/ExerciseDetailModal';
+import ExerciseDetailModal from "@/components/ExerciseDetailModal";
 
 const DatabaseExercisesList = () => {
     const { databaseExercises } = useExercise();

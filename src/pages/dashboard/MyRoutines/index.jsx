@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useRoutine } from '../../../context/RoutineContext'; // Context-ə çıxış (Path-ə diqqət)
+import { useRoutine } from "@/context/RoutineContext"; // Context-ə çıxış (Path-ə diqqət)
 import BrowseWorkouts from '../../workouts/BrowseWorkouts'; // Find Plan üçün
 
 // Child Components (Yeni yaratdıqlarımız)

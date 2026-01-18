@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import { CheckCircle, Package, Truck, Mail } from 'lucide-react';
-import { Button } from '../../components/ui/shared/button';
+import { Button } from "@/components/ui/shared/button";
 
 const OrderConfirmation = () => {
   const { orderId } = useParams();

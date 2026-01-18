@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaClock, FaDumbbell, FaBookmark, FaCheck } from 'react-icons/fa';
-import { useRoutine } from '../../../context/RoutineContext';
+import { useRoutine } from "@/context/RoutineContext";
 
 // Shadcn komponentləri
 import { Button } from "@/components/ui/shared/button";

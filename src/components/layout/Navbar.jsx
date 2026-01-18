@@ -5,7 +5,7 @@ import {
   Layers, BookOpen, HelpCircle 
 } from 'lucide-react';
 import { Button } from '@/components/ui/shared/button';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from "@/context/AuthContext";
 
 const Navbar = () => {
     // --- STATE ---

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, Calendar, Dumbbell, Trash2, Info } from 'lucide-react';
-import { useRoutine } from '../../../context/RoutineContext'; // Context yolu
+import { useRoutine } from "@/context/RoutineContext"; // Context yolu
 
 const DashboardPlanCard = ({ routine, isCustom }) => {
     const [isOpen, setIsOpen] = useState(false);

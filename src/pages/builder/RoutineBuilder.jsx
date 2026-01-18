@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exercises } from '../../data/exercises';
+import { exercises } from '@/data/exercises';
 import { FaSearch, FaSave, FaPlus, FaLayerGroup, FaDumbbell, FaList } from 'react-icons/fa';
 import { Input } from '@/components/ui/shared/input';
 import { Button } from '@/components/ui/shared/button';
 
 import DraggableExercise from './components/DraggableExercise';
 import DayContainer from './components/DayContainer';
-import { useRoutine } from '../../context/RoutineContext';
+import { useRoutine } from "@/context/RoutineContext";
 
 const RoutineBuilder = () => {
   const navigate = useNavigate();

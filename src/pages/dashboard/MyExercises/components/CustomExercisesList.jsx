@@ -1,7 +1,7 @@
 // src/pages/dashboard/MyExercises/components/CustomExercisesList.jsx
 import React from 'react';
 import { Dumbbell, Trash2, Tag, Activity } from 'lucide-react';
-import { useExercise } from '../../../../context/ExerciseContext'; // Path-ə diqqət et
+import { useExercise } from "@/context/ExerciseContext"; // Path-ə diqqət et
 
 const CustomExercisesList = () => {
     const { customExercises, deleteCustomExercise } = useExercise();

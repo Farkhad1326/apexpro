@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { workouts } from '../../data/workouts';
+import { workouts } from '@/data/workouts';
 import WorkoutCard from '../workouts/components/WorkoutCard';
 import FilterSidebar from '../workouts/components/FilterSidebar';
 import ProtocolRules from '../workouts/components/ProtocolRules';

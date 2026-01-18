@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Star, ThumbsUp, CheckCircle } from 'lucide-react';
-import { Button } from '../../../components/ui/shared/button';
-import { Badge } from '../../../components/ui/shared/badge';
+import { Button } from "@/components/ui/shared/button";
+import { Badge } from "@/components/ui/shared/badge";
 
 const ReviewCard = ({ review }) => {
   const [helpfulCount, setHelpfulCount] = useState(review.helpful);
