@@ -28,7 +28,7 @@ export const exercises =
         "Focus on driving through your chest, not just your arms.",
         "Keep your shoulder blades retracted and depressed throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/barbell_bench_press.png"
+      "image":"/assets/exercises/barbell_bench_press.png"
     },
     {
       "id": "incline_barbell_bench_press",
@@ -56,7 +56,7 @@ export const exercises =
         "Control the weight throughout the entire range of motion.",
         "Ensure a strong arch in your upper back to stabilize your shoulders."
       ],
-      "image":"@/shared/assets/exercises/incline_barbell_bench_press.png"
+      "image":"/assets/exercises/incline_barbell_bench_press.png"
     },
     {
       "id": "decline_barbell_bench_press",
@@ -83,7 +83,7 @@ export const exercises =
         "Keep your core tight to maintain stability.",
         "Do not let the bar bounce off your chest."
       ],
-      "image":"@/shared/assets/exercises/decline_barbell_bench_press.png"
+      "image":"/assets/exercises/decline_barbell_bench_press.png"
     },
     {
       "id": "dumbbell_bench_press",
@@ -109,7 +109,7 @@ export const exercises =
         "Focus on a full range of motion, stretching at the bottom and squeezing at the top.",
         "Keep your wrists straight and stable."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_bench_press.png"
+      "image":"/assets/exercises/dumbbell_bench_press.png"
     },
     {
       "id": "incline_dumbbell_press",
@@ -136,7 +136,7 @@ export const exercises =
         "Focus on the mind-muscle connection with your upper chest.",
         "Avoid using excessively heavy weights that compromise form."
       ],
-      "image":"@/shared/assets/exercises/incline_dumbbell_press.png"
+      "image":"/assets/exercises/incline_dumbbell_press.png"
     },
     {
       "id": "decline_dumbbell_press",
@@ -162,7 +162,7 @@ export const exercises =
         "Keep your head and neck relaxed.",
         "Focus on squeezing the lower chest at the top of the movement."
       ],
-      "image":"@/shared/assets/exercises/decline_dumbbell_press.png"
+      "image":"/assets/exercises/decline_dumbbell_press.png"
     },
     {
       "id": "weighted_dips",
@@ -188,7 +188,7 @@ export const exercises =
         "Control the descent and ascent, avoiding swinging.",
         "Go as deep as your shoulder mobility allows without discomfort."
       ],
-      "image":"@/shared/assets/exercises/weighted_dips.png"
+      "image":"/assets/exercises/weighted_dips.png"
     },
     {
       "id": "chest_focus_dips",
@@ -215,7 +215,7 @@ export const exercises =
         "Keep your legs bent and slightly behind you to maintain balance.",
         "If weighted dips are too difficult, use an assisted dip machine or resistance bands."
       ],
-      "image":"@/shared/assets/exercises/chest_focus_dips.png"
+      "image":"/assets/exercises/chest_focus_dips.png"
     },
     {
       "id": "standard_push_up",
@@ -243,7 +243,7 @@ export const exercises =
         "Control the movement; avoid dropping quickly.",
         "If too difficult, perform on your knees or against an elevated surface."
       ],
-      "image":"@/shared/assets/exercises/standard_push_up.png"
+      "image":"/assets/exercises/standard_push_up.png"
     },
     {
       "id": "diamond_push_up",
@@ -270,7 +270,7 @@ export const exercises =
         "Keep your elbows tucked in to maximize triceps engagement.",
         "If too challenging, perform on your knees."
       ],
-      "image":"@/shared/assets/exercises/diamond_push_up.png"
+      "image":"/assets/exercises/diamond_push_up.png"
     },
     {
       "id": "decline_push_up",
@@ -297,7 +297,7 @@ export const exercises =
         "Keep your core engaged to prevent your hips from sagging.",
         "Ensure a controlled movement throughout."
       ],
-      "image":"@/shared/assets/exercises/decline_push_up.png"
+      "image":"/assets/exercises/decline_push_up.png"
     },
     {
       "id": "incline_push_up",
@@ -324,7 +324,7 @@ export const exercises =
         "The higher the elevated surface, the easier the exercise.",
         "Keep your elbows tucked in slightly to protect your shoulders."
       ],
-      "image":"@/shared/assets/exercises/incline_push_up.png"
+      "image":"/assets/exercises/incline_push_up.png"
     },
     {
       "id": "close_grip_bench_press",
@@ -350,7 +350,7 @@ export const exercises =
         "Keep your elbows tucked in throughout the movement.",
         "This exercise heavily targets the triceps."
       ],
-      "image":"@/shared/assets/exercises/close_grip_bench_press.png"
+      "image":"/assets/exercises/close_grip_bench_press.png"
     },
     {
       "id": "floor_press_dumbbell",
@@ -377,7 +377,7 @@ export const exercises =
         "Focus on squeezing your chest at the top of the movement.",
         "Keep your core engaged to stabilize your body."
       ],
-      "image":"@/shared/assets/exercises/floor_press_dumbbell.png"
+      "image":"/assets/exercises/floor_press_dumbbell.png"
     },
     {
       "id": "smith_machine_bench_press",
@@ -405,7 +405,7 @@ export const exercises =
         "Experiment with foot placement to find a comfortable and stable position.",
         "Do not rely solely on the Smith machine; incorporate free weights for better stabilization."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_bench_press.png"
+      "image":"/assets/exercises/smith_machine_bench_press.png"
     },
     {
       "id": "smith_machine_incline_press",
@@ -433,7 +433,7 @@ export const exercises =
         "Focus on a controlled movement, both on the way down and up.",
         "The fixed path can help isolate the upper chest."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_incline_press.png"
+      "image":"/assets/exercises/smith_machine_incline_press.png"
     },
     {
       "id": "machine_chest_press",
@@ -460,7 +460,7 @@ export const exercises =
         "Focus on squeezing your chest at the peak contraction.",
         "Control the weight on the eccentric phase to maximize muscle engagement."
       ],
-      "image":"@/shared/assets/exercises/machine_chest_press.png"
+      "image":"/assets/exercises/machine_chest_press.png"
     },
     {
       "id": "hammer_strength_chest_press",
@@ -487,7 +487,7 @@ export const exercises =
         "Focus on a smooth, controlled motion.",
         "Ensure a full range of motion for optimal muscle activation."
       ],
-      "image":"@/shared/assets/exercises/hammer_strength_chest_press.png"
+      "image":"/assets/exercises/hammer_strength_chest_press.png"
     },
     {
       "id": "flat_dumbbell_fly",
@@ -511,7 +511,7 @@ export const exercises =
         "Focus on the stretch and contraction of the chest muscles.",
         "Avoid using excessively heavy weights that compromise form or put strain on your shoulders."
       ],
-      "image":"@/shared/assets/exercises/flat_dumbbell_fly.png"
+      "image":"/assets/exercises/flat_dumbbell_fly.png"
     },
     {
       "id": "incline_dumbbell_fly",
@@ -536,7 +536,7 @@ export const exercises =
         "Control the movement and avoid momentum.",
         "Keep your shoulder blades retracted to stabilize your shoulders."
       ],
-      "image":"@/shared/assets/exercises/incline_dumbbell_fly.png"
+      "image":"/assets/exercises/incline_dumbbell_fly.png"
     },
     {
       "id": "cable_chest_fly_high_to_low",
@@ -561,7 +561,7 @@ export const exercises =
         "Focus on the mind-muscle connection and squeezing the chest.",
         "Control the weight and avoid letting the cables pull your arms back too far."
       ],
-      "image":"@/shared/assets/exercises/cable_chest_fly_high_to_low.png"
+      "image":"/assets/exercises/cable_chest_fly_high_to_low.png"
     },
     {
       "id": "cable_chest_fly_low_to_high",
@@ -586,7 +586,7 @@ export const exercises =
         "Maintain a stable core throughout the movement.",
         "Ensure a smooth and controlled motion."
       ],
-      "image":"@/shared/assets/exercises/cable_chest_fly_low_to_high.png"
+      "image":"/assets/exercises/cable_chest_fly_low_to_high.png"
     },
     {
       "id": "standing_cable_crossover",
@@ -610,7 +610,7 @@ export const exercises =
         "Focus on the contraction at the peak of the movement.",
         "Control the weight on the eccentric phase."
       ],
-      "image":"@/shared/assets/exercises/standing_cable_crossover.png"
+      "image":"/assets/exercises/standing_cable_crossover.png"
     },
     {
       "id": "pec_deck_machine",
@@ -634,7 +634,7 @@ export const exercises =
         "Focus on a strong contraction at the peak of the movement.",
         "Avoid shrugging your shoulders; keep them down and back."
       ],
-      "image":"@/shared/assets/exercises/pec_deck_machine.png"
+      "image":"/assets/exercises/pec_deck_machine.png"
     },
     {
       "id": "machine_fly",
@@ -658,7 +658,7 @@ export const exercises =
         "Focus on the mind-muscle connection with your chest.",
         "Ensure a full range of motion without pain."
       ],
-      "image":"@/shared/assets/exercises/machine_fly.png"
+      "image":"/assets/exercises/machine_fly.png"
     },
     {
       "id": "single_arm_cable_crossover",
@@ -685,7 +685,7 @@ export const exercises =
         "Engage your core to prevent rotation of your torso.",
         "Control the movement throughout."
       ],
-      "image":"@/shared/assets/exercises/single_arm_cable_crossover.png"
+      "image":"/assets/exercises/single_arm_cable_crossover.png"
     },
     {
       "id": "floor_dumbbell_fly",
@@ -709,7 +709,7 @@ export const exercises =
         "Focus on the stretch and contraction of the chest.",
         "Keep your lower back pressed into the floor."
       ],
-      "image":"@/shared/assets/exercises/floor_dumbbell_fly.png"
+      "image":"/assets/exercises/floor_dumbbell_fly.png"
     },
     {
       "id": "around_the_world_dumbbell",
@@ -735,7 +735,7 @@ export const exercises =
         "This exercise provides a unique stretch and contraction for the chest.",
         "Keep your core engaged to stabilize your torso."
       ],
-      "image":"@/shared/assets/exercises/around_the_world_dumbbell.png"
+      "image":"/assets/exercises/around_the_world_dumbbell.png"
     },
     {
       "id": "standing_barbell_overhead_press",
@@ -762,7 +762,7 @@ export const exercises =
         "Drive the weight straight up, avoiding a forward or backward lean.",
         "Ensure a full range of motion, locking out your elbows at the top."
       ],
-      "image":"@/shared/assets/exercises/standing_barbell_overhead_press.png"
+      "image":"/assets/exercises/standing_barbell_overhead_press.png"
     },
     {
       "id": "seated_dumbbell_shoulder_press",
@@ -787,7 +787,7 @@ export const exercises =
         "Control the weight on both the upward and downward phases.",
         "Avoid letting the dumbbells touch at the top to maintain tension on the shoulders."
       ],
-      "image":"@/shared/assets/exercises/seated_dumbbell_shoulder_press.png"
+      "image":"/assets/exercises/seated_dumbbell_shoulder_press.png"
     },
     {
       "id": "arnold_press",
@@ -812,7 +812,7 @@ export const exercises =
         "Use a controlled and fluid motion for the rotation.",
         "Start with lighter weights to master the technique."
       ],
-      "image":"@/shared/assets/exercises/arnold_press.png"
+      "image":"/assets/exercises/arnold_press.png"
     },
     {
       "id": "push_press",
@@ -840,7 +840,7 @@ export const exercises =
         "Focus on a powerful and coordinated movement between your legs and upper body.",
         "Maintain a strong core throughout the lift."
       ],
-      "image":"@/shared/assets/exercises/push_press.png"
+      "image":"/assets/exercises/push_press.png"
     },
     {
       "id": "seated_barbell_overhead_press",
@@ -867,7 +867,7 @@ export const exercises =
         "Keep your core tight and avoid excessive arching of your lower back.",
         "Control the weight throughout the entire movement."
       ],
-      "image":"@/shared/assets/exercises/seated_barbell_overhead_press.png"
+      "image":"/assets/exercises/seated_barbell_overhead_press.png"
     },
     {
       "id": "machine_shoulder_press",
@@ -893,7 +893,7 @@ export const exercises =
         "Focus on squeezing your shoulders at the peak contraction.",
         "Control the weight on the eccentric phase to maximize muscle engagement."
       ],
-      "image":"@/shared/assets/exercises/machine_shoulder_press.png"
+      "image":"/assets/exercises/machine_shoulder_press.png"
     },
     {
       "id": "smith_machine_shoulder_press",
@@ -920,7 +920,7 @@ export const exercises =
         "Experiment with foot placement to find a comfortable and stable position.",
         "Focus on a controlled movement throughout."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_shoulder_press.png"
+      "image":"/assets/exercises/smith_machine_shoulder_press.png"
     },
     {
       "id": "dumbbell_z_press",
@@ -948,7 +948,7 @@ export const exercises =
         "Avoid leaning back excessively; maintain an upright torso.",
         "Start with lighter weights to master the form before increasing the load."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_z_press.png"
+      "image":"/assets/exercises/dumbbell_z_press.png"
     },
     {
       "id": "dumbbell_lateral_raise",
@@ -974,7 +974,7 @@ export const exercises =
         "Use a controlled movement; avoid swinging the weights.",
         "Do not raise the dumbbells too high, as this can engage the traps more than the lateral deltoids."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_lateral_raise.png"
+      "image":"/assets/exercises/dumbbell_lateral_raise.png"
     },
     {
       "id": "seated_dumbbell_lateral_raise",
@@ -1000,7 +1000,7 @@ export const exercises =
         "Keep your torso upright and avoid leaning back.",
         "Focus on a smooth, controlled movement."
       ],
-      "image":"@/shared/assets/exercises/seated_dumbbell_lateral_raise.png"
+      "image":"/assets/exercises/seated_dumbbell_lateral_raise.png"
     },
     {
       "id": "cable_lateral_raise_behind_back",
@@ -1027,7 +1027,7 @@ export const exercises =
         "Avoid shrugging your shoulder; keep it depressed.",
         "Control the weight and avoid swinging."
       ],
-      "image":"@/shared/assets/exercises/cable_lateral_raise_behind_back.png"
+      "image":"/assets/exercises/cable_lateral_raise_behind_back.png"
     },
     {
       "id": "cable_lateral_raise_front_of_body",
@@ -1054,7 +1054,7 @@ export const exercises =
         "Keep your torso upright and avoid leaning.",
         "Focus on isolating the lateral deltoid."
       ],
-      "image":"@/shared/assets/exercises/cable_lateral_raise_front_of_body.png"
+      "image":"/assets/exercises/cable_lateral_raise_front_of_body.png"
     },
     {
       "id": "machine_lateral_raise",
@@ -1079,7 +1079,7 @@ export const exercises =
         "Avoid shrugging your shoulders; keep them down and back.",
         "Control the weight on both the upward and downward phases."
       ],
-      "image":"@/shared/assets/exercises/machine_lateral_raise.png"
+      "image":"/assets/exercises/machine_lateral_raise.png"
     },
     {
       "id": "leaning_cable_lateral_raise",
@@ -1107,7 +1107,7 @@ export const exercises =
         "Control the lean and avoid excessive swinging.",
         "Use a weight that allows for strict form."
       ],
-      "image":"@/shared/assets/exercises/leaning_cable_lateral_raise.png"
+      "image":"/assets/exercises/leaning_cable_lateral_raise.png"
     },
     {
       "id": "dumbbell_around_the_world_lateral",
@@ -1131,7 +1131,7 @@ export const exercises =
         "This exercise provides a unique movement pattern that hits both anterior and lateral deltoids.",
         "Keep your core engaged to stabilize your torso."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_around_the_world_lateral.png"
+      "image":"/assets/exercises/dumbbell_around_the_world_lateral.png"
     },
     {
       "id": "chest_supported_lateral_raise",
@@ -1156,7 +1156,7 @@ export const exercises =
         "Keep your head in a neutral position.",
         "Avoid shrugging your shoulders."
       ],
-      "image":"@/shared/assets/exercises/chest_supported_lateral_raise.png"
+      "image":"/assets/exercises/chest_supported_lateral_raise.png"
     },
     {
       "id": "kettlebell_lateral_raise",
@@ -1182,7 +1182,7 @@ export const exercises =
         "Control the movement and avoid swinging.",
         "Keep your shoulders down and back."
       ],
-      "image":"@/shared/assets/exercises/kettlebell_lateral_raise.png"
+      "image":"/assets/exercises/kettlebell_lateral_raise.png"
     },
     {
       "id": "plate_lateral_raise",
@@ -1208,7 +1208,7 @@ export const exercises =
         "Avoid shrugging your shoulders.",
         "Use a controlled movement; avoid swinging the weights."
       ],
-      "image":"@/shared/assets/exercises/plate_lateral_raise.png"
+      "image":"/assets/exercises/plate_lateral_raise.png"
     },
     {
       "id": "landmine_press_standing",
@@ -1236,7 +1236,7 @@ export const exercises =
         "Engage your core to prevent excessive arching of your lower back.",
         "You can also perform this unilaterally (one arm at a time)."
       ],
-      "image":"@/shared/assets/exercises/landmine_press_standing.png"
+      "image":"/assets/exercises/landmine_press_standing.png"
     },
     {
       "id": "landmine_press_kneeling",
@@ -1264,7 +1264,7 @@ export const exercises =
         "Keep your hips stable and avoid rocking.",
         "This is an excellent variation for improving overhead stability."
       ],
-      "image":"@/shared/assets/exercises/landmine_press_kneeling.png"
+      "image":"/assets/exercises/landmine_press_kneeling.png"
     },
     {
       "id": "neutral_grip_dumbbell_bench_press",
@@ -1290,7 +1290,7 @@ export const exercises =
         "Focus on a full range of motion, stretching at the bottom and squeezing at the top.",
         "Keep your wrists straight and stable."
       ],
-      "image":"@/shared/assets/exercises/neutral_grip_dumbbell_bench_press.png"
+      "image":"/assets/exercises/neutral_grip_dumbbell_bench_press.png"
     },
     {
       "id": "neutral_grip_machine_chest_press",
@@ -1317,7 +1317,7 @@ export const exercises =
         "Focus on squeezing your chest at the peak contraction.",
         "Control the weight on the eccentric phase to maximize muscle engagement."
       ],
-      "image":"@/shared/assets/exercises/neutral_grip_machine_chest_press.png"
+      "image":"/assets/exercises/neutral_grip_machine_chest_press.png"
     },
     {
       "id": "wide_grip_pull_up",
@@ -1345,7 +1345,7 @@ export const exercises =
         "Avoid swinging or using momentum.",
         "If unable to perform full pull-ups, use an assisted pull-up machine or resistance bands."
       ],
-      "image":"@/shared/assets/exercises/wide_grip_pull_up.png"
+      "image":"/assets/exercises/wide_grip_pull_up.png"
     },
     {
       "id": "chin_up",
@@ -1372,7 +1372,7 @@ export const exercises =
         "Maintain a controlled tempo throughout the movement.",
         "Keep your chest up and shoulders back."
       ],
-      "image":"@/shared/assets/exercises/chin_up.png"
+      "image":"/assets/exercises/chin_up.png"
     },
     {
       "id": "neutral_grip_pull_up",
@@ -1400,7 +1400,7 @@ export const exercises =
         "Focus on a strong mind-muscle connection with your back.",
         "Avoid shrugging your shoulders at the top."
       ],
-      "image":"@/shared/assets/exercises/neutral_grip_pull_up.png"
+      "image":"/assets/exercises/neutral_grip_pull_up.png"
     },
     {
       "id": "wide_grip_lat_pulldown",
@@ -1427,7 +1427,7 @@ export const exercises =
         "Control the eccentric phase to maximize muscle growth.",
         "Keep your chest up and shoulders down throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/wide_grip_lat_pulldown.png"
+      "image":"/assets/exercises/wide_grip_lat_pulldown.png"
     },
     {
       "id": "close_grip_lat_pulldown",
@@ -1454,7 +1454,7 @@ export const exercises =
         "Keep your chest up and shoulders back.",
         "Avoid shrugging your shoulders during the pull."
       ],
-      "image":"@/shared/assets/exercises/close_grip_lat_pulldown.png"
+      "image":"/assets/exercises/close_grip_lat_pulldown.png"
     },
     {
       "id": "reverse_grip_lat_pulldown",
@@ -1479,7 +1479,7 @@ export const exercises =
         "Maintain a controlled movement throughout.",
         "Keep your chest up and shoulders down."
       ],
-      "image":"@/shared/assets/exercises/reverse_grip_lat_pulldown.png"
+      "image":"/assets/exercises/reverse_grip_lat_pulldown.png"
     },
     {
       "id": "single_arm_lat_pulldown",
@@ -1507,7 +1507,7 @@ export const exercises =
         "Engage your core to prevent rotation of your torso.",
         "Focus on a strong mind-muscle connection with the working lat."
       ],
-      "image":"@/shared/assets/exercises/single_arm_lat_pulldown.png"
+      "image":"/assets/exercises/single_arm_lat_pulldown.png"
     },
     {
       "id": "v_bar_lat_pulldown",
@@ -1534,7 +1534,7 @@ export const exercises =
         "Keep your chest up and shoulders back.",
         "Control the weight on the eccentric phase."
       ],
-      "image":"@/shared/assets/exercises/v_bar_lat_pulldown.png"
+      "image":"/assets/exercises/v_bar_lat_pulldown.png"
     },
     {
       "id": "behind_the_neck_lat_pulldown",
@@ -1560,7 +1560,7 @@ export const exercises =
         "Keep your torso upright and avoid leaning forward.",
         "Use a lighter weight to ensure proper form and prevent injury."
       ],
-      "image":"@/shared/assets/exercises/behind_the_neck_lat_pulldown.png"
+      "image":"/assets/exercises/behind_the_neck_lat_pulldown.png"
     },
     {
       "id": "straight_arm_pulldown_cable",
@@ -1587,7 +1587,7 @@ export const exercises =
         "Keep your core engaged and avoid swinging your torso.",
         "Focus on the mind-muscle connection with your lats."
       ],
-      "image":"@/shared/assets/exercises/straight_arm_pulldown_cable.png"
+      "image":"/assets/exercises/straight_arm_pulldown_cable.png"
     },
     {
       "id": "assisted_pull_up_machine",
@@ -1616,7 +1616,7 @@ export const exercises =
         "Gradually decrease the assistance weight as you get stronger.",
         "Focus on proper form and full range of motion."
       ],
-      "image":"@/shared/assets/exercises/assisted_pull_up_machine.png"
+      "image":"/assets/exercises/assisted_pull_up_machine.png"
     },
     {
       "id": "hammer_strength_lat_pulldown",
@@ -1643,7 +1643,7 @@ export const exercises =
         "Focus on a smooth, controlled motion.",
         "Ensure a full range of motion for optimal muscle activation."
       ],
-      "image":"@/shared/assets/exercises/hammer_strength_lat_pulldown.png"
+      "image":"/assets/exercises/hammer_strength_lat_pulldown.png"
     },
     {
       "id": "kneeling_single_arm_cable_pulldown",
@@ -1671,7 +1671,7 @@ export const exercises =
         "Focus on a strong mind-muscle connection with the working lat.",
         "Avoid rotating your torso excessively."
       ],
-      "image":"@/shared/assets/exercises/kneeling_single_arm_cable_pulldown.png"
+      "image":"/assets/exercises/kneeling_single_arm_cable_pulldown.png"
     },
     {
       "id": "rock_climber_pull_up",
@@ -1697,7 +1697,7 @@ export const exercises =
         "Maintain control throughout the movement and avoid swinging.",
         "Focus on engaging your lats and core."
       ],
-      "image":"@/shared/assets/exercises/rock_climber_pull_up.png"
+      "image":"/assets/exercises/rock_climber_pull_up.png"
     },
     {
       "id": "weighted_pull_up",
@@ -1726,7 +1726,7 @@ export const exercises =
         "Increase weight gradually to avoid injury.",
         "Maintain strict form and full range of motion."
       ],
-      "image":"@/shared/assets/exercises/weighted_pull_up.png"
+      "image":"/assets/exercises/weighted_pull_up.png"
     },
     {
       "id": "eccentric_only_pull_up",
@@ -1752,7 +1752,7 @@ export const exercises =
         "Focus on a very slow and controlled descent.",
         "Aim for a consistent tempo on each repetition."
       ],
-      "image":"@/shared/assets/exercises/eccentric_only_pull_up.png"
+      "image":"/assets/exercises/eccentric_only_pull_up.png"
     },
     {
       "id": "bent_over_barbell_row",
@@ -1780,7 +1780,7 @@ export const exercises =
         "Focus on pulling with your back muscles, not just your arms.",
         "Avoid jerking the weight; use a controlled tempo."
       ],
-      "image":"@/shared/assets/exercises/bent_over_barbell_row.png"
+      "image":"/assets/exercises/bent_over_barbell_row.png"
     },
     {
       "id": "pendlay_row",
@@ -1806,7 +1806,7 @@ export const exercises =
         "Maintain a strict parallel torso position throughout.",
         "Focus on a powerful pull and a controlled descent."
       ],
-      "image":"@/shared/assets/exercises/pendlay_row.png"
+      "image":"/assets/exercises/pendlay_row.png"
     },
     {
       "id": "single_arm_dumbbell_row",
@@ -1833,7 +1833,7 @@ export const exercises =
         "Keep your core tight and avoid rotating your torso.",
         "Focus on pulling with your back, not just your arm."
       ],
-      "image":"@/shared/assets/exercises/single_arm_dumbbell_row.png"
+      "image":"/assets/exercises/single_arm_dumbbell_row.png"
     },
     {
       "id": "seated_cable_row_v_bar",
@@ -1860,7 +1860,7 @@ export const exercises =
         "Focus on squeezing your back muscles, not just pulling with your arms.",
         "Keep your chest up and shoulders back."
       ],
-      "image":"@/shared/assets/exercises/seated_cable_row_v_bar.png"
+      "image":"/assets/exercises/seated_cable_row_v_bar.png"
     },
     {
       "id": "seated_cable_row_wide_grip",
@@ -1887,7 +1887,7 @@ export const exercises =
         "Maintain a controlled tempo throughout the movement.",
         "Keep your chest up and shoulders back."
       ],
-      "image":"@/shared/assets/exercises/seated_cable_row_wide_grip.png"
+      "image":"/assets/exercises/seated_cable_row_wide_grip.png"
     },
     {
       "id": "t_bar_row_chest_supported",
@@ -1912,7 +1912,7 @@ export const exercises =
         "Focus on a strong contraction and a controlled eccentric.",
         "Experiment with different grip widths to target different areas of the back."
       ],
-      "image":"@/shared/assets/exercises/t_bar_row_chest_supported.png"
+      "image":"/assets/exercises/t_bar_row_chest_supported.png"
     },
     {
       "id": "meadows_row",
@@ -1940,7 +1940,7 @@ export const exercises =
         "Use a lifting strap if grip strength becomes a limiting factor.",
         "Maintain a stable torso and avoid excessive rotation."
       ],
-      "image":"@/shared/assets/exercises/meadows_row.png"
+      "image":"/assets/exercises/meadows_row.png"
     },
     {
       "id": "seal_row_dumbbell",
@@ -1965,7 +1965,7 @@ export const exercises =
         "Keep your head in a neutral position.",
         "Focus on a strong contraction and a controlled eccentric."
       ],
-      "image":"@/shared/assets/exercises/seal_row_dumbbell.png"
+      "image":"/assets/exercises/seal_row_dumbbell.png"
     },
     {
       "id": "chest_supported_dumbbell_row",
@@ -1990,7 +1990,7 @@ export const exercises =
         "Focus on a strong contraction and a controlled eccentric.",
         "Keep your head in a neutral position."
       ],
-      "image":"@/shared/assets/exercises/chest_supported_dumbbell_row.png"
+      "image":"/assets/exercises/chest_supported_dumbbell_row.png"
     },
     {
       "id": "kroc_row",
@@ -2017,7 +2017,7 @@ export const exercises =
         "It's acceptable to use some momentum, but the primary focus should still be on pulling with the back.",
         "Use lifting straps if necessary to handle the heavy weight."
       ],
-      "image":"@/shared/assets/exercises/kroc_row.png"
+      "image":"/assets/exercises/kroc_row.png"
     },
     {
       "id": "inverted_row",
@@ -2044,7 +2044,7 @@ export const exercises =
         "Keep your core engaged to maintain a straight body line.",
         "This is an excellent bodyweight exercise for building back strength."
       ],
-      "image":"@/shared/assets/exercises/inverted_row.png"
+      "image":"/assets/exercises/inverted_row.png"
     },
     {
       "id": "hammer_strength_seated_row",
@@ -2069,7 +2069,7 @@ export const exercises =
         "Focus on a smooth, controlled motion.",
         "Ensure a full range of motion for optimal muscle activation."
       ],
-      "image":"@/shared/assets/exercises/hammer_strength_seated_row.png"
+      "image":"/assets/exercises/hammer_strength_seated_row.png"
     },
     {
       "id": "single_arm_cable_row_standing",
@@ -2097,7 +2097,7 @@ export const exercises =
         "Engage your core to prevent rotation of your torso.",
         "Focus on pulling with your back, not just your arm."
       ],
-      "image":"@/shared/assets/exercises/single_arm_cable_row_standing.png"
+      "image":"/assets/exercises/single_arm_cable_row_standing.png"
     },
     {
       "id": "renegade_row",
@@ -2125,7 +2125,7 @@ export const exercises =
         "Use hexagonal dumbbells to prevent rolling.",
         "Focus on maintaining a stable plank position throughout."
       ],
-      "image":"@/shared/assets/exercises/renegade_row.png"
+      "image":"/assets/exercises/renegade_row.png"
     },
     {
       "id": "smith_machine_row",
@@ -2151,7 +2151,7 @@ export const exercises =
         "Ensure your back remains straight throughout the movement.",
         "Focus on pulling with your back muscles."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_row.png"
+      "image":"/assets/exercises/smith_machine_row.png"
     },
     {
       "id": "yates_row",
@@ -2177,7 +2177,7 @@ export const exercises =
         "Maintain a flat back throughout the movement.",
         "Avoid jerking the weight; use a controlled tempo."
       ],
-      "image":"@/shared/assets/exercises/yates_row.png"
+      "image":"/assets/exercises/yates_row.png"
     },
     {
       "id": "face_pull_cable",
@@ -2203,7 +2203,7 @@ export const exercises =
         "Focus on squeezing your shoulder blades together and externally rotating your shoulders.",
         "Use a lighter weight and higher repetitions for optimal results."
       ],
-      "image":"@/shared/assets/exercises/face_pull_cable.png"
+      "image":"/assets/exercises/face_pull_cable.png"
     },
     {
       "id": "dumbbell_rear_delt_fly_seated",
@@ -2230,7 +2230,7 @@ export const exercises =
         "Use a lighter weight to maintain strict form and isolate the rear delts.",
         "Focus on the mind-muscle connection with your rear delts."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_rear_delt_fly_seated.png"
+      "image":"/assets/exercises/dumbbell_rear_delt_fly_seated.png"
     },
     {
       "id": "chest_supported_rear_delt_fly",
@@ -2256,7 +2256,7 @@ export const exercises =
         "Keep your head in a neutral position.",
         "Focus on a strong contraction and a controlled eccentric."
       ],
-      "image":"@/shared/assets/exercises/chest_supported_rear_delt_fly.png"
+      "image":"/assets/exercises/chest_supported_rear_delt_fly.png"
     },
     {
       "id": "cable_rear_delt_fly_standing",
@@ -2283,7 +2283,7 @@ export const exercises =
         "Avoid shrugging your shoulders; keep them down and back.",
         "Focus on a controlled movement and mind-muscle connection."
       ],
-      "image":"@/shared/assets/exercises/cable_rear_delt_fly_standing.png"
+      "image":"/assets/exercises/cable_rear_delt_fly_standing.png"
     },
     {
       "id": "reverse_pec_deck",
@@ -2307,7 +2307,7 @@ export const exercises =
         "Avoid using momentum; focus on a controlled squeeze.",
         "Keep your head in a neutral position."
       ],
-      "image":"@/shared/assets/exercises/reverse_pec_deck.png"
+      "image":"/assets/exercises/reverse_pec_deck.png"
     },
     {
       "id": "band_pull_apart",
@@ -2332,7 +2332,7 @@ export const exercises =
         "Focus on a strong squeeze of the shoulder blades.",
         "Use a band with appropriate resistance."
       ],
-      "image":"@/shared/assets/exercises/band_pull_apart.png"
+      "image":"/assets/exercises/band_pull_apart.png"
     },
     {
       "id": "prone_incline_dumbbell_rear_delt_raise",
@@ -2358,7 +2358,7 @@ export const exercises =
         "Keep your head in a neutral position.",
         "Focus on a strong contraction and a controlled eccentric."
       ],
-      "image":"@/shared/assets/exercises/prone_incline_dumbbell_rear_delt_raise.png"
+      "image":"/assets/exercises/prone_incline_dumbbell_rear_delt_raise.png"
     },
     {
       "id": "single_arm_cable_rear_delt_fly",
@@ -2386,7 +2386,7 @@ export const exercises =
         "Engage your core to prevent rotation of your torso.",
         "Focus on isolating the rear delt."
       ],
-      "image":"@/shared/assets/exercises/single_arm_cable_rear_delt_fly.png"
+      "image":"/assets/exercises/single_arm_cable_rear_delt_fly.png"
     },
     {
       "id": "wall_slide_scapular_activation",
@@ -2412,7 +2412,7 @@ export const exercises =
         "Maintain constant contact with the wall with your lower back, elbows, and wrists.",
         "Perform slowly and with control, focusing on muscle activation."
       ],
-      "image":"@/shared/assets/exercises/wall_slide_scapular_activation.png"
+      "image":"/assets/exercises/wall_slide_scapular_activation.png"
     },
     {
       "id": "y_raise_dumbbell_incline",
@@ -2438,7 +2438,7 @@ export const exercises =
         "Focus on depressing and retracting your shoulder blades.",
         "This exercise is great for shoulder health and posture."
       ],
-      "image":"@/shared/assets/exercises/y_raise_dumbbell_incline.png"
+      "image":"/assets/exercises/y_raise_dumbbell_incline.png"
     },
     {
       "id": "barbell_shrug",
@@ -2464,7 +2464,7 @@ export const exercises =
         "Use a weight that allows for a full range of motion and strong contraction.",
         "Keep your core engaged and avoid swinging the weight."
       ],
-      "image":"@/shared/assets/exercises/barbell_shrug.png"
+      "image":"/assets/exercises/barbell_shrug.png"
     },
     {
       "id": "dumbbell_shrug",
@@ -2490,7 +2490,7 @@ export const exercises =
         "Avoid rolling your shoulders; the movement should be strictly vertical.",
         "Focus on a strong squeeze at the top."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_shrug.png"
+      "image":"/assets/exercises/dumbbell_shrug.png"
     },
     {
       "id": "smith_machine_shrug",
@@ -2517,7 +2517,7 @@ export const exercises =
         "Avoid rolling your shoulders; the movement should be strictly vertical.",
         "Keep your core engaged."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_shrug.png"
+      "image":"/assets/exercises/smith_machine_shrug.png"
     },
     {
       "id": "cable_shrug",
@@ -2544,7 +2544,7 @@ export const exercises =
         "Avoid rolling your shoulders; the movement should be strictly vertical.",
         "Focus on a strong squeeze at the top."
       ],
-      "image":"@/shared/assets/exercises/cable_shrug.png"
+      "image":"/assets/exercises/cable_shrug.png"
     },
     {
       "id": "barbell_high_pull",
@@ -2573,7 +2573,7 @@ export const exercises =
         "Focus on a powerful hip drive and a strong shrug.",
         "Keep the bar close to your body throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/barbell_high_pull.png"
+      "image":"/assets/exercises/barbell_high_pull.png"
     },
     {
       "id": "dumbbell_high_pull",
@@ -2602,7 +2602,7 @@ export const exercises =
         "Focus on a powerful hip drive and a strong shrug.",
         "Keep the dumbbells close to your body throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_high_pull.png"
+      "image":"/assets/exercises/dumbbell_high_pull.png"
     },
     {
       "id": "rack_pull_above_knee",
@@ -2629,7 +2629,7 @@ export const exercises =
         "Maintain a flat back throughout the movement.",
         "Focus on hip extension and squeezing your glutes and traps at the top."
       ],
-      "image":"@/shared/assets/exercises/rack_pull_above_knee.png"
+      "image":"/assets/exercises/rack_pull_above_knee.png"
     },
     {
       "id": "light_good_morning_barbell",
@@ -2653,7 +2653,7 @@ export const exercises =
         "Maintain a neutral spine throughout the exercise.",
         "Focus on feeling the stretch in your hamstrings and the contraction in your glutes and lower back."
       ],
-      "image":"@/shared/assets/exercises/light_good_morning_barbell.png"
+      "image":"/assets/exercises/light_good_morning_barbell.png"
     },
     {
       "id": "barbell_back_squat",
@@ -2684,7 +2684,7 @@ export const exercises =
         "Control the eccentric (lowering) phase and explode up on the concentric (lifting) phase.",
         "Use a spotter or safety pins in the squat rack, especially when lifting heavy."
       ],
-      "image":"@/shared/assets/exercises/barbell_back_squat.png"
+      "image":"/assets/exercises/barbell_back_squat.png"
     },
     {
       "id": "barbell_front_squat",
@@ -2714,7 +2714,7 @@ export const exercises =
         "This exercise places more emphasis on the quadriceps and requires greater core stability.",
         "Focus on an upright posture throughout the entire movement."
       ],
-      "image":"@/shared/assets/exercises/barbell_front_squat.png"
+      "image":"/assets/exercises/barbell_front_squat.png"
     },
     {
       "id": "goblet_squat",
@@ -2741,7 +2741,7 @@ export const exercises =
         "Focus on keeping your chest proud and preventing your back from rounding.",
         "The weight acts as a counterbalance, making it easier to achieve depth."
       ],
-      "image":"@/shared/assets/exercises/goblet_squat.png"
+      "image":"/assets/exercises/goblet_squat.png"
     },
     {
       "id": "leg_press_machine",
@@ -2767,7 +2767,7 @@ export const exercises =
         "Experiment with foot placement to target different muscles (higher feet for glutes/hamstrings, lower feet for quads).",
         "Control the weight on both the eccentric and concentric phases."
       ],
-      "image":"@/shared/assets/exercises/leg_press_machine.png"
+      "image":"/assets/exercises/leg_press_machine.png"
     },
     {
       "id": "hack_squat_machine",
@@ -2794,7 +2794,7 @@ export const exercises =
         "Keep your core engaged and avoid letting your lower back round.",
         "Control the movement throughout the entire range of motion."
       ],
-      "image":"@/shared/assets/exercises/hack_squat_machine.png"
+      "image":"/assets/exercises/hack_squat_machine.png"
     },
     {
       "id": "smith_machine_squat",
@@ -2822,7 +2822,7 @@ export const exercises =
         "Experiment with foot placement to find what feels most natural and effective for you.",
         "Do not rely solely on the machine; incorporate free weight squats for better stabilization and functional strength."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_squat.png"
+      "image":"/assets/exercises/smith_machine_squat.png"
     },
     {
       "id": "zercher_squat",
@@ -2851,7 +2851,7 @@ export const exercises =
         "Use a towel or pad around the bar for comfort in your elbow crease.",
         "Focus on maintaining an upright torso throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/zercher_squat.png"
+      "image":"/assets/exercises/zercher_squat.png"
     },
     {
       "id": "box_squat",
@@ -2876,7 +2876,7 @@ export const exercises =
         "Avoid relaxing completely on the box; maintain tension in your muscles.",
         "Focus on driving through your heels off the box."
       ],
-      "image":"@/shared/assets/exercises/box_squat.png"
+      "image":"/assets/exercises/box_squat.png"
     },
     {
       "id": "overhead_squat",
@@ -2905,7 +2905,7 @@ export const exercises =
         "Start with a PVC pipe or very light barbell to master the movement pattern.",
         "Focus on keeping your arms locked out and the bar directly overhead."
       ],
-      "image":"@/shared/assets/exercises/overhead_squat.png"
+      "image":"/assets/exercises/overhead_squat.png"
     },
     {
       "id": "sissy_squat",
@@ -2930,7 +2930,7 @@ export const exercises =
         "Maintain a straight line from your knees to your shoulders throughout the movement.",
         "Start without weight and focus on mastering the balance and movement pattern."
       ],
-      "image":"@/shared/assets/exercises/sissy_squat.png"
+      "image":"/assets/exercises/sissy_squat.png"
     },
     {
       "id": "pendulum_squat",
@@ -2957,7 +2957,7 @@ export const exercises =
         "Focus on a smooth, controlled movement throughout.",
         "Keep your core engaged and avoid letting your lower back round."
       ],
-      "image":"@/shared/assets/exercises/pendulum_squat.png"
+      "image":"/assets/exercises/pendulum_squat.png"
     },
     {
       "id": "belt_squat",
@@ -2985,7 +2985,7 @@ export const exercises =
         "Focus on maintaining an upright torso and deep squat depth.",
         "Keep your knees tracking in line with your toes."
       ],
-      "image":"@/shared/assets/exercises/belt_squat.png"
+      "image":"/assets/exercises/belt_squat.png"
     },
     {
       "id": "v_squat_machine",
@@ -3012,7 +3012,7 @@ export const exercises =
         "Focus on a smooth, controlled movement throughout.",
         "Keep your core engaged and avoid letting your lower back round."
       ],
-      "image":"@/shared/assets/exercises/v_squat_machine.png"
+      "image":"/assets/exercises/v_squat_machine.png"
     },
     {
       "id": "narrow_stance_leg_press",
@@ -3038,7 +3038,7 @@ export const exercises =
         "Keep your lower back pressed against the pad throughout the movement.",
         "Control the weight on both the eccentric and concentric phases."
       ],
-      "image":"@/shared/assets/exercises/narrow_stance_leg_press.png"
+      "image":"/assets/exercises/narrow_stance_leg_press.png"
     },
     {
       "id": "bulgarian_split_squat",
@@ -3067,7 +3067,7 @@ export const exercises =
         "Adjust your distance from the bench to find a comfortable and effective range of motion.",
         "Keep your torso upright and avoid leaning too far forward."
       ],
-      "image":"@/shared/assets/exercises/bulgarian_split_squat.png"
+      "image":"/assets/exercises/bulgarian_split_squat.png"
     },
     {
       "id": "walking_lunge_dumbbell",
@@ -3095,7 +3095,7 @@ export const exercises =
         "Focus on controlled steps and a smooth transition between lunges.",
         "Ensure your knees track in line with your toes."
       ],
-      "image":"@/shared/assets/exercises/walking_lunge_dumbbell.png"
+      "image":"/assets/exercises/walking_lunge_dumbbell.png"
     },
     {
       "id": "reverse_lunge_barbell",
@@ -3123,7 +3123,7 @@ export const exercises =
         "Maintain an upright torso throughout the movement.",
         "Control the descent and avoid letting your back knee slam into the floor."
       ],
-      "image":"@/shared/assets/exercises/reverse_lunge_barbell.png"
+      "image":"/assets/exercises/reverse_lunge_barbell.png"
     },
     {
       "id": "step_up_dumbbell",
@@ -3150,7 +3150,7 @@ export const exercises =
         "Avoid pushing off excessively with your trailing leg; focus on driving through the lead leg.",
         "Maintain an upright torso throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/step_up_dumbbell.png"
+      "image":"/assets/exercises/step_up_dumbbell.png"
     },
     {
       "id": "lateral_lunge",
@@ -3176,7 +3176,7 @@ export const exercises =
         "Keep your torso upright and avoid leaning too far forward.",
         "Ensure your knee tracks in line with your toes on the stepping leg."
       ],
-      "image":"@/shared/assets/exercises/lateral_lunge.png"
+      "image":"/assets/exercises/lateral_lunge.png"
     },
     {
       "id": "single_leg_leg_press",
@@ -3203,7 +3203,7 @@ export const exercises =
         "Keep your lower back pressed against the pad throughout the movement.",
         "Control the weight on both the eccentric and concentric phases."
       ],
-      "image":"@/shared/assets/exercises/single_leg_leg_press.png"
+      "image":"/assets/exercises/single_leg_leg_press.png"
     },
     {
       "id": "curtsy_lunge",
@@ -3230,7 +3230,7 @@ export const exercises =
         "Maintain an upright torso and avoid leaning too far forward.",
         "Control the movement and focus on the glute contraction."
       ],
-      "image":"@/shared/assets/exercises/curtsy_lunge.png"
+      "image":"/assets/exercises/curtsy_lunge.png"
     },
     {
       "id": "smith_machine_split_squat",
@@ -3258,7 +3258,7 @@ export const exercises =
         "Adjust your foot placement to find the optimal position for quad or glute emphasis.",
         "Control the movement throughout the entire range of motion."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_split_squat.png"
+      "image":"/assets/exercises/smith_machine_split_squat.png"
     },
     {
       "id": "forward_lunge_barbell",
@@ -3286,7 +3286,7 @@ export const exercises =
         "Maintain an upright torso throughout the movement. Avoid leaning too far forward.",
         "Control the descent and avoid letting your back knee slam into the floor."
       ],
-      "image":"@/shared/assets/exercises/forward_lunge_barbell.png"
+      "image":"/assets/exercises/forward_lunge_barbell.png"
     },
     {
       "id": "single_leg_squat_pistol",
@@ -3314,7 +3314,7 @@ export const exercises =
         "You can use a TRX, resistance band, or hold onto a sturdy object for assistance initially.",
         "Focus on a slow, controlled descent and a powerful ascent."
       ],
-      "image":"@/shared/assets/exercises/single_leg_squat_pistol.png"
+      "image":"/assets/exercises/single_leg_squat_pistol.png"
     },
     {
       "id": "conventional_deadlift",
@@ -3345,7 +3345,7 @@ export const exercises =
         "Focus on a powerful hip drive. The deadlift is a hip hinge movement, not a squat.",
         "Use chalk and/or lifting straps for heavier lifts if grip is a limiting factor."
       ],
-      "image":"@/shared/assets/exercises/conventional_deadlift.png"
+      "image":"/assets/exercises/conventional_deadlift.png"
     },
     {
       "id": "sumo_deadlift",
@@ -3375,7 +3375,7 @@ export const exercises =
         "Ensure your knees track in line with your toes throughout the lift.",
         "Focus on driving your hips forward at the top of the lift."
       ],
-      "image":"@/shared/assets/exercises/sumo_deadlift.png"
+      "image":"/assets/exercises/sumo_deadlift.png"
     },
     {
       "id": "romanian_deadlift_barbell",
@@ -3402,7 +3402,7 @@ export const exercises =
         "Focus on feeling the stretch in your hamstrings. Do not go lower than your flexibility allows while maintaining a straight back.",
         "Control the eccentric phase to maximize hamstring development."
       ],
-      "image":"@/shared/assets/exercises/romanian_deadlift_barbell.png"
+      "image":"/assets/exercises/romanian_deadlift_barbell.png"
     },
     {
       "id": "stiff_leg_deadlift",
@@ -3429,7 +3429,7 @@ export const exercises =
         "Use lighter weights than RDLs to maintain strict form and avoid lower back strain.",
         "Focus on the hip hinge and hamstring stretch."
       ],
-      "image":"@/shared/assets/exercises/stiff_leg_deadlift.png"
+      "image":"/assets/exercises/stiff_leg_deadlift.png"
     },
     {
       "id": "dumbbell_romanian_deadlift",
@@ -3456,7 +3456,7 @@ export const exercises =
         "Focus on feeling the stretch in your hamstrings. Do not go lower than your flexibility allows.",
         "Control the eccentric phase to maximize hamstring development."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_romanian_deadlift.png"
+      "image":"/assets/exercises/dumbbell_romanian_deadlift.png"
     },
     {
       "id": "back_hyperextension",
@@ -3480,7 +3480,7 @@ export const exercises =
         "Focus on a controlled movement and feeling the contraction in the target muscles.",
         "Do not use excessive momentum; control the movement throughout."
       ],
-      "image":"@/shared/assets/exercises/back_hyperextension.png"
+      "image":"/assets/exercises/back_hyperextension.png"
     },
     {
       "id": "good_morning_barbell",
@@ -3506,7 +3506,7 @@ export const exercises =
         "Maintain a neutral spine throughout the entire movement. Avoid rounding your back.",
         "Focus on feeling the stretch in your hamstrings and the contraction in your glutes and lower back."
       ],
-      "image":"@/shared/assets/exercises/good_morning_barbell.png"
+      "image":"/assets/exercises/good_morning_barbell.png"
     },
     {
       "id": "kettlebell_swing",
@@ -3534,7 +3534,7 @@ export const exercises =
         "Keep your core braced and your back straight throughout the movement.",
         "Control the descent of the kettlebell and use the momentum to drive the next rep."
       ],
-      "image":"@/shared/assets/exercises/kettlebell_swing.png"
+      "image":"/assets/exercises/kettlebell_swing.png"
     },
     {
       "id": "trap_bar_deadlift",
@@ -3562,7 +3562,7 @@ export const exercises =
         "It effectively targets both the quads and glutes.",
         "Focus on driving through your feet and maintaining a strong, neutral spine."
       ],
-      "image":"@/shared/assets/exercises/trap_bar_deadlift.png"
+      "image":"/assets/exercises/trap_bar_deadlift.png"
     },
     {
       "id": "glute_ham_raise",
@@ -3587,7 +3587,7 @@ export const exercises =
         "Control the movement throughout and avoid using momentum.",
         "If the full movement is too difficult, perform partial reps or use a resistance band for assistance."
       ],
-      "image":"@/shared/assets/exercises/glute_ham_raise.png"
+      "image":"/assets/exercises/glute_ham_raise.png"
     },
     {
       "id": "barbell_hip_thrust",
@@ -3614,7 +3614,7 @@ export const exercises =
         "Ensure your chin is tucked towards your chest to maintain a neutral spine.",
         "Focus on a strong glute contraction at the top and a controlled eccentric."
       ],
-      "image":"@/shared/assets/exercises/barbell_hip_thrust.png"
+      "image":"/assets/exercises/barbell_hip_thrust.png"
     },
     {
       "id": "dumbbell_glute_bridge",
@@ -3640,7 +3640,7 @@ export const exercises =
         "Focus on a strong glute contraction at the top and a controlled eccentric.",
         "Ensure your chin is tucked towards your chest to maintain a neutral spine."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_glute_bridge.png"
+      "image":"/assets/exercises/dumbbell_glute_bridge.png"
     },
     {
       "id": "cable_glute_kickback",
@@ -3666,7 +3666,7 @@ export const exercises =
         "Control the movement throughout the entire range of motion.",
         "Experiment with different angles to target various parts of the glute."
       ],
-      "image":"@/shared/assets/exercises/cable_glute_kickback.png"
+      "image":"/assets/exercises/cable_glute_kickback.png"
     },
     {
       "id": "machine_hip_thrust",
@@ -3691,7 +3691,7 @@ export const exercises =
         "Focus on a strong glute contraction at the top and a controlled eccentric.",
         "Ensure your chin is tucked towards your chest to maintain a neutral spine."
       ],
-      "image":"@/shared/assets/exercises/machine_hip_thrust.png"
+      "image":"/assets/exercises/machine_hip_thrust.png"
     },
     {
       "id": "frog_pump",
@@ -3716,7 +3716,7 @@ export const exercises =
         "Focus on a strong glute contraction at the top and a controlled eccentric.",
         "Keep your chin tucked towards your chest to maintain a neutral spine."
       ],
-      "image":"@/shared/assets/exercises/frog_pump.png"
+      "image":"/assets/exercises/frog_pump.png"
     },
     {
       "id": "single_leg_hip_thrust",
@@ -3744,7 +3744,7 @@ export const exercises =
         "Ensure your chin is tucked towards your chest to maintain a neutral spine.",
         "Focus on a strong glute contraction at the top and a controlled eccentric."
       ],
-      "image":"@/shared/assets/exercises/single_leg_hip_thrust.png"
+      "image":"/assets/exercises/single_leg_hip_thrust.png"
     },
     {
       "id": "glute_medius_kickback_cable",
@@ -3770,7 +3770,7 @@ export const exercises =
         "Focus on isolating the glute medius. Avoid using momentum or leaning excessively.",
         "Control the movement throughout the entire range of motion."
       ],
-      "image":"@/shared/assets/exercises/glute_medius_kickback_cable.png"
+      "image":"/assets/exercises/glute_medius_kickback_cable.png"
     },
     {
       "id": "banded_glute_bridge",
@@ -3795,7 +3795,7 @@ export const exercises =
         "Focus on a strong glute contraction at the top and a controlled eccentric.",
         "Ensure your chin is tucked towards your chest to maintain a neutral spine."
       ],
-      "image":"@/shared/assets/exercises/banded_glute_bridge.png"
+      "image":"/assets/exercises/banded_glute_bridge.png"
     },
     {
       "id": "standing_calf_raise_machine",
@@ -3820,7 +3820,7 @@ export const exercises =
         "Avoid bouncing at the bottom; control the movement throughout.",
         "Keep your knees slightly bent but fixed throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/standing_calf_raise_machine.png"
+      "image":"/assets/exercises/standing_calf_raise_machine.png"
     },
     {
       "id": "seated_calf_raise_machine",
@@ -3846,7 +3846,7 @@ export const exercises =
         "Focus on a full range of motion, emphasizing the stretch at the bottom and the squeeze at the top.",
         "Avoid bouncing at the bottom; control the movement throughout."
       ],
-      "image":"@/shared/assets/exercises/seated_calf_raise_machine.png"
+      "image":"/assets/exercises/seated_calf_raise_machine.png"
     },
     {
       "id": "donkey_calf_raise",
@@ -3872,7 +3872,7 @@ export const exercises =
         "Maintain a stable torso throughout the movement.",
         "Focus on a full range of motion and a strong contraction."
       ],
-      "image":"@/shared/assets/exercises/donkey_calf_raise.png"
+      "image":"/assets/exercises/donkey_calf_raise.png"
     },
     {
       "id": "leg_press_calf_press",
@@ -3896,7 +3896,7 @@ export const exercises =
         "Keep your knees slightly bent but fixed throughout the movement.",
         "Focus on a full range of motion and a strong contraction."
       ],
-      "image":"@/shared/assets/exercises/leg_press_calf_press.png"
+      "image":"/assets/exercises/leg_press_calf_press.png"
     },
     {
       "id": "smith_machine_calf_raise",
@@ -3921,7 +3921,7 @@ export const exercises =
         "Ensure a full range of motion, emphasizing the stretch and squeeze.",
         "Keep your knees slightly bent but fixed throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_calf_raise.png"
+      "image":"/assets/exercises/smith_machine_calf_raise.png"
     },
     {
       "id": "dumbbell_single_leg_calf_raise",
@@ -3947,7 +3947,7 @@ export const exercises =
         "Focus on a full range of motion, emphasizing the stretch at the bottom and the squeeze at the top.",
         "Control the movement throughout and avoid bouncing."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_single_leg_calf_raise.png"
+      "image":"/assets/exercises/dumbbell_single_leg_calf_raise.png"
     },
     {
       "id": "seated_adduction_machine",
@@ -3970,7 +3970,7 @@ export const exercises =
         "Focus on a strong squeeze at the peak contraction.",
         "Control the weight on both the concentric and eccentric phases."
       ],
-      "image":"@/shared/assets/exercises/seated_adduction_machine.png"
+      "image":"/assets/exercises/seated_adduction_machine.png"
     },
     {
       "id": "seated_abduction_machine",
@@ -3993,7 +3993,7 @@ export const exercises =
         "Focus on a strong squeeze at the peak contraction.",
         "Control the weight on both the concentric and eccentric phases."
       ],
-      "image":"@/shared/assets/exercises/seated_abduction_machine.png"
+      "image":"/assets/exercises/seated_abduction_machine.png"
     },
     {
       "id": "overhead_dumbbell_triceps_extension_seated",
@@ -4018,7 +4018,7 @@ export const exercises =
         "Control the movement throughout the entire range of motion.",
         "Avoid flaring your elbows out to the sides."
       ],
-      "image":"@/shared/assets/exercises/overhead_dumbbell_triceps_extension_seated.png"
+      "image":"/assets/exercises/overhead_dumbbell_triceps_extension_seated.png"
     },
     {
       "id": "overhead_cable_triceps_extension_rope",
@@ -4044,7 +4044,7 @@ export const exercises =
         "Focus on a full stretch and contraction of the triceps.",
         "Keep your elbows relatively fixed and close to your head."
       ],
-      "image":"@/shared/assets/exercises/overhead_cable_triceps_extension_rope.png"
+      "image":"/assets/exercises/overhead_cable_triceps_extension_rope.png"
     },
     {
       "id": "ez_bar_skullcrusher_flat_bench",
@@ -4068,7 +4068,7 @@ export const exercises =
         "Control the eccentric phase to prevent injury and maximize muscle tension.",
         "You can slightly angle the bar towards your head to increase tension on the long head."
       ],
-      "image":"@/shared/assets/exercises/ez_bar_skullcrusher_flat_bench.png"
+      "image":"/assets/exercises/ez_bar_skullcrusher_flat_bench.png"
     },
     {
       "id": "incline_ez_bar_skullcrusher",
@@ -4092,7 +4092,7 @@ export const exercises =
         "Control the movement throughout and avoid using momentum.",
         "Keep your elbows from flaring out excessively."
       ],
-      "image":"@/shared/assets/exercises/incline_ez_bar_skullcrusher.png"
+      "image":"/assets/exercises/incline_ez_bar_skullcrusher.png"
     },
     {
       "id": "overhead_kettlebell_triceps_extension",
@@ -4117,7 +4117,7 @@ export const exercises =
         "Maintain a stable core and avoid arching your lower back.",
         "Control the movement throughout the entire range of motion."
       ],
-      "image":"@/shared/assets/exercises/overhead_kettlebell_triceps_extension.png"
+      "image":"/assets/exercises/overhead_kettlebell_triceps_extension.png"
     },
     {
       "id": "single_arm_overhead_dumbbell_extension",
@@ -4143,7 +4143,7 @@ export const exercises =
         "Maintain a stable core and avoid leaning to one side.",
         "Focus on a strong contraction and full range of motion."
       ],
-      "image":"@/shared/assets/exercises/single_arm_overhead_dumbbell_extension.png"
+      "image":"/assets/exercises/single_arm_overhead_dumbbell_extension.png"
     },
     {
       "id": "cable_overhead_extension_straight_bar",
@@ -4169,7 +4169,7 @@ export const exercises =
         "Maintain a stable torso and avoid leaning forward or backward excessively.",
         "Keep your elbows relatively fixed and close to your head."
       ],
-      "image":"@/shared/assets/exercises/cable_overhead_extension_straight_bar.png"
+      "image":"/assets/exercises/cable_overhead_extension_straight_bar.png"
     },
     {
       "id": "smith_machine_skullcrusher",
@@ -4195,7 +4195,7 @@ export const exercises =
         "Control the eccentric phase to prevent injury and maximize muscle tension.",
         "Ensure your elbows do not flare out excessively."
       ],
-      "image":"@/shared/assets/exercises/smith_machine_skullcrusher.png"
+      "image":"/assets/exercises/smith_machine_skullcrusher.png"
     },
     {
       "id": "decline_ez_bar_skullcrusher",
@@ -4219,7 +4219,7 @@ export const exercises =
         "Control the movement throughout and avoid using momentum.",
         "Keep your elbows from flaring out excessively."
       ],
-      "image":"@/shared/assets/exercises/decline_ez_bar_skullcrusher.png"
+      "image":"/assets/exercises/decline_ez_bar_skullcrusher.png"
     },
     {
       "id": "overhead_cable_extension_single_arm",
@@ -4246,7 +4246,7 @@ export const exercises =
         "Maintain a stable core and avoid leaning to one side.",
         "Focus on a strong contraction and full range of motion."
       ],
-      "image":"@/shared/assets/exercises/overhead_cable_extension_single_arm.png"
+      "image":"/assets/exercises/overhead_cable_extension_single_arm.png"
     },
     {
       "id": "seated_machine_overhead_triceps_extension",
@@ -4271,7 +4271,7 @@ export const exercises =
         "Focus on a full stretch and contraction of the triceps.",
         "Keep your elbows relatively fixed and close to your head."
       ],
-      "image":"@/shared/assets/exercises/seated_machine_overhead_triceps_extension.png"
+      "image":"/assets/exercises/seated_machine_overhead_triceps_extension.png"
     },
     {
       "id": "lying_dumbbell_triceps_extension_neutral_grip",
@@ -4295,7 +4295,7 @@ export const exercises =
         "Control the movement throughout and avoid using momentum.",
         "Keep your elbows from flaring out excessively."
       ],
-      "image":"@/shared/assets/exercises/lying_dumbbell_triceps_extension_neutral_grip.png"
+      "image":"/assets/exercises/lying_dumbbell_triceps_extension_neutral_grip.png"
     },
     {
       "id": "cable_triceps_pushdown_rope",
@@ -4320,7 +4320,7 @@ export const exercises =
         "Squeeze your triceps hard at the bottom of the movement.",
         "Avoid using your body weight to push the weight down."
       ],
-      "image":"@/shared/assets/exercises/cable_triceps_pushdown_rope.png"
+      "image":"/assets/exercises/cable_triceps_pushdown_rope.png"
     },
     {
       "id": "cable_triceps_pushdown_straight_bar",
@@ -4345,7 +4345,7 @@ export const exercises =
         "Focus on keeping your elbows fixed to isolate the triceps.",
         "Squeeze your triceps hard at the bottom of the movement."
       ],
-      "image":"@/shared/assets/exercises/cable_triceps_pushdown_straight_bar.png"
+      "image":"/assets/exercises/cable_triceps_pushdown_straight_bar.png"
     },
     {
       "id": "cable_triceps_pushdown_v_bar",
@@ -4370,7 +4370,7 @@ export const exercises =
         "Focus on keeping your elbows fixed to isolate the triceps.",
         "Squeeze your triceps hard at the bottom of the movement."
       ],
-      "image":"@/shared/assets/exercises/cable_triceps_pushdown_v_bar.png"
+      "image":"/assets/exercises/cable_triceps_pushdown_v_bar.png"
     },
     {
       "id": "single_arm_cable_triceps_pushdown_underhand",
@@ -4396,7 +4396,7 @@ export const exercises =
         "This exercise helps address muscle imbalances and improves unilateral triceps strength.",
         "Focus on a strong contraction and full range of motion."
       ],
-      "image":"@/shared/assets/exercises/single_arm_cable_triceps_pushdown_underhand.png"
+      "image":"/assets/exercises/single_arm_cable_triceps_pushdown_underhand.png"
     },
     {
       "id": "dumbbell_triceps_kickback",
@@ -4421,7 +4421,7 @@ export const exercises =
         "Use a lighter weight to ensure proper form and a strong contraction.",
         "Squeeze your triceps hard at the top of the movement."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_triceps_kickback.png"
+      "image":"/assets/exercises/dumbbell_triceps_kickback.png"
     },
     {
       "id": "cable_triceps_kickback",
@@ -4447,7 +4447,7 @@ export const exercises =
         "Focus on keeping your upper arm fixed to isolate the triceps.",
         "Squeeze your triceps hard at the top of the movement."
       ],
-      "image":"@/shared/assets/exercises/cable_triceps_kickback.png"
+      "image":"/assets/exercises/cable_triceps_kickback.png"
     },
     {
       "id": "machine_triceps_pushdown",
@@ -4472,7 +4472,7 @@ export const exercises =
         "Focus on a strong contraction and full range of motion.",
         "Avoid using your body weight to push the weight down."
       ],
-      "image":"@/shared/assets/exercises/machine_triceps_pushdown.png"
+      "image":"/assets/exercises/machine_triceps_pushdown.png"
     },
     {
       "id": "bench_dip_bodyweight",
@@ -4498,7 +4498,7 @@ export const exercises =
         "Avoid shrugging your shoulders. Focus on triceps engagement.",
         "For added difficulty, place your feet on an elevated surface or add weight to your lap."
       ],
-      "image":"@/shared/assets/exercises/bench_dip_bodyweight.png"
+      "image":"/assets/exercises/bench_dip_bodyweight.png"
     },
     {
       "id": "incline_dumbbell_curl",
@@ -4522,7 +4522,7 @@ export const exercises =
         "Avoid swinging the weights. Focus on a controlled movement.",
         "Keep your wrists straight throughout the curl."
       ],
-      "image":"@/shared/assets/exercises/incline_dumbbell_curl.png"
+      "image":"/assets/exercises/incline_dumbbell_curl.png"
     },
     {
       "id": "drag_curl_barbell",
@@ -4546,7 +4546,7 @@ export const exercises =
         "Focus on keeping your elbows back and driving them up as you curl.",
         "Avoid swinging or using momentum."
       ],
-      "image":"@/shared/assets/exercises/drag_curl_barbell.png"
+      "image":"/assets/exercises/drag_curl_barbell.png"
     },
     {
       "id": "drag_curl_dumbbell",
@@ -4570,7 +4570,7 @@ export const exercises =
         "Focus on keeping your elbows back and driving them up as you curl.",
         "Avoid swinging or using momentum."
       ],
-      "image":"@/shared/assets/exercises/drag_curl_dumbbell.png"
+      "image":"/assets/exercises/drag_curl_dumbbell.png"
     },
     {
       "id": "cable_behind_the_back_curl",
@@ -4596,7 +4596,7 @@ export const exercises =
         "Focus on a strong contraction and full range of motion.",
         "Avoid shrugging your shoulder or using momentum."
       ],
-      "image":"@/shared/assets/exercises/cable_behind_the_back_curl.png"
+      "image":"/assets/exercises/cable_behind_the_back_curl.png"
     },
     {
       "id": "incline_hammer_curl",
@@ -4621,7 +4621,7 @@ export const exercises =
         "Avoid swinging the weights. Focus on a controlled movement.",
         "Keep your wrists straight throughout the curl."
       ],
-      "image":"@/shared/assets/exercises/incline_hammer_curl.png"
+      "image":"/assets/exercises/incline_hammer_curl.png"
     },
     {
       "id": "incline_cable_curl",
@@ -4646,7 +4646,7 @@ export const exercises =
         "Focus on a full stretch and contraction of the biceps.",
         "Avoid swinging the weights or using momentum."
       ],
-      "image":"@/shared/assets/exercises/incline_cable_curl.png"
+      "image":"/assets/exercises/incline_cable_curl.png"
     },
     {
       "id": "seated_dumbbell_curl_palms_up",
@@ -4670,7 +4670,7 @@ export const exercises =
         "Focus on a strong contraction and full range of motion.",
         "Keep your wrists straight throughout the curl."
       ],
-      "image":"@/shared/assets/exercises/seated_dumbbell_curl_palms_up.png"
+      "image":"/assets/exercises/seated_dumbbell_curl_palms_up.png"
     },
     {
       "id": "bayesian_curl_cable",
@@ -4696,7 +4696,7 @@ export const exercises =
         "Control the movement throughout and avoid using momentum.",
         "Focus on the mind-muscle connection with your biceps."
       ],
-      "image":"@/shared/assets/exercises/bayesian_curl_cable.png"
+      "image":"/assets/exercises/bayesian_curl_cable.png"
     },
     {
       "id": "incline_ez_bar_curl",
@@ -4720,7 +4720,7 @@ export const exercises =
         "The incline position places a greater stretch on the long head of the biceps.",
         "Avoid swinging the weight. Focus on a controlled movement."
       ],
-      "image":"@/shared/assets/exercises/incline_ez_bar_curl.png"
+      "image":"/assets/exercises/incline_ez_bar_curl.png"
     },
     {
       "id": "single_arm_incline_dumbbell_curl",
@@ -4745,7 +4745,7 @@ export const exercises =
         "Focus on a strong contraction and full range of motion.",
         "Avoid swinging the weight or using momentum."
       ],
-      "image":"@/shared/assets/exercises/single_arm_incline_dumbbell_curl.png"
+      "image":"/assets/exercises/single_arm_incline_dumbbell_curl.png"
     },
     {
       "id": "high_cable_biceps_curl",
@@ -4770,7 +4770,7 @@ export const exercises =
         "Maintain a stable core and avoid leaning forward or backward.",
         "Focus on a strong contraction and full range of motion."
       ],
-      "image":"@/shared/assets/exercises/high_cable_biceps_curl.png"
+      "image":"/assets/exercises/high_cable_biceps_curl.png"
     },
     {
       "id": "lying_cable_biceps_curl",
@@ -4795,7 +4795,7 @@ export const exercises =
         "Avoid using your lower back to assist the movement. Keep your back flat on the bench.",
         "Focus on a strong contraction and full range of motion."
       ],
-      "image":"@/shared/assets/exercises/lying_cable_biceps_curl.png"
+      "image":"/assets/exercises/lying_cable_biceps_curl.png"
     },
     {
       "id": "preacher_curl_ez_bar",
@@ -4820,7 +4820,7 @@ export const exercises =
         "Focus on a full stretch at the bottom and a strong peak contraction.",
         "Avoid locking out your elbows too forcefully at the bottom."
       ],
-      "image":"@/shared/assets/exercises/preacher_curl_ez_bar.png"
+      "image":"/assets/exercises/preacher_curl_ez_bar.png"
     },
     {
       "id": "preacher_curl_dumbbell_single_arm",
@@ -4846,7 +4846,7 @@ export const exercises =
         "Focus on a full stretch at the bottom and a strong peak contraction.",
         "Avoid locking out your elbow too forcefully at the bottom."
       ],
-      "image":"@/shared/assets/exercises/preacher_curl_dumbbell_single_arm.png"
+      "image":"/assets/exercises/preacher_curl_dumbbell_single_arm.png"
     },
     {
       "id": "concentration_curl_dumbbell",
@@ -4872,7 +4872,7 @@ export const exercises =
         "Keep your upper arm stationary throughout the movement.",
         "Focus on a slow, controlled movement and a strong peak contraction."
       ],
-      "image":"@/shared/assets/exercises/concentration_curl_dumbbell.png"
+      "image":"/assets/exercises/concentration_curl_dumbbell.png"
     },
     {
       "id": "hammer_curl_dumbbell_standing",
@@ -4896,7 +4896,7 @@ export const exercises =
         "Avoid swinging the weights. Focus on a controlled movement.",
         "Keep your wrists straight throughout the curl."
       ],
-      "image":"@/shared/assets/exercises/hammer_curl_dumbbell_standing.png"
+      "image":"/assets/exercises/hammer_curl_dumbbell_standing.png"
     },
     {
       "id": "hammer_curl_cable_rope",
@@ -4920,7 +4920,7 @@ export const exercises =
         "Focus on a controlled movement and a strong squeeze.",
         "Avoid using your body to assist the movement."
       ],
-      "image":"@/shared/assets/exercises/hammer_curl_cable_rope.png"
+      "image":"/assets/exercises/hammer_curl_cable_rope.png"
     },
     {
       "id": "spider_curl_ez_bar",
@@ -4944,7 +4944,7 @@ export const exercises =
         "Focus on a full stretch at the bottom and a strong peak contraction.",
         "Avoid shrugging your shoulders or lifting your chest off the pad."
       ],
-      "image":"@/shared/assets/exercises/spider_curl_ez_bar.png"
+      "image":"/assets/exercises/spider_curl_ez_bar.png"
     },
     {
       "id": "machine_preacher_curl",
@@ -4969,7 +4969,7 @@ export const exercises =
         "Focus on a full stretch at the bottom and a strong peak contraction.",
         "Avoid locking out your elbows too forcefully at the bottom."
       ],
-      "image":"@/shared/assets/exercises/machine_preacher_curl.png"
+      "image":"/assets/exercises/machine_preacher_curl.png"
     },
     {
       "id": "zottman_curl",
@@ -4994,7 +4994,7 @@ export const exercises =
         "Control the movement throughout, especially the eccentric phase.",
         "Use a lighter weight to maintain proper form."
       ],
-      "image":"@/shared/assets/exercises/zottman_curl.png"
+      "image":"/assets/exercises/zottman_curl.png"
     },
     {
       "id": "cross_body_hammer_curl",
@@ -5019,7 +5019,7 @@ export const exercises =
         "Avoid swinging the weights. Focus on a controlled movement.",
         "Keep your wrists straight throughout the curl."
       ],
-      "image":"@/shared/assets/exercises/cross_body_hammer_curl.png"
+      "image":"/assets/exercises/cross_body_hammer_curl.png"
     },
     {
       "id": "preacher_curl_cable",
@@ -5045,7 +5045,7 @@ export const exercises =
         "Focus on a full stretch at the bottom and a strong peak contraction.",
         "Avoid locking out your elbows too forcefully at the bottom."
       ],
-      "image":"@/shared/assets/exercises/preacher_curl_cable.png"
+      "image":"/assets/exercises/preacher_curl_cable.png"
     },
     {
       "id": "barbell_wrist_curl_palms_up",
@@ -5068,7 +5068,7 @@ export const exercises =
         "Use a light to moderate weight to ensure proper form and a full range of motion.",
         "Control the movement throughout."
       ],
-      "image":"@/shared/assets/exercises/barbell_wrist_curl_palms_up.png"
+      "image":"/assets/exercises/barbell_wrist_curl_palms_up.png"
     },
     {
       "id": "barbell_wrist_curl_palms_down",
@@ -5091,7 +5091,7 @@ export const exercises =
         "Use a light to moderate weight to ensure proper form and a full range of motion.",
         "Control the movement throughout."
       ],
-      "image":"@/shared/assets/exercises/barbell_wrist_curl_palms_down.png"
+      "image":"/assets/exercises/barbell_wrist_curl_palms_down.png"
     },
     {
       "id": "dumbbell_wrist_curl_palms_up",
@@ -5115,7 +5115,7 @@ export const exercises =
         "Focus on isolating the forearm flexors. Avoid using your biceps or shoulders.",
         "Use a light to moderate weight to ensure proper form and a full range of motion."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_wrist_curl_palms_up.png"
+      "image":"/assets/exercises/dumbbell_wrist_curl_palms_up.png"
     },
     {
       "id": "dumbbell_wrist_curl_palms_down",
@@ -5139,7 +5139,7 @@ export const exercises =
         "Focus on isolating the forearm extensors. Avoid using your biceps or shoulders.",
         "Use a light to moderate weight to ensure proper form and a full range of motion."
       ],
-      "image":"@/shared/assets/exercises/dumbbell_wrist_curl_palms_down.png"
+      "image":"/assets/exercises/dumbbell_wrist_curl_palms_down.png"
     },
     {
       "id": "reverse_barbell_curl",
@@ -5163,7 +5163,7 @@ export const exercises =
         "Use a lighter weight than regular biceps curls to maintain proper form.",
         "Avoid swinging the weight. Focus on a controlled movement."
       ],
-      "image":"@/shared/assets/exercises/reverse_barbell_curl.png"
+      "image":"/assets/exercises/reverse_barbell_curl.png"
     },
     {
       "id": "reverse_cable_curl",
@@ -5187,7 +5187,7 @@ export const exercises =
         "Use a lighter weight to maintain proper form.",
         "Avoid swinging the weight. Focus on a controlled movement."
       ],
-      "image":"@/shared/assets/exercises/reverse_cable_curl.png"
+      "image":"/assets/exercises/reverse_cable_curl.png"
     },
     {
       "id": "farmers_walk_hold",
@@ -5213,7 +5213,7 @@ export const exercises =
         "Choose a weight that challenges your grip without compromising your posture.",
         "Maintain a tight core and upright posture throughout the hold."
       ],
-      "image":"@/shared/assets/exercises/farmers_walk_hold.png"
+      "image":"/assets/exercises/farmers_walk_hold.png"
     },
     {
       "id": "plate_pinch_hold",
@@ -5236,7 +5236,7 @@ export const exercises =
         "Start with lighter plates and gradually increase the weight or number of plates as your grip improves.",
         "Focus on a strong, consistent squeeze."
       ],
-      "image":"@/shared/assets/exercises/plate_pinch_hold.png"
+      "image":"/assets/exercises/plate_pinch_hold.png"
     },
     {
       "id": "ab_crunch_machine",
@@ -5261,7 +5261,7 @@ export const exercises =
         "Avoid pulling with your arms; the movement should come from your core.",
         "Exhale as you crunch and inhale as you return to the start."
       ],
-      "image":"@/shared/assets/exercises/ab_crunch_machine.png"
+      "image":"/assets/exercises/ab_crunch_machine.png"
     },
     {
       "id": "hanging_leg_raise",
@@ -5286,7 +5286,7 @@ export const exercises =
         "To increase difficulty, keep your legs straighter. To decrease, bend your knees more.",
         "Exhale as you raise your legs and inhale as you lower them."
       ],
-      "image":"@/shared/assets/exercises/hanging_leg_raise.png"
+      "image":"/assets/exercises/hanging_leg_raise.png"
     },
     {
       "id": "reverse_crunch_flat_bench",
@@ -5311,7 +5311,7 @@ export const exercises =
         "Focus on tilting your pelvis upwards to engage the lower abs.",
         "Keep your lower back pressed against the bench throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/reverse_crunch_flat_bench.png"
+      "image":"/assets/exercises/reverse_crunch_flat_bench.png"
     },
     {
       "id": "decline_sit_up",
@@ -5337,7 +5337,7 @@ export const exercises =
         "Control the movement throughout and avoid using momentum.",
         "Exhale as you sit up and inhale as you lower down."
       ],
-      "image":"@/shared/assets/exercises/decline_sit_up.png"
+      "image":"/assets/exercises/decline_sit_up.png"
     },
     {
       "id": "bicycle_crunch",
@@ -5363,7 +5363,7 @@ export const exercises =
         "Keep your lower back pressed against the floor throughout the movement.",
         "Maintain a steady breathing pattern."
       ],
-      "image":"@/shared/assets/exercises/bicycle_crunch.png"
+      "image":"/assets/exercises/bicycle_crunch.png"
     },
     {
       "id": "cable_crunch_kneeling",
@@ -5387,7 +5387,7 @@ export const exercises =
         "Avoid pulling with your arms; the movement should come from your core.",
         "Exhale as you crunch and inhale as you return to the start."
       ],
-      "image":"@/shared/assets/exercises/cable_crunch_kneeling.png"
+      "image":"/assets/exercises/cable_crunch_kneeling.png"
     },
     {
       "id": "captain_chair_leg_raise",
@@ -5412,7 +5412,7 @@ export const exercises =
         "To increase difficulty, keep your legs straighter. To decrease, bend your knees more.",
         "Exhale as you raise your legs and inhale as you lower them."
       ],
-      "image":"@/shared/assets/exercises/captain_chair_leg_raise.png"
+      "image":"/assets/exercises/captain_chair_leg_raise.png"
     },
     {
       "id": "lying_leg_raise",
@@ -5437,7 +5437,7 @@ export const exercises =
         "Control the movement throughout and avoid using momentum.",
         "To decrease difficulty, bend your knees slightly."
       ],
-      "image":"@/shared/assets/exercises/lying_leg_raise.png"
+      "image":"/assets/exercises/lying_leg_raise.png"
     },
     {
       "id": "v_up",
@@ -5462,7 +5462,7 @@ export const exercises =
         "Keep your lower back pressed against the floor as much as possible.",
         "Exhale as you come up and inhale as you lower down."
       ],
-      "image":"@/shared/assets/exercises/v_up.png"
+      "image":"/assets/exercises/v_up.png"
     },
     {
       "id": "toe_touch_crunch",
@@ -5487,7 +5487,7 @@ export const exercises =
         "Avoid pulling with your neck; the movement should come from your abs.",
         "Exhale as you crunch and inhale as you lower down."
       ],
-      "image":"@/shared/assets/exercises/toe_touch_crunch.png"
+      "image":"/assets/exercises/toe_touch_crunch.png"
     },
     {
       "id": "flutter_kick",
@@ -5511,7 +5511,7 @@ export const exercises =
         "Avoid arching your lower back. If it arches, raise your legs higher.",
         "Breathe steadily throughout the exercise."
       ],
-      "image":"@/shared/assets/exercises/flutter_kick.png"
+      "image":"/assets/exercises/flutter_kick.png"
     },
     {
       "id": "scissor_kick",
@@ -5535,7 +5535,7 @@ export const exercises =
         "Avoid arching your lower back. If it arches, raise your legs higher.",
         "Breathe steadily throughout the exercise."
       ],
-      "image":"@/shared/assets/exercises/scissor_kick.png"
+      "image":"/assets/exercises/scissor_kick.png"
     },
     {
       "id": "weighted_crunch_dumbbell",
@@ -5560,7 +5560,7 @@ export const exercises =
         "Avoid using momentum. The movement should be slow and controlled.",
         "Exhale as you crunch and inhale as you lower down."
       ],
-      "image":"@/shared/assets/exercises/weighted_crunch_dumbbell.png"
+      "image":"/assets/exercises/weighted_crunch_dumbbell.png"
     },
     {
       "id": "jackknife_sit_up",
@@ -5585,7 +5585,7 @@ export const exercises =
         "Maintain a controlled movement throughout and avoid using momentum.",
         "Keep your lower back pressed against the floor as much as possible."
       ],
-      "image":"@/shared/assets/exercises/jackknife_sit_up.png"
+      "image":"/assets/exercises/jackknife_sit_up.png"
     },
     {
       "id": "pallof_press_cable",
@@ -5611,7 +5611,7 @@ export const exercises =
         "Keep your hips and shoulders square to the front, resisting any rotation.",
         "Breathe steadily and maintain constant tension in your core."
       ],
-      "image":"@/shared/assets/exercises/pallof_press_cable.png"
+      "image":"/assets/exercises/pallof_press_cable.png"
     },
     {
       "id": "forearm_plank",
@@ -5637,7 +5637,7 @@ export const exercises =
         "Keep your gaze slightly forward or down to maintain a neutral neck.",
         "Breathe steadily throughout the hold."
       ],
-      "image":"@/shared/assets/exercises/forearm_plank.png"
+      "image":"/assets/exercises/forearm_plank.png"
     },
     {
       "id": "side_plank_static",
@@ -5663,7 +5663,7 @@ export const exercises =
         "Keep your gaze forward or slightly down to maintain a neutral neck.",
         "For an easier variation, bend your knees and support yourself on your knees and forearm."
       ],
-      "image":"@/shared/assets/exercises/side_plank_static.png"
+      "image":"/assets/exercises/side_plank_static.png"
     },
     {
       "id": "dead_bug_alternating",
@@ -5688,7 +5688,7 @@ export const exercises =
         "Focus on keeping your lower back pressed against the floor throughout the movement.",
         "Breathe steadily and control the movement; avoid rushing."
       ],
-      "image":"@/shared/assets/exercises/dead_bug_alternating.png"
+      "image":"/assets/exercises/dead_bug_alternating.png"
     },
     {
       "id": "bird_dog_alternating",
@@ -5715,7 +5715,7 @@ export const exercises =
         "Focus on a slow, controlled movement and maintaining a neutral spine.",
         "Imagine balancing a glass of water on your lower back."
       ],
-      "image":"@/shared/assets/exercises/bird_dog_alternating.png"
+      "image":"/assets/exercises/bird_dog_alternating.png"
     },
     {
       "id": "hollow_body_hold",
@@ -5739,7 +5739,7 @@ export const exercises =
         "The key is to keep your lower back glued to the floor. If it arches, bring your arms and/or legs higher.",
         "Breathe steadily throughout the hold."
       ],
-      "image":"@/shared/assets/exercises/hollow_body_hold.png"
+      "image":"/assets/exercises/hollow_body_hold.png"
     },
     {
       "id": "ab_wheel_rollout",
@@ -5766,7 +5766,7 @@ export const exercises =
         "Maintain a neutral spine throughout the movement. Avoid arching your lower back.",
         "Start with a shorter range of motion and gradually increase as your core strength improves."
       ],
-      "image":"@/shared/assets/exercises/ab_wheel_rollout.png"
+      "image":"/assets/exercises/ab_wheel_rollout.png"
     },
     {
       "id": "renegade_row_no_weight",
@@ -5792,7 +5792,7 @@ export const exercises =
         "Keep your core braced and your hips square to the floor.",
         "For an easier variation, widen your stance. For a harder variation, use light dumbbells."
       ],
-      "image":"@/shared/assets/exercises/renegade_row_no_weight.png"
+      "image":"/assets/exercises/renegade_row_no_weight.png"
     },
     {
       "id": "cable_anti_rotation_hold",
@@ -5818,7 +5818,7 @@ export const exercises =
         "Focus on bracing your core and preventing any torso rotation.",
         "Breathe steadily and maintain constant tension in your core."
       ],
-      "image":"@/shared/assets/exercises/cable_anti_rotation_hold.png"
+      "image":"/assets/exercises/cable_anti_rotation_hold.png"
     },
     {
       "id": "plank_with_shoulder_tap",
@@ -5844,7 +5844,7 @@ export const exercises =
         "Keep your core braced and your hips square to the floor. Avoid rocking side to side.",
         "For an easier variation, widen your stance."
       ],
-      "image":"@/shared/assets/exercises/plank_with_shoulder_tap.png"
+      "image":"/assets/exercises/plank_with_shoulder_tap.png"
     },
     {
       "id": "side_plank_with_rotation",
@@ -5870,7 +5870,7 @@ export const exercises =
         "Maintain a straight line from head to heels throughout the movement.",
         "Control the rotation and avoid rushing."
       ],
-      "image":"@/shared/assets/exercises/side_plank_with_rotation.png"
+      "image":"/assets/exercises/side_plank_with_rotation.png"
     },
     {
       "id": "bear_crawl_static_hold",
@@ -5895,7 +5895,7 @@ export const exercises =
         "Imagine balancing a glass of water on your lower back to ensure a neutral spine.",
         "Breathe steadily throughout the hold."
       ],
-      "image":"@/shared/assets/exercises/bear_crawl_static_hold.png"
+      "image":"/assets/exercises/bear_crawl_static_hold.png"
     },
     {
       "id": "stir_the_pot_stability_ball",
@@ -5921,7 +5921,7 @@ export const exercises =
         "The smaller the circles, the easier it is. Increase the size of the circles to increase difficulty.",
         "Maintain a tight core and neutral spine throughout the movement."
       ],
-      "image":"@/shared/assets/exercises/stir_the_pot_stability_ball.png"
+      "image":"/assets/exercises/stir_the_pot_stability_ball.png"
     },
     {
       "id": "single_leg_deadlift_bodyweight_balance",
@@ -5948,7 +5948,7 @@ export const exercises =
         "Focus on maintaining a neutral spine throughout the movement. Avoid rounding your back.",
         "Keep your hips square to the floor; avoid letting them open up."
       ],
-      "image":"@/shared/assets/exercises/single_leg_deadlift_bodyweight_balance.png"
+      "image":"/assets/exercises/single_leg_deadlift_bodyweight_balance.png"
     },
     {
       "id": "suitcase_carry_dumbbell",
@@ -5974,7 +5974,7 @@ export const exercises =
         "Focus on keeping your torso perfectly upright and resisting the lean.",
         "Choose a weight that challenges your grip and core without compromising form."
       ],
-      "image":"@/shared/assets/exercises/suitcase_carry_dumbbell.png"
+      "image":"/assets/exercises/suitcase_carry_dumbbell.png"
     },
     {
       "id": "overhead_carry_dumbbell_single_arm",
@@ -6001,7 +6001,7 @@ export const exercises =
         "Focus on keeping your arm locked out and the dumbbell directly overhead.",
         "Choose a weight that allows you to maintain good form without excessive leaning."
       ],
-      "image":"@/shared/assets/exercises/overhead_carry_dumbbell_single_arm.png"
+      "image":"/assets/exercises/overhead_carry_dumbbell_single_arm.png"
     },
     {
       "id": "farmers_walk_heavy",
@@ -6028,7 +6028,7 @@ export const exercises =
         "Choose a weight that challenges you but allows you to maintain good posture.",
         "Focus on short, powerful steps and a tight core."
       ],
-      "image":"@/shared/assets/exercises/farmers_walk_heavy.png"
+      "image":"/assets/exercises/farmers_walk_heavy.png"
     },
     {
       "id": "rack_carry_kettlebell_double",
@@ -6053,7 +6053,7 @@ export const exercises =
         "Focus on keeping your elbows tucked in and your core tight to prevent your torso from leaning back.",
         "Breathe steadily and maintain good posture throughout the carry."
       ],
-      "image":"@/shared/assets/exercises/rack_carry_kettlebell_double.png"
+      "image":"/assets/exercises/rack_carry_kettlebell_double.png"
     },
     {
       "id": "zercher_carry_barbell",
@@ -6078,7 +6078,7 @@ export const exercises =
         "Use a towel or pad around the bar for comfort in your elbow crease.",
         "Focus on maintaining an upright torso and resisting any forward lean."
       ],
-      "image":"@/shared/assets/exercises/zercher_carry_barbell.png"
+      "image":"/assets/exercises/zercher_carry_barbell.png"
     },
     {
       "id": "wait_carry_kettlebell_single_arm",
@@ -6105,7 +6105,7 @@ export const exercises =
         "Focus on keeping your arm locked out and the kettlebell directly overhead.",
         "Choose a weight that allows you to maintain good form without excessive leaning."
       ],
-      "image":"@/shared/assets/exercises/wait_carry_kettlebell_single_arm.png"
+      "image":"/assets/exercises/wait_carry_kettlebell_single_arm.png"
     },
     {
       "id": "burpee_standard",
@@ -6136,7 +6136,7 @@ export const exercises =
         "Focus on explosive movements to maximize cardiovascular benefits.",
         "Modify by stepping back instead of jumping, or removing the push-up."
       ],
-      "image":"@/shared/assets/exercises/burpee_standard.png"
+      "image":"/assets/exercises/burpee_standard.png"
     },
     {
       "id": "mountain_climber_fast",
@@ -6163,7 +6163,7 @@ export const exercises =
         "Focus on speed and rhythm to elevate your heart rate.",
         "Avoid bouncing your hips up and down."
       ],
-      "image":"@/shared/assets/exercises/mountain_climber_fast.png"
+      "image":"/assets/exercises/mountain_climber_fast.png"
     },
     {
       "id": "battle_rope_alternating_wave",
@@ -6189,7 +6189,7 @@ export const exercises =
         "Maintain a strong core to stabilize your torso.",
         "Vary your stance and wave patterns to target different muscles and increase intensity."
       ],
-      "image":"@/shared/assets/exercises/battle_rope_alternating_wave.png"
+      "image":"/assets/exercises/battle_rope_alternating_wave.png"
     },
     {
       "id": "box_jump",
@@ -6215,7 +6215,7 @@ export const exercises =
         "Focus on a soft landing to protect your joints.",
         "Explode upwards, driving through your hips and legs."
       ],
-      "image":"@/shared/assets/exercises/box_jump.png"
+      "image":"/assets/exercises/box_jump.png"
     },
     {
       "id": "kettlebell_swing_high_rep",
@@ -6243,7 +6243,7 @@ export const exercises =
         "Keep your core braced and your back flat throughout the movement.",
         "Control the descent of the kettlebell and use the momentum to drive the next rep."
       ],
-      "image":"@/shared/assets/exercises/kettlebell_swing_high_rep.png"
+      "image":"/assets/exercises/kettlebell_swing_high_rep.png"
     },
     {
       "id": "assault_bike_sprint",
@@ -6273,7 +6273,7 @@ export const exercises =
         "Maintain a strong, stable core throughout the sprint.",
         "Focus on driving with both your legs and arms simultaneously."
       ],
-      "image":"@/shared/assets/exercises/assault_bike_sprint.png"
+      "image":"/assets/exercises/assault_bike_sprint.png"
     },
     {
       "id": "rowing_machine_sprint",
@@ -6302,7 +6302,7 @@ export const exercises =
         "The rowing stroke should be a powerful leg drive first, then a hip hinge, then an arm pull (Legs -> Hips -> Arms).",
         "Maintain a strong, stable core throughout the sprint.Focus on a powerful, explosive drive and a controlled recovery."
       ],
-      "image":"@/shared/assets/exercises/rowing_machine_sprint.png"
+      "image":"/assets/exercises/rowing_machine_sprint.png"
     },
     {
       "id": "jump_squat_bodyweight",
@@ -6329,7 +6329,7 @@ export const exercises =
         "Explode upwards, driving through your hips and legs.",
         "Maintain a controlled rhythm throughout the exercise."
       ],
-      "image":"@/shared/assets/exercises/jump_squat_bodyweight.png"
+      "image":"/assets/exercises/jump_squat_bodyweight.png"
     },
     {
       "id": "speed_skater_jump",
@@ -6356,7 +6356,7 @@ export const exercises =
         "Use your arms to help with balance and momentum.",
         "Control the movement and avoid letting your knees cave inward."
       ],
-      "image":"@/shared/assets/exercises/speed_skater_jump.png"
+      "image":"/assets/exercises/speed_skater_jump.png"
     },
     {
       "id": "high_knee_run_in_place",
@@ -6382,7 +6382,7 @@ export const exercises =
         "Maintain a fast and controlled rhythm.",
         "Keep your core engaged and your torso upright."
       ],
-      "image":"@/shared/assets/exercises/high_knee_run_in_place.png"
+      "image":"/assets/exercises/high_knee_run_in_place.png"
     },
     {
       "id": "treadmill_walking_incline",
@@ -6409,7 +6409,7 @@ export const exercises =
         "Maintain good posture and a natural arm swing.",
         "Stay hydrated throughout your workout."
       ],
-      "image":"@/shared/assets/exercises/treadmill_walking_incline.png"
+      "image":"/assets/exercises/treadmill_walking_incline.png"
     },
     {
       "id": "elliptical_trainer_steady_state",
@@ -6439,7 +6439,7 @@ export const exercises =
         "Maintain good posture and a smooth, fluid motion.",
         "Vary your direction (forward/backward) to engage different muscles."
       ],
-      "image":"@/shared/assets/exercises/elliptical_trainer_steady_state.png"
+      "image":"/assets/exercises/elliptical_trainer_steady_state.png"
     },
     {
       "id": "stairmaster_climb_steady",
@@ -6467,7 +6467,7 @@ export const exercises =
         "Avoid leaning heavily on the handrails, as this reduces the effectiveness of the workout.",
         "Maintain a steady rhythm and deep breathing."
       ],
-      "image":"@/shared/assets/exercises/stairmaster_climb_steady.png"
+      "image":"/assets/exercises/stairmaster_climb_steady.png"
     },
     {
       "id": "stationary_bike_moderate_pace",
@@ -6494,7 +6494,7 @@ export const exercises =
         "Focus on a smooth, continuous pedaling motion.",
         "Vary your resistance and speed to keep the workout engaging."
       ],
-      "image":"@/shared/assets/exercises/stationary_bike_moderate_pace.png"
+      "image":"/assets/exercises/stationary_bike_moderate_pace.png"
     },
     {
       "id": "brisk_walking_outdoors",
@@ -6521,7 +6521,7 @@ export const exercises =
         "Wear comfortable shoes and appropriate clothing for the weather.",
         "Consider incorporating hills or varied terrain to increase intensity."
       ],
-      "image":"@/shared/assets/exercises/brisk_walking_outdoors.png"
+      "image":"/assets/exercises/brisk_walking_outdoors.png"
     },
     {
       "id": "swimming_laps_moderate",
@@ -6552,6 +6552,6 @@ export const exercises =
         "Focus on proper breathing techniques to maintain endurance.",
         "Vary your strokes to engage different muscle groups and prevent boredom."
       ],
-      "image":"@/shared/assets/exercises/swimming_laps_moderate.png"
+      "image":"/assets/exercises/swimming_laps_moderate.png"
     }
   ]

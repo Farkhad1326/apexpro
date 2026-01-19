@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { workouts } from '@/data/workouts';
+import { workouts } from '@/features/workouts/data/workouts';
 import { 
   FaArrowLeft, FaClock, FaDumbbell, FaSignal, FaCheckCircle, 
   FaChevronDown, FaChevronUp, FaBurn, FaTimes 
@@ -19,7 +19,7 @@ import {
 } from "@/shared/ui/shared/dialog";
 
 // --- CUSTOM COMPONENTS ---
-import ProtocolRules from './components/ProtocolRules'
+import ProtocolRules from '../../../components/ProtocolRules.jsx';
 
 const WorkoutDetail = () => {
   const { id } = useParams();

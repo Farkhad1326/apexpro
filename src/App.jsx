@@ -10,14 +10,14 @@ import Layout from './components/layout/Layout';
 import Home from './pages/home/Home';
 import BrowseWorkouts from './features/workouts/pages/BrowseWorkouts';
 import WorkoutDetail from './features/workouts/pages/WorkoutDetail';
-import ExerciseLibrary from './pages/exercises/ExerciseLibrary';
+import ExerciseLibrary from './client/pages/exercises/ExerciseLibrary';
 import RoutineBuilder from './pages/builder/RoutineBuilder';
 import Store from './features/store/Store';
 import ProductDetail from './features/store/ProductDetail';
 import Checkout from './features/store/Checkout';
 import OrderConfirmation from './features/store/OrderConfirmation';
-import Blog from './pages/blog/Blog';
-import FAQ from './pages/FAQsec/FAQ';
+import Blog from './client/pages/blog/Blog';
+import FAQ from './client/pages/FAQsec/FAQ';
 import AuthPage from './features/auth/AuthPage';
 import NotFound from './pages/NotFound';
 

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { workouts } from '@/data/workouts';
-import WorkoutCard from './components/WorkoutCard';
-import FilterSidebar from './components/FilterSidebar';
-import ProtocolRules from './components/ProtocolRules';
+import { workouts } from '@/features/workouts/data/workouts';
+import WorkoutCard from "@/features/workouts/components/WorkoutCard";
+import FilterSidebar from '@/features/workouts/components/FilterSidebar';
+import ProtocolRules from '../../../components/ProtocolRules';
 import { FaSearch, FaSortAmountDown, FaTimes } from 'react-icons/fa';
 
 // Shadcn komponentləri (sənin path qaydasına uyğun)
