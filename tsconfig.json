@@ -7,7 +7,7 @@
       "DOM.Iterable",
       "ESNext"
     ],
-    "allowJs": true, 
+    "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": false,
     "allowSyntheticDefaultImports": true,
@@ -21,12 +21,15 @@
     "noEmit": true,
     "jsx": "react-jsx",
     
-    /* Path Aliases - Ən vacib hissə */
+    /* Path Aliases - YENİLƏNƏN HİSSƏ */
     "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"],
+      "@client/*": ["./src/client/*"],
+      "@admin/*": ["./src/admin/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@app/*": ["./src/app/*"],
+      "@features/*": ["./src/client/features/*"]
     }
   },
   "include": [
