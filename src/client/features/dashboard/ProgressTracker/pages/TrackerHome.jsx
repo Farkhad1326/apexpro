@@ -1,20 +1,26 @@
 import React, { useState } from 'react';
 import { useTracker } from '../model/TrackerContext';
+
+// COMPONENTS
 import StatsOverview from '../components/StatsOverview';
+import ProgressChart from '../components/ProgressChart';
+import BodyHeatmap from '../components/BodyHeatmap';
+import LogEntryModal from '../components/LogEntryModal';
+import PhotoGallery from '../components/PhotoGallery';        // <--- YENİ
+import MeasurementsModule from '../components/MeasurementsModule'; // <--- YENİ
+import PerformanceModule from '../components/PerformanceModule';   // <--- YENİ
 
 import {
     Activity,
     BarChart2,
     Camera,
     Ruler,
-    Plus,
-    CalendarDays,
-    Settings2,
-    ChevronDown
+    Plus
 } from 'lucide-react';
 import { Button } from '@/shared/ui/shared/button';
 
 const TrackerHome = () => {
+    const [isLogOpen, setIsLogOpen] = useState(false);
     const { timeRange, setTimeRange } = useTracker();
     const [activeTab, setActiveTab] = useState('overview'); // overview | analytics | body | gallery
 
@@ -71,7 +77,10 @@ const TrackerHome = () => {
                             </div>
 
                             {/* Quick Add Button */}
-                            <Button className="bg-white text-black hover:bg-zinc-200 font-bold uppercase tracking-widest text-xs h-9 rounded-sm flex items-center gap-2">
+                            <Button
+                                onClick={() => setIsLogOpen(true)}
+                                className="bg-white text-black hover:bg-zinc-200 font-bold uppercase tracking-widest text-xs h-9 rounded-sm flex items-center gap-2"
+                            >
                                 <Plus size={14} strokeWidth={3} />
                                 Log Entry
                             </Button>
@@ -101,46 +110,51 @@ const TrackerHome = () => {
             {/* --- 2. MAIN CONTENT AREA --- */}
             <main className="container mx-auto px-4 py-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
-                {/* Placeholder for Sub-Components */}
+                {/* 1. OVERVIEW TAB */}
                 {activeTab === 'overview' && (
                     <div className="space-y-8">
-                        {/* Stats Overview Section */}
-                        {/* Stats Overview Section */}
                         <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
                             <StatsOverview />
                         </div>
-
-                        {/* Charts Section */}
                         <div className="grid lg:grid-cols-3 gap-8">
-                            <div className="lg:col-span-2 p-12 border border-dashed border-zinc-800 rounded-lg text-center bg-zinc-900/20">
-                                <p className="text-zinc-500 font-mono text-sm">[COMPONENT: ProgressChart.jsx (Main) LOADED HERE]</p>
+                            <div className="lg:col-span-2 p-6 border border-zinc-800 rounded-lg bg-zinc-900/40 backdrop-blur-sm min-h-[400px]">
+                                <ProgressChart />
                             </div>
-                            <div className="p-12 border border-dashed border-zinc-800 rounded-lg text-center bg-zinc-900/20">
-                                <p className="text-zinc-500 font-mono text-sm">[COMPONENT: BodyHeatmap.jsx LOADED HERE]</p>
+                            <div className="h-full">
+                                <BodyHeatmap />
                             </div>
                         </div>
                     </div>
                 )}
 
+                {/* 2. PERFORMANCE TAB (YENİLƏNDİ) */}
                 {activeTab === 'analytics' && (
-                    <div className="p-20 border border-dashed border-zinc-800 rounded-lg text-center">
-                        <h2 className="text-2xl font-bold text-zinc-700">PERFORMANCE ANALYTICS MODULE</h2>
+                    <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+                        <PerformanceModule />
                     </div>
                 )}
 
+                {/* 3. MEASUREMENTS TAB (YENİLƏNDİ) */}
                 {activeTab === 'body' && (
-                    <div className="p-20 border border-dashed border-zinc-800 rounded-lg text-center">
-                        <h2 className="text-2xl font-bold text-zinc-700">ANTHROPOMETRIC DATA MODULE</h2>
+                    <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+                        <MeasurementsModule />
                     </div>
                 )}
 
+                {/* 4. GALLERY TAB (YENİLƏNDİ) */}
                 {activeTab === 'gallery' && (
-                    <div className="p-20 border border-dashed border-zinc-800 rounded-lg text-center">
-                        <h2 className="text-2xl font-bold text-zinc-700">VISUAL EVOLUTION MODULE</h2>
+                    <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+                        <PhotoGallery />
                     </div>
                 )}
 
             </main>
+
+            {/* --- MODAL --- */}
+            <LogEntryModal
+                isOpen={isLogOpen}
+                onClose={() => setIsLogOpen(false)}
+            />
         </div>
     );
 };
