@@ -10,23 +10,32 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-
-  darkMode: "class", // Aceternity UI üçün bu mütləqdir
+  
+  darkMode: "class", // ✅ Əla
   theme: {
     extend: {
-      // 1. Bizim Xüsusi Rənglər
+      // 1. RƏNGLƏR (Burada dəyişiklik etdik) 👇
       colors: {
-        'neon-green': '#D4F458', // Sənin əsas Lime rəngin
-        'accent': '#D4F458',     // Eyni rəng (alternativ ad)
+        // Bizim əsas rəngimiz
+        'neon-green': '#D4F458', 
+        'accent': '#D4F458',
+
+        // --- YENİ: Semantic Colors (Light/Dark mode üçün) ---
+        // Bu rənglər index.css faylından gələcək
+        background: "var(--background)", // Arxa fon
+        foreground: "var(--foreground)", // Əsas yazı rəngi
+        card: "var(--card)",             // Kartların fonu
+        "card-foreground": "var(--card-foreground)", // Kart yazısı
+        border: "var(--border)",         // Çərçivələr
+        input: "var(--input)",           // Inputlar
       },
 
-      // 2. Xüsusi Animasiyalar
+      // 2. Animasiyalar (Səndəki kimi qalır)
       animation: {
-        'pulse-slow': 'pulse 8s cubic-bezier(0.4, 0, 0.6, 1) infinite', // Çox yavaş yanib-sönmə (Fon üçün)
-        'slow-zoom': 'zoom 20s infinite alternate', // Yavaşca yaxınlaşma (Hero şəkilləri üçün)
-        'in': 'fadeIn 0.5s ease-out', // Səhifə açılanda elementlərin gəlişi
-        "meteor-effect": "meteor 5s linear infinite", // Meteor effekti üçün
-        // YENİ ƏLAVƏLƏR: Pulsating, Shiny, Gradient, Sparkle, FadeInOut animasiyaları
+        'pulse-slow': 'pulse 8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'slow-zoom': 'zoom 20s infinite alternate',
+        'in': 'fadeIn 0.5s ease-out',
+        "meteor-effect": "meteor 5s linear infinite",
         pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         shine: 'shine 1s linear infinite',
         gradient: 'gradient 3s ease infinite',
@@ -34,7 +43,7 @@ export default {
         fadeInOut: 'fadeInOut 3s ease-in-out infinite',
       },
 
-      // 3. Animasiya Qaydaları (Keyframes)
+      // 3. Keyframes (Səndəki kimi qalır)
       keyframes: {
         zoom: {
           '0%': { transform: 'scale(1)' },
@@ -44,7 +53,6 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        // YENİ ƏLAVƏ: Meteorun hərəkət trayektoriyası
         meteor: {
           "0%": { transform: "rotate(215deg) translateX(0)", opacity: "1" },
           "70%": { opacity: "1" },
@@ -53,7 +61,6 @@ export default {
             opacity: "0",
           },
         },
-        // YENİ ƏLAVƏLƏR: Pulsating, Shiny, Gradient, Sparkle, FadeInOut keyframes
         pulse: {
           '0%, 100%': { opacity: '1', transform: 'scale(1)' },
           '50%': { opacity: '0.5', transform: 'scale(1.05)' },
@@ -82,12 +89,10 @@ export default {
     },
   },
   plugins: [
-    // Aceternity UI rəng dəyişənlərini yaradan plugin
     addVariablesForColors,
   ],
 };
 
-// --- Helper Function ---
 function addVariablesForColors({ addBase, theme }) {
   let allColors = flattenColorPalette(theme("colors"));
   let newVars = Object.fromEntries(

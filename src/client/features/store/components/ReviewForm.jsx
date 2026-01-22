@@ -1,158 +1,252 @@
-import React, { useState } from 'react';
-import { Star } from 'lucide-react';
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+// client/features/store/components/ReviewForm.jsx
+
+import React, { memo, useMemo, useState } from "react";
+import { Star, Send } from "lucide-react";
+
+import { addReview } from "../model/storeService";
+import { cx, clamp } from "../lib/helpers";
+
+// shadcn/ui (səndə hazırdır)
 import { Button } from "@/shared/ui/shared/button";
 import { Input } from "@/shared/ui/shared/input";
-import { Label } from "@/shared/ui/shared/label";
-import toast from 'react-hot-toast';
+import { Textarea } from "@/shared/ui/shared/textarea";
+import { Separator } from "@/shared/ui/shared/separator";
+import { Badge } from "@/shared/ui/shared/badge";
 
-const ReviewForm = ({ productId, onReviewSubmitted }) => {
-  const { user } = useAuth();
-  const [rating, setRating] = useState(0);
-  const [hoverRating, setHoverRating] = useState(0);
-  const [title, setTitle] = useState('');
-  const [comment, setComment] = useState('');
+const ReviewForm = ({ productId, onReviewAdded }) => {
+  // -----------------------------
+  // Form State
+  // -----------------------------
+  const [rating, setRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState(null);
+
+  const [reviewerName, setReviewerName] = useState("");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+
+  const [verifiedPurchase, setVerifiedPurchase] = useState(false);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  // UX: rating display (hover varsa hover göstərsin)
+  const displayRating = useMemo(() => {
+    return hoverRating !== null ? hoverRating : rating;
+  }, [hoverRating, rating]);
+
+  // -----------------------------
+  // Simple validation
+  // -----------------------------
+  const validate = () => {
+    if (!productId) return "Product id not found.";
+    if (clamp(Number(rating), 1, 5) < 1) return "Please select a rating.";
+    if (title.trim().length < 3) return "Title must be at least 3 characters.";
+    if (body.trim().length < 10) return "Review must be at least 10 characters.";
+    return "";
+  };
+
+  const reset = () => {
+    setRating(5);
+    setHoverRating(null);
+    setReviewerName("");
+    setTitle("");
+    setBody("");
+    setVerifiedPurchase(false);
+    setError("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!user) {
-      toast.error('Please login to submit a review');
+    const msg = validate();
+    if (msg) {
+      setError(msg);
       return;
     }
 
-    if (rating === 0) {
-      toast.error('Please select a rating');
-      return;
-    }
+    try {
+      setIsSubmitting(true);
+      setError("");
 
-    if (!comment.trim()) {
-      toast.error('Please write a review');
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      const newReview = {
-        id: 'rev-' + Math.random().toString(36).substr(2, 9),
+      /**
+       * addReview -> storeService daxilində localStorage-a yazır
+       * və normalize edib yeni review qaytarır.
+       */
+      const newReview = addReview({
         productId,
-        userId: user.id || 'user-' + Math.random().toString(36).substr(2, 9),
-        userName: user.name || 'Anonymous',
-        userAvatar: user.avatar || `https://i.pravatar.cc/150?img=${Math.floor(Math.random() * 70)}`,
+        reviewerName: reviewerName.trim() || "Anonymous",
         rating,
         title,
-        comment,
-        verified: false,
-        helpful: 0,
-        images: [],
-        createdAt: new Date().toISOString()
-      };
+        body,
+        verifiedPurchase,
+      });
 
-      // Reset form
-      setRating(0);
-      setTitle('');
-      setComment('');
+      // Parent component (ReviewsList) yenilənməsi üçün callback
+      onReviewAdded?.(newReview);
+
+      reset();
+    } catch (err) {
+      setError(err?.message || "Something went wrong.");
+    } finally {
       setIsSubmitting(false);
-
-      toast.success('Review submitted successfully!');
-
-      if (onReviewSubmitted) {
-        onReviewSubmitted(newReview);
-      }
-    }, 1000);
+    }
   };
 
-  if (!user) {
-    return (
-      <div className="bg-white/5 border border-white/10 rounded-xl p-8 text-center">
-        <p className="text-gray-400 mb-4">Please login to write a review</p>
-        <Button className="bg-neon-green text-black hover:bg-neon-green/80">
-          Login
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-      <h3 className="text-xl font-bold text-white mb-6">Write a Review</h3>
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Rating */}
+    <form
+      onSubmit={handleSubmit}
+      className={cx(
+        "rounded-3xl p-5 sm:p-6",
+        "border border-white/10 bg-white/[0.03]",
+        "backdrop-blur-xl",
+        "shadow-[0_0_30px_rgba(0,0,0,0.35)]"
+      )}
+    >
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <Label className="text-white mb-3 block">Your Rating *</Label>
-          <div className="flex gap-2">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                onClick={() => setRating(star)}
-                onMouseEnter={() => setHoverRating(star)}
-                onMouseLeave={() => setHoverRating(0)}
-                className="transition-transform hover:scale-110"
-              >
-                <Star
-                  className={`w-8 h-8 ${
-                    star <= (hoverRating || rating)
-                      ? 'fill-neon-green text-neon-green'
-                      : 'text-gray-600'
-                  }`}
-                />
-              </button>
-            ))}
-            {rating > 0 && (
-              <span className="text-white ml-2 self-center">
-                {rating} {rating === 1 ? 'star' : 'stars'}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Review Title */}
-        <div>
-          <Label htmlFor="title" className="text-white">Review Title</Label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Sum up your experience..."
-            className="bg-white/10 border-white/20 text-white placeholder:text-gray-500"
-            maxLength={100}
-          />
-        </div>
-
-        {/* Review Comment */}
-        <div>
-          <Label htmlFor="comment" className="text-white">Your Review *</Label>
-          <textarea
-            id="comment"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            placeholder="Share your thoughts about this product..."
-            rows={5}
-            required
-            className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-neon-green resize-none"
-            maxLength={1000}
-          />
-          <p className="text-xs text-gray-500 mt-1">
-            {comment.length}/1000 characters
+          <h3 className="text-lg font-black tracking-tight text-white">
+            Write a review
+          </h3>
+          <p className="mt-1 text-sm text-white/50">
+            Share your experience to help others choose better.
           </p>
         </div>
 
-        {/* Submit Button */}
+        <Badge className="rounded-full bg-white/5 border border-white/10 text-white/70">
+          {displayRating}/5
+        </Badge>
+      </div>
+
+      <Separator className="my-5 bg-white/10" />
+
+      {/* Rating Stars */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-1">
+          {Array.from({ length: 5 }).map((_, i) => {
+            const val = i + 1;
+            const active = val <= displayRating;
+
+            return (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setRating(val)}
+                onMouseEnter={() => setHoverRating(val)}
+                onMouseLeave={() => setHoverRating(null)}
+                className={cx(
+                  "h-10 w-10 rounded-full",
+                  "flex items-center justify-center",
+                  "border border-white/10 bg-black/30",
+                  "hover:bg-white/10 hover:border-white/20",
+                  "transition-all active:scale-95"
+                )}
+                aria-label={`Set rating ${val}`}
+              >
+                <Star
+                  size={18}
+                  className={active ? "text-accent" : "text-white/25"}
+                  style={{
+                    fill: active ? "rgba(212,244,88,0.9)" : "transparent",
+                  }}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Verified toggle */}
+        <label className="flex items-center gap-2 text-xs font-bold text-white/55 select-none">
+          <input
+            type="checkbox"
+            checked={verifiedPurchase}
+            onChange={(e) => setVerifiedPurchase(e.target.checked)}
+            className="accent-[#d4f458] h-4 w-4"
+          />
+          Verified purchase
+        </label>
+      </div>
+
+      {/* Inputs */}
+      <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-2">
+          <p className="text-xs font-black uppercase tracking-widest text-white/40">
+            Your name
+          </p>
+          <Input
+            value={reviewerName}
+            onChange={(e) => setReviewerName(e.target.value)}
+            placeholder="e.g. Farhad"
+            className={cx(
+              "h-12 rounded-2xl",
+              "bg-black/30 border border-white/10 text-white",
+              "placeholder:text-white/30",
+              "focus-visible:ring-0 focus-visible:ring-offset-0"
+            )}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-xs font-black uppercase tracking-widest text-white/40">
+            Title
+          </p>
+          <Input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Short summary"
+            className={cx(
+              "h-12 rounded-2xl",
+              "bg-black/30 border border-white/10 text-white",
+              "placeholder:text-white/30",
+              "focus-visible:ring-0 focus-visible:ring-offset-0"
+            )}
+          />
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-2">
+        <p className="text-xs font-black uppercase tracking-widest text-white/40">
+          Review
+        </p>
+        <Textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Write your honest review..."
+          className={cx(
+            "min-h-[130px] rounded-2xl",
+            "bg-black/30 border border-white/10 text-white",
+            "placeholder:text-white/30",
+            "focus-visible:ring-0 focus-visible:ring-offset-0"
+          )}
+        />
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div className="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          {error}
+        </div>
+      )}
+
+      {/* Submit */}
+      <div className="mt-5 flex items-center justify-end gap-3">
         <Button
           type="submit"
-          disabled={isSubmitting || rating === 0 || !comment.trim()}
-          className="w-full bg-neon-green text-black hover:bg-neon-green/80 font-bold"
+          disabled={isSubmitting}
+          className={cx(
+            "h-12 rounded-2xl px-6",
+            "bg-accent text-black font-black",
+            "hover:bg-[#c9e82e]",
+            "shadow-[0_0_18px_rgba(212,244,88,0.25)]",
+            "active:scale-[0.99] transition-all",
+            isSubmitting ? "opacity-70 pointer-events-none" : ""
+          )}
         >
-          {isSubmitting ? 'Submitting...' : 'Submit Review'}
+          <Send size={16} className="mr-2" />
+          {isSubmitting ? "Posting..." : "Post review"}
         </Button>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 };
 
-export default ReviewForm;
+export default memo(ReviewForm);

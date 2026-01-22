@@ -1,135 +1,133 @@
-import React, { useState } from 'react';
-import { Star } from 'lucide-react';
-import ReviewCard from './ReviewCard';
-import ReviewForm from './ReviewForm';
-import { getProductReviews } from '@/client/features/store/data/reviews';
+// client/features/store/components/ReviewsList.jsx
 
-const ReviewsList = ({ productId, productRating, productReviewCount }) => {
-  const [reviews, setReviews] = useState(getProductReviews(productId));
-  const [sortBy, setSortBy] = useState('recent');
-  const [filterRating, setFilterRating] = useState(0);
+import React, { useMemo, useState } from "react";
+import { Star, ShieldCheck, ArrowUpDown } from "lucide-react";
 
-  const handleReviewSubmitted = (newReview) => {
-    setReviews([newReview, ...reviews]);
-  };
+import ReviewCard from "./ReviewCard";
+import { cx } from "../lib/helpers";
+import { getReviewsForProduct } from "../model/storeService";
 
-  // Filter and sort reviews
-  const filteredReviews = reviews
-    .filter(review => filterRating === 0 || review.rating === filterRating)
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'recent':
-          return new Date(b.createdAt) - new Date(a.createdAt);
-        case 'highest':
-          return b.rating - a.rating;
-        case 'helpful':
-          return b.helpful - a.helpful;
-        default:
-          return 0;
-      }
-    });
+// shadcn/ui
+import { Button } from "@/shared/ui/shared/button";
+import { Separator } from "@/shared/ui/shared/separator";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/shared/select";
 
-  // Calculate rating distribution
-  const ratingDistribution = [5, 4, 3, 2, 1].map(rating => {
-    const count = reviews.filter(r => r.rating === rating).length;
-    const percentage = reviews.length > 0 ? (count / reviews.length) * 100 : 0;
-    return { rating, count, percentage };
-  });
+const ReviewsList = ({ productId }) => {
+  const [sort, setSort] = useState("newest");
+
+  /**
+   * ✅ Qəliz hissə:
+   * - reviews list productId ilə gəlir
+   * - sort local UI control-dur
+   */
+  const reviews = useMemo(() => {
+    const list = getReviewsForProduct(productId);
+
+    if (sort === "newest") {
+      return [...list].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
+
+    if (sort === "highest") {
+      return [...list].sort((a, b) => Number(b.rating) - Number(a.rating));
+    }
+
+    if (sort === "lowest") {
+      return [...list].sort((a, b) => Number(a.rating) - Number(b.rating));
+    }
+
+    return list;
+  }, [productId, sort]);
+
+  const averageRating = useMemo(() => {
+    if (!reviews.length) return 0;
+    const total = reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0);
+    return Number((total / reviews.length).toFixed(1));
+  }, [reviews]);
 
   return (
-    <div className="space-y-8">
-      {/* Rating Summary */}
-      <div className="bg-white/5 border border-white/10 rounded-xl p-8">
-        <h2 className="text-2xl font-bold text-white mb-6">Customer Reviews</h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Overall Rating */}
-          <div className="text-center md:text-left">
-            <div className="flex items-center justify-center md:justify-start gap-4 mb-4">
-              <span className="text-6xl font-bold text-white">{productRating}</span>
-              <div>
-                <div className="flex mb-2">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-6 h-6 ${
-                        i < Math.floor(productRating)
-                          ? 'fill-neon-green text-neon-green'
-                          : 'text-gray-600'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <p className="text-gray-400">Based on {productReviewCount} reviews</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Rating Distribution */}
-          <div className="space-y-2">
-            {ratingDistribution.map(({ rating, count, percentage }) => (
-              <button
-                key={rating}
-                onClick={() => setFilterRating(filterRating === rating ? 0 : rating)}
-                className={`w-full flex items-center gap-3 p-2 rounded-lg transition-colors ${
-                  filterRating === rating ? 'bg-white/10' : 'hover:bg-white/5'
-                }`}
-              >
-                <span className="text-white text-sm w-12">{rating} stars</span>
-                <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-neon-green"
-                    style={{ width: `${percentage}%` }}
-                  />
-                </div>
-                <span className="text-gray-400 text-sm w-8">{count}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Write Review Form */}
-      <ReviewForm productId={productId} onReviewSubmitted={handleReviewSubmitted} />
-
-      {/* Reviews List */}
-      <div>
-        {/* Toolbar */}
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-white">
-            {filteredReviews.length} {filteredReviews.length === 1 ? 'Review' : 'Reviews'}
-            {filterRating > 0 && ` (${filterRating} stars)`}
+    <div
+      className={cx(
+        "rounded-3xl border border-white/10 bg-white/[0.03]",
+        "backdrop-blur-xl shadow-[0_0_30px_rgba(0,0,0,0.35)] p-5 sm:p-6"
+      )}
+    >
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <h3 className="text-xl font-black tracking-tight text-white">
+            Reviews
           </h3>
 
-          {/* Sort Dropdown */}
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white text-sm"
-          >
-            <option value="recent">Most Recent</option>
-            <option value="highest">Highest Rating</option>
-            <option value="helpful">Most Helpful</option>
-          </select>
+          <div className="mt-2 flex items-center gap-3 text-white/60">
+            <div className="flex items-center gap-1">
+              <Star className="text-accent fill-accent" size={16} />
+              <span className="text-sm font-black text-white">
+                {averageRating}
+              </span>
+            </div>
+
+            <span className="text-xs text-white/35">
+              ({reviews.length} reviews)
+            </span>
+
+            <div className="hidden sm:flex items-center gap-2 text-xs text-white/35">
+              <ShieldCheck size={14} className="text-accent" />
+              Verified purchases included
+            </div>
+          </div>
         </div>
 
-        {/* Reviews */}
-        {filteredReviews.length > 0 ? (
-          <div className="space-y-4">
-            {filteredReviews.map(review => (
-              <ReviewCard key={review.id} review={review} />
-            ))}
+        {/* Sort */}
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 text-xs font-black uppercase tracking-widest text-white/35">
+            <ArrowUpDown size={14} className="text-accent" />
+            Sort
           </div>
-        ) : (
-          <div className="bg-white/5 border border-white/10 rounded-xl p-12 text-center">
-            <p className="text-gray-400 text-lg">
-              {filterRating > 0
-                ? `No ${filterRating}-star reviews yet`
-                : 'No reviews yet. Be the first to review this product!'}
-            </p>
-          </div>
-        )}
+
+          <Select value={sort} onValueChange={setSort}>
+            <SelectTrigger
+              className={cx(
+                "h-11 w-[170px] rounded-2xl",
+                "bg-black/30 border border-white/10 text-white"
+              )}
+            >
+              <SelectValue placeholder="Sort reviews" />
+            </SelectTrigger>
+
+            <SelectContent className="bg-[#0f0f11] border-white/10 text-white">
+              <SelectItem value="newest">Newest</SelectItem>
+              <SelectItem value="highest">Highest rating</SelectItem>
+              <SelectItem value="lowest">Lowest rating</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
+
+      <Separator className="my-5 bg-white/10" />
+
+      {/* Empty state */}
+      {reviews.length === 0 ? (
+        <div className="rounded-2xl border border-white/10 bg-black/30 p-6 text-center">
+          <p className="text-sm font-black text-white">No reviews yet</p>
+          <p className="mt-1 text-xs text-white/45">
+            Be the first to leave a review for this product.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {reviews.map((review) => (
+            <ReviewCard key={review.id} review={review} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

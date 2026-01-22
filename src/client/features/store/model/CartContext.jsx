@@ -1,145 +1,333 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import toast from 'react-hot-toast';
+// client/features/store/model/CartContext.jsx
 
-const CartContext = createContext();
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useCallback,
+  useState,
+} from "react";
+
+import { readStorage, writeStorage, clamp } from "../lib/helpers";
+import { getProductById } from "./storeService";
+
+const CartContext = createContext(null);
+
+const LS_CART_KEY = "apexpro.store.cart.v1";
+
+/**
+ * Cart item shape (stored in localStorage)
+ * {
+ *   productId: string,
+ *   qty: number,
+ *   addedAt: string
+ * }
+ */
+const normalizeCartItem = (item) => {
+  if (!item) return null;
+
+  const productId = String(item.productId ?? "");
+  const qty = Number(item.qty ?? 1);
+
+  if (!productId) return null;
+
+  return {
+    productId,
+    qty: clamp(qty, 1, 999),
+    addedAt: item.addedAt ?? new Date().toISOString(),
+  };
+};
+
+const readInitialCart = () => {
+  const stored = readStorage(LS_CART_KEY, []);
+  if (!Array.isArray(stored)) return [];
+
+  return stored.map(normalizeCartItem).filter(Boolean);
+};
 
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [items, setItems] = useState(() => readInitialCart());
 
-  // Load cart from localStorage on mount
+  // -----------------------------
+  // Persist to localStorage
+  // -----------------------------
   useEffect(() => {
-    const storedCart = localStorage.getItem('apex_cart');
-    if (storedCart) {
-      try {
-        setCart(JSON.parse(storedCart));
-      } catch (error) {
-        console.error('Cart parsing error:', error);
-        localStorage.removeItem('apex_cart');
+    writeStorage(LS_CART_KEY, items);
+  }, [items]);
+
+  // -------------------------------------------------------
+  // Actions
+  // -------------------------------------------------------
+
+  /**
+   * addToCart(productObject, qty)
+   * - "core" function: product obyekti ilə işləyir
+   * - stock varsa clamp edir
+   */
+  const addToCart = useCallback((product, qty = 1) => {
+    const productId = String(product?.id ?? "");
+    if (!productId) return;
+
+    const requestedQty = clamp(Number(qty || 1), 1, 999);
+
+    // stock clamp (if product has stock)
+    const stock = Number(product?.stock ?? 0);
+    const maxQty = stock > 0 ? stock : 999;
+
+    setItems((prev) => {
+      const existing = prev.find((x) => x.productId === productId);
+
+      // new item
+      if (!existing) {
+        return [
+          {
+            productId,
+            qty: clamp(requestedQty, 1, maxQty),
+            addedAt: new Date().toISOString(),
+          },
+          ...prev,
+        ];
       }
-    }
+
+      // update existing qty
+      return prev.map((x) => {
+        if (x.productId !== productId) return x;
+
+        const nextQty = clamp(x.qty + requestedQty, 1, maxQty);
+        return { ...x, qty: nextQty };
+      });
+    });
   }, []);
 
-  // Save cart to localStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem('apex_cart', JSON.stringify(cart));
-  }, [cart]);
+  /**
+   * ✅ addItem(productId OR productObject, qty)
+   *
+   * BU SƏNƏ LAZIMDIR:
+   * - ProductCard kimi komponentlər bəzən "id" göndərir
+   * - bəzi yerlər product object göndərə bilər
+   *
+   * addItem bu iki halı da dəstəkləyir və addToCart-a yönləndirir.
+   */
+  const addItem = useCallback(
+    (productIdOrProduct, qty = 1) => {
+      const product =
+        typeof productIdOrProduct === "object"
+          ? productIdOrProduct
+          : getProductById(String(productIdOrProduct));
 
-  // Calculate cart totals
-  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
-  const cartSubtotal = cart.reduce((total, item) => total + (item.product.price * item.quantity), 0);
-  const cartTax = cartSubtotal * 0.1; // 10% tax
-  const cartShipping = cartSubtotal > 100 ? 0 : 9.99; // Free shipping over $100
-  const cartTotal = cartSubtotal + cartTax + cartShipping;
-
-  // Add item to cart
-  const addToCart = (product, quantity = 1, options = {}) => {
-    const { selectedFlavor, selectedSize } = options;
-    
-    // Check if item with same options already exists
-    const existingItemIndex = cart.findIndex(
-      item => 
-        item.product.id === product.id && 
-        item.selectedFlavor === selectedFlavor && 
-        item.selectedSize === selectedSize
-    );
-
-    if (existingItemIndex > -1) {
-      // Update quantity of existing item
-      const newCart = [...cart];
-      newCart[existingItemIndex].quantity += quantity;
-      setCart(newCart);
-      toast.success(`Updated ${product.name} quantity in cart`);
-    } else {
-      // Add new item
-      const newItem = {
-        productId: product.id,
-        product,
-        quantity,
-        selectedFlavor: selectedFlavor || (product.specifications?.flavor?.[0] !== 'N/A' ? product.specifications?.flavor?.[0] : null),
-        selectedSize: selectedSize || (product.specifications?.size?.[0] !== 'N/A' ? product.specifications?.size?.[0] : null),
-        addedAt: new Date().toISOString()
-      };
-      setCart([...cart, newItem]);
-      toast.success(`${product.name} added to cart!`);
-    }
-
-    // Auto-open cart sidebar
-    setIsCartOpen(true);
-  };
-
-  // Remove item from cart
-  const removeFromCart = (productId, selectedFlavor, selectedSize) => {
-    const newCart = cart.filter(
-      item => !(
-        item.product.id === productId && 
-        item.selectedFlavor === selectedFlavor && 
-        item.selectedSize === selectedSize
-      )
-    );
-    setCart(newCart);
-    toast.success('Item removed from cart');
-  };
-
-  // Update item quantity
-  const updateQuantity = (productId, selectedFlavor, selectedSize, quantity) => {
-    if (quantity < 1) {
-      removeFromCart(productId, selectedFlavor, selectedSize);
-      return;
-    }
-
-    const newCart = cart.map(item => {
-      if (
-        item.product.id === productId && 
-        item.selectedFlavor === selectedFlavor && 
-        item.selectedSize === selectedSize
-      ) {
-        return { ...item, quantity };
-      }
-      return item;
-    });
-    setCart(newCart);
-  };
-
-  // Clear entire cart
-  const clearCart = () => {
-    setCart([]);
-    toast.success('Cart cleared');
-  };
-
-  // Open/close cart sidebar
-  const openCart = () => setIsCartOpen(true);
-  const closeCart = () => setIsCartOpen(false);
-  const toggleCart = () => setIsCartOpen(!isCartOpen);
-
-  const value = {
-    cart,
-    cartCount,
-    cartSubtotal,
-    cartTax,
-    cartShipping,
-    cartTotal,
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-    isCartOpen,
-    openCart,
-    closeCart,
-    toggleCart
-  };
-
-  return (
-    <CartContext.Provider value={value}>
-      {children}
-    </CartContext.Provider>
+      if (!product) return;
+      addToCart(product, qty);
+    },
+    [addToCart]
   );
+
+  const removeFromCart = useCallback((productId) => {
+    const pid = String(productId ?? "");
+    if (!pid) return;
+
+    setItems((prev) => prev.filter((x) => x.productId !== pid));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setItems([]);
+  }, []);
+
+  const setQty = useCallback((productId, qty) => {
+    const pid = String(productId ?? "");
+    if (!pid) return;
+
+    const next = Number(qty);
+
+    setItems((prev) => {
+      if (Number.isNaN(next)) return prev;
+
+      // qty <= 0 => remove
+      if (next <= 0) return prev.filter((x) => x.productId !== pid);
+
+      // clamp against stock if exists
+      const p = getProductById(pid);
+      const stock = Number(p?.stock ?? 0);
+      const maxQty = stock > 0 ? stock : 999;
+
+      const safeQty = clamp(next, 1, maxQty);
+
+      return prev.map((x) =>
+        x.productId === pid ? { ...x, qty: safeQty } : x
+      );
+    });
+  }, []);
+
+  const increaseQty = useCallback((productId) => {
+    const pid = String(productId ?? "");
+    if (!pid) return;
+
+    setItems((prev) => {
+      const p = getProductById(pid);
+      const stock = Number(p?.stock ?? 0);
+      const maxQty = stock > 0 ? stock : 999;
+
+      return prev.map((x) => {
+        if (x.productId !== pid) return x;
+        return { ...x, qty: clamp(x.qty + 1, 1, maxQty) };
+      });
+    });
+  }, []);
+
+  const decreaseQty = useCallback((productId) => {
+    const pid = String(productId ?? "");
+    if (!pid) return;
+
+    setItems((prev) => {
+      return prev
+        .map((x) => {
+          if (x.productId !== pid) return x;
+          return { ...x, qty: x.qty - 1 };
+        })
+        .filter((x) => x.qty > 0);
+    });
+  }, []);
+
+  const getItemQty = useCallback(
+    (productId) => {
+      const pid = String(productId ?? "");
+      if (!pid) return 0;
+      return items.find((x) => x.productId === pid)?.qty ?? 0;
+    },
+    [items]
+  );
+
+  // -------------------------------------------------------
+  // Derived (UI ready)
+  // -------------------------------------------------------
+  const itemsDetailed = useMemo(() => {
+    return items
+      .map((ci) => {
+        const product = getProductById(ci.productId);
+        if (!product) return null;
+
+        const price = Number(product.price ?? 0);
+        const compareAt = product.compareAtPrice
+          ? Number(product.compareAtPrice)
+          : null;
+
+        const lineTotal = price * ci.qty;
+        const lineCompareAtTotal =
+          compareAt && compareAt > price ? compareAt * ci.qty : null;
+
+        return {
+          ...ci,
+          product,
+          lineTotal,
+          lineCompareAtTotal,
+        };
+      })
+      .filter(Boolean);
+  }, [items]);
+
+  const totalQty = useMemo(() => {
+    return items.reduce((sum, x) => sum + (Number(x.qty) || 0), 0);
+  }, [items]);
+
+  const uniqueCount = useMemo(() => items.length, [items]);
+
+  const currency = useMemo(() => {
+    const first = itemsDetailed[0]?.product?.currency;
+    return first || "USD";
+  }, [itemsDetailed]);
+
+  const subtotal = useMemo(() => {
+    return itemsDetailed.reduce(
+      (sum, x) => sum + (Number(x.lineTotal) || 0),
+      0
+    );
+  }, [itemsDetailed]);
+
+  const compareAtSubtotal = useMemo(() => {
+    return itemsDetailed.reduce((sum, x) => {
+      if (!x.lineCompareAtTotal) return sum;
+      return sum + x.lineCompareAtTotal;
+    }, 0);
+  }, [itemsDetailed]);
+
+  const savings = useMemo(() => {
+    const s = compareAtSubtotal - subtotal;
+    return s > 0 ? s : 0;
+  }, [compareAtSubtotal, subtotal]);
+
+  // -------------------------------------------------------
+  // UI: Cart Sidebar open state (GLOBAL)
+  // -------------------------------------------------------
+  const [isCartOpen, setCartOpen] = useState(false);
+
+  // ✅ useCallback: rerender / dependency stability üçün
+  const openCart = useCallback(() => setCartOpen(true), []);
+  const closeCart = useCallback(() => setCartOpen(false), []);
+
+  // -------------------------------------------------------
+  // Context Value
+  // -------------------------------------------------------
+  const value = useMemo(
+    () => ({
+      // raw storage array
+      items,
+      // UI-ready (product objects attached)
+      itemsDetailed,
+
+      totalQty,
+      uniqueCount,
+      currency,
+      subtotal,
+      compareAtSubtotal,
+      savings,
+
+      // ✅ actions
+      addToCart,
+      addItem,
+      removeFromCart,
+      clearCart,
+      setQty,
+      increaseQty,
+      decreaseQty,
+      getItemQty,
+
+      // ✅ sidebar state
+      isCartOpen,
+      setCartOpen,
+      openCart,
+      closeCart,
+    }),
+    [
+      items,
+      itemsDetailed,
+      totalQty,
+      uniqueCount,
+      currency,
+      subtotal,
+      compareAtSubtotal,
+      savings,
+
+      addToCart,
+      addItem,
+      removeFromCart,
+      clearCart,
+      setQty,
+      increaseQty,
+      decreaseQty,
+      getItemQty,
+
+      // ✅ CRITICAL: bunlar olmasa openCart() UI-ya yansımaz
+      isCartOpen,
+      openCart,
+      closeCart,
+    ]
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };
 
 export const useCart = () => {
-  const context = useContext(CartContext);
-  if (!context) {
-    throw new Error('useCart must be used within CartProvider');
-  }
-  return context;
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart must be used within CartProvider");
+  return ctx;
 };

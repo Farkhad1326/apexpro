@@ -1,109 +1,126 @@
-import React, { useState } from 'react';
-import { Star, ThumbsUp, CheckCircle } from 'lucide-react';
-import { Button } from "@/shared/ui/shared/button";
+// client/features/store/components/ReviewCard.jsx
+
+import React, { memo, useMemo } from "react";
+import { Star, StarHalf } from "lucide-react";
+
+import { cx, getStarsArray } from "../lib/helpers";
+
+// shadcn/ui (səndə hazırdır)
 import { Badge } from "@/shared/ui/shared/badge";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/shared/ui/shared/avatar";
+
+const formatReviewDate = (iso) => {
+  try {
+    const date = new Date(iso);
+    return new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+    }).format(date);
+  } catch {
+    return "";
+  }
+};
 
 const ReviewCard = ({ review }) => {
-  const [helpfulCount, setHelpfulCount] = useState(review.helpful);
-  const [hasVoted, setHasVoted] = useState(false);
+  const stars = useMemo(() => getStarsArray(review?.rating || 0), [review?.rating]);
 
-  const handleHelpful = () => {
-    if (!hasVoted) {
-      setHelpfulCount(helpfulCount + 1);
-      setHasVoted(true);
-    }
-  };
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
+  const initials = useMemo(() => {
+    const name = String(review?.reviewerName || "User").trim();
+    return name.charAt(0).toUpperCase();
+  }, [review?.reviewerName]);
 
   return (
-    <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-      {/* Header */}
-      <div className="flex items-start gap-4 mb-4">
-        {/* Avatar */}
-        <img
-          src={review.userAvatar}
-          alt={review.userName}
-          className="w-12 h-12 rounded-full"
-        />
+    <div
+      className={cx(
+        "rounded-2xl p-4 sm:p-5",
+        "border border-white/10 bg-white/[0.03]",
+        "backdrop-blur-xl",
+        "shadow-[0_0_25px_rgba(0,0,0,0.35)]",
+        "transition-all"
+      )}
+    >
+      {/* TOP: avatar + name + verified */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar className="h-10 w-10 border border-white/10 bg-white/5">
+            {/* 
+              AvatarImage optional:
+              Əgər gələcəkdə reviewer avatar URL əlavə etsən, burada göstəriləcək.
+            */}
+            <AvatarImage src={review?.avatarUrl || ""} alt={review?.reviewerName || "User"} />
+            <AvatarFallback className="bg-black/40 text-white font-black">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
 
-        {/* User Info & Rating */}
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <h4 className="text-white font-semibold">{review.userName}</h4>
-            {review.verified && (
-              <Badge className="bg-neon-green/20 text-neon-green border-neon-green/30 text-xs">
-                <CheckCircle className="w-3 h-3 mr-1" />
-                Verified Purchase
-              </Badge>
-            )}
-          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <p className="truncate text-sm font-black tracking-tight text-white">
+                {review?.reviewerName || "Anonymous"}
+              </p>
 
-          {/* Star Rating */}
-          <div className="flex items-center gap-2 mb-2">
-            <div className="flex">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-4 h-4 ${
-                    i < review.rating
-                      ? 'fill-neon-green text-neon-green'
-                      : 'text-gray-600'
-                  }`}
-                />
-              ))}
+              {review?.verifiedPurchase && (
+                <Badge className="rounded-full bg-accent text-black font-black px-2 py-0.5">
+                  Verified
+                </Badge>
+              )}
             </div>
-            <span className="text-gray-400 text-sm">{formatDate(review.createdAt)}</span>
+
+            <p className="text-xs text-white/40 mt-0.5">
+              {formatReviewDate(review?.createdAt)}
+            </p>
           </div>
-
-          {/* Review Title */}
-          {review.title && (
-            <h5 className="text-white font-semibold mb-2">{review.title}</h5>
-          )}
         </div>
-      </div>
 
-      {/* Review Content */}
-      <p className="text-gray-300 mb-4 leading-relaxed">{review.comment}</p>
-
-      {/* Review Images */}
-      {review.images && review.images.length > 0 && (
-        <div className="flex gap-2 mb-4">
-          {review.images.map((img, idx) => (
-            <img
-              key={idx}
-              src={img}
-              alt={`Review ${idx + 1}`}
-              className="w-20 h-20 object-cover rounded-lg border border-white/10"
+        {/* Rating */}
+        <div className="flex items-center gap-1 shrink-0">
+          {Array.from({ length: stars.full }).map((_, i) => (
+            <Star
+              key={`full-${i}`}
+              size={14}
+              className="text-accent"
+              style={{ fill: "rgba(212,244,88,0.9)" }}
             />
           ))}
+
+          {stars.half === 1 && (
+            <StarHalf
+              size={14}
+              className="text-accent"
+              style={{ fill: "rgba(212,244,88,0.9)" }}
+            />
+          )}
+
+          {Array.from({ length: stars.empty }).map((_, i) => (
+            <Star key={`empty-${i}`} size={14} className="text-white/20" />
+          ))}
+
+          <span className="ml-2 text-xs font-extrabold text-white/55">
+            {Number(review?.rating || 0).toFixed(1)}
+          </span>
         </div>
+      </div>
+
+      {/* Title */}
+      {review?.title && (
+        <h4 className="mt-3 text-sm font-black text-white tracking-tight">
+          {review.title}
+        </h4>
       )}
 
-      {/* Helpful Button */}
-      <div className="flex items-center gap-4 pt-4 border-t border-white/10">
-        <button
-          onClick={handleHelpful}
-          disabled={hasVoted}
-          className={`flex items-center gap-2 text-sm transition-colors ${
-            hasVoted
-              ? 'text-neon-green'
-              : 'text-gray-400 hover:text-white'
-          }`}
-        >
-          <ThumbsUp className={`w-4 h-4 ${hasVoted ? 'fill-neon-green' : ''}`} />
-          <span>Helpful ({helpfulCount})</span>
-        </button>
-      </div>
+      {/* Body */}
+      {review?.body && (
+        <p className="mt-2 text-sm text-white/55 leading-relaxed">
+          {review.body}
+        </p>
+      )}
     </div>
   );
 };
 
-export default ReviewCard;
+export default memo(ReviewCard);
