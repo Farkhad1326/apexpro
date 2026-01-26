@@ -20,6 +20,9 @@ import CartIconButton from "@/client/features/store/components/CartIconButton";
 import CartSidebar from "@/client/features/store/components/CartSidebar";
 import { useCart } from "@/client/features/store/model/CartContext"; // ✅ GLOBAL cart
 
+import ThemeToggleButton from "@/client/components/ThemeToggleButton";
+import LanguageDropdown from "@/client/components/LanguageDropdown";
+
 const Navbar = () => {
   // --- STATE ---
   const [isWorkoutsOpen, setIsWorkoutsOpen] = useState(false);
@@ -31,30 +34,28 @@ const Navbar = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  /**
-   * ✅ QIZIL FIX:
-   * Cart sidebar state artıq local deyil.
-   * CartContext-dən gəlir -> bütün app üzrə eyni cart açılıb bağlanır.
-   */
+  // ✅ GLOBAL Cart
   const { isCartOpen, setCartOpen, openCart } = useCart();
 
-  // Səhifə dəyişəndə menyunu bağla
+  // Səhifə dəyişəndə mobil menyunu bağla
   useEffect(() => {
     setIsMobileMenuOpen(false);
     setMobileSubmenu(null);
   }, [location]);
 
-  // Mobil menyu açılanda scrollu kilidlə
+  // Mobil menyu açılanda scroll kilidi
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? "hidden" : "unset";
+    return () => {
+      document.body.style.overflow = "unset";
+    };
   }, [isMobileMenuOpen]);
 
   const linkStyles = ({ isActive }) =>
-    `flex items-center gap-1 hover:text-accent transition-colors ${
-      isActive ? "text-accent font-bold" : "text-zinc-400"
+    `flex items-center gap-1 transition-colors duration-200 ${
+      isActive ? "text-accent font-bold" : "text-foreground/70 hover:text-foreground"
     }`;
 
-  // Mobil Accordion Toggle
   const toggleMobileSubmenu = (menuName) => {
     setMobileSubmenu(mobileSubmenu === menuName ? null : menuName);
   };
@@ -68,14 +69,14 @@ const Navbar = () => {
   return (
     <>
       {/* ================= DESKTOP NAVBAR ================= */}
-      <nav className="fixed top-0 w-full z-[100] bg-black/30 backdrop-blur-xl border-b border-white/5 text-white">
+      <nav className="fixed top-0 w-full z-[100] bg-background/70 backdrop-blur-xl border-b border-border/60 text-foreground transition-all duration-300">
         <div className="container h-20 flex items-center justify-between">
           {/* LOGO */}
           <Link to="/" className="flex items-center gap-2 group relative z-[110]">
-            <div className="bg-accent p-2 rounded-lg group-hover:rotate-12 transition-transform shadow-[0_0_15px_rgba(212,244,88,0.2)]">
-              <Dumbbell className="text-black" size={24} />
+            <div className="bg-accent p-2 rounded-lg group-hover:rotate-12 transition-transform shadow-lg shadow-accent/20">
+              <Dumbbell className="text-accent-foreground" size={24} />
             </div>
-            <span className="text-2xl font-black tracking-tighter uppercase italic">
+            <span className="text-2xl font-black tracking-tighter uppercase italic text-foreground">
               Apex<span className="text-accent">Pro</span>
             </span>
           </Link>
@@ -93,14 +94,14 @@ const Navbar = () => {
               onMouseLeave={() => setIsWorkoutsOpen(false)}
             >
               <div
-                className={`flex items-center gap-1 transition-colors ${
+                className={`flex items-center gap-1 transition-colors duration-200 ${
                   location.pathname.includes("/workouts") ||
                   location.pathname.includes("/builder")
                     ? "text-accent"
-                    : "text-zinc-400 group-hover:text-accent"
+                    : "text-foreground/70 group-hover:text-accent"
                 }`}
               >
-                Workouts{" "}
+                Workouts
                 <ChevronDown
                   size={16}
                   className={`transition-transform duration-300 ${
@@ -111,18 +112,18 @@ const Navbar = () => {
 
               {isWorkoutsOpen && (
                 <div className="absolute top-16 left-0 w-56 pt-2 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="bg-[#0f0f11] border border-white/10 rounded-xl shadow-2xl overflow-hidden p-1">
+                  <div className="bg-popover/95 backdrop-blur-md border border-border/60 rounded-xl shadow-2xl overflow-hidden p-1">
                     <Link
                       to="/workouts"
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 rounded-lg text-sm text-zinc-300 hover:text-white transition-colors"
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-muted/60 rounded-lg text-sm text-foreground/80 hover:text-foreground transition-colors"
                     >
-                      <Layers size={16} /> Routine Database
+                      <Layers size={16} className="text-foreground/70" /> Routine Database
                     </Link>
                     <Link
                       to="/builder"
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 rounded-lg text-sm text-zinc-300 hover:text-white transition-colors"
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-muted/60 rounded-lg text-sm text-foreground/80 hover:text-foreground transition-colors"
                     >
-                      <Dumbbell size={16} /> Routine Builder
+                      <Dumbbell size={16} className="text-foreground/70" /> Routine Builder
                     </Link>
                   </div>
                 </div>
@@ -140,14 +141,14 @@ const Navbar = () => {
               onMouseLeave={() => setIsMoreOpen(false)}
             >
               <div
-                className={`flex items-center gap-1 transition-colors ${
+                className={`flex items-center gap-1 transition-colors duration-200 ${
                   location.pathname.includes("/blog") ||
                   location.pathname.includes("/faq")
                     ? "text-accent"
-                    : "text-zinc-400 group-hover:text-accent"
+                    : "text-foreground/70 group-hover:text-accent"
                 }`}
               >
-                More{" "}
+                More
                 <ChevronDown
                   size={16}
                   className={`transition-transform duration-300 ${
@@ -158,18 +159,18 @@ const Navbar = () => {
 
               {isMoreOpen && (
                 <div className="absolute top-16 left-0 w-48 pt-2 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="bg-[#0f0f11] border border-white/10 rounded-xl shadow-2xl overflow-hidden p-1">
+                  <div className="bg-popover/95 backdrop-blur-md border border-border/60 rounded-xl shadow-2xl overflow-hidden p-1">
                     <Link
                       to="/blog"
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 rounded-lg text-sm text-zinc-300 hover:text-white transition-colors"
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-muted/60 rounded-lg text-sm text-foreground/80 hover:text-foreground transition-colors"
                     >
-                      <BookOpen size={16} /> Blog & Tips
+                      <BookOpen size={16} className="text-foreground/70" /> Blog & Tips
                     </Link>
                     <Link
                       to="/faq"
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 rounded-lg text-sm text-zinc-300 hover:text-white transition-colors"
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-muted/60 rounded-lg text-sm text-foreground/80 hover:text-foreground transition-colors"
                     >
-                      <HelpCircle size={16} /> FAQ
+                      <HelpCircle size={16} className="text-foreground/70" /> FAQ
                     </Link>
                   </div>
                 </div>
@@ -177,22 +178,28 @@ const Navbar = () => {
             </div>
           </div>
 
-          {/* ACTIONS */}
-          <div className="flex items-center gap-3 sm:gap-6 relative z-[110]">
-            {/* ✅ Cart Icon opens GLOBAL Sidebar */}
+          {/* ✅ ACTIONS (FIXED) */}
+          <div className="flex items-center gap-3 sm:gap-4 relative z-[110]">
+            {/* desktop only: language + theme */}
+            <div className="hidden md:flex items-center gap-2">
+              <LanguageDropdown />
+              <ThemeToggleButton />
+            </div>
+
+            {/* ✅ ONLY ONE Cart Button */}
             <CartIconButton onClick={openCart} />
 
             {/* PROFILE BUTTON */}
             <Button
               onClick={handleProfileClick}
-              className="hidden sm:flex items-center gap-2 bg-white/5 hover:bg-white/10 h-auto px-4 py-2 rounded-full border border-white/5 transition-all group"
+              className="hidden sm:flex items-center gap-2 bg-card/60 hover:bg-muted/60 h-auto px-4 py-2 rounded-full border border-border/60 transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {user ? (
                 <>
-                  <div className="w-5 h-5 bg-accent text-black rounded-full flex items-center justify-center text-xs font-bold uppercase">
+                  <div className="w-5 h-5 bg-accent text-accent-foreground rounded-full flex items-center justify-center text-xs font-bold uppercase">
                     {user.name?.charAt(0) || "U"}
                   </div>
-                  <span className="text-sm font-semibold text-zinc-200 group-hover:text-white transition-colors">
+                  <span className="text-sm font-semibold text-foreground/80 group-hover:text-foreground transition-colors">
                     My Profile
                   </span>
                 </>
@@ -200,9 +207,9 @@ const Navbar = () => {
                 <>
                   <UserIcon
                     size={18}
-                    className="text-zinc-400 group-hover:text-white transition-colors"
+                    className="text-foreground/70 group-hover:text-foreground transition-colors"
                   />
-                  <span className="text-sm font-semibold text-zinc-400 group-hover:text-white transition-colors">
+                  <span className="text-sm font-semibold text-foreground/70 group-hover:text-foreground transition-colors">
                     Login
                   </span>
                 </>
@@ -213,7 +220,7 @@ const Navbar = () => {
             <Button
               variant="ghost"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 h-auto text-zinc-300 hover:text-white hover:bg-transparent transition-colors"
+              className="md:hidden p-2 h-auto text-foreground/70 hover:text-foreground hover:bg-transparent transition-colors focus-visible:outline-none"
             >
               {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
             </Button>
@@ -226,17 +233,23 @@ const Navbar = () => {
 
       {/* ================= MOBILE MENU ================= */}
       <div
-        className={`fixed inset-0 z-[90] md:hidden bg-black/95 backdrop-blur-3xl transition-all duration-500 ease-in-out flex flex-col ${
+        className={`fixed inset-0 z-[90] md:hidden bg-background/95 backdrop-blur-3xl transition-all duration-500 ease-in-out flex flex-col ${
           isMobileMenuOpen
             ? "opacity-100 visible"
             : "opacity-0 invisible pointer-events-none"
         }`}
       >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15rem] font-black text-white/[0.03] uppercase italic pointer-events-none select-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15rem] font-black text-foreground/[0.03] uppercase italic pointer-events-none select-none">
           Apex
         </div>
 
         <div className="container h-full flex flex-col pt-28 pb-8 relative z-10 px-6">
+          {/* top controls in mobile */}
+          <div className="flex items-center justify-between mb-10">
+            <LanguageDropdown />
+            <ThemeToggleButton />
+          </div>
+
           {/* NAV LINKS */}
           <div className="flex flex-col space-y-6 flex-1 justify-center">
             <NavLink
@@ -244,7 +257,7 @@ const Navbar = () => {
               onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) =>
                 `text-4xl font-black italic uppercase tracking-tighter transition-colors ${
-                  isActive ? "text-accent" : "text-white/60 hover:text-white"
+                  isActive ? "text-accent" : "text-foreground/60 hover:text-foreground"
                 }`
               }
             >
@@ -256,7 +269,7 @@ const Navbar = () => {
               onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) =>
                 `text-4xl font-black italic uppercase tracking-tighter transition-colors ${
-                  isActive ? "text-accent" : "text-white/60 hover:text-white"
+                  isActive ? "text-accent" : "text-foreground/60 hover:text-foreground"
                 }`
               }
             >
@@ -270,8 +283,8 @@ const Navbar = () => {
                 onClick={() => toggleMobileSubmenu("workouts")}
                 className={`flex items-center justify-between text-4xl font-black italic uppercase tracking-tighter transition-colors h-auto p-0 hover:bg-transparent ${
                   mobileSubmenu === "workouts"
-                    ? "text-white"
-                    : "text-white/60 hover:text-white"
+                    ? "text-foreground"
+                    : "text-foreground/60 hover:text-foreground"
                 }`}
               >
                 Workouts
@@ -279,7 +292,7 @@ const Navbar = () => {
                   className={`transition-transform duration-300 ${
                     mobileSubmenu === "workouts"
                       ? "rotate-180 text-accent"
-                      : ""
+                      : "text-foreground/50"
                   }`}
                   size={32}
                 />
@@ -292,18 +305,18 @@ const Navbar = () => {
                     : "max-h-0 opacity-0"
                 }`}
               >
-                <div className="flex flex-col gap-4 pl-4 border-l-4 border-accent/20">
+                <div className="flex flex-col gap-4 pl-4 border-l-4 border-border/40">
                   <Link
                     to="/workouts"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-xl font-bold uppercase tracking-wide text-zinc-400 hover:text-accent"
+                    className="text-xl font-bold uppercase tracking-wide text-foreground/60 hover:text-accent transition-colors"
                   >
                     Routine Database
                   </Link>
                   <Link
                     to="/builder"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-xl font-bold uppercase tracking-wide text-zinc-400 hover:text-accent"
+                    className="text-xl font-bold uppercase tracking-wide text-foreground/60 hover:text-accent transition-colors"
                   >
                     Routine Builder
                   </Link>
@@ -316,7 +329,7 @@ const Navbar = () => {
               onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) =>
                 `text-4xl font-black italic uppercase tracking-tighter transition-colors ${
-                  isActive ? "text-accent" : "text-white/60 hover:text-white"
+                  isActive ? "text-accent" : "text-foreground/60 hover:text-foreground"
                 }`
               }
             >
@@ -330,14 +343,14 @@ const Navbar = () => {
                 onClick={() => toggleMobileSubmenu("more")}
                 className={`flex items-center justify-between text-4xl font-black italic uppercase tracking-tighter transition-colors h-auto p-0 hover:bg-transparent ${
                   mobileSubmenu === "more"
-                    ? "text-white"
-                    : "text-white/60 hover:text-white"
+                    ? "text-foreground"
+                    : "text-foreground/60 hover:text-foreground"
                 }`}
               >
                 More
                 <ChevronDown
                   className={`transition-transform duration-300 ${
-                    mobileSubmenu === "more" ? "rotate-180 text-accent" : ""
+                    mobileSubmenu === "more" ? "rotate-180 text-accent" : "text-foreground/50"
                   }`}
                   size={32}
                 />
@@ -350,18 +363,18 @@ const Navbar = () => {
                     : "max-h-0 opacity-0"
                 }`}
               >
-                <div className="flex flex-col gap-4 pl-4 border-l-4 border-accent/20">
+                <div className="flex flex-col gap-4 pl-4 border-l-4 border-border/40">
                   <Link
                     to="/blog"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-xl font-bold uppercase tracking-wide text-zinc-400 hover:text-accent"
+                    className="text-xl font-bold uppercase tracking-wide text-foreground/60 hover:text-accent transition-colors"
                   >
                     Blog & Tips
                   </Link>
                   <Link
                     to="/faq"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-xl font-bold uppercase tracking-wide text-zinc-400 hover:text-accent"
+                    className="text-xl font-bold uppercase tracking-wide text-foreground/60 hover:text-accent transition-colors"
                   >
                     FAQ
                   </Link>
@@ -375,11 +388,11 @@ const Navbar = () => {
             {/* Login/Profile */}
             <Button
               onClick={handleProfileClick}
-              className="bg-white/5 border border-white/10 h-auto p-6 rounded-3xl flex flex-col items-center justify-center gap-3 active:scale-95 transition-all group hover:bg-white/5"
+              className="bg-card/50 border border-border/40 h-auto p-6 rounded-3xl flex flex-col items-center justify-center gap-3 active:scale-95 transition-all group hover:bg-muted/60"
             >
               {user ? (
                 <>
-                  <div className="w-10 h-10 bg-accent text-black rounded-full flex items-center justify-center text-lg font-black group-hover:scale-110 transition-transform">
+                  <div className="w-10 h-10 bg-accent text-accent-foreground rounded-full flex items-center justify-center text-lg font-black group-hover:scale-110 transition-transform">
                     {user.name?.charAt(0) || "U"}
                   </div>
                   <span className="font-bold text-[10px] uppercase tracking-widest text-accent">
@@ -389,23 +402,23 @@ const Navbar = () => {
               ) : (
                 <>
                   <LogIn
-                    className="text-zinc-500 group-hover:text-white transition-colors"
+                    className="text-foreground/60 group-hover:text-foreground transition-colors"
                     size={28}
                   />
-                  <span className="font-bold text-[10px] uppercase tracking-widest text-zinc-500 group-hover:text-white transition-colors">
+                  <span className="font-bold text-[10px] uppercase tracking-widest text-foreground/60 group-hover:text-foreground transition-colors">
                     Login
                   </span>
                 </>
               )}
             </Button>
 
-            {/* ✅ Cart / Checkout (opens GLOBAL sidebar) */}
+            {/* Cart */}
             <Button
               onClick={() => {
                 setIsMobileMenuOpen(false);
-                openCart(); // ✅ GLOBAL open
+                openCart();
               }}
-              className="bg-accent text-black h-auto p-6 rounded-3xl flex flex-col items-center justify-center gap-3 active:scale-95 transition-all shadow-[0_0_20px_rgba(212,244,88,0.2)] hover:bg-[#c9e82e]"
+              className="bg-accent text-accent-foreground h-auto p-6 rounded-3xl flex flex-col items-center justify-center gap-3 active:scale-95 transition-all shadow-lg shadow-accent/20 hover:brightness-110"
             >
               <ShoppingCart size={28} />
               <span className="font-bold text-[10px] uppercase tracking-widest">

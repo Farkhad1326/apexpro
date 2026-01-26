@@ -1,11 +1,11 @@
 // client/features/store/components/ReviewCard.jsx
 
 import React, { memo, useMemo } from "react";
-import { Star, StarHalf } from "lucide-react";
+import { Star, StarHalf, ShieldCheck } from "lucide-react";
 
 import { cx, getStarsArray } from "../lib/helpers";
 
-// shadcn/ui (səndə hazırdır)
+// shadcn/ui
 import { Badge } from "@/shared/ui/shared/badge";
 import {
   Avatar,
@@ -37,88 +37,96 @@ const ReviewCard = ({ review }) => {
   return (
     <div
       className={cx(
-        "rounded-2xl p-4 sm:p-5",
-        "border border-white/10 bg-white/[0.03]",
-        "backdrop-blur-xl",
-        "shadow-[0_0_25px_rgba(0,0,0,0.35)]",
-        "transition-all"
+        "rounded-2xl p-5 transition-all duration-300",
+        // Light
+        "bg-white border border-gray-100 shadow-sm hover:shadow-md",
+        // Dark
+        "dark:bg-white/[0.03] dark:border-white/10 dark:backdrop-blur-xl dark:shadow-[0_0_25px_rgba(0,0,0,0.35)] dark:hover:bg-white/5"
       )}
     >
-      {/* TOP: avatar + name + verified */}
+      {/* TOP: Avatar + Name + Verified */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Avatar className="h-10 w-10 border border-white/10 bg-white/5">
-            {/* 
-              AvatarImage optional:
-              Əgər gələcəkdə reviewer avatar URL əlavə etsən, burada göstəriləcək.
-            */}
+          <Avatar 
+            className={cx(
+              "h-10 w-10 border",
+              // Light
+              "bg-gray-100 border-gray-200",
+              // Dark
+              "dark:bg-white/5 dark:border-white/10"
+            )}
+          >
             <AvatarImage src={review?.avatarUrl || ""} alt={review?.reviewerName || "User"} />
-            <AvatarFallback className="bg-black/40 text-white font-black">
+            <AvatarFallback 
+                className={cx(
+                    "font-bold",
+                    // Light
+                    "bg-gray-100 text-zinc-600",
+                    // Dark
+                    "dark:bg-black/40 dark:text-white"
+                )}
+            >
               {initials}
             </AvatarFallback>
           </Avatar>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2 min-w-0">
-              <p className="truncate text-sm font-black tracking-tight text-white">
+              <p className="truncate text-sm font-bold tracking-tight text-zinc-900 dark:text-white">
                 {review?.reviewerName || "Anonymous"}
               </p>
 
               {review?.verifiedPurchase && (
-                <Badge className="rounded-full bg-accent text-black font-black px-2 py-0.5">
+                <Badge className="rounded-full bg-emerald-100 text-emerald-700 dark:bg-accent dark:text-black font-bold px-2 py-0.5 text-[10px] gap-1 shadow-none border-none">
+                  <ShieldCheck size={10} className="mb-0.5" />
                   Verified
                 </Badge>
               )}
             </div>
 
-            <p className="text-xs text-white/40 mt-0.5">
+            <p className="text-xs text-gray-400 dark:text-white/40 mt-0.5 font-medium">
               {formatReviewDate(review?.createdAt)}
             </p>
           </div>
         </div>
 
-        {/* Rating */}
-        <div className="flex items-center gap-1 shrink-0">
+        {/* Rating Stars */}
+        <div className="flex items-center gap-1 shrink-0 bg-gray-50 dark:bg-white/5 px-2 py-1 rounded-lg">
           {Array.from({ length: stars.full }).map((_, i) => (
             <Star
               key={`full-${i}`}
-              size={14}
-              className="text-accent"
-              style={{ fill: "rgba(212,244,88,0.9)" }}
+              size={12}
+              className="text-orange-400 dark:text-accent fill-current"
             />
           ))}
 
           {stars.half === 1 && (
             <StarHalf
-              size={14}
-              className="text-accent"
-              style={{ fill: "rgba(212,244,88,0.9)" }}
+              size={12}
+              className="text-orange-400 dark:text-accent fill-current"
             />
           )}
 
           {Array.from({ length: stars.empty }).map((_, i) => (
-            <Star key={`empty-${i}`} size={14} className="text-white/20" />
+            <Star key={`empty-${i}`} size={12} className="text-gray-300 dark:text-white/20" />
           ))}
-
-          <span className="ml-2 text-xs font-extrabold text-white/55">
-            {Number(review?.rating || 0).toFixed(1)}
-          </span>
         </div>
       </div>
 
-      {/* Title */}
-      {review?.title && (
-        <h4 className="mt-3 text-sm font-black text-white tracking-tight">
-          {review.title}
-        </h4>
-      )}
+      {/* Review Content */}
+      <div className="mt-4 pl-[52px]"> {/* Align with text, not avatar */}
+        {review?.title && (
+          <h4 className="text-sm font-black text-zinc-900 dark:text-white tracking-tight mb-1">
+            {review.title}
+          </h4>
+        )}
 
-      {/* Body */}
-      {review?.body && (
-        <p className="mt-2 text-sm text-white/55 leading-relaxed">
-          {review.body}
-        </p>
-      )}
+        {review?.body && (
+          <p className="text-sm text-gray-600 dark:text-white/60 leading-relaxed">
+            {review.body}
+          </p>
+        )}
+      </div>
     </div>
   );
 };

@@ -1,24 +1,32 @@
+// client/features/routine/components/DayContainer.jsx
+
 import React, { useState, useEffect } from 'react';
-import { FaTrash, FaDumbbell, FaPen, FaTimes, FaChevronDown, FaChevronUp } from 'react-icons/fa';
-import { Card } from '@/shared/ui/shared/card';
+import { ChevronDown, Trash2, Plus } from 'lucide-react';
+import { cx } from "@/client/features/store/lib/helpers";
+
 import { Input } from '@/shared/ui/shared/input';
 import { Button } from '@/shared/ui/shared/button';
 import ExerciseCard from './ExerciseCard';
 
-const DayContainer = ({ day, isActive, onClick, onDropExercise, onRemoveExercise, onUpdateSets, onRenameDay, onDeleteDay }) => {
+const DayContainer = ({ 
+  day, 
+  isActive, 
+  onClick, 
+  onDropExercise, 
+  onRemoveExercise, 
+  onUpdateSets, 
+  onRenameDay, 
+  onDeleteDay 
+}) => {
   const [isOver, setIsOver] = useState(false);
-  
-  // YENİ: Accordion State (Default olaraq açıq olsun)
   const [isExpanded, setIsExpanded] = useState(true);
 
-  // YENİ: Əgər bu gün "Aktiv" seçilirsə, mütləq açılsın (UX üçün vacibdir)
   useEffect(() => {
     if (isActive) {
       setIsExpanded(true);
     }
   }, [isActive]);
 
-  // Drag Events
   const handleDragOver = (e) => { e.preventDefault(); setIsOver(true); };
   const handleDragLeave = () => { setIsOver(false); };
   
@@ -26,116 +34,141 @@ const DayContainer = ({ day, isActive, onClick, onDropExercise, onRemoveExercise
     e.preventDefault();
     setIsOver(false);
     const data = e.dataTransfer.getData("exercise");
-    // Drop edəndə həm də bu günü "Aktiv" edirik və açırıq
     if (data) {
         setIsExpanded(true); 
         onDropExercise(day.id, JSON.parse(data));
     }
   };
 
-  // Accordion Toggle (Inputa basanda işləməsin deyə ayrıca funksiya)
   const toggleAccordion = () => {
     setIsExpanded(!isExpanded);
-    // Əgər bağlayırıqsa, aktivliyi itirməmək üçün onClick çağırmırıq. 
-    // Amma açırıqsa, bu günü aktiv etmək yaxşı olar:
     if (!isExpanded) {
         onClick(day.id);
     }
   };
 
   return (
-    <Card 
-      // Click edəndə bu günü "Aktiv" edirik (Inputdan kənar yerə basanda)
+    <div 
       onClick={() => onClick(day.id)}
-      
-      // Drop Events
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      
-      // STİL
-      className={`border rounded-xl transition-all duration-300 mb-4 overflow-hidden shadow-none ${
+      className={cx(
+        "group rounded-3xl border transition-all duration-300 mb-4 overflow-hidden relative",
+        
+        // --- STATES ---
         isActive 
-          ? 'bg-[#121212] border-neon-green shadow-[0_0_20px_rgba(34,197,94,0.1)]' 
-          : isOver 
-            ? 'bg-zinc-900 border-zinc-600'
-            : 'bg-[#121212] border-white/5 hover:border-white/10'
-      }`}
+          ? [
+              // Light Active
+              "bg-white border-emerald-500 shadow-lg shadow-emerald-500/10 ring-1 ring-emerald-500",
+              // Dark Active (Solid Dark BG)
+              "dark:bg-zinc-900 dark:border-accent dark:shadow-[0_0_15px_rgba(212,244,88,0.1)] dark:ring-1 dark:ring-accent"
+            ]
+          : [
+              // Light Inactive
+              "bg-white border-gray-200 hover:border-gray-300",
+              // Dark Inactive (Solid Dark BG)
+              "dark:bg-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-700"
+            ],
+
+        // Drag Over Styling
+        isOver && "bg-emerald-50 ring-2 ring-emerald-500 dark:bg-zinc-800 dark:ring-accent scale-[1.01]"
+      )}
     >
       
-      {/* --- DAY HEADER (Clickable for Accordion) --- */}
+      {/* --- HEADER --- */}
       <div 
-        className="flex justify-between items-center p-4 cursor-pointer select-none bg-zinc-900/30"
+        className={cx(
+          "flex justify-between items-center px-5 py-4 cursor-pointer select-none transition-colors",
+          // Light
+          "bg-gray-50/50 border-b border-gray-100",
+          // Dark
+          "dark:bg-black/20 dark:border-white/5"
+        )}
         onClick={toggleAccordion}
       >
-        <div className="flex items-center gap-3 flex-1">
-            {/* Chevron Icon */}
-            <div className={`text-neon-green transition-transform duration-300 ${isExpanded ? 'rotate-180' : 'rotate-0'}`}>
-                <FaChevronDown size={12} />
+        <div className="flex items-center gap-3 flex-1 overflow-hidden">
+            <div className={cx(
+                "transition-transform duration-300",
+                isExpanded ? "rotate-180" : "rotate-0",
+                isActive ? "text-emerald-600 dark:text-accent" : "text-gray-400 dark:text-zinc-500"
+            )}>
+                <ChevronDown size={16} />
             </div>
 
-            {/* Day Name Input (StopPropagation vacibdir, yoxsa accordion bağlanar) */}
-            <Input 
-                type="text" 
-                className={`bg-transparent text-lg font-black italic w-full border-0 focus-visible:ring-0 focus-visible:ring-offset-0 h-auto p-0 transition-colors ${isActive ? 'text-white' : 'text-zinc-500'}`}
-                placeholder="Name this day..."
-                value={day.name}
-                onClick={(e) => {
-                    e.stopPropagation(); // Inputa basanda accordion bağlanmasın
-                    onClick(day.id);     // Amma gün aktiv olsun
-                }}
-                onChange={(e) => onRenameDay(day.id, e.target.value)}
-            />
+            <div className="flex-1">
+                <Input 
+                  type="text" 
+                  value={day.name}
+                  onChange={(e) => onRenameDay(day.id, e.target.value)}
+                  onClick={(e) => { e.stopPropagation(); onClick(day.id); }}
+                  className={cx(
+                      "w-full h-auto p-0 border-none bg-transparent shadow-none",
+                      "text-lg font-black italic uppercase tracking-tight focus-visible:ring-0",
+                      isActive ? "text-zinc-900 dark:text-white" : "text-gray-500 dark:text-zinc-500"
+                  )}
+                  placeholder="NAME THIS DAY..."
+                />
+            </div>
         </div>
 
-        <div className="flex items-center gap-4">
-            {/* Summary Text (Bağlı olanda görünür) */}
-            {!isExpanded && (
-                <span className="text-xs font-mono text-zinc-600 uppercase">
+        <div className="flex items-center gap-3">
+            {!isExpanded && day.exercises.length > 0 && (
+                <span className="text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-zinc-400 bg-gray-200 dark:bg-zinc-800 px-2 py-1 rounded-md">
                     {day.exercises.length} Exercises
                 </span>
             )}
 
-            {/* Delete Button */}
             <Button 
                 variant="ghost"
+                size="icon"
                 onClick={(e) => { e.stopPropagation(); onDeleteDay(day.id); }} 
-                className="text-zinc-600 hover:text-red-500 hover:bg-transparent transition-colors p-2 h-auto opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                className="h-8 w-8 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:text-zinc-600 dark:hover:text-red-400 dark:hover:bg-red-900/20 transition-colors"
             >
-                <FaTimes />
+                <Trash2 size={16} />
             </Button>
         </div>
       </div>
 
-      {/* --- EXERCISE LIST (Accordion Body) --- */}
-      <div className={`transition-all duration-500 ease-in-out ${isExpanded ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'}`}>
-        <div className="p-4 pt-0">
-            {/* Active Indicator Line */}
-            {isActive && <div className="w-full h-[1px] bg-gradient-to-r from-neon-green/50 to-transparent mb-4"></div>}
-
-            <div className="min-h-[50px]">
-                {day.exercises.length === 0 ? (
-                <div className="py-6 border-2 border-dashed border-zinc-800/50 rounded-lg flex flex-col items-center justify-center text-zinc-700">
-                    <p className="text-[10px] uppercase font-bold tracking-widest">
-                    {isActive ? "Ready for Drop" : "Select to Activate"}
-                    </p>
+      {/* --- BODY --- */}
+      <div className={cx(
+          "transition-all duration-500 ease-in-out overflow-hidden",
+          isExpanded ? "max-h-[3000px] opacity-100" : "max-h-0 opacity-0"
+      )}>
+        <div className="p-4">
+            {day.exercises.length === 0 ? (
+                <div className={cx(
+                    "py-10 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center text-center transition-colors",
+                    isActive 
+                        ? "border-emerald-200 bg-emerald-50/30 text-emerald-700 dark:border-accent/30 dark:bg-accent/5 dark:text-accent" 
+                        : "border-gray-200 text-gray-400 dark:border-zinc-800 dark:text-zinc-600"
+                )}>
+                    {isActive ? (
+                        <>
+                            <div className="mb-2 animate-bounce"><Plus size={24} /></div>
+                            <p className="text-xs font-black uppercase tracking-widest">Drop Exercises Here</p>
+                        </>
+                    ) : (
+                        <p className="text-xs font-bold uppercase tracking-widest">Select this day to activate</p>
+                    )}
                 </div>
-                ) : (
-                day.exercises.map((item) => (
-                    <ExerciseCard 
-                    key={item.uniqueId} 
-                    exercise={item}
-                    dayId={day.id}
-                    onRemove={onRemoveExercise}
-                    onUpdateSets={onUpdateSets}
-                    />
-                ))
-                )}
-            </div>
+            ) : (
+                <div className="space-y-3">
+                    {day.exercises.map((item, index) => (
+                        <ExerciseCard 
+                            key={item.uniqueId} 
+                            exercise={item}
+                            dayId={day.id}
+                            index={index}
+                            onRemove={onRemoveExercise}
+                            onUpdateSets={onUpdateSets}
+                        />
+                    ))}
+                </div>
+            )}
         </div>
       </div>
-
-    </Card>
+    </div>
   );
 };
 

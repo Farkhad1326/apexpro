@@ -1,13 +1,29 @@
+// client/features/routine/pages/RoutineBuilder.jsx
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { exercises } from '@/client/features/exercises/data/exercises';
-import { FaSearch, FaSave, FaPlus, FaLayerGroup, FaDumbbell, FaList } from 'react-icons/fa';
-import { Input } from '@/shared/ui/shared/input';
-import { Button } from '@/shared/ui/shared/button';
+import { 
+  Search, 
+  Save, 
+  Plus, 
+  Layers, 
+  List, 
+  ChevronLeft,
+  LayoutTemplate
+} from 'lucide-react';
+
+import { exercises } from '@/client/pages/exercises/data/exercises';
+import { useRoutine } from "@/client/model/RoutineContext";
 
 import DraggableExercise from './components/DraggableExercise';
 import DayContainer from './components/DayContainer';
-import { useRoutine } from "@/client/model/RoutineContext";
+
+import { cx } from "@/client/features/store/lib/helpers";
+
+// shadcn/ui
+import { Input } from '@/shared/ui/shared/input';
+import { Button } from '@/shared/ui/shared/button';
+import { Badge } from '@/shared/ui/shared/badge';
 
 const RoutineBuilder = () => {
   const navigate = useNavigate();
@@ -15,11 +31,8 @@ const RoutineBuilder = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [workoutName, setWorkoutName] = useState("");
+  const [mobileView, setMobileView] = useState('builder'); // 'builder' | 'library'
 
-  // Mobil görünüş state-i
-  const [mobileView, setMobileView] = useState('builder');
-
-  // Günlər State-i
   const [days, setDays] = useState([
     { id: 1, name: "Day 1", exercises: [] }
   ]);
@@ -29,8 +42,7 @@ const RoutineBuilder = () => {
     ex.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // --- LOGIC (Gün və Hərəkət əlavə etmə) ---
-
+  // --- LOGIC ---
   const addDay = () => {
     if (days.length >= 7) return;
     const newId = Date.now();
@@ -90,174 +102,232 @@ const RoutineBuilder = () => {
     setDays(days.map(d => d.id === id ? { ...d, name } : d));
   };
 
-  // --- SAVE FUNKSİYASI (Ən Vacib Hissə) ---
   const handleSave = () => {
     if (!workoutName.trim()) {
       alert("Please give your routine a name!");
       return;
     }
-
     const newRoutine = {
       id: Date.now(),
       title: workoutName,
       image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1470&auto=format&fit=crop",
       isCustom: true,
       schedule: days,
-      meta: {
-        level: "Custom",
-        goal: "Hypertrophy",
-        days: days.length,
-        equipment: "Full Gym",
-        author: "You",
-        rating: 5.0
-      }
+      meta: { level: "Custom", goal: "Hypertrophy", days: days.length, equipment: "Full Gym", author: "You", rating: 5.0 }
     };
-
     addRoutine(newRoutine);
-
-    setTimeout(() => {
-      navigate('/dashboard');
-    }, 100);
+    setTimeout(() => { navigate('/dashboard'); }, 100);
   };
 
-
   return (
-    <div className="min-h-screen bg-black/90 text-white pt-24 pb-20 px-4 font-sans selection:bg-neon-green selection:text-black flex flex-col h-screen">
-
-      {/* --- HEADER --- */}
-      <div className="container mx-auto mb-4 flex-shrink-0">
-        <div className="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-white/10 pb-4">
-          <div>
-            <h1 className="text-2xl md:text-5xl font-black italic uppercase text-white leading-none">
-              Split <span className="text-neon-green">Builder</span>
-            </h1>
-          </div>
-          <div className="w-full md:w-auto flex gap-3">
-            <Input
-              type="text"
-              placeholder="Split Name..."
-              className="bg-zinc-900 border border-white/10 rounded-lg h-11 text-white focus:border-neon-green focus-visible:ring-0 focus-visible:ring-offset-0 w-full md:w-64"
-              value={workoutName}
-              onChange={(e) => setWorkoutName(e.target.value)}
-            />
-            {/* Save Button */}
-            <Button
-              onClick={handleSave}
-              className="inline-flex items-center justify-center font-black uppercase tracking-widest transition-all duration-300 rounded-sm cursor-pointer bg-white text-black hover:bg-neon-green hover:text-black hover:scale-[1.02] text-xs h-11 px-6"
-            >
-              <FaSave className="mr-2" /> Save
-            </Button>
-          </div>
-        </div>
-
-        {/* --- MOBILE TABS --- */}
-        <div className="flex lg:hidden bg-zinc-900 p-1 rounded-lg mt-4 mb-2">
-          <Button
-            onClick={() => setMobileView('builder')}
-            className={`flex-1 h-10 text-xs font-black uppercase tracking-widest rounded flex items-center justify-center gap-2 transition-all ${mobileView === 'builder' ? 'bg-neon-green text-black hover:bg-neon-green' : 'text-zinc-500 bg-transparent hover:bg-transparent'}`}
-          >
-            <FaLayerGroup /> My Split
-          </Button>
-          <Button
-            onClick={() => setMobileView('library')}
-            className={`flex-1 h-10 text-xs font-black uppercase tracking-widest rounded flex items-center justify-center gap-2 transition-all ${mobileView === 'library' ? 'bg-white text-black hover:bg-white' : 'text-zinc-500 bg-transparent hover:bg-transparent'}`}
-          >
-            <FaList /> Exercises
-          </Button>
-        </div>
+    // MAIN CONTAINER: Light (Gray-50), Dark (Black/Zinc-950)
+    <div className="relative min-h-screen pt-24 pb-20 px-4 font-sans overflow-hidden bg-gray-50 dark:bg-[#09090b] transition-colors duration-300">
+      
+      {/* Background Effects (Dark Mode Only) */}
+      <div className="hidden dark:block pointer-events-none absolute inset-0">
+         <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-accent/10 blur-[100px]" />
+         <div className="absolute top-20 right-0 h-[400px] w-[400px] rounded-full bg-purple-500/10 blur-[100px]" />
       </div>
 
-      {/* --- MAIN CONTENT --- */}
-      <div className="container mx-auto flex flex-col lg:flex-row gap-6 flex-1 overflow-hidden min-h-0 pb-4">
+      <div className="container relative z-10 mx-auto flex flex-col h-[calc(100vh-120px)]">
 
-        {/* === LEFT: LIBRARY === */}
-        <div className={`
-            lg:w-[35%] bg-[#0e0e0e] border border-white/5 rounded-2xl flex-col overflow-hidden h-full
-            ${mobileView === 'library' ? 'flex w-full' : 'hidden lg:flex'}
-        `}>
-          <div className="p-4 border-b border-white/5 bg-zinc-900/30 flex-shrink-0">
-            <div className="relative group">
-              <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600 group-focus-within:text-neon-green z-10" />
+        {/* --- HEADER --- */}
+        <div className="flex-shrink-0 mb-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            
+            {/* Title Section */}
+            <div>
+              <Button 
+                variant="ghost" 
+                className="pl-0 hover:bg-transparent text-gray-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white mb-1 h-auto py-0"
+                onClick={() => navigate('/dashboard')}
+              >
+                <ChevronLeft size={16} className="mr-1" /> Back to Dashboard
+              </Button>
+              <h1 className="text-3xl sm:text-4xl font-black italic uppercase tracking-tighter text-zinc-900 dark:text-white leading-none">
+                Routine <span className="text-emerald-600 dark:text-accent">Builder</span>
+              </h1>
+            </div>
+
+            {/* Controls Section */}
+            <div className="w-full lg:w-auto flex flex-col sm:flex-row gap-3">
               <Input
                 type="text"
-                placeholder="Search database..."
-                className="w-full bg-[#18181b] border border-zinc-800 rounded-lg h-11 pl-10 pr-4 text-sm focus:border-neon-green focus-visible:ring-0 focus-visible:ring-offset-0 transition-colors text-white"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Name your split (e.g. Arnold Split)"
+                className={cx(
+                  "h-12 text-lg font-bold w-full sm:w-80 transition-colors",
+                  // Light: White bg
+                  "bg-white border-gray-200 text-zinc-900 placeholder:text-gray-400 focus:ring-emerald-500",
+                  // Dark: Zinc-900 bg (Solid) - Better than transparent
+                  "dark:bg-zinc-900 dark:border-zinc-800 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-accent"
+                )}
+                value={workoutName}
+                onChange={(e) => setWorkoutName(e.target.value)}
               />
+              
+              <Button
+                onClick={handleSave}
+                className={cx(
+                  "h-12 px-8 font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg",
+                  "bg-zinc-900 text-white hover:bg-zinc-800 shadow-zinc-900/10",
+                  "dark:bg-accent dark:text-black dark:hover:bg-[#c9e82e] dark:shadow-[0_0_20px_rgba(212,244,88,0.25)]"
+                )}
+              >
+                <Save size={18} className="mr-2" />
+                Save Routine
+              </Button>
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-3 custom-scrollbar space-y-2">
-            {filteredExercises.map(ex => (
-              <DraggableExercise
-                key={ex.id}
-                exercise={ex}
-                onAdd={addExerciseToActiveDay}
-              />
-            ))}
-            <div className="h-10"></div>
-          </div>
-        </div>
 
-
-        {/* === RIGHT: ACTIVE SPLIT AREA === */}
-        <div className={`
-            lg:w-[65%] flex-col h-full
-            ${mobileView === 'builder' ? 'flex w-full' : 'hidden lg:flex'}
-        `}>
-
-          <div className="flex items-center justify-between mb-4 px-2 flex-shrink-0">
-            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
-              <FaLayerGroup /> {days.length} DAYS
-            </div>
-
-            <Button
+          {/* --- MOBILE TABS --- */}
+          <div className="flex lg:hidden mt-6 p-1 rounded-xl bg-gray-200 dark:bg-zinc-800">
+            <button
+              onClick={() => setMobileView('builder')}
+              className={cx(
+                "flex-1 h-10 rounded-lg text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all",
+                mobileView === 'builder' 
+                  ? "bg-white text-zinc-900 shadow-sm dark:bg-accent dark:text-black" 
+                  : "text-gray-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+              )}
+            >
+              <LayoutTemplate size={14} /> My Split
+            </button>
+            <button
               onClick={() => setMobileView('library')}
-              className="lg:hidden text-xs font-bold uppercase tracking-wider text-neon-green border border-neon-green/20 bg-transparent hover:bg-neon-green/10 h-auto px-3 py-1 rounded-full"
+              className={cx(
+                "flex-1 h-10 rounded-lg text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all",
+                mobileView === 'library' 
+                  ? "bg-white text-zinc-900 shadow-sm dark:bg-accent dark:text-black" 
+                  : "text-gray-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+              )}
             >
-              + Add Exercise
-            </Button>
+              <List size={14} /> Exercises
+            </button>
+          </div>
+        </div>
 
-            <Button
-              variant="ghost"
-              onClick={addDay}
-              disabled={days.length >= 7}
-              className="hidden lg:flex text-xs font-bold uppercase tracking-wider text-neon-green hover:text-white hover:bg-transparent transition-colors items-center gap-1 disabled:opacity-50 h-auto p-0"
-            >
-              <FaPlus /> Add Day
-            </Button>
+        {/* --- MAIN CONTENT GRID --- */}
+        <div className="flex flex-col lg:flex-row gap-6 flex-1 min-h-0">
+
+          {/* === LEFT: LIBRARY (Exercises) === */}
+          <div className={cx(
+            "lg:w-[35%] flex-col h-full overflow-hidden rounded-3xl transition-colors duration-300",
+            // Light
+            "bg-white border border-gray-200 shadow-sm",
+            // Dark: Zinc-900 (Solid)
+            "dark:bg-zinc-900 dark:border-zinc-800",
+            mobileView === 'library' ? 'flex w-full absolute inset-0 z-20 top-[220px] bg-white dark:bg-zinc-950' : 'hidden lg:flex'
+          )}>
+            
+            {/* Search Header */}
+            <div className="p-4 border-b border-gray-100 dark:border-zinc-800 flex-shrink-0">
+              <div className="relative group">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-zinc-500" size={18} />
+                <Input
+                  type="text"
+                  placeholder="Search exercises..."
+                  className={cx(
+                    "w-full h-11 pl-10 pr-4 text-sm rounded-xl transition-all",
+                    // Light
+                    "bg-gray-50 border-gray-200 text-zinc-900 focus:bg-white",
+                    // Dark
+                    "dark:bg-zinc-950 dark:border-zinc-800 dark:text-white dark:focus:border-accent"
+                  )}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              
+              <div className="mt-3 flex items-center justify-between text-xs text-gray-500 dark:text-zinc-400 font-medium px-1">
+                 <span>Available Exercises</span>
+                 <Badge variant="outline" className="border-gray-200 dark:border-zinc-700 text-gray-500 dark:text-zinc-400">
+                    {filteredExercises.length}
+                 </Badge>
+              </div>
+            </div>
+
+            {/* Exercise List */}
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+              {filteredExercises.map(ex => (
+                <DraggableExercise
+                  key={ex.id}
+                  exercise={ex}
+                  onAdd={addExerciseToActiveDay}
+                />
+              ))}
+              <div className="h-10"></div>
+            </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar pb-20">
-            {days.map((day) => (
-              <DayContainer
-                key={day.id}
-                day={day}
-                isActive={activeDayId === day.id}
-                onClick={setActiveDayId}
-                onDropExercise={(dayId, ex) => {
-                  setActiveDayId(dayId);
-                  addExerciseToActiveDay(ex);
-                }}
-                onRemoveExercise={removeExercise}
-                onUpdateSets={updateExerciseSets}
-                onRenameDay={renameDay}
-                onDeleteDay={deleteDay}
-              />
-            ))}
 
-            <Button
-              variant="ghost"
-              onClick={addDay}
-              className="w-full h-auto py-6 border border-dashed border-zinc-800 rounded-xl text-zinc-600 hover:border-neon-green hover:text-neon-green hover:bg-transparent transition-all flex flex-col items-center gap-2 group mb-10"
-            >
-              <FaPlus className="group-hover:scale-110 transition-transform" />
-              <span className="text-xs font-black uppercase tracking-widest">Add Another Day</span>
-            </Button>
+          {/* === RIGHT: BUILDER (Days) === */}
+          <div className={cx(
+            "lg:w-[65%] flex-col h-full",
+            mobileView === 'builder' ? 'flex w-full' : 'hidden lg:flex'
+          )}>
+
+            {/* Toolbar */}
+            <div className="flex items-center justify-between mb-4 px-1 flex-shrink-0">
+              <div className="flex items-center gap-2 text-xs font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
+                <Layers size={14} /> 
+                {days.length} / 7 Days
+              </div>
+
+              <Button
+                variant="ghost"
+                onClick={addDay}
+                disabled={days.length >= 7}
+                className={cx(
+                  "h-8 px-3 text-xs font-bold uppercase tracking-wider rounded-lg border transition-all",
+                  // Light
+                  "text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100",
+                  // Dark
+                  "dark:text-accent dark:border-accent/20 dark:bg-accent/10 dark:hover:bg-accent/20"
+                )}
+              >
+                <Plus size={14} className="mr-1" /> Add Day
+              </Button>
+            </div>
+
+            {/* Days Scroll Area */}
+            <div className="flex-1 overflow-y-auto pr-1 pb-20 space-y-6">
+              {days.map((day) => (
+                <DayContainer
+                  key={day.id}
+                  day={day}
+                  isActive={activeDayId === day.id}
+                  onClick={setActiveDayId}
+                  onDropExercise={(dayId, ex) => {
+                    setActiveDayId(dayId);
+                    addExerciseToActiveDay(ex);
+                  }}
+                  onRemoveExercise={removeExercise}
+                  onUpdateSets={updateExerciseSets}
+                  onRenameDay={renameDay}
+                  onDeleteDay={deleteDay}
+                />
+              ))}
+
+              <button
+                onClick={addDay}
+                className={cx(
+                  "w-full py-8 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-3 transition-all group",
+                  // Light
+                  "border-gray-200 text-gray-400 hover:border-emerald-500 hover:bg-emerald-50/50 hover:text-emerald-600",
+                  // Dark
+                  "dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-accent dark:hover:bg-accent/5 dark:hover:text-accent"
+                )}
+              >
+                 <div className="h-12 w-12 rounded-full flex items-center justify-center border-2 border-current opacity-50 group-hover:opacity-100 transition-opacity">
+                    <Plus size={24} />
+                 </div>
+                 <span className="text-xs font-black uppercase tracking-widest">Add Another Training Day</span>
+              </button>
+            </div>
+
           </div>
 
         </div>
-
       </div>
     </div>
   );

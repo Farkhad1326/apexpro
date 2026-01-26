@@ -1,10 +1,11 @@
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
+/* Tailwind v4 dark variant */
 @custom-variant dark (&:is(.dark *));
 
 /* -------------------------------------------------------------------------- */
-/* 1. THEME CONFIGURATION (Colors, Fonts, Animations)                         */
+/* 1. THEME TOKENS (Tailwind v4)                                              */
 /* -------------------------------------------------------------------------- */
 @theme {
   --font-sans: "Inter", sans-serif;
@@ -13,51 +14,58 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
 
-  /* 🔥 BRAND COLORS (NEON GREEN) */
-  --color-primary: #D4F458; 
+  /* BRAND */
+  --color-primary: #D4F458;
   --color-primary-foreground: #000000;
-  
+
   --color-accent: #D4F458;
   --color-accent-foreground: #000000;
-  
-  --color-neon-green: #D4F458; /* Alternativ ad */
 
-  /* SEMANTIC COLORS (MAPPING) */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
+  --color-neon-green: #D4F458;
+
+  /* SEMANTIC COLORS (RGB vars -> Tailwind utilities work + opacity works) */
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+
+  --color-card: rgb(var(--card));
+  --color-card-foreground: rgb(var(--card-foreground));
+
+  --color-popover: rgb(var(--popover));
+  --color-popover-foreground: rgb(var(--popover-foreground));
+
+  --color-secondary: rgb(var(--secondary));
+  --color-secondary-foreground: rgb(var(--secondary-foreground));
+
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+
+  --color-destructive: rgb(var(--destructive));
+  --color-border: rgb(var(--border));
+  --color-input: rgb(var(--input));
+
   --color-ring: #D4F458;
 
-  /* SIDEBAR COLORS */
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  /* SIDEBAR */
+  --color-sidebar: rgb(var(--sidebar));
+  --color-sidebar-foreground: rgb(var(--sidebar-foreground));
+  --color-sidebar-primary: rgb(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: rgb(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: rgb(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: rgb(var(--sidebar-accent-foreground));
+  --color-sidebar-border: rgb(var(--sidebar-border));
+  --color-sidebar-ring: #D4F458;
 
-  /* 🔥 ANIMATIONS (Tailwind v4 Style) */
+  /* Animations */
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
-  --animate-marquee: marquee var(--duration, 30s) linear infinite;
   --animate-meteor: meteor 5s linear infinite;
   --animate-shine: shine 2s linear infinite;
   --animate-pulse-slow: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-float: float 6s ease-in-out infinite;
+  
+  /* ✅ EKSİK OLAN MARQUEE BURAYA ƏLAVƏ OLUNDU 👇 */
+  --animate-marquee: marquee var(--duration, 30s) linear infinite;
+  --animate-marquee-vertical: marquee-vertical var(--duration, 30s) linear infinite;
 
-  /* KEYFRAMES */
   @keyframes accordion-down {
     from { height: 0; }
     to { height: var(--radix-accordion-content-height); }
@@ -66,93 +74,97 @@
     from { height: var(--radix-accordion-content-height); }
     to { height: 0; }
   }
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(-100% - var(--gap))); }
-  }
   @keyframes meteor {
     0% { transform: rotate(215deg) translateX(0); opacity: 1; }
     70% { opacity: 1; }
     100% { transform: rotate(215deg) translateX(-500px); opacity: 0; }
   }
   @keyframes shine {
-    from { backgroundPosition: 0 0; }
-    to { backgroundPosition: -200% 0; }
+    from { background-position: 0 0; }
+    to { background-position: -200% 0; }
   }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+  
+  /* ✅ MARQUEE KEYFRAMES ƏLAVƏ OLUNDU 👇 */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-100% - var(--gap))); }
+  }
+  @keyframes marquee-vertical {
+    from { transform: translateY(0); }
+    to { transform: translateY(calc(-100% - var(--gap))); }
   }
 }
 
 /* -------------------------------------------------------------------------- */
 /* 2. ROOT VARIABLES (LIGHT & DARK MODE)                                      */
+/* IMPORTANT: values are "R G B" format (no #hex)                          */
 /* -------------------------------------------------------------------------- */
 
 :root {
   --radius: 0.5rem;
-  
-  /* LIGHT MODE (Default) */
-  --background: #ffffff;
-  --foreground: #09090b; /* Zinc 950 */
-  
-  --card: #ffffff;
-  --card-foreground: #09090b;
-  
-  --popover: #ffffff;
-  --popover-foreground: #09090b;
-  
-  --secondary: #f4f4f5; /* Zinc 100 */
-  --secondary-foreground: #18181b;
-  
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  
-  --destructive: #ef4444;
-  --border: #e4e4e7; /* Zinc 200 */
-  --input: #e4e4e7;
-  
+  color-scheme: light;
+
+  /* LIGHT */
+  --background: 255 255 255;
+  --foreground: 9 9 11;
+
+  --card: 255 255 255;
+  --card-foreground: 9 9 11;
+
+  --popover: 255 255 255;
+  --popover-foreground: 9 9 11;
+
+  --secondary: 244 244 245;
+  --secondary-foreground: 24 24 27;
+
+  --muted: 244 244 245;
+  --muted-foreground: 113 113 122;
+
+  --destructive: 239 68 68;
+  --border: 228 228 231;
+  --input: 228 228 231;
+
   /* Sidebar Light */
-  --sidebar: #f8f9fa;
-  --sidebar-foreground: #18181b;
-  --sidebar-primary: #18181b;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f4f5;
-  --sidebar-accent-foreground: #18181b;
-  --sidebar-border: #e4e4e7;
-  --sidebar-ring: #D4F458;
+  --sidebar: 248 249 250;
+  --sidebar-foreground: 24 24 27;
+  --sidebar-primary: 24 24 27;
+  --sidebar-primary-foreground: 255 255 255;
+  --sidebar-accent: 244 244 245;
+  --sidebar-accent-foreground: 24 24 27;
+  --sidebar-border: 228 228 231;
 }
 
 .dark {
-  /* DARK MODE */
-  --background: #09090b; /* Zinc 950 */
-  --foreground: #ffffff;
-  
-  --card: #121215; /* Zinc 925 (Bir az açıq) */
-  --card-foreground: #ffffff;
-  
-  --popover: #09090b;
-  --popover-foreground: #ffffff;
-  
-  --secondary: #27272a; /* Zinc 800 */
-  --secondary-foreground: #ffffff;
-  
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  
-  --destructive: #7f1d1d;
-  --border: #27272a;
-  --input: #27272a;
+  color-scheme: dark;
+
+  /* DARK */
+  --background: 9 9 11;
+  --foreground: 255 255 255;
+
+  --card: 18 18 21;
+  --card-foreground: 255 255 255;
+
+  --popover: 9 9 11;
+  --popover-foreground: 255 255 255;
+
+  --secondary: 39 39 42;
+  --secondary-foreground: 255 255 255;
+
+  --muted: 39 39 42;
+  --muted-foreground: 161 161 170;
+
+  --destructive: 127 29 29;
+  --border: 39 39 42;
+  --input: 39 39 42;
 
   /* Sidebar Dark */
-  --sidebar: #09090b;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #D4F458;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #27272a;
-  --sidebar-accent-foreground: #f4f4f5;
-  --sidebar-border: #27272a;
-  --sidebar-ring: #D4F458;
+  --sidebar: 9 9 11;
+  --sidebar-foreground: 244 244 245;
+  --sidebar-primary: 212 244 88;
+  --sidebar-primary-foreground: 0 0 0;
+  --sidebar-accent: 39 39 42;
+  --sidebar-accent-foreground: 244 244 245;
+  --sidebar-border: 39 39 42;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -163,10 +175,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground antialiased selection:bg-neon-green selection:text-black;
   }
-  
+
   /* Custom Scrollbar (WebKit) */
   ::-webkit-scrollbar {
     width: 8px;
@@ -181,43 +194,40 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* 4. UTILITIES (CUSTOM CLASSES)                                              */
+/* 4. UTILITIES                                                               */
 /* -------------------------------------------------------------------------- */
 
 @layer utilities {
-  
-  /* 🔥 SMART OUTLINE (Light/Dark mode üçün avtomatik dəyişir) */
   .text-outline {
-    -webkit-text-stroke: 1px #09090b; /* Light mode: Qara kontur */
+    -webkit-text-stroke: 1px #09090b;
     color: transparent;
   }
-  
+
   .dark .text-outline {
-    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.8); /* Dark mode: Ağ kontur */
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.8);
     color: transparent;
   }
 
   .text-outline-thin {
-     -webkit-text-stroke: 1px currentColor;
-     color: transparent;
+    -webkit-text-stroke: 1px currentColor;
+    color: transparent;
   }
 
-  /* Container Setup */
   .container {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
     padding-left: 1.5rem;
     padding-right: 1.5rem;
-    max-width: 1440px; /* Standart genişlik */
+    max-width: 1440px;
   }
 
-  /* Text Shadow (Neon Effect) */
   .text-glow {
-    text-shadow: 0 0 10px rgba(212, 244, 88, 0.5), 0 0 20px rgba(212, 244, 88, 0.3);
+    text-shadow:
+      0 0 10px rgba(212, 244, 88, 0.5),
+      0 0 20px rgba(212, 244, 88, 0.3);
   }
-  
-  /* Hide Scrollbar but keep functionality */
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

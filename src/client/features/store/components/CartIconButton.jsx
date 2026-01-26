@@ -34,19 +34,26 @@ const CartIconButton = ({ onClick, className = "" }) => {
         onClick={handleClick}
         aria-label="Open cart"
         className={cx(
-          "relative h-10 w-10 rounded-full p-0",
-          "bg-white/5 hover:bg-white/10 border border-white/10",
-          "backdrop-blur-xl shadow-[0_0_18px_rgba(255,255,255,0.03)]",
+          "relative h-10 w-10 rounded-full p-0 group",
+          // Surface & Border (Light + Dark Mode Safe)
+          "bg-card/60 hover:bg-muted/60",
+          "border border-border/60 hover:border-border/80",
+          // Premium Glass Effect
+          "backdrop-blur-xl shadow-sm hover:shadow-md",
+          // Transitions
           "transition-all duration-200",
-          "hover:shadow-[0_0_25px_rgba(212,244,88,0.12)] hover:border-white/20",
-          "active:scale-95"
+          // Interaction
+          "active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         )}
       >
-        <ShoppingCart className="text-zinc-200" size={18} />
+        <ShoppingCart 
+          size={18} 
+          className="text-foreground/70 group-hover:text-foreground transition-colors duration-200" 
+        />
 
-        {/* ✅ Glow dot yalnız badge yoxdursa görünsün (üst-üstə düşməsin) */}
+        {/* ✅ Glow dot yalnız badge yoxdursa görünsün */}
         {!badgeText && (
-          <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-accent/20 blur-[6px]" />
+          <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-accent shadow-[0_0_8px_rgba(212,244,88,0.5)]" />
         )}
       </Button>
 
@@ -57,9 +64,10 @@ const CartIconButton = ({ onClick, className = "" }) => {
             "absolute -top-1 -right-1",
             "min-w-[18px] h-[18px] px-1",
             "rounded-full flex items-center justify-center",
-            "bg-accent text-black text-[10px] font-black",
-            "shadow-[0_0_12px_rgba(212,244,88,0.35)]",
-            "border border-black/20",
+            // Colors (Semantic)
+            "bg-accent text-accent-foreground text-[10px] font-black",
+            // Border & Shadow for separation
+            "border border-background shadow-sm",
             "pointer-events-none" // ✅ click-i buttona buraxır
           )}
         >

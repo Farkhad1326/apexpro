@@ -1,0 +1,11 @@
+{
+  "nav.store": "Store",
+  "nav.workouts": "Workouts",
+  "nav.exercises": "Exercises",
+  "nav.more": "More",
+  "settings.title": "Settings",
+  "settings.theme": "Theme",
+  "settings.language": "Language",
+  "theme.dark": "Dark",
+  "theme.light": "Light"
+}

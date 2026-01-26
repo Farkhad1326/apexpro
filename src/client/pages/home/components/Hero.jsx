@@ -1,104 +1,253 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Play, Star, Users, Dumbbell } from 'lucide-react';
-import heroBg from "@/shared/assets/images/apex-hero-bg.jpg"; // ⚠️ Yol dəyişdi (daha dərinə getdik)
+import React, { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  PlayCircle,
+  Target,
+  Activity,
+  Users,
+} from "lucide-react";
 
-const Hero = () => {
+import heroLight from "@/shared/assets/images/hero_athlete_sprint.png";
+import heroDark from "@/shared/assets/images/hero_athlete_sprint_dark.png";
+
+const PremiumHeroSection = () => {
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY || 0);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const parallax = scrollY * 0.25;
+
   return (
-    <div className="relative min-h-[100vh] sm:min-h-[115vh] bg-black text-white font-sans selection:bg-accent selection:text-black">
+    <section className="relative w-full min-h-[100svh] flex flex-col justify-center overflow-hidden isolate bg-background text-foreground">
       
-      {/* 1. ARXA FON */}
-      <div className="absolute top-0 left-0 w-full h-full z-0">
-        <img 
-          src={heroBg} 
-          alt="Athlete workout" 
-          className="w-full h-full object-cover object-[75%] sm:object-right opacity-85" 
+      {/* ===================== BACKGROUND ===================== */}
+      <div className="absolute inset-0 -z-20 pointer-events-none">
+        
+        {/* LIGHT MODE BACKGROUND IMAGE */}
+        <div
+          className="absolute inset-0 block dark:hidden"
+          style={{ transform: `translateY(${parallax}px)` }}
+        >
+          <img
+            src={heroLight}
+            alt="Athlete sprinting (light mode)"
+            className="h-full w-full object-cover object-[65%_center] md:object-[85%_center]"
+            draggable="false"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/40 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_35%,transparent_0%,rgba(0,0,0,0.05)_78%)]" />
+        </div>
+
+        {/* DARK MODE BACKGROUND IMAGE */}
+        <div
+          className="absolute inset-0 hidden dark:block"
+          style={{ transform: `translateY(${parallax}px)` }}
+        >
+          <img
+            src={heroDark}
+            alt="Athlete sprinting (dark mode)"
+            className="h-full w-full object-cover object-[65%_center] md:object-[85%_center]"
+            draggable="false"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_38%,transparent_0%,rgba(0,0,0,0.55)_80%)]" />
+        </div>
+
+        {/* Ultra subtle grid */}
+        <div
+          className="absolute inset-0 opacity-[0.06] dark:opacity-[0.08]"
+          style={{
+            backgroundImage: `
+              linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)
+            `,
+            backgroundSize: "180px 180px",
+            maskImage:
+              "radial-gradient(ellipse 120% 90% at 30% 40%, black 0%, transparent 72%)",
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-90" />
+
+        {/* Brand glow */}
+        <div className="absolute -top-44 left-[-12%] h-[540px] w-[540px] rounded-full blur-3xl bg-accent/25 dark:bg-accent/20" />
       </div>
 
-      {/* 2. MAIN CONTENT */}
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 h-screen flex flex-col justify-center pb-20 sm:pb-0">
-        <div className="max-w-2xl space-y-6 sm:space-y-8 mt-[-80px] sm:mt-[-50px]"> 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-accent/10 border border-accent/20 backdrop-blur-md w-fit">
-                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-accent animate-pulse shadow-[0_0_10px_#D4F458]"></span>
-                <span className="text-accent text-[10px] sm:text-xs font-bold tracking-widest uppercase">
-                    New Generation Fitness
+      {/* ===================== CONTENT ===================== */}
+      <div className="relative z-10 w-full pt-20 pb-32 md:pt-0 md:pb-0">
+        <div className="container mx-auto">
+          <div className="max-w-3xl flex flex-col gap-8 md:gap-10">
+            
+            {/* Badge */}
+            <div className="inline-flex items-center gap-3 w-fit animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-background/50 dark:bg-black/40 backdrop-blur-xl border border-border/50 shadow-sm">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent/60 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
                 </span>
+
+                <span className="text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.22em] text-foreground/90 whitespace-nowrap">
+                  New Generation Fitness System
+                </span>
+              </div>
             </div>
 
-            <h1 className="text-5xl sm:text-6xl md:text-8xl font-black leading-[0.9] tracking-tighter uppercase italic">
-                <span className="block text-white">Defy Your</span>
-                <span className="block text-outline">Limits</span>
-                <span className="block text-white">Today</span>
-            </h1>
-
-            <p className="text-gray-300 text-base sm:text-xl max-w-lg leading-relaxed border-l-4 border-accent pl-4 sm:pl-6">
-                Hər təkrar, hər damla tər səni hədəfinə yaxınlaşdırır. 
-                <span className="text-white font-bold"> Apex Fitness</span> ilə potensialını maksimuma çatdır.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 pt-2 sm:pt-6">
-                <Link 
-                    to="/workouts" 
-                    className="w-full sm:w-auto text-center group relative px-6 py-3 sm:px-8 sm:py-4 bg-accent text-black font-black text-lg uppercase tracking-wider overflow-hidden hover:scale-105 transition-transform duration-300 clip-path-slant rounded-lg"
-                >
-                    <span className="relative z-10 flex items-center justify-center gap-2">
-                        Start Training <ArrowRight className="group-hover:translate-x-1 transition-transform" />
-                    </span>
-                    <div className="absolute inset-0 bg-white/40 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-                </Link>
+            {/* Headline */}
+            <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
+              <h1 className="uppercase italic font-black tracking-normal md:tracking-[-0.045em] leading-[0.9] text-5xl sm:text-6xl md:text-7xl lg:text-[88px]">
                 
-                <Link 
-                    to="/store" 
-                    className="w-full sm:w-auto text-center flex items-center justify-center gap-2 px-6 py-3 sm:px-8 sm:py-4 font-bold text-white border-b border-white/30 hover:border-accent hover:text-accent transition-colors duration-300"
-                >
-                    <Play size={20} fill="currentColor" /> Watch Demo
-                </Link>
+                {/* DEFY YOUR Logic:
+                    1. Mobile: text-foreground (Bütöv rəng - Solid)
+                    2. Desktop (md): text-transparent + text-stroke (Konturlu - Outline)
+                */}
+                <span className="
+                  text-foreground 
+                  md:text-transparent 
+                  md:[-webkit-text-stroke:2px_#09090b] 
+                  dark:md:[-webkit-text-stroke:2px_white]
+                  mr-2 md:mr-3
+                ">
+                  DEFY YOUR
+                </span>
+                
+                <span className="text-accent">LIMITS</span>
+                <span className="text-foreground">.</span>
+              </h1>
+
+              <p className="text-[15px] md:text-lg leading-relaxed text-muted-foreground max-w-xl font-medium">
+                Precision training + premium performance tracking. Build elite routines,
+                track progress, and level up your body — fast.
+              </p>
             </div>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-3 sm:items-center pt-2 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-200">
+              <button
+                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-accent to-[#b8dc2a] text-black font-black uppercase tracking-[0.18em] text-xs rounded-xl shadow-[0_0_20px_rgba(212,244,88,0.3)] hover:shadow-[0_0_30px_rgba(212,244,88,0.5)] transition-all duration-300 hover:scale-[1.02] active:scale-95 overflow-hidden w-full sm:w-auto"
+                aria-label="Start training"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                <span className="relative flex items-center gap-2">
+                  Start Training
+                  <ArrowRight
+                    size={18}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
+                </span>
+              </button>
+
+              <button
+                className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl border border-zinc-200 dark:border-white/10 bg-white/40 dark:bg-black/20 backdrop-blur-md hover:bg-white/60 dark:hover:bg-white/10 transition-all w-full sm:w-auto"
+                aria-label="Watch demo"
+              >
+                <PlayCircle size={18} className="text-foreground/80 group-hover:text-accent transition-colors" />
+                <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-foreground/80">
+                  Watch demo
+                </span>
+              </button>
+            </div>
+
+            {/* Stats Block */}
+            <div className="pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 max-w-2xl animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
+              {[
+                {
+                  icon: Target,
+                  value: "98%",
+                  label: "Accuracy",
+                  hint: "Precision analytics",
+                },
+                {
+                  icon: Activity,
+                  value: "24/7",
+                  label: "Tracking",
+                  hint: "Always-on monitor",
+                },
+                {
+                  icon: Users,
+                  value: "500+",
+                  label: "Athletes",
+                  hint: "Elite community",
+                },
+              ].map((s, idx) => {
+                const Icon = s.icon;
+                return (
+                  <div
+                    key={idx}
+                    className="group relative overflow-hidden rounded-xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/30 backdrop-blur-md px-4 py-3 md:px-5 md:py-4 transition-all duration-300 hover:bg-white/60 dark:hover:bg-white/5 hover:border-accent/30"
+                  >
+                    {/* Hover Glow */}
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
+                       <div className="absolute top-0 right-0 w-32 h-32 bg-accent/10 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
+                    </div>
+
+                    <div className="relative flex items-center gap-3 md:gap-4">
+                      {/* Icon Box */}
+                      <div className="shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <Icon size={20} className="text-accent" />
+                      </div>
+
+                      {/* Text Content */}
+                      <div className="flex flex-col justify-center min-w-0">
+                        <div className="flex items-baseline gap-2">
+                            <span className="text-xl md:text-2xl font-black tracking-tight text-foreground leading-none">
+                                {s.value}
+                            </span>
+                            <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80 whitespace-nowrap">
+                                {s.label}
+                            </span>
+                        </div>
+                        <p className="text-[10px] md:text-[11px] text-muted-foreground truncate opacity-80 mt-0.5">
+                          {s.hint}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Quick Nav Chips */}
+            <div className="hidden sm:flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 opacity-80 animate-in fade-in duration-1000 delay-500">
+               {["Workout Builder", "Store & Plans", "Progress Tracker"].map((item, i) => (
+                  <div key={i} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                     <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(212,244,88,0.5)]" />
+                     {item}
+                  </div>
+               ))}
+            </div>
+
+          </div>
         </div>
       </div>
 
-      {/* 3. FLOATING STATS BAR */}
-      <div className="absolute bottom-0 mb-6 sm:mb-10 left-0 w-full px-4 sm:px-6 z-20">
-        <div className="container mx-auto max-w-5xl">
-            <div className="bg-[#121212]/90 backdrop-blur-xl border border-white/10 p-5 sm:p-8 rounded-2xl sm:rounded-3xl grid grid-cols-2 md:flex justify-between items-center gap-6 md:gap-8 shadow-2xl shadow-black/50">
-                <div className="flex items-center justify-center gap-3 w-full">
-                    <div className="p-2.5 sm:p-4 bg-white/5 rounded-full text-accent shadow-[0_0_15px_rgba(212,244,88,0.2)]">
-                        <Users size={20} className="sm:w-7 sm:h-7" />
-                    </div>
-                    <div>
-                        <h4 className="text-xl sm:text-3xl font-bold text-white">12k+</h4>
-                        <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest font-medium">Members</p>
-                    </div>
-                </div>
-                <div className="hidden md:block w-px h-12 bg-white/10"></div>
-                <div className="flex items-center justify-center gap-3 w-full">
-                    <div className="p-2.5 sm:p-4 bg-white/5 rounded-full text-accent shadow-[0_0_15px_rgba(212,244,88,0.2)]">
-                        <Dumbbell size={20} className="sm:w-7 sm:h-7" />
-                    </div>
-                    <div>
-                        <h4 className="text-xl sm:text-3xl font-bold text-white">500+</h4>
-                        <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest font-medium">Exercises</p>
-                    </div>
-                </div>
-                <div className="hidden md:block w-px h-12 bg-white/10"></div>
-                <div className="col-span-2 md:col-span-1 w-full flex items-center justify-center gap-3">
-                    <div className="p-2.5 sm:p-4 bg-white/5 rounded-full text-accent shadow-[0_0_15px_rgba(212,244,88,0.2)]">
-                        <Star size={20} className="sm:w-7 sm:h-7" />
-                    </div>
-                    <div>
-                        <h4 className="text-xl sm:text-3xl font-bold text-white">4.9</h4>
-                        <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest font-medium">Rating</p>
-                    </div>
-                </div>
-            </div>
+      {/* ===================== SCROLL INDICATOR ===================== */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 pointer-events-none animate-in fade-in duration-1000 delay-700">
+        <div className="flex flex-col items-center gap-2 opacity-70">
+          <span className="text-[9px] font-extrabold uppercase tracking-[0.25em] text-muted-foreground">
+            Scroll
+          </span>
+
+          <div className="relative w-6 h-10 rounded-full border border-foreground/20 bg-background/20 backdrop-blur-sm">
+            <span className="absolute left-1/2 top-2 -translate-x-1/2 w-[2px] h-[6px] rounded-full bg-accent animate-scrollDot" />
+          </div>
         </div>
       </div>
 
-    </div>
+      {/* Animation Keyframes */}
+      <style>{`
+        @keyframes scrollDot {
+          0% { transform: translate(-50%, 0); opacity: 1; }
+          50% { transform: translate(-50%, 12px); opacity: 0.4; }
+          100% { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .animate-scrollDot {
+          animation: scrollDot 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+        }
+      `}</style>
+    </section>
   );
 };
 
-export default Hero;
+export default PremiumHeroSection;

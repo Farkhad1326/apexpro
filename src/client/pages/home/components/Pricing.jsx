@@ -1,101 +1,214 @@
-import React from 'react';
-import { Check, Zap, Crown, Target } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Check, Zap, Crown, Target, Star } from 'lucide-react';
+
+// --- ANIMATED TITLE ---
+const AnimatedTitle = ({ children, className }) => {
+  return (
+    <motion.h2
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-100px" }}
+      variants={{
+        hidden: { opacity: 0, y: 20, filter: 'blur(10px)' },
+        visible: { 
+          opacity: 1, 
+          y: 0, 
+          filter: 'blur(0px)', 
+          transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } 
+        }
+      }}
+      className={className}
+    >
+      {children}
+    </motion.h2>
+  );
+};
 
 const plans = [
   {
-    name: "Basic",
-    price: "19",
+    id: 'basic',
+    name: "Starter",
+    price: { monthly: "19", yearly: "190" },
     description: "Perfect for beginners starting their journey.",
     features: ["Standard Workout Library", "Basic Progress Tracking", "Community Access", "Mobile App Access"],
-    icon: <Target className="text-gray-400" />,
+    icon: Target,
     isPopular: false
   },
   {
-    name: "Pro",
-    price: "39",
+    id: 'pro',
+    name: "Pro Athlete",
+    price: { monthly: "39", yearly: "390" },
     description: "Most popular choice for consistent results.",
     features: ["AI Personal Trainer", "Custom Nutrition Plans", "Advanced Analytics", "Priority Support", "Video Form Analysis"],
-    icon: <Zap className="text-accent" />,
+    icon: Zap,
     isPopular: true
   },
   {
+    id: 'elite',
     name: "Elite",
-    price: "79",
+    price: { monthly: "79", yearly: "790" },
     description: "Exclusive coaching for peak performance.",
     features: ["1-on-1 Human Coaching", "Custom Supplement Plan", "Bio-Feedback Integration", "Exclusive Events Access", "VIP Lounge"],
-    icon: <Crown className="text-yellow-500" />,
+    icon: Crown,
     isPopular: false
   }
 ];
 
 const Pricing = () => {
+  const [billing, setBilling] = useState('monthly');
+
   return (
-    <section className="py-24 bg-transparent relative">
-      <div className="container">
+    <section className="relative py-24 overflow-hidden transition-colors duration-300">
+      <div className="container mx-auto px-6 relative z-10">
         
-        {/* Header */}
-        <div className="text-center mb-16 space-y-4">
-            <h2 className="text-4xl md:text-6xl font-black uppercase italic tracking-tighter text-white">
-                Choose Your <span className="text-accent">Level</span>
-            </h2>
-            <p className="text-gray-400 max-w-xl mx-auto">
-                No hidden fees. Upgrade or cancel your membership at any time.
-            </p>
+        {/* Header Section */}
+        <div className="text-center mb-20">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#D4F458] rounded-full bg-[#D4F458]/10 mb-6"
+          >
+            <span className="text-xs font-black text-[#D4F458] uppercase tracking-[0.2em]">
+              Membership Plans
+            </span>
+          </motion.div>
+
+          <AnimatedTitle className="text-5xl md:text-7xl font-black italic uppercase leading-tight mb-8">
+            <span 
+              className="text-transparent [-webkit-text-stroke:2px_#1f2937] dark:[-webkit-text-stroke:2px_white] mr-4"
+            >
+              CHOOSE YOUR
+            </span>
+            <span className="text-[#D4F458]">LEVEL</span>
+          </AnimatedTitle>
+
+          {/* Toggle Switch */}
+          <div className="flex justify-center items-center gap-4 mb-12">
+            <span className={`text-sm font-bold uppercase tracking-wider transition-colors ${billing === 'monthly' ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+              Monthly
+            </span>
+            
+            <button 
+              onClick={() => setBilling(billing === 'monthly' ? 'yearly' : 'monthly')}
+              className="relative w-16 h-8 rounded-full bg-gray-200 dark:bg-white/10 border border-gray-300 dark:border-white/10 p-1 transition-colors hover:border-[#D4F458]/50"
+            >
+              <motion.div 
+                className="w-6 h-6 rounded-full bg-[#D4F458] shadow-[0_0_10px_#D4F458]"
+                animate={{ x: billing === 'monthly' ? 0 : 32 }}
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              />
+            </button>
+
+            <span className={`text-sm font-bold uppercase tracking-wider transition-colors ${billing === 'yearly' ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+              Yearly <span className="text-[#D4F458] text-[10px] ml-1">(Save 20%)</span>
+            </span>
+          </div>
         </div>
 
-        {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {plans.map((plan, index) => (
-                <div 
-                    key={index} 
-                    className={`relative p-8 rounded-[40px] border transition-all duration-500 group ${
-                        plan.isPopular 
-                        ? 'bg-[#111] border-accent shadow-[0_0_40px_rgba(212,244,88,0.1)] scale-105 z-10' 
-                        : 'bg-[#0a0a0a] border-white/10 hover:border-white/20'
-                    }`}
-                >
-                    {plan.isPopular && (
-                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent text-black text-[10px] font-black uppercase px-4 py-1 rounded-full tracking-widest">
-                            Most Popular
-                        </div>
-                    )}
-
-                    <div className="mb-8">
-                        <div className="mb-4 p-3 bg-white/5 w-fit rounded-2xl">
-                            {plan.icon}
-                        </div>
-                        <h3 className="text-2xl font-bold text-white mb-2">{plan.name}</h3>
-                        <p className="text-gray-500 text-sm leading-relaxed">{plan.description}</p>
+        {/* Pricing Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center max-w-7xl mx-auto">
+          {plans.map((plan, index) => {
+            const isPro = plan.isPopular;
+            
+            return (
+              <motion.div
+                key={plan.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.5 }}
+                className={`relative group rounded-[2.5rem] p-8 transition-all duration-500 ${
+                  isPro 
+                    ? 'bg-[#D4F458] dark:bg-[#D4F458]/10 border border-[#D4F458] dark:border-[#D4F458]/50 z-10 scale-105 shadow-[0_25px_50px_-12px_rgba(212,244,88,0.5)] dark:shadow-[0_0_50px_rgba(212,244,88,0.2)]' 
+                    : 'bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:border-[#D4F458]/50 dark:hover:border-white/30 shadow-xl dark:shadow-none'
+                }`}
+              >
+                {/* Popular Badge */}
+                {isPro && (
+                  <div className="absolute -top-5 left-1/2 -translate-x-1/2">
+                    <div className="bg-black text-[#D4F458] text-xs font-black uppercase tracking-widest py-2 px-6 rounded-full shadow-lg flex items-center gap-2">
+                      <Star size={12} fill="#D4F458" />
+                      Most Popular
                     </div>
+                  </div>
+                )}
 
-                    <div className="mb-8 flex items-baseline gap-1">
-                        <span className="text-gray-400 text-2xl font-bold">$</span>
-                        <span className="text-5xl font-black text-white italic">{plan.price}</span>
-                        <span className="text-gray-500 font-bold">/mo</span>
-                    </div>
-
-                    <div className="space-y-4 mb-10">
-                        {plan.features.map((feature, i) => (
-                            <div key={i} className="flex items-center gap-3 text-sm text-gray-300">
-                                <div className={`p-1 rounded-full ${plan.isPopular ? 'bg-accent/20 text-accent' : 'bg-white/5 text-gray-500'}`}>
-                                    <Check size={12} strokeWidth={3} />
-                                </div>
-                                {feature}
-                            </div>
-                        ))}
-                    </div>
-
-                    <button className={`w-full py-4 rounded-2xl font-black uppercase tracking-widest transition-all ${
-                        plan.isPopular 
-                        ? 'bg-accent text-black hover:shadow-[0_0_25px_rgba(212,244,88,0.4)] hover:scale-105' 
-                        : 'bg-white/5 text-white hover:bg-white/10 border border-white/10'
-                    }`}>
-                        Get Started
-                    </button>
+                {/* Header */}
+                <div className="flex items-center justify-between mb-8">
+                  <div className={`p-3 rounded-2xl ${isPro ? 'bg-black text-[#D4F458]' : 'bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white'}`}>
+                    <plan.icon size={24} strokeWidth={2.5} />
+                  </div>
+                  <h3 className={`text-xl font-black uppercase italic tracking-wider ${isPro ? 'text-black dark:text-[#D4F458]' : 'text-gray-900 dark:text-white'}`}>
+                    {plan.name}
+                  </h3>
                 </div>
-            ))}
-        </div>
 
+                {/* Description */}
+                <p className={`text-sm font-medium leading-relaxed mb-8 min-h-[40px] ${isPro ? 'text-black/70 dark:text-gray-300' : 'text-gray-600 dark:text-gray-400'}`}>
+                  {plan.description}
+                </p>
+
+                {/* Price */}
+                <div className="mb-8">
+                  <div className="flex items-baseline gap-1">
+                    <span className={`text-2xl font-bold ${isPro ? 'text-black/60 dark:text-gray-500' : 'text-gray-500'}`}>$</span>
+                    <AnimatePresence mode="wait">
+                      <motion.span 
+                        key={billing}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className={`text-6xl font-black italic tracking-tighter ${isPro ? 'text-black dark:text-white' : 'text-gray-900 dark:text-white'}`}
+                      >
+                        {plan.price[billing]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
+                  <div className={`text-xs font-bold uppercase tracking-widest mt-2 ${isPro ? 'text-black/60 dark:text-gray-500' : 'text-gray-500'}`}>
+                    Billed {billing}
+                  </div>
+                </div>
+
+                {/* Divider */}
+                <div className={`h-px w-full mb-8 ${isPro ? 'bg-black/10 dark:bg-[#D4F458]/20' : 'bg-gray-200 dark:bg-white/10'}`} />
+
+                {/* Features */}
+                <ul className="space-y-4 mb-10">
+                  {plan.features.map((feature, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <div className={`mt-0.5 min-w-[18px] h-[18px] rounded-full flex items-center justify-center ${
+                        isPro ? 'bg-black text-[#D4F458]' : 'bg-gray-200 dark:bg-white/20 text-gray-700 dark:text-white'
+                      }`}>
+                        <Check size={10} strokeWidth={4} />
+                      </div>
+                      <span className={`text-sm font-medium leading-tight ${isPro ? 'text-black/80 dark:text-gray-300' : 'text-gray-700 dark:text-gray-300'}`}>
+                        {feature}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* CTA Button with SHINE ANIMATION */}
+                <button className={`group/btn relative w-full py-4 rounded-xl font-black uppercase tracking-widest overflow-hidden transition-all duration-300 hover:scale-[1.02] ${
+                  isPro 
+                    ? 'bg-black text-[#D4F458] shadow-[0_10px_30px_rgba(0,0,0,0.2)] dark:shadow-[0_0_20px_rgba(212,244,88,0.2)]' 
+                    : 'bg-gray-900 dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200'
+                }`}>
+                  <span className="relative z-10">Get Started</span>
+                  
+                  {/* SHINE EFFECT OVERLAY */}
+                  <div className="absolute top-0 -left-[100%] w-[200%] h-full bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[-20deg] group-hover/btn:translate-x-[200%] transition-transform duration-700 ease-in-out" />
+                </button>
+
+                {/* Background Glow Effect for Pro Card (Dark Mode Only) */}
+                {isPro && (
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#D4F458]/0 to-[#D4F458]/0 dark:from-[#D4F458]/5 dark:to-transparent pointer-events-none rounded-[2.5rem]" />
+                )}
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

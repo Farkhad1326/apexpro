@@ -1,4 +1,8 @@
+// client/components/ProtocolRules.jsx
+
 import React from 'react';
+import { ShieldAlert } from 'lucide-react';
+import { cx } from "@/client/features/store/lib/helpers";
 
 const ProtocolRules = () => {
   const rules = [
@@ -15,27 +19,63 @@ const ProtocolRules = () => {
   ];
 
   return (
-    <section className="mt-24 pt-20 border-t border-zinc-900 bg-black relative">
+    <section className={cx(
+      "mt-24 pt-20 pb-20 border-t relative transition-colors duration-300",
+      // Light
+      "bg-gray-50 border-gray-200",
+      // Dark
+      "dark:bg-black dark:border-zinc-800"
+    )}>
       <div className="container mx-auto px-4">
-        <h3 className="text-xl font-black italic mb-12 flex items-center gap-3 text-white tracking-[0.2em]">
-          <span className="text-neon-green">/</span> APEX_SAFETY_&_RULES
+        
+        {/* Header */}
+        <h3 className={cx(
+            "text-xl font-black italic mb-12 flex items-center gap-3 tracking-[0.2em] uppercase",
+            "text-zinc-900 dark:text-white"
+        )}>
+          <span className="text-emerald-600 dark:text-accent">
+            <ShieldAlert size={24} />
+          </span> 
+          APEX_SAFETY_&_RULES
         </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-x-16 gap-y-10">
+        {/* Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-x-16 gap-y-12">
           {rules.map((rule) => (
-            <div key={rule.id} className="flex gap-6 group">
+            <div key={rule.id} className="flex gap-5 group cursor-default">
+              
+              {/* Left Indicator (ID & Line) */}
               <div className="flex flex-col items-center">
-                <span className="text-neon-green font-mono text-[10px] font-black group-hover:animate-pulse">
+                <span className={cx(
+                    "font-mono text-[10px] font-black group-hover:scale-110 transition-transform",
+                    "text-emerald-600 dark:text-accent"
+                )}>
                   [{rule.id}]
                 </span>
-                <div className="w-[1px] h-full bg-zinc-900 mt-2 group-hover:bg-neon-green/30 transition-colors"></div>
+                <div className={cx(
+                    "w-[2px] h-full mt-2 transition-colors duration-300",
+                    // Light
+                    "bg-gray-200 group-hover:bg-emerald-400",
+                    // Dark
+                    "dark:bg-zinc-800 dark:group-hover:bg-accent/50"
+                )}></div>
               </div>
 
-              <div className="pb-4">
-                <h5 className="text-neon-green/80 font-black text-[10px] tracking-widest uppercase mb-1">
+              {/* Content */}
+              <div className="pb-2">
+                <h5 className={cx(
+                    "font-black text-[10px] tracking-widest uppercase mb-1.5 transition-colors",
+                    "text-emerald-700 dark:text-accent/90"
+                )}>
                   {rule.title}
                 </h5>
-                <p className="text-zinc-500 text-xs md:text-sm font-light leading-relaxed group-hover:text-zinc-300 transition-colors uppercase tracking-tight">
+                <p className={cx(
+                    "text-xs md:text-sm font-medium leading-relaxed uppercase tracking-tight transition-colors duration-300",
+                    // Light
+                    "text-gray-500 group-hover:text-zinc-900",
+                    // Dark
+                    "dark:text-zinc-500 dark:group-hover:text-white"
+                )}>
                   {rule.text}
                 </p>
               </div>

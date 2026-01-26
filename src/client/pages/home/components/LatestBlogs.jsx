@@ -1,8 +1,31 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, Clock } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, ArrowUpRight } from 'lucide-react';
+import { motion } from 'framer-motion';
 
-// Əsas Blog səhifəsindəki ilk 3 məqaləni bura simulyasiya edirik
+// --- ANIMATED TITLE ---
+const AnimatedTitle = ({ children, className }) => {
+  return (
+    <motion.h2
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-100px" }}
+      variants={{
+        hidden: { opacity: 0, y: 20, filter: 'blur(10px)' },
+        visible: { 
+          opacity: 1, 
+          y: 0, 
+          filter: 'blur(0px)', 
+          transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } 
+        }
+      }}
+      className={className}
+    >
+      {children}
+    </motion.h2>
+  );
+};
+
 const recentPosts = [
   {
     id: 1,
@@ -32,56 +55,115 @@ const recentPosts = [
 
 const LatestBlog = () => {
   return (
-    <section className="py-24 bg-transparent">
-      <div className="container">
+    <section className="py-24 overflow-hidden transition-colors duration-300">
+      <div className="container mx-auto px-6">
         
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-            <div className="space-y-4">
-                <h2 className="text-4xl md:text-5xl font-black uppercase italic tracking-tighter text-white leading-none">
-                    Latest <span className="text-accent">Insights</span>
-                </h2>
-                <p className="text-gray-400 max-w-md">
-                    Stay ahead with the latest science-based fitness tips and nutrition advice.
-                </p>
+        {/* Header Section */}
+        {/* DÜZƏLİŞ: items-start (mobil) -> items-end (desktop) */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-8 md:gap-12">
+            <div className="space-y-6 max-w-3xl">
+                {/* Badge Container */}
+                <motion.div 
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#D4F458] rounded-full bg-[#D4F458]/10"
+                >
+                    <span className="w-2 h-2 rounded-full bg-[#D4F458] animate-pulse" />
+                    <span className="text-xs font-black text-[#D4F458] uppercase tracking-[0.2em]">
+                        The Blog
+                    </span>
+                </motion.div>
+
+                {/* Title Container */}
+                <AnimatedTitle className="text-5xl md:text-7xl font-black italic uppercase leading-[0.95] tracking-tight">
+                    {/* DÜZƏLİŞ: Mobildə 1px stroke, Desktopda 2px stroke */}
+                    <span className="text-transparent [-webkit-text-stroke:1px_#1f2937] md:[-webkit-text-stroke:2px_#1f2937] dark:[-webkit-text-stroke:1px_white] dark:md:[-webkit-text-stroke:2px_white] mr-3 md:mr-4">
+                        LATEST
+                    </span>
+                    <span className="text-[#D4F458]">INSIGHTS</span>
+                </AnimatedTitle>
             </div>
-            <Link to="/blog" className="group flex items-center gap-2 text-white border-b border-white/20 pb-1 hover:text-accent hover:border-accent transition-all">
-                View All Articles <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+
+            {/* View All Button - DÜZƏLİŞ: Kiçildilmiş ölçü (px-6 py-3) */}
+            <Link to="/blog">
+                <motion.button 
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    // px-8 py-4 əvəzinə px-6 py-3, text-sm əlavə edildi
+                    className="group relative px-6 py-3 bg-black dark:bg-white text-white dark:text-black rounded-xl font-black uppercase tracking-widest text-sm overflow-hidden shadow-lg"
+                >
+                    <span className="relative z-10 flex items-center gap-2">
+                        View All Articles <ArrowRight size={16} />
+                    </span>
+                    {/* Shine Effect */}
+                    <div className="absolute top-0 -left-[100%] w-[200%] h-full bg-gradient-to-r from-transparent via-white/20 dark:via-black/10 to-transparent skew-x-[-20deg] group-hover:translate-x-[200%] transition-transform duration-700 ease-in-out" />
+                </motion.button>
             </Link>
         </div>
 
         {/* Blog Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {recentPosts.map((post) => (
-                <Link to={`/blog`} key={post.id} className="group flex flex-col">
-                    {/* Image Container */}
-                    <div className="relative h-64 rounded-[2rem] overflow-hidden mb-6">
-                        <img 
-                            src={post.image} 
-                            alt={post.title} 
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                        />
-                        <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-accent text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest border border-white/10">
-                            {post.category}
+            {recentPosts.map((post, index) => (
+                <motion.div
+                    key={post.id}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.2, duration: 0.5 }}
+                >
+                    <Link to={`/blog`} className="group flex flex-col h-full cursor-pointer">
+                        
+                        {/* Image Container */}
+                        <div className="relative h-[300px] rounded-[2rem] overflow-hidden mb-6 border border-black/5 dark:border-white/10">
+                            {/* Image with Zoom Effect */}
+                            <img 
+                                src={post.image} 
+                                alt={post.title} 
+                                className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out grayscale-[20%] group-hover:grayscale-0"
+                            />
+                            
+                            {/* Dark Overlay on Hover */}
+                            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500" />
+
+                            {/* Category Badge (Top Left) */}
+                            <div className="absolute top-6 left-6">
+                                <span className="bg-[#D4F458] text-black text-[10px] font-black uppercase px-4 py-2 rounded-lg tracking-widest shadow-lg">
+                                    {post.category}
+                                </span>
+                            </div>
+
+                            {/* Floating Arrow (Bottom Right - Reveals on Hover) */}
+                            <div className="absolute bottom-6 right-6 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-out">
+                                <div className="w-12 h-12 bg-white dark:bg-black rounded-full flex items-center justify-center shadow-xl">
+                                    <ArrowUpRight size={20} className="text-black dark:text-[#D4F458]" />
+                                </div>
+                            </div>
                         </div>
-                    </div>
 
-                    {/* Meta Info */}
-                    <div className="flex items-center gap-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">
-                        <span className="flex items-center gap-1"><Calendar size={12} /> {post.date}</span>
-                        <span className="flex items-center gap-1"><Clock size={12} /> {post.readTime}</span>
-                    </div>
+                        {/* Content */}
+                        <div className="flex flex-col flex-grow relative px-2">
+                            {/* Meta Info */}
+                            <div className="flex items-center gap-4 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-3">
+                                <span className="flex items-center gap-1.5">
+                                    <Calendar size={12} className="text-[#D4F458]" /> {post.date}
+                                </span>
+                                <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
+                                <span className="flex items-center gap-1.5">
+                                    <Clock size={12} className="text-[#D4F458]" /> {post.readTime}
+                                </span>
+                            </div>
 
-                    {/* Title */}
-                    <h3 className="text-xl font-bold text-white group-hover:text-accent transition-colors leading-snug mb-4">
-                        {post.title}
-                    </h3>
+                            {/* Title with Underline Animation */}
+                            <h3 className="text-2xl font-black italic uppercase leading-[1.1] text-black dark:text-white mb-4 group-hover:text-[#D4F458] dark:group-hover:text-[#D4F458] transition-colors duration-300">
+                                {post.title}
+                            </h3>
 
-                    {/* Read More Link */}
-                    <div className="mt-auto flex items-center gap-2 text-white/40 group-hover:text-white transition-colors text-xs font-bold uppercase tracking-widest">
-                        Read Story <ArrowRight size={14} />
-                    </div>
-                </Link>
+                            {/* Decorative Line */}
+                            <div className="w-full h-px bg-gray-200 dark:bg-white/10 mt-auto group-hover:bg-[#D4F458] transition-colors duration-300" />
+                        </div>
+                    </Link>
+                </motion.div>
             ))}
         </div>
 

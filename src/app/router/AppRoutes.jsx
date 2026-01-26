@@ -10,11 +10,14 @@ import DashboardLayout from "@/app/layouts/DashboardLayout";
 
 // Public Pages
 import Home from "@/client/pages/home/Home";
-import ExerciseLibrary from "@/client/pages/exercises/ExerciseLibrary";
+import ExerciseLibrary from "@/client/pages/exercises/pages/ExerciseLibrary";
 import RoutineBuilder from "@/client/pages/builder/RoutineBuilder";
-import Blog from "@/client/pages/blog/Blog";
 import FAQ from "@/client/pages/FAQsec/FAQ";
 import NotFound from "@/client/pages/NotFound";
+
+// ✅ NEW BLOG SYSTEM (STRUCTURE REFORMED)
+import Blog from "@/client/pages/blog/pages/Blog";
+import BlogPost from "@/client/pages/blog/pages/BlogPost";
 
 // Workouts
 import BrowseWorkouts from "@/client/features/workouts/pages/BrowseWorkouts";
@@ -36,7 +39,7 @@ import MyExercises from "@/client/features/dashboard/MyExercises";
 import DietPlan from "@/client/features/dashboard/nutrition/DietPlan/index";
 import ProgressTracker from "@/client/features/dashboard/ProgressTracker/pages/TrackerHome";
 
-// ✅ Dashboard Store
+// Dashboard Store
 import DashboardStore from "@/client/features/dashboard/store/pages/DashboardStore";
 import DashboardStoreProductDetail from "@/client/features/dashboard/store/pages/DashboardStoreProductDetail";
 
@@ -64,7 +67,10 @@ export default function AppRoutes() {
         />
         <Route path="store/order-confirmation/:orderId" element={<OrderConfirmation />} />
 
+        {/* ✅ BLOG REFORMED ROUTES */}
         <Route path="blog" element={<Blog />} />
+        <Route path="blog/:id" element={<BlogPost />} />
+
         <Route path="faq" element={<FAQ />} />
         <Route path="auth" element={<AuthPage />} />
 
@@ -86,7 +92,6 @@ export default function AppRoutes() {
         <Route path="diet" element={<DietPlan />} />
         <Route path="progress" element={<ProgressTracker />} />
 
-        {/* ✅ STORE INSIDE DASHBOARD (DÜZGÜN) */}
         <Route path="store" element={<DashboardStore />} />
         <Route path="store/product/:slug" element={<DashboardStoreProductDetail />} />
         <Route path="store/checkout" element={<Checkout />} />

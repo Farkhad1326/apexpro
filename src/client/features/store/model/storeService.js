@@ -1,11 +1,14 @@
 // client/features/store/model/storeService.js
 
 /**
- * ✅ StoreService (bulletproof)
+ * ✅ StoreService (bulletproof + fast)
  * - Works with data/products.js + data/reviews.js
+ * - Case-insensitive filters (category/tag)
+ * - Search supports: "pre-workout" == "pre workout"
  * - "featured" is SORT (not filter)
- * - "all" filters correctly
+ * - "all" works correctly
  * - Normalizes fields (title/name, compareAtPrice/oldPrice, images/image)
+ * - Caches rating sort to avoid heavy recompute
  */
 
 import productsDefault, { products as productsNamed } from "../data/products";
@@ -30,13 +33,26 @@ const RAW_REVIEWS = Array.isArray(reviewsNamed)
 const LS_REVIEWS_KEY = "apexpro.store.reviews.v1";
 
 // -----------------------------
-// Small utils (no external deps)
+// Helpers (no external deps)
 // -----------------------------
-const safeLower = (v) => String(v ?? "").toLowerCase().trim();
+const isBrowser = () => typeof window !== "undefined";
+
+const safeStr = (v) => String(v ?? "");
+
+const normalizeText = (v) => {
+  // normalize: lowercase, trim, collapse spaces, convert _/- to space
+  return safeStr(v)
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/[^a-z0-9\s]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+};
 
 const readLS = (key, fallback) => {
+  if (!isBrowser()) return fallback;
   try {
-    const raw = localStorage.getItem(key);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return fallback;
     return JSON.parse(raw);
   } catch {
@@ -45,8 +61,9 @@ const readLS = (key, fallback) => {
 };
 
 const writeLS = (key, value) => {
+  if (!isBrowser()) return;
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // ignore
   }
@@ -55,6 +72,25 @@ const writeLS = (key, value) => {
 // -----------------------------
 // Normalizers (fix schema mismatch issues)
 // -----------------------------
+const buildSearchIndex = (p) => {
+  // include metaKeywords too (datasetində var)
+  const metaKeywords = Array.isArray(p?.metaKeywords) ? p.metaKeywords : [];
+
+  const parts = [
+    p?.title,
+    p?.name,
+    p?.brand,
+    p?.category,
+    p?.subCategory,
+    p?.shortDescription,
+    p?.fullDescription,
+    ...(p?.tags || []),
+    ...metaKeywords,
+  ];
+
+  return normalizeText(parts.filter(Boolean).join(" "));
+};
+
 const normalizeProduct = (p) => {
   const images =
     Array.isArray(p?.images) && p.images.length
@@ -64,38 +100,90 @@ const normalizeProduct = (p) => {
       : [];
 
   const tags =
-    Array.isArray(p?.tags) ? p.tags : typeof p?.tags === "string" ? [p.tags] : [];
+    Array.isArray(p?.tags)
+      ? p.tags
+      : typeof p?.tags === "string"
+      ? [p.tags]
+      : [];
+
+  const normalizedTags = tags
+    .map((t) => safeStr(t).trim())
+    .filter(Boolean);
+
+  const categoryLabel = safeStr(p?.category ?? "Other").trim() || "Other";
+
+  const title = p?.title ?? p?.name ?? "Untitled Product";
+
+  // pricing (supports compareAtPrice / oldPrice / discountPrice)
+  const compareAtPrice = p?.compareAtPrice ?? p?.oldPrice ?? null;
+  const discountPrice = p?.discountPrice ?? null;
+
+  const price = Number(p?.price ?? 0);
 
   return {
     ...p,
-    id: String(p?.id ?? ""),
-    slug: String(p?.slug ?? ""),
-    title: p?.title ?? p?.name ?? "Untitled Product",
+    id: safeStr(p?.id ?? ""),
+    slug: safeStr(p?.slug ?? ""),
+    title,
     brand: p?.brand ?? "ApexPro",
-    category: p?.category ?? "Other",
-    subCategory: p?.subCategory ?? "",
+
+    category: categoryLabel,
+    subCategory: safeStr(p?.subCategory ?? ""),
     currency: p?.currency ?? "USD",
 
-    // ✅ Important: your dataset might use oldPrice
-    compareAtPrice: p?.compareAtPrice ?? p?.oldPrice ?? null,
+    // ✅ keep both for compatibility with UI
+    compareAtPrice: compareAtPrice != null ? Number(compareAtPrice) : null,
+    oldPrice: compareAtPrice != null ? Number(compareAtPrice) : null,
+    discountPrice: discountPrice != null ? Number(discountPrice) : null,
+
+    price,
 
     images,
-    tags,
+    image: images?.[0] ?? null,
 
-    // optional defaults
-    stock: Number(p?.stock ?? 25),
-    availability: p?.availability ?? "in_stock",
-    isFeatured: Boolean(p?.isFeatured),
-    isBestseller: Boolean(p?.isBestseller),
-    isNew: Boolean(p?.isNew),
-    rating: Number(p?.rating ?? 0),
-    reviewCount: Number(p?.reviewCount ?? 0),
+    tags: normalizedTags,
+
+    // fast keys
+    _categoryKey: normalizeText(categoryLabel),
+    _tagKeys: normalizedTags.map(normalizeText),
+    _searchIndex: buildSearchIndex({ ...p, title, category: categoryLabel, tags: normalizedTags }),
   };
 };
 
 const ALL_PRODUCTS = RAW_PRODUCTS.map(normalizeProduct);
-console.log("ALL_PRODUCTS:", ALL_PRODUCTS.length, ALL_PRODUCTS[0]);
 
+// -----------------------------
+// Facets (unique labels)
+// NOTE: UI-də sən "All" buttonu özün render edirsən.
+// Ona görə service "all" əlavə eləmir -> duplication olmur ✅
+// -----------------------------
+export const getCategories = () => {
+  const map = new Map(); // key -> label
+  ALL_PRODUCTS.forEach((p) => {
+    const key = p._categoryKey;
+    if (!key) return;
+    if (!map.has(key)) map.set(key, p.category);
+  });
+
+  return Array.from(map.values()).sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: "base" })
+  );
+};
+
+export const getTags = () => {
+  const map = new Map(); // key -> label
+  ALL_PRODUCTS.forEach((p) => {
+    (p.tags || []).forEach((t) => {
+      const key = normalizeText(t);
+      if (!key) return;
+      if (!map.has(key)) map.set(key, t);
+    });
+  });
+
+  return Array.from(map.values()).sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: "base" })
+  );
+};
 
 // -----------------------------
 // Reviews helpers
@@ -106,11 +194,11 @@ const getStoredReviews = () => {
 };
 
 export const getReviewsForProduct = (productId) => {
-  const pid = String(productId ?? "");
+  const pid = safeStr(productId ?? "");
   if (!pid) return [];
 
-  const seed = RAW_REVIEWS.filter((r) => String(r.productId) === pid);
-  const extra = getStoredReviews().filter((r) => String(r.productId) === pid);
+  const seed = RAW_REVIEWS.filter((r) => safeStr(r.productId) === pid);
+  const extra = getStoredReviews().filter((r) => safeStr(r.productId) === pid);
 
   // newest first
   return [...extra, ...seed].sort((a, b) => {
@@ -121,17 +209,28 @@ export const getReviewsForProduct = (productId) => {
 };
 
 export const addReview = (productId, review) => {
-  const pid = String(productId ?? "");
+  const pid = safeStr(productId ?? "");
   if (!pid) return;
 
   const prev = getStoredReviews();
+
+  const genId = () => {
+    // crypto randomUUID varsa istifadə et, yoxdursa fallback
+    try {
+      if (isBrowser() && window.crypto?.randomUUID) return `rev_${window.crypto.randomUUID()}`;
+    } catch {
+      // ignore
+    }
+    return `rev_${Date.now()}`;
+  };
+
   const newReview = {
-    id: review?.id || `rev_${crypto?.randomUUID?.() || Date.now()}`,
+    id: review?.id || genId(),
     productId: pid,
     rating: Number(review?.rating ?? 5),
-    title: review?.title ?? "",
-    comment: review?.comment ?? "",
-    userName: review?.userName ?? "Anonymous",
+    title: safeStr(review?.title ?? ""),
+    comment: safeStr(review?.comment ?? ""),
+    userName: safeStr(review?.userName ?? "Anonymous"),
     createdAt: review?.createdAt ?? new Date().toISOString(),
     verified: Boolean(review?.verified ?? true),
   };
@@ -159,29 +258,15 @@ export const getRatingSummary = (productId) => {
 export const getAllProducts = () => ALL_PRODUCTS;
 
 export const getProductBySlug = (slug) => {
-  const s = String(slug ?? "");
+  const s = safeStr(slug ?? "");
   if (!s) return null;
   return ALL_PRODUCTS.find((p) => p.slug === s) || null;
 };
 
 export const getProductById = (id) => {
-  const pid = String(id ?? "");
+  const pid = safeStr(id ?? "");
   if (!pid) return null;
   return ALL_PRODUCTS.find((p) => p.id === pid) || null;
-};
-
-export const getCategories = () => {
-  const set = new Set();
-  ALL_PRODUCTS.forEach((p) => set.add(p.category));
-  return ["all", ...Array.from(set)];
-};
-
-export const getTags = () => {
-  const set = new Set();
-  ALL_PRODUCTS.forEach((p) => {
-    (p.tags || []).forEach((t) => set.add(String(t)));
-  });
-  return ["all", ...Array.from(set)];
 };
 
 /**
@@ -194,64 +279,70 @@ export const getProducts = ({
   tag = "all",
   sort = "featured",
 } = {}) => {
-  const q = safeLower(search);
+  const q = normalizeText(search);
+  const qTerms = q ? q.split(" ").filter(Boolean) : [];
 
   let list = [...ALL_PRODUCTS];
 
-  // Search
-  if (q) {
-    list = list.filter((p) => {
-      const haystack = [
-        p.title,
-        p.brand,
-        p.category,
-        p.subCategory,
-        p.shortDescription,
-        ...(p.tags || []),
-      ]
-        .map(safeLower)
-        .join(" ");
-
-      return haystack.includes(q);
-    });
+  // Search (multi-term: "pre workout" -> must match all words)
+  if (qTerms.length) {
+    list = list.filter((p) => qTerms.every((t) => p._searchIndex.includes(t)));
   }
 
-  // Category filter
+  // Category filter (case-insensitive)
   if (category !== "all") {
-    list = list.filter((p) => p.category === category);
+    const ck = normalizeText(category);
+    list = list.filter((p) => p._categoryKey === ck);
   }
 
-  // Tag filter
+  // Tag filter (case-insensitive)
   if (tag !== "all") {
-    list = list.filter((p) => (p.tags || []).includes(tag));
+    const tk = normalizeText(tag);
+    list = list.filter((p) => (p._tagKeys || []).includes(tk));
   }
 
-  // Sort (never filters out everything)
-  if (sort === "featured") {
-    list.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
-  }
+  // Sort
+  const ratingCache = new Map();
+  const getLiveRating = (p) => {
+    if (ratingCache.has(p.id)) return ratingCache.get(p.id);
+    const live = getRatingSummary(p.id).average;
+    const val = Number(live || p.rating || 0);
+    ratingCache.set(p.id, val);
+    return val;
+  };
 
-  if (sort === "popular") {
-    list.sort((a, b) => Number(b.isBestseller) - Number(a.isBestseller));
-  }
+  const getEffectivePrice = (p) => {
+    // discountPrice varsa onu götür (real store logic)
+    const dp = Number(p.discountPrice ?? 0);
+    const base = Number(p.price ?? 0);
+    return dp > 0 ? dp : base;
+  };
 
-  if (sort === "rating") {
-    // Use live reviews if product.rating is missing
-    list.sort((a, b) => {
-      const ar = getRatingSummary(a.id).average || a.rating || 0;
-      const br = getRatingSummary(b.id).average || b.rating || 0;
-      return br - ar;
-    });
-  }
+  switch (sort) {
+    case "featured":
+      list.sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
+      break;
 
-  if (sort === "price_asc") {
-    list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
-  }
+    case "popular":
+      list.sort((a, b) => Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller)));
+      break;
 
-  if (sort === "price_desc") {
-    list.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    case "rating":
+      list.sort((a, b) => getLiveRating(b) - getLiveRating(a));
+      break;
+
+    case "price_asc":
+      list.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
+      break;
+
+    case "price_desc":
+      list.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
+      break;
+
+    default:
+      // unknown sort -> do nothing (safe)
+      break;
   }
 
   return list;
 };
-

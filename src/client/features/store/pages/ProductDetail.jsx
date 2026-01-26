@@ -9,7 +9,7 @@ import ProductInfo from "../components/ProductInfo";
 import ReviewsList from "../components/ReviewsList";
 
 import { getProductBySlug } from "../model/storeService";
-import { useCart } from "../model/CartContext"; // ✅ əlavə etdik
+import { useCart } from "../model/CartContext";
 import { cx } from "../lib/helpers";
 
 // shadcn/ui
@@ -21,24 +21,11 @@ const ProductDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  // ✅ Cart actions (Add edəndə sidebar avtomatik açılacaq)
+  // ✅ Cart actions
   const { addItem, openCart } = useCart();
 
-  /**
-   * ✅ Qəliz hissə:
-   * Product məlumatı slug-a görə gəlir.
-   * useMemo: re-render zamanı lazımsız lookup olmasın.
-   */
   const product = useMemo(() => getProductBySlug(slug), [slug]);
 
-  /**
-   * ✅ QIZIL UX:
-   * ProductDetail-də Add basılan kimi:
-   * 1) səbətə əlavə et
-   * 2) sağda cart sidebar avtomatik açılsın
-   *
-   * Bu funksiya ProductInfo-ya prop kimi ötürüləcək.
-   */
   const handleAddToCart = useCallback(
     (qty = 1) => {
       if (!product?.id) return;
@@ -48,39 +35,32 @@ const ProductDetail = () => {
     [addItem, openCart, product?.id]
   );
 
+  // --- PRODUCT NOT FOUND STATE ---
   if (!product) {
     return (
-      <section className="relative min-h-screen pt-28 pb-16 text-white overflow-hidden">
-        {/* Background */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full bg-accent/15 blur-[90px]" />
-          <div className="absolute top-20 -right-52 h-[520px] w-[520px] rounded-full bg-white/5 blur-[110px]" />
-          <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_center,white_1px,transparent_1px)] [background-size:18px_18px]" />
-        </div>
-
-        <div className="container relative z-10">
+      <section className="relative min-h-screen pt-32 pb-16 overflow-hidden bg-gray-50 dark:bg-black transition-colors duration-300">
+        <div className="container relative z-10 flex justify-center">
           <div
             className={cx(
-              "rounded-3xl p-10 text-center",
-              "border border-white/10 bg-white/[0.03]",
-              "backdrop-blur-xl"
+              "rounded-3xl p-12 text-center max-w-lg w-full",
+              "bg-white border border-gray-200 shadow-xl", // Light
+              "dark:bg-white/[0.03] dark:border-white/10 dark:backdrop-blur-xl dark:shadow-none" // Dark
             )}
           >
-            <h2 className="text-2xl font-black tracking-tight">
+            <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
               Product not found
             </h2>
-            <p className="mt-2 text-sm text-white/55">
+            <p className="mt-3 text-base text-gray-500 dark:text-white/55">
               This product may have been removed or the link is incorrect.
             </p>
 
             <Button
               onClick={() => navigate("/store")}
               className={cx(
-                "mt-6 rounded-full px-6",
-                "bg-accent text-black font-black",
-                "hover:bg-[#c9e82e]",
-                "shadow-[0_0_20px_rgba(212,244,88,0.25)]",
-                "active:scale-95 transition-all"
+                "mt-8 h-12 rounded-full px-8",
+                "bg-zinc-900 text-white hover:bg-zinc-800", // Light
+                "dark:bg-accent dark:text-black dark:hover:bg-[#c9e82e] dark:shadow-[0_0_20px_rgba(212,244,88,0.25)]", // Dark
+                "font-bold active:scale-95 transition-all"
               )}
             >
               Back to Store
@@ -92,109 +72,117 @@ const ProductDetail = () => {
   }
 
   return (
-    <section className="relative min-h-screen pt-28 pb-16 text-white overflow-hidden">
-      {/* ================= BACKGROUND ================= */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full bg-accent/15 blur-[90px]" />
-        <div className="absolute top-20 -right-52 h-[520px] w-[520px] rounded-full bg-white/5 blur-[110px]" />
-        <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_center,white_1px,transparent_1px)] [background-size:18px_18px]" />
+    <section className="relative min-h-screen pt-24 pb-20 overflow-hidden bg-gray-50 dark:bg-black transition-colors duration-300">
+      
+      {/* ================= BACKGROUND EFFECTS (Dark Mode Only) ================= */}
+      <div className="pointer-events-none absolute inset-0 hidden dark:block">
+        <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full bg-accent/10 blur-[120px]" />
+        <div className="absolute top-40 -right-60 h-[500px] w-[500px] rounded-full bg-purple-500/10 blur-[120px]" />
+        <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(circle_at_center,white_1px,transparent_1px)] [background-size:24px_24px]" />
       </div>
 
-      <div className="container relative z-10">
+      <div className="container relative z-10 px-4 sm:px-6 lg:px-8">
+        
         {/* ================= TOP NAV ================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           {/* Back button */}
           <Button
             variant="ghost"
             onClick={() => navigate(-1)}
             className={cx(
-              "h-11 rounded-full px-4 w-fit",
-              "bg-white/5 hover:bg-white/10",
-              "border border-white/10",
-              "text-white/80 hover:text-white",
-              "active:scale-95 transition-all"
+              "h-11 rounded-full px-5 w-fit font-medium transition-all",
+              // Light
+              "bg-white border border-gray-200 text-zinc-700 hover:bg-gray-100 hover:text-black shadow-sm",
+              // Dark
+              "dark:bg-white/5 dark:border-white/10 dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white dark:shadow-none"
             )}
           >
-            <ChevronLeft size={18} className="mr-1 text-accent" />
+            <ChevronLeft size={18} className="mr-2 text-zinc-900 dark:text-accent" />
             Back
           </Button>
 
           {/* Breadcrumb */}
           <div
             className={cx(
-              "flex items-center gap-2 text-xs sm:text-sm",
-              "rounded-full border border-white/10 bg-white/5",
-              "px-4 py-2 backdrop-blur-xl"
+              "flex items-center gap-2 text-xs sm:text-sm overflow-x-auto",
+              "rounded-full px-5 py-2.5",
+              // Light
+              "bg-white border border-gray-200 shadow-sm text-gray-600",
+              // Dark
+              "dark:bg-white/5 dark:border-white/10 dark:backdrop-blur-xl dark:text-white/60"
             )}
           >
             <Link
               to="/"
-              className="flex items-center gap-2 text-white/55 hover:text-white transition-colors"
+              className="flex items-center gap-2 hover:text-zinc-900 dark:hover:text-white transition-colors whitespace-nowrap"
             >
-              <Home size={16} className="text-white/35" />
+              <Home size={15} className="mb-0.5 opacity-70" />
               Home
             </Link>
 
-            <span className="text-white/25">/</span>
+            <span className="opacity-30">/</span>
 
             <Link
               to="/store"
-              className="flex items-center gap-2 text-white/55 hover:text-white transition-colors"
+              className="flex items-center gap-2 hover:text-zinc-900 dark:hover:text-white transition-colors whitespace-nowrap"
             >
-              <StoreIcon size={16} className="text-white/35" />
+              <StoreIcon size={15} className="mb-0.5 opacity-70" />
               Store
             </Link>
 
-            <span className="text-white/25">/</span>
+            <span className="opacity-30">/</span>
 
-            <span className="text-white font-black truncate max-w-[220px] sm:max-w-[360px]">
+            <span className="font-bold text-zinc-900 dark:text-white truncate max-w-[150px] sm:max-w-[300px]">
               {product.title}
             </span>
           </div>
         </div>
 
-        {/* ================= MAIN CONTENT ================= */}
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left: Gallery */}
-          <div className="lg:col-span-7">
+        {/* ================= MAIN CONTENT GRID ================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          
+          {/* LEFT: GALLERY (7 cols) */}
+          <div className="lg:col-span-7 flex flex-col gap-6">
             <ProductGallery images={product.images} title={product.title} />
 
-            {/* Small meta row */}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            {/* Badges Row (Below Gallery) */}
+            <div className="flex flex-wrap items-center gap-2">
               {product.isFeatured && (
-                <Badge className="rounded-full bg-white/5 border border-white/10 text-white/70 px-3 py-1">
+                <Badge className="rounded-md bg-zinc-900 text-white dark:bg-white/10 dark:border-white/10 dark:text-white/90 px-3 py-1.5 uppercase text-[10px] tracking-widest shadow-sm">
                   Featured
                 </Badge>
               )}
               {product.badge && (
-                <Badge className="rounded-full bg-accent text-black font-black px-3 py-1">
+                <Badge className="rounded-md bg-[#a3d900] text-black font-black px-3 py-1.5 uppercase text-[10px] tracking-widest shadow-[0_0_15px_rgba(163,217,0,0.4)]">
                   {product.badge}
                 </Badge>
               )}
               {product.availability && (
-                <Badge className="rounded-full bg-black/30 border border-white/10 text-white/70 px-3 py-1">
+                <Badge className="rounded-md bg-gray-100 text-gray-600 dark:bg-black/40 dark:border dark:border-white/10 dark:text-white/60 px-3 py-1.5 uppercase text-[10px] tracking-widest">
                   {product.availability}
                 </Badge>
               )}
             </div>
           </div>
 
-          {/* Right: Info (sticky on desktop) */}
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-28">
-              {/* ✅ onAddToCart prop: Add basanda cart açılsın */}
+          {/* RIGHT: INFO (5 cols) - Sticky on Desktop */}
+          <div className="lg:col-span-5 relative">
+            <div className="lg:sticky lg:top-28 space-y-6">
               <ProductInfo product={product} onAddToCart={handleAddToCart} />
             </div>
           </div>
         </div>
 
-        {/* ================= REVIEWS ================= */}
-        <div className="mt-10">
-          <Separator className="bg-white/10" />
-          <div className="mt-8">
+        {/* ================= REVIEWS SECTION ================= */}
+        <div className="mt-20">
+          <Separator className="bg-gray-200 dark:bg-white/10 mb-10" />
+          
+          {/* ✅ FIXED: Removed 'max-w-4xl mx-auto' to allow full width */}
+          <div className="w-full">
             <ReviewsList productId={product.id} />
           </div>
         </div>
+        
       </div>
     </section>
   );

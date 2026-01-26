@@ -1,7 +1,9 @@
+// client/features/routine/components/DraggableExercise.jsx
+
 import React from 'react';
-import { FaPlus } from 'react-icons/fa';
+import { Plus, GripVertical } from 'lucide-react';
 import { Button } from '@/shared/ui/shared/button';
-import { Card } from '@/shared/ui/shared/card';
+import { cx } from "@/client/features/store/lib/helpers";
 
 const DraggableExercise = ({ exercise, onAdd }) => {
   const handleDragStart = (e) => {
@@ -10,26 +12,63 @@ const DraggableExercise = ({ exercise, onAdd }) => {
   };
 
   return (
-    <Card 
+    <div 
       draggable="true"
       onDragStart={handleDragStart}
-      className="flex items-center gap-3 p-3 rounded-lg bg-[#18181b] border border-white/5 hover:border-neon-green/50 cursor-grab active:cursor-grabbing transition-all group shadow-none"
+      className={cx(
+        "group flex items-center gap-3 p-3 rounded-2xl border transition-all duration-200 cursor-grab active:cursor-grabbing select-none",
+        
+        // --- Light Mode ---
+        "bg-white border-gray-100 shadow-sm hover:border-emerald-400 hover:shadow-md",
+        
+        // --- Dark Mode (Solid) ---
+        "dark:bg-zinc-900 dark:border-zinc-800 dark:hover:border-accent/50 dark:hover:bg-zinc-800/50"
+      )}
     >
-      <div className="w-12 h-12 bg-zinc-900 rounded overflow-hidden shrink-0 pointer-events-none">
-        <img src={exercise.image} alt={exercise.name} className="w-full h-full object-cover opacity-60 group-hover:opacity-100" />
+      {/* Drag Handle Visual */}
+      <div className="text-gray-300 dark:text-zinc-700 cursor-grab">
+        <GripVertical size={16} />
       </div>
+
+      {/* Image */}
+      <div className={cx(
+        "w-12 h-12 rounded-lg overflow-hidden shrink-0 pointer-events-none border",
+        "bg-gray-50 border-gray-100",
+        "dark:bg-black dark:border-zinc-800"
+      )}>
+        <img 
+            src={exercise.image} 
+            alt={exercise.name} 
+            className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" 
+        />
+      </div>
+
+      {/* Info */}
       <div className="flex-1 min-w-0 pointer-events-none">
-        <h4 className="font-bold text-sm text-zinc-300 group-hover:text-white truncate">{exercise.name}</h4>
-        <p className="text-[10px] text-zinc-500 uppercase">{exercise.target}</p>
+        <h4 className="font-bold text-sm truncate text-zinc-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-accent transition-colors">
+            {exercise.name}
+        </h4>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-500">
+            {exercise.target}
+        </p>
       </div>
-      {/* Bu düyməyə basanda hərəkət avtomatik "Day 1"-ə düşəcək (Logic-də tənzimləyəcəyik) */}
+
+      {/* Add Button */}
       <Button 
+        size="icon"
+        variant="ghost"
         onClick={() => onAdd(exercise)}
-        className="w-8 h-8 flex items-center justify-center rounded bg-zinc-800 text-neon-green hover:bg-neon-green hover:text-black transition-all p-0"
+        className={cx(
+            "h-8 w-8 rounded-lg transition-all",
+            // Light
+            "bg-gray-100 text-gray-500 hover:bg-emerald-100 hover:text-emerald-700",
+            // Dark
+            "dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-accent dark:hover:text-black"
+        )}
       >
-        <FaPlus size={12} />
+        <Plus size={16} />
       </Button>
-    </Card>
+    </div>
   );
 };
 

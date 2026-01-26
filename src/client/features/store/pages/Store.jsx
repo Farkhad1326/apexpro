@@ -1,474 +1,330 @@
-// client/features/store/pages/Store.jsx
+import React, { useMemo, useState, useEffect } from "react";
+import { Filter, Search, ShoppingBag, ChevronDown, ArrowDownCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
-import React, { useMemo, useState } from "react";
-import { Search, SlidersHorizontal, X, Sparkles } from "lucide-react";
-
+// Components
 import ProductCard from "../components/ProductCard";
-import {
-  getProducts,
-  getCategories,
-  getTags,
-} from "../model/storeService";
+import StoreSidebar from "../components/StoreSidebar";
 
-import { cx } from "../lib/helpers";
+// Data
+import { getProducts, getCategories, getTags } from "../model/storeService";
 
-// shadcn/ui (səndə hazırdır)
+// UI Components
 import { Button } from "@/shared/ui/shared/button";
-import { Input } from "@/shared/ui/shared/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/shared/select";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/shared/ui/shared/sheet";
-import { Separator } from "@/shared/ui/shared/separator";
-import { Badge } from "@/shared/ui/shared/badge";
+
+// Images
+import storeHeroBgDark from "../images/apexpro_store_interior.png"; 
+import storeHeroBgLight from "../images/apexpro_store_bright.png"; 
+
+// Constants
+const INITIAL_ITEMS = 9; 
+const LOAD_STEP = 6;     
+
+// Animation
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.05 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+};
 
 const Store = () => {
-  // -----------------------------
-  // Filters / Controls
-  // -----------------------------
   const categories = useMemo(() => getCategories(), []);
   const tags = useMemo(() => getTags(), []);
 
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [tag, setTag] = useState("all");
-  const [sort, setSort] = useState("featured");
+  const [filters, setFilters] = useState({
+    search: "",
+    category: "all",
+    tag: "all",
+    sort: "featured",
+  });
 
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  
+  // ✅ Pagination State
+  const [visibleCount, setVisibleCount] = useState(INITIAL_ITEMS);
 
-  /**
-   * useMemo burada vacibdir:
-   * - typing edəndə lazımsız re-render + sort/filter hesablamalarını azaldır
-   * - UI daha “smooth” olur
-   */
-  const products = useMemo(() => {
-    return getProducts({ search, category, tag, sort });
-  }, [search, category, tag, sort]);
+  // Filter dəyişəndə səhifəni resetlə
+  useEffect(() => {
+    setVisibleCount(INITIAL_ITEMS);
+  }, [filters]);
 
-  const hasActiveFilters =
-    search.trim() !== "" || category !== "all" || tag !== "all" || sort !== "featured";
+  // Bütün məhsulları çək
+  const allProducts = useMemo(() => getProducts(filters), [filters]);
 
-  const resetFilters = () => {
-    setSearch("");
-    setCategory("all");
-    setTag("all");
-    setSort("featured");
+  // ✅ Ekranda görünəcək kəsilmiş siyahı
+  const visibleProducts = useMemo(() => {
+    return allProducts.slice(0, visibleCount);
+  }, [allProducts, visibleCount]);
+
+  // Daha çox yükləmə funksiyası
+  const handleLoadMore = () => {
+    setVisibleCount((prev) => prev + LOAD_STEP);
   };
 
-  // Quick categories row (UX: 1 kliklə filtr)
-  const quickCategories = useMemo(() => {
-    const list = categories.filter((c) => c !== "all");
-    return list.slice(0, 8);
-  }, [categories]);
+  const resetFilters = () => {
+    setFilters({ search: "", category: "all", tag: "all", sort: "featured" });
+  };
+
+  const activeFiltersCount = [
+    filters.search,
+    filters.category !== "all",
+    filters.tag !== "all",
+    filters.sort !== "featured",
+  ].filter(Boolean).length;
+
+  const progressPercentage = Math.min((visibleCount / allProducts.length) * 100, 100);
 
   return (
-    <section className="relative min-h-screen pt-24 pb-12 sm:pt-28 sm:pb-16 text-white overflow-hidden">
-      {/* ================= BACKGROUND ================= */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-20 -left-20 sm:-top-40 sm:-left-40 h-[300px] w-[300px] sm:h-[500px] sm:w-[500px] rounded-full bg-accent/15 blur-[60px] sm:blur-[90px]" />
-        <div className="absolute top-10 -right-20 sm:top-20 sm:-right-52 h-[300px] w-[300px] sm:h-[520px] sm:w-[520px] rounded-full bg-white/5 blur-[80px] sm:blur-[110px]" />
-
-        {/* soft grid texture */}
-        <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_center,white_1px,transparent_1px)] [background-size:18px_18px]" />
-      </div>
-
-      <div className="container relative z-10 px-4 sm:px-6 lg:px-8">
-        {/* ================= HEADER ================= */}
-        <div className="max-w-3xl mx-auto md:mx-0">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 sm:px-4 sm:py-2 backdrop-blur-xl">
-            <Sparkles size={14} className="text-accent sm:w-4 sm:h-4" />
-            <span className="text-[10px] sm:text-xs font-black tracking-widest uppercase text-white/70">
-              Premium Performance Store
-            </span>
+    <div className="min-h-screen bg-gray-50/50 dark:bg-background text-foreground pt-16 font-sans transition-colors duration-300">
+      {/* ================= HERO HEADER ================= */}
+      <header className="relative w-full overflow-hidden border-b border-gray-200 dark:border-white/10">
+        <div className="relative w-full h-[clamp(320px,35vw,550px)]">
+          <div className="absolute inset-0 z-0">
+            <img
+              src={storeHeroBgLight}
+              alt="Store Bright Interior"
+              className="block dark:hidden w-full h-full object-cover"
+            />
+            <img
+              src={storeHeroBgDark}
+              alt="Store Dark Interior"
+              className="hidden dark:block w-full h-full object-cover"
+            />
+            
+            <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/60 to-transparent dark:from-black/90 dark:via-black/60 dark:to-transparent" />
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.03)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:44px_44px] opacity-30 pointer-events-none" />
           </div>
 
-          <h1 className="mt-4 sm:mt-5 text-3xl sm:text-4xl md:text-5xl font-black tracking-tighter leading-tight">
-            Apex<span className="text-accent">Pro</span> Store
-          </h1>
-
-          <p className="mt-3 text-white/55 text-sm sm:text-base leading-relaxed max-w-xl">
-            Supplements, gear and premium essentials — built for athletes who
-            treat performance like a lifestyle.
-          </p>
-        </div>
-
-        {/* ================= FILTER BAR ================= */}
-        <div
-          className={cx(
-            "mt-8 sm:mt-10 rounded-3xl border border-white/10 bg-white/[0.04]",
-            "backdrop-blur-xl shadow-[0_0_30px_rgba(0,0,0,0.35)]"
-          )}
-        >
-          <div className="p-3 sm:p-5">
-            <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
-              {/* Search */}
-              <div className="relative flex-1 w-full">
-                <Search
-                  size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-white/35"
-                />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search products..."
-                  className={cx(
-                    "h-11 sm:h-12 pl-11 pr-10 rounded-2xl w-full",
-                    "bg-black/30 border border-white/10",
-                    "text-white placeholder:text-white/35 text-sm sm:text-base",
-                    "focus-visible:ring-0 focus-visible:ring-offset-0"
-                  )}
-                />
-
-                {/* clear search */}
-                {search.trim() !== "" && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch("")}
-                    className={cx(
-                      "absolute right-3 sm:right-4 top-1/2 -translate-y-1/2",
-                      "h-7 w-7 sm:h-8 sm:w-8 rounded-full",
-                      "flex items-center justify-center",
-                      "bg-white/5 hover:bg-white/10 border border-white/10",
-                      "transition-all active:scale-95"
-                    )}
-                    aria-label="Clear search"
-                  >
-                    <X size={14} className="text-white/70 sm:w-4 sm:h-4" />
-                  </button>
-                )}
-              </div>
-
-              {/* Desktop filters - (Hidden on mobile/tablet vertical, visible on large screens) */}
-              {/* Note: switched to hidden lg:flex to prevent crowding on small tablets */}
-              <div className="hidden lg:flex items-center gap-2 xl:gap-3">
-                <Select value={category} onValueChange={setCategory}>
-                  <SelectTrigger
-                    className={cx(
-                      "h-12 w-[160px] xl:w-[180px] rounded-2xl",
-                      "bg-black/30 border border-white/10",
-                      "text-white"
-                    )}
-                  >
-                    <SelectValue placeholder="Category" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#0f0f11] border-white/10 text-white">
-                    {categories.map((c) => (
-                      <SelectItem key={c} value={String(c)}>
-                        {c === "all" ? "All categories" : c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <Select value={tag} onValueChange={setTag}>
-                  <SelectTrigger
-                    className={cx(
-                      "h-12 w-[140px] xl:w-[160px] rounded-2xl",
-                      "bg-black/30 border border-white/10",
-                      "text-white"
-                    )}
-                  >
-                    <SelectValue placeholder="Tag" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#0f0f11] border-white/10 text-white">
-                    {tags.map((t) => (
-                      <SelectItem key={t} value={String(t)}>
-                        {t === "all" ? "All tags" : t}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <Select value={sort} onValueChange={setSort}>
-                  <SelectTrigger
-                    className={cx(
-                      "h-12 w-[150px] xl:w-[160px] rounded-2xl",
-                      "bg-black/30 border border-white/10",
-                      "text-white"
-                    )}
-                  >
-                    <SelectValue placeholder="Sort" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#0f0f11] border-white/10 text-white">
-                    <SelectItem value="featured">Featured</SelectItem>
-                    <SelectItem value="popular">Most Popular</SelectItem>
-                    <SelectItem value="rating">Top Rated</SelectItem>
-                    <SelectItem value="price_asc">Price: Low to High</SelectItem>
-                    <SelectItem value="price_desc">Price: High to Low</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                {/* Reset */}
-                {hasActiveFilters && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={resetFilters}
-                    className={cx(
-                      "h-12 rounded-2xl px-3 xl:px-4",
-                      "bg-white/5 hover:bg-white/10",
-                      "border border-white/10",
-                      "text-white/80 hover:text-white"
-                    )}
-                  >
-                    Reset
-                  </Button>
-                )}
-              </div>
-
-              {/* Mobile/Tablet filter button (Sheet) - Shows until lg */}
-              <div className="lg:hidden">
-                <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-                  <SheetTrigger asChild>
-                    <Button
-                      type="button"
-                      className={cx(
-                        "w-full h-11 sm:h-12 rounded-2xl",
-                        "bg-white/5 hover:bg-white/10",
-                        "border border-white/10",
-                        "text-white font-extrabold",
-                        "active:scale-[0.99] transition-all"
-                      )}
-                    >
-                      <SlidersHorizontal size={18} className="mr-2 text-accent" />
-                      Filters
-                    </Button>
-                  </SheetTrigger>
-
-                  <SheetContent
-                    side="right"
-                    className="w-full sm:max-w-[420px] bg-[#08080c] border-l border-white/10 text-white z-[60]"
-                  >
-                    <SheetHeader>
-                      <SheetTitle className="text-xl font-black tracking-tight text-left">
-                        Filters
-                      </SheetTitle>
-                    </SheetHeader>
-
-                    <div className="mt-6 space-y-5">
-                      <div className="space-y-2">
-                        <p className="text-xs font-black uppercase tracking-widest text-white/50">
-                          Category
-                        </p>
-                        <Select value={category} onValueChange={setCategory}>
-                          <SelectTrigger className="h-12 rounded-2xl bg-black/30 border-white/10 text-white w-full">
-                            <SelectValue placeholder="Category" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-[#0f0f11] border-white/10 text-white">
-                            {categories.map((c) => (
-                              <SelectItem key={c} value={String(c)}>
-                                {c === "all" ? "All categories" : c}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-2">
-                        <p className="text-xs font-black uppercase tracking-widest text-white/50">
-                          Tag
-                        </p>
-                        <Select value={tag} onValueChange={setTag}>
-                          <SelectTrigger className="h-12 rounded-2xl bg-black/30 border-white/10 text-white w-full">
-                            <SelectValue placeholder="Tag" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-[#0f0f11] border-white/10 text-white">
-                            {tags.map((t) => (
-                              <SelectItem key={t} value={String(t)}>
-                                {t === "all" ? "All tags" : t}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-2">
-                        <p className="text-xs font-black uppercase tracking-widest text-white/50">
-                          Sort
-                        </p>
-                        <Select value={sort} onValueChange={setSort}>
-                          <SelectTrigger className="h-12 rounded-2xl bg-black/30 border-white/10 text-white w-full">
-                            <SelectValue placeholder="Sort" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-[#0f0f11] border-white/10 text-white">
-                            <SelectItem value="featured">Featured</SelectItem>
-                            <SelectItem value="popular">Most Popular</SelectItem>
-                            <SelectItem value="rating">Top Rated</SelectItem>
-                            <SelectItem value="price_asc">Price: Low to High</SelectItem>
-                            <SelectItem value="price_desc">Price: High to Low</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <Separator className="bg-white/10" />
-
-                      <div className="grid grid-cols-2 gap-3 pt-2">
-                        <Button
-                          type="button"
-                          onClick={() => setFiltersOpen(false)}
-                          className={cx(
-                            "h-12 rounded-2xl",
-                            "bg-accent text-black font-black",
-                            "hover:bg-[#c9e82e]",
-                            "shadow-[0_0_18px_rgba(212,244,88,0.25)]",
-                            "active:scale-[0.99] transition-all"
-                          )}
-                        >
-                          Apply
-                        </Button>
-
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={resetFilters}
-                          className={cx(
-                            "h-12 rounded-2xl",
-                            "bg-white/5 hover:bg-white/10",
-                            "border border-white/10",
-                            "text-white/80 hover:text-white"
-                          )}
-                        >
-                          Reset
-                        </Button>
-                      </div>
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              </div>
-            </div>
-
-            {/* Quick categories (scroll row) */}
-            {quickCategories.length > 0 && (
-              <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-white/35 whitespace-nowrap mr-1">
-                  Quick:
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setCategory("all")}
-                  className={cx(
-                    "shrink-0 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-extrabold",
-                    "border border-white/10 bg-white/5 text-white/70",
-                    "transition-colors duration-200",
-                    category === "all" ? "ring-2 ring-accent/40 text-white" : "hover:bg-white/10"
-                  )}
-                >
-                  All
-                </button>
-
-                {quickCategories.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCategory(String(c))}
-                    className={cx(
-                      "shrink-0 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-extrabold",
-                      "border border-white/10 bg-white/5 text-white/70",
-                      "transition-colors duration-200",
-                      category === c
-                        ? "ring-2 ring-accent/40 text-white"
-                        : "hover:bg-white/10"
-                    )}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Active filters chips */}
-            {hasActiveFilters && (
-              <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2">
-                {search.trim() !== "" && (
-                  <Badge className="bg-white/5 border border-white/10 text-white/80 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium">
-                    Search: <span className="ml-1 text-white">{search}</span>
-                  </Badge>
-                )}
-                {category !== "all" && (
-                  <Badge className="bg-white/5 border border-white/10 text-white/80 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium">
-                    Category: <span className="ml-1 text-white">{category}</span>
-                  </Badge>
-                )}
-                {tag !== "all" && (
-                  <Badge className="bg-white/5 border border-white/10 text-white/80 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium">
-                    Tag: <span className="ml-1 text-white">{tag}</span>
-                  </Badge>
-                )}
-                {sort !== "featured" && (
-                  <Badge className="bg-white/5 border border-white/10 text-white/80 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-medium">
-                    Sort: <span className="ml-1 text-white">{sort}</span>
-                  </Badge>
-                )}
-
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="ml-1 text-[10px] sm:text-xs font-black text-accent hover:text-[#c9e82e] transition-colors"
-                >
-                  Reset all
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ================= RESULTS HEADER ================= */}
-        <div className="mt-6 sm:mt-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs sm:text-sm text-white/45">
-              Showing{" "}
-              <span className="text-white font-black">{products.length}</span>{" "}
-              products
-            </p>
-          </div>
-        </div>
-
-        {/* ================= PRODUCTS GRID ================= */}
-        {products.length === 0 ? (
-          <div
-            className={cx(
-              "mt-8 rounded-3xl border border-white/10 bg-white/[0.04]",
-              "backdrop-blur-xl p-8 sm:p-10 text-center"
-            )}
-          >
-            <div className="mx-auto mb-4 h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-              <Search className="text-accent w-6 h-6 sm:w-[26px] sm:h-[26px]" />
-            </div>
-
-            <h3 className="text-lg sm:text-xl font-black tracking-tight">
-              No products found
-            </h3>
-            <p className="mt-2 text-sm text-white/55">
-              Try a different search or reset your filters.
-            </p>
-
-            <Button
-              onClick={resetFilters}
-              className={cx(
-                "mt-6 rounded-full px-6",
-                "bg-accent text-black font-black",
-                "hover:bg-[#c9e82e]",
-                "shadow-[0_0_20px_rgba(212,244,88,0.25)]",
-                "active:scale-95 transition-all"
-              )}
+          <div className="relative z-10 h-full flex flex-col justify-center px-4 sm:px-6 lg:px-10 max-w-[1400px] mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-300 dark:border-white/20 bg-white/50 dark:bg-black/40 backdrop-blur-md w-fit mb-5 shadow-sm"
             >
-              Reset filters
-            </Button>
+              <ShoppingBag size={14} className="text-black dark:text-accent" />
+              <span className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-black dark:text-accent">
+                Official Gear
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, x: -18 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.05 }}
+              className="text-5xl sm:text-6xl md:text-8xl font-black italic uppercase tracking-tighter leading-[0.9]"
+            >
+              <span className="block text-zinc-900 dark:text-transparent dark:[-webkit-text-stroke:2px_white] drop-shadow-sm dark:drop-shadow-[0_0_12px_rgba(255,255,255,0.14)]">
+                APEXPRO
+              </span>
+              <span className="block text-[#a3d900] dark:text-accent drop-shadow-sm dark:drop-shadow-[0_0_18px_rgba(212,244,88,0.35)]">
+                STORE
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.12 }}
+              className="mt-6 text-gray-700 dark:text-gray-400 max-w-xl text-base sm:text-lg font-medium leading-relaxed"
+            >
+              Premium supplements, high-performance apparel, and training essentials
+              designed for the elite athlete.
+            </motion.p>
           </div>
-        ) : (
-          <div className="mt-6 sm:mt-8 grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+        </div>
+      </header>
+
+      {/* ================= CONTENT ================= */}
+      <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        {/* Mobile Filter Bar */}
+        <div className="lg:hidden mb-8">
+          <div className="rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-card/60 backdrop-blur-md shadow-sm dark:shadow-[0_16px_60px_rgba(0,0,0,0.45)] overflow-hidden transition-all">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className="w-full px-5 py-4 flex items-center justify-between gap-3 bg-white dark:bg-transparent"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="h-10 w-10 rounded-xl border border-gray-100 dark:border-white/10 bg-gray-100 dark:bg-muted/40 flex items-center justify-center">
+                  <Filter size={18} className="text-black dark:text-accent" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <h3 className="text-sm font-black uppercase tracking-wide text-zinc-900 dark:text-white">
+                    Filters
+                  </h3>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                    {activeFiltersCount > 0 ? `${activeFiltersCount} active` : "Refine products"}
+                  </p>
+                </div>
+              </div>
+              <ChevronDown
+                size={18}
+                className={`text-gray-500 transition-transform ${
+                  mobileFiltersOpen ? "rotate-180" : "rotate-0"
+                }`}
+              />
+            </button>
+
+            <AnimatePresence initial={false}>
+              {mobileFiltersOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="px-5 pb-5 bg-gray-50 dark:bg-transparent border-t border-gray-100 dark:border-white/5"
+                >
+                  <StoreSidebar
+                    categories={categories}
+                    tags={tags}
+                    filters={filters}
+                    setFilters={setFilters}
+                    className="h-auto border-none shadow-none pt-4"
+                  />
+                  <div className="mt-4 flex items-center justify-between gap-3 pt-4 border-t border-gray-200 dark:border-white/10">
+                    <p className="text-xs text-gray-500">
+                      Found <span className="font-bold text-black dark:text-white">{allProducts.length}</span> items
+                    </p>
+                    {activeFiltersCount > 0 && (
+                      <Button
+                        onClick={resetFilters}
+                        size="sm"
+                        className="bg-zinc-900 text-white dark:bg-accent dark:text-black font-bold hover:opacity-90"
+                      >
+                        Clear All
+                      </Button>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        )}
+        </div>
+
+        {/* ✅ Desktop Layout (Symmetry Fix) */}
+        {/* items-start -> items-stretch: Sidebar container will be same height as Main */}
+        <div className="flex items-stretch gap-10">
+          <aside className="hidden lg:block w-[280px] shrink-0">
+            {/* StoreSidebar h-full: Ensures the border box stretches to the bottom */}
+            <StoreSidebar
+              categories={categories}
+              tags={tags}
+              filters={filters}
+              setFilters={setFilters}
+              className="h-full" 
+            />
+          </aside>
+
+          <main className="flex-1 min-w-0">
+            {/* Main Product Container */}
+            <div className="rounded-3xl border border-gray-200 dark:border-white/10 bg-white dark:bg-card/40 backdrop-blur-xl shadow-sm dark:shadow-[0_20px_80px_rgba(0,0,0,0.55)] overflow-hidden min-h-[500px] h-full flex flex-col">
+              <div className="p-5 sm:p-8 flex-1">
+                
+                {/* Top Info Row */}
+                <div className="flex items-center justify-between gap-4 mb-8 pb-4 border-b border-gray-100 dark:border-white/10">
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    Showing <span className="text-zinc-900 dark:text-white font-bold">{visibleProducts.length}</span> of <span className="text-zinc-900 dark:text-white font-bold">{allProducts.length}</span> products
+                  </p>
+
+                  {activeFiltersCount > 0 && (
+                    <Button
+                      onClick={resetFilters}
+                      variant="ghost"
+                      size="sm"
+                      className="text-xs font-semibold text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    >
+                      Reset Filters
+                    </Button>
+                  )}
+                </div>
+
+                {/* Products Grid */}
+                <AnimatePresence mode="wait">
+                  {allProducts.length === 0 ? (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="flex flex-col items-center justify-center py-20 text-center"
+                    >
+                      <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-white/5 flex items-center justify-center mb-5">
+                        <Search className="text-gray-400" size={32} />
+                      </div>
+                      <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-2">
+                        No matches found
+                      </h3>
+                      <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs mx-auto mb-6">
+                        Adjust your filters to see more results.
+                      </p>
+                      <Button
+                        onClick={resetFilters}
+                        className="bg-zinc-900 text-white dark:bg-accent dark:text-black font-bold"
+                      >
+                        Clear All Filters
+                      </Button>
+                    </motion.div>
+                  ) : (
+                    <>
+                      <motion.div
+                        // Key yalnız filter dəyişəndə yenilənsin
+                        key={JSON.stringify(filters)} 
+                        variants={containerVariants}
+                        initial="hidden"
+                        animate="visible"
+                        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+                      >
+                        {visibleProducts.map((product) => (
+                          <motion.div 
+                            key={product.id} 
+                            // ✅ FIX: Load More bug fix
+                            // Parent-in state-inden asılı olmayaraq özünü göstər
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true, margin: "0px 0px -50px 0px" }}
+                            variants={itemVariants}
+                          >
+                            <ProductCard product={product} />
+                          </motion.div>
+                        ))}
+                      </motion.div>
+
+                      {/* Load More Button Area */}
+                      {visibleCount < allProducts.length && (
+                        <div className="mt-12 flex flex-col items-center">
+                          <p className="text-xs font-medium text-gray-400 dark:text-white/40 mb-3">
+                            You've viewed {visibleProducts.length} of {allProducts.length} products
+                          </p>
+                          
+                          <div className="w-48 h-1 bg-gray-100 dark:bg-white/10 rounded-full overflow-hidden mb-6">
+                            <div 
+                                className="h-full bg-zinc-900 dark:bg-accent transition-all duration-500 ease-out"
+                                style={{ width: `${progressPercentage}%` }}
+                            />
+                          </div>
+
+                          <Button
+                            onClick={handleLoadMore}
+                            variant="outline"
+                            className="h-12 px-8 rounded-2xl border-2 border-gray-200 dark:border-white/10 hover:border-zinc-900 dark:hover:border-accent hover:bg-transparent text-zinc-900 dark:text-white hover:text-zinc-900 dark:hover:text-accent font-bold tracking-wide transition-all"
+                          >
+                            Load More
+                            <ArrowDownCircle size={18} className="ml-2" />
+                          </Button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </main>
+        </div>
       </div>
-    </section>
+    </div>
   );
 };
 

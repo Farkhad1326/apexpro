@@ -3,6 +3,8 @@ import { BrowserRouter } from "react-router-dom";
 
 import { AuthProvider } from "@/client/features/auth/model/AuthContext";
 
+import { PreferencesProvider } from "@/client/providers/PreferencesProvider";
+
 
 import { RoutineProvider } from "@/client/model/RoutineContext";
 import { ExerciseProvider } from "@/client/model/ExerciseContext";
@@ -16,6 +18,7 @@ import { WishlistProvider } from "@/client/features/store/model/WishlistContext"
 export const AppProviders = ({ children }) => {
   return (
     <BrowserRouter>
+    <PreferencesProvider>
       <AuthProvider>
         <ExerciseProvider>
           <RoutineProvider>
@@ -31,7 +34,7 @@ export const AppProviders = ({ children }) => {
           </RoutineProvider>
         </ExerciseProvider>
       </AuthProvider>
-
+    </PreferencesProvider>
     </BrowserRouter>
   );
 };
