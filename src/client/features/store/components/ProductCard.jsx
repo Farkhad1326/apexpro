@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import { Heart, ShoppingBag, Star } from "lucide-react";
 
 import { useCart } from "../model/CartContext";
@@ -9,6 +10,7 @@ import { cx, formatPrice, normalizeImageUrl } from "../lib/helpers";
 import { Button } from "@/shared/ui/shared/button";
 
 const ProductCard = ({ product, basePath = "/store" }) => {
+  const { t } = useTranslation(); // ✅ Tərcümə Hook-u
   const { addItem, getItemQty, openCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
@@ -49,11 +51,11 @@ const ProductCard = ({ product, basePath = "/store" }) => {
         "group relative rounded-3xl overflow-hidden",
         "flex flex-col h-full",
         
-        // ✅ LIGHT MODE STYLING (Premium & Clean)
+        // ✅ LIGHT MODE STYLING
         "bg-white border border-gray-200",
-        "shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)]", // Yumşaq 'lift' effekti
+        "shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)]",
 
-        // ✅ DARK MODE STYLING (Glass & Neon)
+        // ✅ DARK MODE STYLING
         "dark:bg-white/[0.03] dark:border-white/10 dark:backdrop-blur-xl",
         "dark:shadow-[0_0_30px_rgba(0,0,0,0.35)]",
         
@@ -73,7 +75,7 @@ const ProductCard = ({ product, basePath = "/store" }) => {
         {img ? (
           <img
             src={img}
-            alt={product?.title || product?.name || "Product"}
+            alt={product?.title || product?.name || t("store.product.untitled")}
             loading="lazy"
             className={cx(
               "h-full w-full object-cover",
@@ -85,20 +87,20 @@ const ProductCard = ({ product, basePath = "/store" }) => {
           <div className="h-full w-full bg-[radial-gradient(circle_at_top,rgba(212,244,88,0.18),transparent_60%)]" />
         )}
 
-        {/* Gradient Overlay: Şəklin üzərindəki yazılar oxunsun deyə */}
+        {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 dark:opacity-80" />
 
         {/* ✅ BADGES */}
         <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex items-center gap-2">
           {product?.isNew && (
             <span className="px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest bg-zinc-900 text-white dark:bg-accent dark:text-black shadow-md">
-              New
+              {t("store.product.badges.new")}
             </span>
           )}
 
           {product?.isBestseller && (
             <span className="px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest bg-white/90 text-black dark:bg-white/10 dark:text-white backdrop-blur-md">
-              Hot
+              {t("store.product.badges.hot")}
             </span>
           )}
 
@@ -123,23 +125,21 @@ const ProductCard = ({ product, basePath = "/store" }) => {
             "flex items-center justify-center",
             "transition-all active:scale-95 duration-200",
             
-            // Light Mode: Clean White Circle
             "bg-white text-zinc-900 shadow-md hover:bg-gray-100",
             
-            // Dark Mode: Glass Dark Circle
             "dark:bg-black/40 dark:text-white/80 dark:border dark:border-white/10 dark:backdrop-blur-md dark:hover:text-white",
 
             inWish && "!text-red-500 !fill-red-500 dark:!text-accent"
           )}
-          aria-label="Toggle wishlist"
+          aria-label={t("store.product.actions.wishlist_aria")}
         >
           <Heart size={18} className={inWish ? "fill-current" : ""} />
         </button>
 
-        {/* Category Label (Image Bottom) */}
+        {/* Category Label */}
         <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4">
           <p className="text-[10px] font-black uppercase tracking-widest text-white/80 drop-shadow-md">
-            {product?.category || "Gear"}
+            {product?.category || t("store.product.default_category")}
           </p>
         </div>
       </Link>
@@ -147,20 +147,19 @@ const ProductCard = ({ product, basePath = "/store" }) => {
       {/* ================= CONTENT AREA ================= */}
       <div className="p-4 sm:p-5 flex flex-col flex-1 min-w-0">
         <Link to={`${basePath}/product/${product.slug}`}>
-          {/* Title: Light mode = Dark text, Dark mode = White text */}
           <h3 className="text-[15px] sm:text-base font-black tracking-tight text-zinc-900 dark:text-white line-clamp-2 group-hover:text-zinc-600 dark:group-hover:text-accent transition-colors">
-            {product?.title || product?.name || "Untitled Product"}
+            {product?.title || product?.name || t("store.product.untitled")}
           </h3>
         </Link>
 
-        {/* Description: Adapted Colors */}
+        {/* Description */}
         {product?.shortDescription ? (
           <p className="mt-2 text-xs sm:text-sm text-gray-500 dark:text-white/45 line-clamp-2 leading-relaxed">
             {product.shortDescription}
           </p>
         ) : (
           <p className="mt-2 text-xs sm:text-sm text-gray-400 dark:text-white/35 line-clamp-2">
-            Professional grade equipment for elite performance.
+            {t("store.product.default_desc")}
           </p>
         )}
 
@@ -180,7 +179,7 @@ const ProductCard = ({ product, basePath = "/store" }) => {
 
           {qtyInCart > 0 && (
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-100 text-zinc-900 dark:bg-accent/10 dark:text-accent">
-              In cart: {qtyInCart}
+              {t("store.product.in_cart", { count: qtyInCart })}
             </span>
           )}
         </div>
@@ -212,15 +211,13 @@ const ProductCard = ({ product, basePath = "/store" }) => {
                 "font-bold text-sm transition-all",
                 "shadow-sm active:scale-95",
                 
-                // Light Mode Button: Black background, White text (Nike Style)
                 "bg-zinc-900 text-white hover:bg-zinc-800",
                 
-                // Dark Mode Button: Accent (Neon) background, Black text
                 "dark:bg-accent dark:text-black dark:hover:bg-[#c9e82e] dark:shadow-[0_0_15px_rgba(212,244,88,0.25)]"
               )}
             >
               <ShoppingBag size={16} className="mr-2" />
-              {qtyInCart > 0 ? "Add More" : "Add"}
+              {qtyInCart > 0 ? t("store.product.actions.add_more") : t("store.product.actions.add")}
             </Button>
           </div>
         </div>

@@ -1,7 +1,6 @@
-// client/features/routine/components/DayContainer.jsx
-
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, Trash2, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { cx } from "@/client/features/store/lib/helpers";
 
 import { Input } from '@/shared/ui/shared/input';
@@ -18,6 +17,7 @@ const DayContainer = ({
   onRenameDay, 
   onDeleteDay 
 }) => {
+  const { t } = useTranslation(); // ✅ Tərcümə hook-u
   const [isOver, setIsOver] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
 
@@ -56,22 +56,16 @@ const DayContainer = ({
       className={cx(
         "group rounded-3xl border transition-all duration-300 mb-4 overflow-hidden relative",
         
-        // --- STATES ---
         isActive 
           ? [
-              // Light Active
               "bg-white border-emerald-500 shadow-lg shadow-emerald-500/10 ring-1 ring-emerald-500",
-              // Dark Active (Solid Dark BG)
               "dark:bg-zinc-900 dark:border-accent dark:shadow-[0_0_15px_rgba(212,244,88,0.1)] dark:ring-1 dark:ring-accent"
             ]
           : [
-              // Light Inactive
               "bg-white border-gray-200 hover:border-gray-300",
-              // Dark Inactive (Solid Dark BG)
               "dark:bg-zinc-900 dark:border-zinc-800 dark:hover:border-zinc-700"
             ],
 
-        // Drag Over Styling
         isOver && "bg-emerald-50 ring-2 ring-emerald-500 dark:bg-zinc-800 dark:ring-accent scale-[1.01]"
       )}
     >
@@ -80,9 +74,7 @@ const DayContainer = ({
       <div 
         className={cx(
           "flex justify-between items-center px-5 py-4 cursor-pointer select-none transition-colors",
-          // Light
           "bg-gray-50/50 border-b border-gray-100",
-          // Dark
           "dark:bg-black/20 dark:border-white/5"
         )}
         onClick={toggleAccordion}
@@ -107,7 +99,7 @@ const DayContainer = ({
                       "text-lg font-black italic uppercase tracking-tight focus-visible:ring-0",
                       isActive ? "text-zinc-900 dark:text-white" : "text-gray-500 dark:text-zinc-500"
                   )}
-                  placeholder="NAME THIS DAY..."
+                  placeholder={t("builder.day.name_placeholder")} // ✅ Tərcümə olundu
                 />
             </div>
         </div>
@@ -115,7 +107,7 @@ const DayContainer = ({
         <div className="flex items-center gap-3">
             {!isExpanded && day.exercises.length > 0 && (
                 <span className="text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-zinc-400 bg-gray-200 dark:bg-zinc-800 px-2 py-1 rounded-md">
-                    {day.exercises.length} Exercises
+                    {day.exercises.length} {t("builder.day.exercise_count")} {/* ✅ Tərcümə olundu */}
                 </span>
             )}
 
@@ -146,10 +138,14 @@ const DayContainer = ({
                     {isActive ? (
                         <>
                             <div className="mb-2 animate-bounce"><Plus size={24} /></div>
-                            <p className="text-xs font-black uppercase tracking-widest">Drop Exercises Here</p>
+                            <p className="text-xs font-black uppercase tracking-widest">
+                              {t("builder.day.drop_here")} {/* ✅ Tərcümə olundu */}
+                            </p>
                         </>
                     ) : (
-                        <p className="text-xs font-bold uppercase tracking-widest">Select this day to activate</p>
+                        <p className="text-xs font-bold uppercase tracking-widest">
+                          {t("builder.day.activate_hint")} {/* ✅ Tərcümə olundu */}
+                        </p>
                     )}
                 </div>
             ) : (

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import {
   Layers,
   LineChart,
@@ -31,22 +32,22 @@ const AnimatedTitle = ({ children, className }) => {
       whileInView="visible"
       viewport={{ once: true, margin: "-100px" }}
       variants={{
-        hidden: { 
-          opacity: 0, 
-          y: 20, 
-          filter: 'blur(10px)', 
-          scale: 0.95 
+        hidden: {
+          opacity: 0,
+          y: 20,
+          filter: "blur(10px)",
+          scale: 0.95,
         },
-        visible: { 
-          opacity: 1, 
-          y: 0, 
-          filter: 'blur(0px)', 
+        visible: {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
           scale: 1,
-          transition: { 
-            duration: 0.8, 
-            ease: [0.16, 1, 0.3, 1] 
-          } 
-        }
+          transition: {
+            duration: 0.8,
+            ease: [0.16, 1, 0.3, 1],
+          },
+        },
       }}
       className={className}
     >
@@ -55,76 +56,56 @@ const AnimatedTitle = ({ children, className }) => {
   );
 };
 
-const features = [
+// ✅ i18n: feature text fields use keys (not hardcoded strings)
+const FEATURES_DATA = [
   {
     id: 1,
-    category: "Routine Builder",
-    title: "Build routines with military-level structure.",
-    desc: "Split, exercise logic, weekly flow — everything aligned for results.",
+    key: "routine_builder",
     icon: Layers,
     accent: "emerald",
     image: routineBuilderImg,
-    stat: "Smart Builder",
   },
   {
     id: 2,
-    category: "Ready Routines",
-    title: "Ready plans that actually work.",
-    desc: "Strength, hypertrophy, cut, recomposition — pick and start instantly.",
+    key: "ready_routines",
     icon: Dumbbell,
     accent: "cyan",
     image: readyRoutinesImg,
-    stat: "Instant Start",
   },
   {
     id: 3,
-    category: "Exercises Database",
-    title: "Clean library. Fast decisions.",
-    desc: "Muscle group + equipment filters → find the right move in seconds.",
+    key: "exercises_database",
     icon: Database,
     accent: "teal",
     image: exercisesDbImg,
-    stat: "500+ Exercises",
   },
   {
     id: 4,
-    category: "Progress Tracker",
-    title: "Precision analytics that keeps users consistent.",
-    desc: "PRs, weekly trends, volume load — progress becomes addictive (good way).",
+    key: "progress_tracker",
     icon: LineChart,
     accent: "lime",
     image: progressTrackerImg,
-    stat: "Live Metrics",
   },
   {
     id: 5,
-    category: "Diet & Nutrition",
-    title: "Fuel the machine. Macro-ready nutrition.",
-    desc: "Macros + meal planning to fit your goal — not generic advice.",
+    key: "diet_nutrition",
     icon: Utensils,
     accent: "green",
     image: dietNutritionImg,
-    stat: "Macro Sync",
   },
   {
     id: 6,
-    category: "APEX Store",
-    title: "Gear up with premium performance products.",
-    desc: "Supplements, recovery tools, equipment — clean & curated selection.",
+    key: "apex_store",
     icon: ShoppingBag,
     accent: "emerald",
     image: storeImg,
-    stat: "Premium Store",
   },
   {
     id: 7,
-    category: "User Profile",
-    title: "Profile that personalizes the entire experience.",
-    desc: "Your goals, history, achievements — everything adapts to you.",
+    key: "user_profile",
     icon: UserRound,
     accent: "cyan",
     image: userProfileImg,
-    stat: "Personalized",
   },
 ];
 
@@ -164,6 +145,7 @@ const ACCENT = {
 const swipePower = (offset, velocity) => Math.abs(offset) * velocity;
 
 const Features = () => {
+  const { t } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -171,15 +153,20 @@ const Features = () => {
   const lockRef = useRef(false);
   const wheelAreaRef = useRef(null);
 
-  const current = features[active];
+  const current = FEATURES_DATA[active];
   const theme = ACCENT[current.accent] ?? ACCENT.emerald;
+
+  const currentCategory = t(`features.items.${current.key}.category`);
+  const currentTitle = t(`features.items.${current.key}.title`);
+  const currentDesc = t(`features.items.${current.key}.desc`);
+  const currentStat = t(`features.items.${current.key}.stat`);
 
   const handleNext = () => {
     if (lockRef.current) return;
     lockRef.current = true;
 
     setDirection(1);
-    setActive((prev) => (prev + 1) % features.length);
+    setActive((prev) => (prev + 1) % FEATURES_DATA.length);
 
     setTimeout(() => (lockRef.current = false), shouldReduceMotion ? 120 : 520);
   };
@@ -189,7 +176,7 @@ const Features = () => {
     lockRef.current = true;
 
     setDirection(-1);
-    setActive((prev) => (prev - 1 + features.length) % features.length);
+    setActive((prev) => (prev - 1 + FEATURES_DATA.length) % FEATURES_DATA.length);
 
     setTimeout(() => (lockRef.current = false), shouldReduceMotion ? 120 : 520);
   };
@@ -206,7 +193,7 @@ const Features = () => {
 
       const dir = e.deltaY > 0 ? 1 : -1;
       const atStart = active === 0;
-      const atEnd = active === features.length - 1;
+      const atEnd = active === FEATURES_DATA.length - 1;
 
       if ((dir === -1 && atStart) || (dir === 1 && atEnd)) return;
 
@@ -245,8 +232,8 @@ const Features = () => {
     }),
   };
 
-  const next1 = useMemo(() => (active + 1) % features.length, [active]);
-  const next2 = useMemo(() => (active + 2) % features.length, [active]);
+  const next1 = useMemo(() => (active + 1) % FEATURES_DATA.length, [active]);
+  const next2 = useMemo(() => (active + 2) % FEATURES_DATA.length, [active]);
 
   // ✅ liquid glass base
   const glassCard =
@@ -257,48 +244,47 @@ const Features = () => {
     "ring-1 ring-black/5 dark:ring-white/5";
 
   return (
-    // ✅ NO background on section
     <section className="relative w-full py-24 overflow-hidden">
       <div className="container px-4 mx-auto relative z-10">
         {/* HEADER */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
           <div>
             {/* Animasiyalı Kiçik Başlıq */}
-            <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="inline-flex items-center gap-3 mb-4"
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="inline-flex items-center gap-3 mb-4"
             >
               <div className="h-px w-10 bg-accent" />
               <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
-                Core Modules
+                {t("features.eyebrow")}
               </span>
             </motion.div>
 
-            {/* Animasiyalı Əsas Title - AGGRESSIVE SPORT STYLE */}
+            {/* Animasiyalı Əsas Title */}
             <AnimatedTitle className="text-5xl md:text-7xl font-black italic tracking-tighter uppercase leading-[0.9]">
-              {/* WHY: Mobile=Solid, Desktop=Outline */}
               <span className="text-foreground md:text-transparent md:[-webkit-text-stroke:2px_#09090b] dark:md:[-webkit-text-stroke:2px_white] mr-2">
-                WHY
+                {t("features.title_why")}
               </span>{" "}
-              {/* APEX: Gradient */}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-emerald-400">
-                APEX
+                {t("features.title_apex")}
               </span>
             </AnimatedTitle>
 
             {/* Animasiyalı Açıqlama */}
-            <motion.p 
-                initial={{ opacity: 0, filter: 'blur(5px)' }}
-                whileInView={{ opacity: 1, filter: 'blur(0px)' }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3, duration: 0.8 }}
-                className="mt-4 text-base md:text-lg text-muted-foreground max-w-xl leading-relaxed"
+            <motion.p
+              initial={{ opacity: 0, filter: "blur(5px)" }}
+              whileInView={{ opacity: 1, filter: "blur(0px)" }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3, duration: 0.8 }}
+              className="mt-4 text-base md:text-lg text-muted-foreground max-w-xl leading-relaxed"
             >
-              APEX sadəcə tətbiq deyil — routine builder, hazır planlar, exercise
-              database, progress tracker, nutrition və store hamısı birlikdə işləyən{" "}
-              <span className="text-foreground">nəticə sistemi</span>.
+              {t("features.description_before")}{" "}
+              <span className="text-foreground">
+                {t("features.description_emphasis")}
+              </span>
+              {t("features.description_after")}
             </motion.p>
           </div>
 
@@ -307,14 +293,14 @@ const Features = () => {
             <button
               onClick={handlePrev}
               className="w-12 h-12 rounded-full border border-border bg-card/60 dark:bg-white/5 backdrop-blur flex items-center justify-center hover:bg-muted/70 transition-colors"
-              aria-label="Previous"
+              aria-label={t("features.controls.previous")}
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={handleNext}
               className="w-12 h-12 rounded-full border border-border bg-card/60 dark:bg-white/5 backdrop-blur flex items-center justify-center hover:bg-accent hover:text-black hover:border-accent transition-all"
-              aria-label="Next"
+              aria-label={t("features.controls.next")}
             >
               <ChevronRight size={20} />
             </button>
@@ -355,24 +341,24 @@ const Features = () => {
                 <div className="inline-flex items-center gap-2 mb-4">
                   <span className={cn("w-2 h-2 rounded-full", theme.dot)} />
                   <span className="text-xs font-bold uppercase tracking-[0.22em] text-muted-foreground">
-                    {current.category}
+                    {currentCategory}
                   </span>
                 </div>
 
                 <h3 className="text-3xl md:text-5xl font-black tracking-tight text-foreground mb-4">
-                  {current.title}
+                  {currentTitle}
                 </h3>
 
                 <p className="text-lg text-muted-foreground leading-relaxed max-w-md">
-                  {current.desc}
+                  {currentDesc}
                 </p>
 
                 <div className="mt-8 pt-6 border-t border-border flex items-center gap-4">
                   <span className="text-xs font-bold uppercase text-muted-foreground tracking-wider">
-                    Key Metric:
+                    {t("features.key_metric")}
                   </span>
                   <span className="text-xl font-mono font-bold text-foreground">
-                    {current.stat}
+                    {currentStat}
                   </span>
                 </div>
               </motion.div>
@@ -384,12 +370,16 @@ const Features = () => {
             className="relative h-[420px] md:h-[560px] w-full lg:-mt-10"
             style={{ perspective: 1200 }}
           >
-            {/* wheel capture only here */}
             <div ref={wheelAreaRef} className="absolute inset-0">
               {/* Preview stack */}
               <div className="absolute right-0 top-6 hidden lg:block w-[42%] pointer-events-none">
-                {[features[next2], features[next1]].map((f, i) => {
+                {[FEATURES_DATA[next2], FEATURES_DATA[next1]].map((f, i) => {
                   const th = ACCENT[f.accent] ?? ACCENT.emerald;
+
+                  const cat = t(`features.items.${f.key}.category`);
+                  const ttl = t(`features.items.${f.key}.title`);
+                  const dsc = t(`features.items.${f.key}.desc`);
+
                   return (
                     <div
                       key={f.id}
@@ -415,13 +405,13 @@ const Features = () => {
                       <div className="relative p-5">
                         <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 dark:bg-black/30 backdrop-blur px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-foreground/80 dark:text-white/80">
                           <span className={cn("h-2 w-2 rounded-full", th.dot)} />
-                          {f.category}
+                          {cat}
                         </div>
                         <div className="mt-3 text-sm font-semibold text-foreground dark:text-white">
-                          {f.title}
+                          {ttl}
                         </div>
                         <div className="mt-2 text-xs text-muted-foreground dark:text-white/60 line-clamp-2">
-                          {f.desc}
+                          {dsc}
                         </div>
                       </div>
                     </div>
@@ -462,11 +452,10 @@ const Features = () => {
                   >
                     <img
                       src={current.image}
-                      alt={current.title}
+                      alt={currentTitle}
                       className="w-full h-full object-cover"
                     />
 
-                    {/* keep overlay for readability */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                     <div
                       className={cn(
@@ -480,7 +469,7 @@ const Features = () => {
                     <div className="absolute top-6 left-6 px-4 py-2 rounded-full border border-border bg-white/55 text-foreground dark:bg-black/45 dark:text-white backdrop-blur-md flex items-center gap-2">
                       <div className={cn("w-2 h-2 rounded-full", theme.dot)} />
                       <span className="text-xs font-bold uppercase tracking-widest">
-                        {current.category}
+                        {currentCategory}
                       </span>
                     </div>
 
@@ -489,19 +478,19 @@ const Features = () => {
                       <div className="flex items-end justify-between gap-4">
                         <div className="min-w-0">
                           <div className="text-white text-xl md:text-2xl font-black tracking-tight">
-                            {current.title}
+                            {currentTitle}
                           </div>
                           <div className="mt-2 text-white/70 text-sm leading-relaxed line-clamp-2">
-                            {current.desc}
+                            {currentDesc}
                           </div>
                         </div>
 
                         <div className="shrink-0 rounded-2xl border border-white/10 bg-black/35 backdrop-blur px-4 py-3">
                           <div className="text-[10px] uppercase tracking-[0.25em] text-white/60 font-bold">
-                            Metric
+                            {t("features.metric")}
                           </div>
                           <div className="mt-1 text-white font-mono font-bold">
-                            {current.stat}
+                            {currentStat}
                           </div>
                         </div>
                       </div>
@@ -511,7 +500,7 @@ const Features = () => {
                           className="h-full rounded-full bg-accent"
                           initial={false}
                           animate={{
-                            width: `${((active + 1) / features.length) * 100}%`,
+                            width: `${((active + 1) / FEATURES_DATA.length) * 100}%`,
                           }}
                           transition={{
                             duration: shouldReduceMotion ? 0.12 : 0.5,
@@ -531,7 +520,7 @@ const Features = () => {
 
         {/* Dots */}
         <div className="flex justify-center mt-12 gap-3">
-          {features.map((_, idx) => (
+          {FEATURES_DATA.map((_, idx) => (
             <button
               key={idx}
               onClick={() => {
@@ -540,11 +529,9 @@ const Features = () => {
               }}
               className={cn(
                 "h-1.5 rounded-full transition-all duration-300",
-                active === idx
-                  ? "w-10 bg-accent"
-                  : "w-2 bg-zinc-300 dark:bg-white/20"
+                active === idx ? "w-10 bg-accent" : "w-2 bg-zinc-300 dark:bg-white/20"
               )}
-              aria-label={`Go to slide ${idx + 1}`}
+              aria-label={t("features.controls.go_to_slide", { num: idx + 1 })}
             />
           ))}
         </div>

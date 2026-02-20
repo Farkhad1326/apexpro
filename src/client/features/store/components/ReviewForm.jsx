@@ -3,7 +3,8 @@
 import React, { memo, useMemo, useState } from "react";
 import { Star, Send } from "lucide-react";
 
-import { addReview } from "../model/storeService";
+// ✅ Use selectors writer (UI schema) so ReviewCard renders correctly
+import { addReviewToProduct } from "../model/storeSelectors";
 import { cx, clamp } from "../lib/helpers";
 
 // shadcn/ui
@@ -38,10 +39,18 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
   // Validation
   // -----------------------------
   const validate = () => {
-    if (!productId) return "Product id not found.";
-    if (clamp(Number(rating), 1, 5) < 1) return "Please select a rating.";
-    if (title.trim().length < 3) return "Title must be at least 3 characters.";
-    if (body.trim().length < 10) return "Review must be at least 10 characters.";
+    const pid = String(productId ?? "").trim();
+    if (!pid) return "Product id not found.";
+
+    const r = Number(rating);
+    if (!Number.isFinite(r) || r < 1 || r > 5) return "Please select a rating.";
+
+    const t = title.trim();
+    const b = body.trim();
+
+    if (t.length < 3) return "Title must be at least 3 characters.";
+    if (b.length < 10) return "Review must be at least 10 characters.";
+
     return "";
   };
 
@@ -55,8 +64,9 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
     setError("");
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     const msg = validate();
     if (msg) {
@@ -68,15 +78,19 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
       setIsSubmitting(true);
       setError("");
 
-      const newReview = addReview({
-        productId,
+      const pid = String(productId ?? "").trim();
+      const safeRating = clamp(Number(rating), 1, 5);
+
+      // ✅ Writes UI-compatible schema into LS ("apexpro.store.reviews.v1")
+      const newReview = addReviewToProduct(pid, {
         reviewerName: reviewerName.trim() || "Anonymous",
-        rating,
-        title,
-        body,
+        rating: safeRating,
+        title: title.trim(),
+        body: body.trim(),
         verifiedPurchase,
       });
 
+      // Parent usually just forces refresh; still pass newReview for flexibility
       onReviewAdded?.(newReview);
       reset();
     } catch (err) {
@@ -107,7 +121,7 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
           </p>
         </div>
 
-        <Badge 
+        <Badge
           className={cx(
             "rounded-full px-3 py-1 font-bold",
             // Light
@@ -133,16 +147,18 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
               <button
                 key={val}
                 type="button"
+                disabled={isSubmitting}
                 onClick={() => setRating(val)}
                 onMouseEnter={() => setHoverRating(val)}
                 onMouseLeave={() => setHoverRating(null)}
                 className={cx(
                   "h-10 w-10 rounded-full transition-all active:scale-95",
                   "flex items-center justify-center border",
-                  // Light: White circle with gray border
+                  // Light
                   "bg-white border-gray-200 hover:bg-gray-50",
-                  // Dark: Dark circle with glass border
-                  "dark:bg-black/30 dark:border-white/10 dark:hover:bg-white/10 dark:hover:border-white/20"
+                  // Dark
+                  "dark:bg-black/30 dark:border-white/10 dark:hover:bg-white/10 dark:hover:border-white/20",
+                  isSubmitting ? "opacity-70 pointer-events-none" : ""
                 )}
                 aria-label={`Set rating ${val}`}
               >
@@ -150,8 +166,9 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
                   size={20}
                   className={cx(
                     "transition-colors",
-                    // Light Mode Active: Orange
-                    active ? "text-orange-400 fill-orange-400 dark:text-accent dark:fill-accent" : "text-gray-300 dark:text-white/25"
+                    active
+                      ? "text-orange-400 fill-orange-400 dark:text-accent dark:fill-accent"
+                      : "text-gray-300 dark:text-white/25"
                   )}
                 />
               </button>
@@ -166,6 +183,7 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
             checked={verifiedPurchase}
             onChange={(e) => setVerifiedPurchase(e.target.checked)}
             className="accent-zinc-900 dark:accent-[#d4f458] h-4 w-4 cursor-pointer"
+            disabled={isSubmitting}
           />
           <span className="group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
             Verified purchase
@@ -190,6 +208,7 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
               // Dark
               "dark:bg-black/30 dark:border-white/10 dark:text-white dark:placeholder:text-white/30 dark:focus:border-white/30"
             )}
+            disabled={isSubmitting}
           />
         </div>
 
@@ -208,6 +227,7 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
               // Dark
               "dark:bg-black/30 dark:border-white/10 dark:text-white dark:placeholder:text-white/30 dark:focus:border-white/30"
             )}
+            disabled={isSubmitting}
           />
         </div>
       </div>
@@ -227,6 +247,7 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
             // Dark
             "dark:bg-black/30 dark:border-white/10 dark:text-white dark:placeholder:text-white/30 dark:focus:border-white/30"
           )}
+          disabled={isSubmitting}
         />
       </div>
 
@@ -244,9 +265,9 @@ const ReviewForm = ({ productId, onReviewAdded }) => {
           disabled={isSubmitting}
           className={cx(
             "h-12 rounded-xl px-8 font-black transition-all active:scale-[0.98]",
-            // Light: Black Button
+            // Light
             "bg-zinc-900 text-white hover:bg-zinc-800 shadow-lg shadow-zinc-900/10",
-            // Dark: Neon Button
+            // Dark
             "dark:bg-accent dark:text-black dark:hover:bg-[#c9e82e] dark:shadow-[0_0_18px_rgba(212,244,88,0.25)]",
             isSubmitting ? "opacity-70 pointer-events-none" : ""
           )}

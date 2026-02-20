@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { Filter, Search, ShoppingBag, ChevronDown, ArrowDownCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
 // Components
 import ProductCard from "../components/ProductCard";
@@ -32,6 +33,7 @@ const itemVariants = {
 };
 
 const Store = () => {
+  const { t } = useTranslation(); // ✅ Tərcümə Hook-u
   const categories = useMemo(() => getCategories(), []);
   const tags = useMemo(() => getTags(), []);
 
@@ -79,7 +81,8 @@ const Store = () => {
   const progressPercentage = Math.min((visibleCount / allProducts.length) * 100, 100);
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-background text-foreground pt-16 font-sans transition-colors duration-300">
+    // ✅ GAP FIX: pt-16 buradan silindi ki, Header yuxarıdakı boşluğa tam otursun
+    <div className="min-h-screen bg-gray-50/50 dark:bg-background text-foreground font-sans transition-colors duration-300">
       {/* ================= HERO HEADER ================= */}
       <header className="relative w-full overflow-hidden border-b border-gray-200 dark:border-white/10">
         <div className="relative w-full h-[clamp(320px,35vw,550px)]">
@@ -107,7 +110,7 @@ const Store = () => {
             >
               <ShoppingBag size={14} className="text-black dark:text-accent" />
               <span className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-black dark:text-accent">
-                Official Gear
+                {t("store.main.official_gear")}
               </span>
             </motion.div>
 
@@ -121,7 +124,7 @@ const Store = () => {
                 APEXPRO
               </span>
               <span className="block text-[#a3d900] dark:text-accent drop-shadow-sm dark:drop-shadow-[0_0_18px_rgba(212,244,88,0.35)]">
-                STORE
+                {t("store.main.store_title")}
               </span>
             </motion.h1>
 
@@ -131,8 +134,7 @@ const Store = () => {
               transition={{ delay: 0.12 }}
               className="mt-6 text-gray-700 dark:text-gray-400 max-w-xl text-base sm:text-lg font-medium leading-relaxed"
             >
-              Premium supplements, high-performance apparel, and training essentials
-              designed for the elite athlete.
+              {t("store.main.hero_desc")}
             </motion.p>
           </div>
         </div>
@@ -155,10 +157,10 @@ const Store = () => {
                 </div>
                 <div className="min-w-0 text-left">
                   <h3 className="text-sm font-black uppercase tracking-wide text-zinc-900 dark:text-white">
-                    Filters
+                    {t("store.main.filters")}
                   </h3>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                    {activeFiltersCount > 0 ? `${activeFiltersCount} active` : "Refine products"}
+                    {activeFiltersCount > 0 ? t("store.main.active_filters", { count: activeFiltersCount }) : t("store.main.refine_products")}
                   </p>
                 </div>
               </div>
@@ -183,11 +185,11 @@ const Store = () => {
                     tags={tags}
                     filters={filters}
                     setFilters={setFilters}
-                    className="h-auto border-none shadow-none pt-4"
+                    className="border-none shadow-none pt-4"
                   />
                   <div className="mt-4 flex items-center justify-between gap-3 pt-4 border-t border-gray-200 dark:border-white/10">
                     <p className="text-xs text-gray-500">
-                      Found <span className="font-bold text-black dark:text-white">{allProducts.length}</span> items
+                      {t("store.main.found")} <span className="font-bold text-black dark:text-white">{allProducts.length}</span> {t("store.main.items")}
                     </p>
                     {activeFiltersCount > 0 && (
                       <Button
@@ -195,7 +197,7 @@ const Store = () => {
                         size="sm"
                         className="bg-zinc-900 text-white dark:bg-accent dark:text-black font-bold hover:opacity-90"
                       >
-                        Clear All
+                        {t("store.main.clear_all")}
                       </Button>
                     )}
                   </div>
@@ -205,17 +207,15 @@ const Store = () => {
           </div>
         </div>
 
-        {/* ✅ Desktop Layout (Symmetry Fix) */}
-        {/* items-start -> items-stretch: Sidebar container will be same height as Main */}
+        {/* ✅ Desktop Layout */}
         <div className="flex items-stretch gap-10">
           <aside className="hidden lg:block w-[280px] shrink-0">
-            {/* StoreSidebar h-full: Ensures the border box stretches to the bottom */}
+            {/* ✅ STICKY FIX: className="h-full" silindi! İndi h-fit olacaq və sticky problemsiz işləyəcək */}
             <StoreSidebar
               categories={categories}
               tags={tags}
               filters={filters}
               setFilters={setFilters}
-              className="h-full" 
             />
           </aside>
 
@@ -227,7 +227,7 @@ const Store = () => {
                 {/* Top Info Row */}
                 <div className="flex items-center justify-between gap-4 mb-8 pb-4 border-b border-gray-100 dark:border-white/10">
                   <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                    Showing <span className="text-zinc-900 dark:text-white font-bold">{visibleProducts.length}</span> of <span className="text-zinc-900 dark:text-white font-bold">{allProducts.length}</span> products
+                    {t("store.main.showing")} <span className="text-zinc-900 dark:text-white font-bold">{visibleProducts.length}</span> {t("store.main.of")} <span className="text-zinc-900 dark:text-white font-bold">{allProducts.length}</span> {t("store.main.products")}
                   </p>
 
                   {activeFiltersCount > 0 && (
@@ -237,7 +237,7 @@ const Store = () => {
                       size="sm"
                       className="text-xs font-semibold text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
                     >
-                      Reset Filters
+                      {t("store.main.reset_filters")}
                     </Button>
                   )}
                 </div>
@@ -255,22 +255,21 @@ const Store = () => {
                         <Search className="text-gray-400" size={32} />
                       </div>
                       <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-2">
-                        No matches found
+                        {t("store.main.no_matches")}
                       </h3>
                       <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs mx-auto mb-6">
-                        Adjust your filters to see more results.
+                        {t("store.main.adjust_filters")}
                       </p>
                       <Button
                         onClick={resetFilters}
                         className="bg-zinc-900 text-white dark:bg-accent dark:text-black font-bold"
                       >
-                        Clear All Filters
+                        {t("store.main.clear_all_filters")}
                       </Button>
                     </motion.div>
                   ) : (
                     <>
                       <motion.div
-                        // Key yalnız filter dəyişəndə yenilənsin
                         key={JSON.stringify(filters)} 
                         variants={containerVariants}
                         initial="hidden"
@@ -280,8 +279,6 @@ const Store = () => {
                         {visibleProducts.map((product) => (
                           <motion.div 
                             key={product.id} 
-                            // ✅ FIX: Load More bug fix
-                            // Parent-in state-inden asılı olmayaraq özünü göstər
                             initial="hidden"
                             whileInView="visible"
                             viewport={{ once: true, margin: "0px 0px -50px 0px" }}
@@ -296,7 +293,7 @@ const Store = () => {
                       {visibleCount < allProducts.length && (
                         <div className="mt-12 flex flex-col items-center">
                           <p className="text-xs font-medium text-gray-400 dark:text-white/40 mb-3">
-                            You've viewed {visibleProducts.length} of {allProducts.length} products
+                            {t("store.main.viewed")} {visibleProducts.length} {t("store.main.of")} {allProducts.length} {t("store.main.products")}
                           </p>
                           
                           <div className="w-48 h-1 bg-gray-100 dark:bg-white/10 rounded-full overflow-hidden mb-6">
@@ -311,7 +308,7 @@ const Store = () => {
                             variant="outline"
                             className="h-12 px-8 rounded-2xl border-2 border-gray-200 dark:border-white/10 hover:border-zinc-900 dark:hover:border-accent hover:bg-transparent text-zinc-900 dark:text-white hover:text-zinc-900 dark:hover:text-accent font-bold tracking-wide transition-all"
                           >
-                            Load More
+                            {t("store.main.load_more")}
                             <ArrowDownCircle size={18} className="ml-2" />
                           </Button>
                         </div>

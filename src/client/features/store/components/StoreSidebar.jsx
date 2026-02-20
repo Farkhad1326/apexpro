@@ -1,5 +1,6 @@
 import React from "react";
 import { Search, SlidersHorizontal, Check, Flame, X } from "lucide-react";
+import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import { Input } from "@/shared/ui/shared/input";
 import { Separator } from "@/shared/ui/shared/separator";
 import { cn } from "@/shared/lib/utils";
@@ -12,6 +13,7 @@ const normalizeText = (v) =>
     .trim();
 
 const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
+  const { t } = useTranslation(); // ✅ Tərcümə Hook-u
   const { search, category, tag, sort } = filters;
 
   const updateFilter = (key, value) => {
@@ -38,11 +40,11 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
   );
 
   const quickProducts = [
-    { label: "Apex Shaker", value: "shaker" },
-    { label: "Pre-Workout", value: "pre workout" },
-    { label: "Creatine", value: "creatine" },
-    { label: "Gym Gloves", value: "gloves" },
-    { label: "Smart Band", value: "band" },
+    { label: t("store.sidebar.quick_products.shaker"), value: "shaker" },
+    { label: t("store.sidebar.quick_products.pre_workout"), value: "pre workout" },
+    { label: t("store.sidebar.quick_products.creatine"), value: "creatine" },
+    { label: t("store.sidebar.quick_products.gloves"), value: "gloves" },
+    { label: t("store.sidebar.quick_products.band"), value: "band" },
   ];
 
   const topTags = safeTags.slice(0, 10);
@@ -55,7 +57,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
 
   const renderCategoryLabel = (c) => {
     const key = normalizeText(c);
-    if (key === "equipment") return "Gym Equipment";
+    if (key === "equipment") return t("store.sidebar.gym_equipment");
     return c;
   };
 
@@ -77,10 +79,10 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
           </div>
           <div className="min-w-0">
             <h3 className="text-lg font-black italic uppercase tracking-wider text-zinc-900 dark:text-white leading-none truncate">
-              Filters
+              {t("store.sidebar.filters_title")}
             </h3>
             <p className="text-[11px] font-medium text-gray-500 dark:text-white/40 mt-1">
-              Refine your store results
+              {t("store.sidebar.filters_desc")}
             </p>
           </div>
         </div>
@@ -97,7 +99,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
           <Input
             value={search}
             onChange={(e) => updateFilter("search", e.target.value)}
-            placeholder="Search items..."
+            placeholder={t("store.sidebar.search_placeholder")}
             className={cn(
               "h-12 pl-10 rounded-xl text-sm transition-all",
               // Light: Gray bg -> White on focus
@@ -128,7 +130,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
                 : "bg-gray-50 border-gray-100 text-gray-600 hover:bg-gray-100 dark:bg-white/5 dark:border-white/10 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
             )}
           >
-            All Products
+            {t("store.sidebar.all_products")}
           </button>
 
           {/* Top Rated */}
@@ -141,7 +143,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
                 : "bg-gray-50 border-gray-100 text-gray-600 hover:bg-gray-100 dark:bg-white/5 dark:border-white/10 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
             )}
           >
-            Top Rated
+            {t("store.sidebar.top_rated")}
           </button>
 
           {/* Best Sellers */}
@@ -155,7 +157,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
             )}
           >
             <Flame size={14} className={normalizeText(sort) === "popular" ? "fill-current" : "opacity-50"} />
-            Best Sellers / Trending
+            {t("store.sidebar.best_sellers")}
           </button>
 
           {/* Reset Button */}
@@ -163,7 +165,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
             onClick={resetAll}
             className="col-span-2 mt-1 px-3 py-2 rounded-xl text-xs font-semibold text-gray-400 hover:text-zinc-900 dark:text-white/40 dark:hover:text-white transition-colors"
           >
-            Clear & Reset Filters
+            {t("store.sidebar.reset_filters")}
           </button>
         </div>
       </div>
@@ -176,7 +178,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
         {/* --- QUICK CHIPS --- */}
         <div className="space-y-3">
           <label className="text-[11px] font-bold uppercase tracking-[0.15em] text-gray-400 dark:text-white/40">
-            Quick Search
+            {t("store.sidebar.quick_search")}
           </label>
           <div className="flex flex-wrap gap-2">
             {quickProducts.map((q) => (
@@ -201,7 +203,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
         {/* --- CATEGORIES --- */}
         <div className="space-y-3">
           <label className="text-[11px] font-bold uppercase tracking-[0.15em] text-gray-400 dark:text-white/40">
-            Categories
+            {t("store.sidebar.categories")}
           </label>
           <div className="flex flex-col gap-1">
             {/* All Option */}
@@ -214,7 +216,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
                   : "text-gray-600 hover:bg-gray-50 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white"
               )}
             >
-              <span>All Products</span>
+              <span>{t("store.sidebar.all_products")}</span>
               {normalizeText(category) === "all" && (
                 <Check size={16} className="text-zinc-900 dark:text-accent" />
               )}
@@ -246,7 +248,7 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
         {/* --- TAGS --- */}
         <div className="space-y-3">
           <label className="text-[11px] font-bold uppercase tracking-[0.15em] text-gray-400 dark:text-white/40">
-            Popular Tags
+            {t("store.sidebar.popular_tags")}
           </label>
           <div className="flex flex-wrap gap-2">
             <button
@@ -258,20 +260,20 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
                   : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50 dark:bg-white/5 dark:border-white/10 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
               )}
             >
-              All
+              {t("store.sidebar.all")}
             </button>
-            {topTags.map((t) => (
+            {topTags.map((t_tag) => (
               <button
-                key={t}
-                onClick={() => updateFilter("tag", t)}
+                key={t_tag}
+                onClick={() => updateFilter("tag", t_tag)}
                 className={cn(
                   "px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-all",
-                  isActiveTag(t)
+                  isActiveTag(t_tag)
                     ? "bg-zinc-900 text-white border-zinc-900 dark:bg-accent/10 dark:border-accent/40 dark:text-accent"
                     : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50 dark:bg-white/5 dark:border-white/10 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
                 )}
               >
-                {t}
+                {t_tag}
               </button>
             ))}
           </div>
@@ -282,14 +284,14 @@ const StoreSidebar = ({ categories, tags, filters, setFilters, className }) => {
         {/* --- SORT OPTIONS --- */}
         <div className="space-y-3">
           <label className="text-[11px] font-bold uppercase tracking-[0.15em] text-gray-400 dark:text-white/40">
-            Sort By
+            {t("store.sidebar.sort_by")}
           </label>
           <div className="flex flex-col gap-1">
             {[
-              { label: "Featured", value: "featured" },
-              { label: "Price: Low to High", value: "price_asc" },
-              { label: "Price: High to Low", value: "price_desc" },
-              { label: "Customer Rating", value: "rating" },
+              { label: t("store.sidebar.sort_options.featured"), value: "featured" },
+              { label: t("store.sidebar.sort_options.price_asc"), value: "price_asc" },
+              { label: t("store.sidebar.sort_options.price_desc"), value: "price_desc" },
+              { label: t("store.sidebar.sort_options.rating"), value: "rating" },
             ].map((opt) => (
               <button
                 key={opt.value}

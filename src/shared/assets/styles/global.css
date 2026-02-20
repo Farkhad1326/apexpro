@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
+html, body {
+  overflow-x: hidden;
+}
+
+
 /* Tailwind v4 dark variant */
 @custom-variant dark (&:is(.dark *));
 
@@ -101,6 +106,7 @@
 /* -------------------------------------------------------------------------- */
 
 :root {
+  /* --app-navbar-h: 72px; */
   --radius: 0.5rem;
   color-scheme: light;
 

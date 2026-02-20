@@ -1,62 +1,117 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect } from "react";
 
 const AuthContext = createContext();
+
+const USERS_KEY = "biofuel_users";
+const CURRENT_KEY = "biofuel_currentUser";
+
+// Admin seed üçün (istəsən dəyiş)
+const SEED_ADMIN_EMAIL = "admin@apexpro.local";
+const SEED_ADMIN_PASSWORD = "admin123"; // dev-only
+const SEED_ADMIN_NAME = "Apex Super Admin";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // 1. Səhifə açılanda yoxla: Giriş etmiş adam varmı?
-  useEffect(() => {
-    const savedUser = localStorage.getItem('biofuel_currentUser');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
+  // ✅ 0) İlk dəfə superadmin seed (MVP)
+  const ensureSeedAdmin = () => {
+    const users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+
+    const idx = users.findIndex((u) => u.email === SEED_ADMIN_EMAIL);
+
+    // yoxdursa əlavə et
+    if (idx === -1) {
+      users.push({
+        id: Date.now(),
+        fullName: SEED_ADMIN_NAME,
+        email: SEED_ADMIN_EMAIL,
+        password: SEED_ADMIN_PASSWORD,
+        role: "SUPERADMIN",
+      });
+    } else {
+      // varsa, mütləq SUPERADMIN et (köhnə bug-ları tam söndürmək üçün)
+      users[idx] = {
+        ...users[idx],
+        fullName: SEED_ADMIN_NAME,
+        email: SEED_ADMIN_EMAIL,
+        password: SEED_ADMIN_PASSWORD,
+        role: "SUPERADMIN",
+      };
     }
+
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  };
+
+
+  // 1) Səhifə açılanda yoxla: Giriş etmiş adam varmı?
+  useEffect(() => {
+    ensureSeedAdmin();
+
+    const savedUser = localStorage.getItem(CURRENT_KEY);
+    if (savedUser) {
+      const parsed = JSON.parse(savedUser);
+
+      // ✅ köhnə user-lar üçün migration: role yoxdursa USER et
+      if (!parsed.role) {
+        const users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+        const match =
+          users.find((u) => u.email === parsed.email) ||
+          users.find((u) => u.id === parsed.id);
+
+        parsed.role = match?.role || "USER";
+      }
+
+      setUser(parsed);
+      localStorage.setItem(CURRENT_KEY, JSON.stringify(parsed));
+    }
+
     setLoading(false);
   }, []);
 
-  // 2. Qeydiyyat Funksiyası
+  // 2) Qeydiyyat
   const signup = (fullName, email, password) => {
-    // Mövcud istifadəçiləri oxu
-    const users = JSON.parse(localStorage.getItem('biofuel_users') || "[]");
-    
-    // Eyni mail varmı yoxla?
-    const exists = users.find(u => u.email === email);
-    if (exists) {
-      throw new Error("This email is already registered!");
-    }
+    const users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
 
-    const newUser = { id: Date.now(), fullName, email, password };
-    
-    // Yaddaşa yaz
+    const exists = users.find((u) => u.email === email);
+    if (exists) throw new Error("This email is already registered!");
+
+    const newUser = {
+      id: Date.now(),
+      fullName,
+      email,
+      password,
+      role: "USER", // ✅ default role
+    };
+
     users.push(newUser);
-    localStorage.setItem('biofuel_users', JSON.stringify(users));
-    
-    return true; // Uğurlu
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    return true;
   };
 
-  // 3. Giriş Funksiyası
   const login = (email, password) => {
-    const users = JSON.parse(localStorage.getItem('biofuel_users') || "[]");
-    const validUser = users.find(u => u.email === email && u.password === password);
+    const users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+    const validUser = users.find((u) => u.email === email && u.password === password);
 
-    if (!validUser) {
-      throw new Error("Invalid email or password!");
-    }
+    if (!validUser) throw new Error("Invalid email or password!");
 
-    // Parolu silib sessiyaya yazırıq (Təhlükəsizlik üçün)
     const { password: _, ...userWithoutPass } = validUser;
-    
-    setUser(userWithoutPass);
-    localStorage.setItem('biofuel_currentUser', JSON.stringify(userWithoutPass));
+
+    const safeUser = {
+      ...userWithoutPass,
+      role: userWithoutPass.role || "USER",
+    };
+
+    setUser(safeUser);
+    localStorage.setItem(CURRENT_KEY, JSON.stringify(safeUser));
   };
 
-  // 4. Çıxış Funksiyası
+
+  // 4) Logout
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('biofuel_currentUser');
-    // Səhifəni yeniləyə və ya redirect edə bilərik
-    window.location.href = "/auth"; 
+    localStorage.removeItem(CURRENT_KEY);
+    window.location.href = "/auth";
   };
 
   return (

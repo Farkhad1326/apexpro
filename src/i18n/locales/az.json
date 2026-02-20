@@ -1,11 +1,1539 @@
 {
-  "nav.store": "Mağaza",
-  "nav.workouts": "Məşqlər",
-  "nav.exercises": "Hərəkətlər",
-  "nav.more": "Daha çox",
-  "settings.title": "Tənzimləmələr",
-  "settings.theme": "Tema",
-  "settings.language": "Dil",
-  "theme.dark": "Qaranlıq",
-  "theme.light": "Aydın"
+  "navbar": {
+    "home": "Ana Səhifə",
+    "store": "Mağaza",
+    "workouts": "Məşqlər",
+    "routine_database": "Məşq Bazası",
+    "routine_builder": "Məşq Qurucu",
+    "exercises": "Hərəkətlər",
+    "more": "Daha Çox",
+    "blog_tips": "Bloq və Məsləhətlər",
+    "faq": "Tez-tez Verilən Suallar",
+    "my_profile": "Profilim",
+    "login": "Daxil ol",
+    "cart": "Səbət"
+  },
+  "footer": {
+    "brand_mission": "Elmə əsaslanan məşq və elit texnologiya vasitəsilə insan performansının sərhədlərini aşmaq. Təkamülə qoşul.",
+    "navigation": "Naviqasiya",
+    "nav_store": "Mağaza",
+    "nav_workouts": "Məşqlər",
+    "nav_exercises": "Hərəkətlər",
+    "nav_blog": "Bloq",
+    "nav_faq": "FAQ",
+    "support": "Dəstək",
+    "privacy_policy": "Məxfilik Siyasəti",
+    "terms_of_service": "İstifadə Şərtləri",
+    "membership_guide": "Üzvlük Rəhbəri",
+    "refund_policy": "Geri Qaytarma Siyasəti",
+    "join_elite": "Elitaya Qoşul",
+    "subscribe_desc": "Həftəlik məşq protokolları və eksklüziv yeniliklər üçün abunə ol.",
+    "email_placeholder": "E-poçt ünvanı",
+    "join_button": "Qoşul",
+    "all_rights_reserved": "Bütün hüquqlar qorunur.",
+    "global_hq": "Qlobal Mərkəz",
+    "elite_performance": "Elit Performans",
+    "sections": {
+      "products": "Məhsullar",
+      "resources": "Resurslar",
+      "support": "Dəstək",
+      "legal": "Hüquqi"
+    },
+    "links": {
+      "signup": "Qeydiyyat",
+      "login": "Giriş",
+      "membership": "Üzvlük",
+      "store": "Mağaza",
+      "workout_plans": "Məşq Planları",
+      "exercise_database": "Hərəkətlər Bazası",
+      "routine_builder": "Routine Qurucu",
+      "about_us": "Haqqımızda",
+      "contact_us": "Əlaqə",
+      "faq": "FAQ",
+      "blog": "Bloq",
+      "terms": "Xidmət Şərtləri",
+      "privacy": "Məxfilik Siyasəti",
+      "refund": "Geri Qaytarma Siyasəti"
+    },
+    "newsletter_note": "Spam yoxdur. Sadəcə yeniliklər, drop-lar və performans tipləri."
+  },
+  "cta": {
+    "badge": "Məhdud Yerlər Mövcuddur",
+    "title_line1": "Arzulamağı Dayandır.",
+    "title_line2_before": "Başla",
+    "title_line2_emphasis": "Dominant Olmağa.",
+    "description": "Bu gün Apex icmasına qoşul və ilk 14 gün premium kouçinqi pulsuz əldə et. Heç bir öhdəlik yoxdur.",
+    "primary_button": "İndi Başla",
+    "secondary_button": "Uğur Hekayələrini Oxu",
+    "background_text": "APEX"
+  },
+  "features": {
+    "eyebrow": "Əsas Modullar",
+    "title_why": "NİYƏ",
+    "title_apex": "APEX",
+    "description_before": "APEX sadəcə tətbiq deyil — routine builder, hazır planlar, exercise database, progress tracker, nutrition və store hamısı birlikdə işləyən ",
+    "description_emphasis": "nəticə sistemi",
+    "description_after": ".",
+    "key_metric": "Açar Metrik:",
+    "metric": "Metrik",
+    "controls": {
+      "previous": "Əvvəlki",
+      "next": "Növbəti",
+      "go_to_slide": "{{num}}-ci slayda keç"
+    },
+    "items": {
+      "routine_builder": {
+        "category": "Routine Qurucu",
+        "title": "Routine-ləri hərbi səviyyəli strukturla qur.",
+        "desc": "Split, hərəkət məntiqi, həftəlik axın — hamısı nəticəyə uyğunlaşdırılıb.",
+        "stat": "Ağıllı Qurucu"
+      },
+      "ready_routines": {
+        "category": "Hazır Routine-lər",
+        "title": "Həqiqətən işləyən hazır planlar.",
+        "desc": "Güc, hipertrofiya, cut, recomposition — seç və dərhal başla.",
+        "stat": "Dərhal Başla"
+      },
+      "exercises_database": {
+        "category": "Hərəkətlər Bazası",
+        "title": "Təmiz kitabxana. Sürətli seçim.",
+        "desc": "Əzələ qrupu + avadanlıq filtrləri → doğru hərəkəti saniyələr içində tap.",
+        "stat": "500+ Hərəkət"
+      },
+      "progress_tracker": {
+        "category": "Proqres İzləyici",
+        "title": "Dəqiqlik analitikası ilə ardıcıllıq təmin et.",
+        "desc": "PR-lər, həftəlik trend, volume load — proqres motivasiya edir (yaxşı mənada).",
+        "stat": "Canlı Metriklər"
+      },
+      "diet_nutrition": {
+        "category": "Qidalanma",
+        "title": "Bədəni yanacaqla təmin et. Makro-dostu sistem.",
+        "desc": "Makrolar + yemək planı hədəfinə uyğun — şablon məsləhət deyil.",
+        "stat": "Makro Sinx"
+      },
+      "apex_store": {
+        "category": "APEX Mağaza",
+        "title": "Premium performans məhsulları ilə hazırlaş.",
+        "desc": "Supplementlər, recovery alətləri, avadanlıq — təmiz və seçilmiş kolleksiya.",
+        "stat": "Premium Mağaza"
+      },
+      "user_profile": {
+        "category": "İstifadəçi Profili",
+        "title": "Bütün təcrübəni fərdiləşdirən profil.",
+        "desc": "Hədəflərin, tarixçən, nailiyyətlərin — sistem sənə uyğunlaşır.",
+        "stat": "Fərdiləşdirilmiş"
+      }
+    }
+  },
+  "premium_hero": {
+    "a11y": {
+      "hero_light_alt": "Atlet sprint edir (aydın rejim)",
+      "hero_dark_alt": "Atlet sprint edir (qaranlıq rejim)",
+      "start_training": "Məşqə başla",
+      "watch_demo": "Demo izlə"
+    },
+    "badge": "Yeni Nəsil Fitness Sistemi",
+    "headline": {
+      "prefix": "MƏHDUDLARINI AŞ",
+      "accent": "HƏDLƏR",
+      "punct": "."
+    },
+    "subtitle": "Dəqiq məşq + premium performans izləmə. Elit routine-lər qur, proqresi izlə və bədənini sürətli şəkildə inkişaf etdir.",
+    "cta": {
+      "primary": "Məşqə Başla",
+      "secondary": "Demo İzlə"
+    },
+    "stats": {
+      "accuracy": {
+        "label": "Dəqiqlik",
+        "hint": "Dəqiq analitika"
+      },
+      "tracking": {
+        "label": "İzləmə",
+        "hint": "Həmişə aktiv monitor"
+      },
+      "athletes": {
+        "label": "Atlet",
+        "hint": "Elit icma"
+      }
+    }
+  },
+  "pricing": {
+    "badge": "Üzvlük Planları",
+    "title_prefix": "SƏVİYYƏNİ",
+    "title_accent": "SEÇ",
+    "most_popular": "Ən Populyar",
+    "cta": "Başla",
+    "billed": "{{period}} ödəniş",
+    "billing": {
+      "monthly": "Aylıq",
+      "yearly": "İllik",
+      "monthly_lower": "aylıq",
+      "yearly_lower": "illik",
+      "save": "{{percent}}% qənaət et",
+      "toggle_aria": "Ödəniş periodunu dəyiş"
+    },
+    "plans": {
+      "basic": {
+        "name": "Starter",
+        "price": {
+          "monthly": "19",
+          "yearly": "190"
+        },
+        "description": "Yeni başlayanlar üçün ideal seçim.",
+        "features": [
+          "Standart Məşq Kitabxanası",
+          "Əsas Proqres İzləmə",
+          "İcmaya Giriş",
+          "Mobil Tətbiqə Giriş"
+        ]
+      },
+      "pro": {
+        "name": "Pro Athlete",
+        "price": {
+          "monthly": "39",
+          "yearly": "390"
+        },
+        "description": "Davamlı nəticələr üçün ən populyar seçim.",
+        "features": [
+          "AI Şəxsi Məşqçi",
+          "Fərdi Qidalanma Planları",
+          "İnkişaf Etmiş Analitika",
+          "Prioritet Dəstək",
+          "Video Form Analizi"
+        ]
+      },
+      "elite": {
+        "name": "Elite",
+        "price": {
+          "monthly": "79",
+          "yearly": "790"
+        },
+        "description": "Zirvə performansı üçün eksklüziv kouçinq.",
+        "features": [
+          "1-ə-1 İnsan Kouçinqi",
+          "Fərdi Supplement Planı",
+          "Bio-Feedback İnteqrasiyası",
+          "Eksklüziv Tədbirlərə Giriş",
+          "VIP Lounge"
+        ]
+      }
+    }
+  },
+  "results": {
+    "badge": "Real Transformasiyalar",
+    "title_prefix": "SÜBUT OLUNMUŞ",
+    "title_accent": "NƏTİCƏLƏR",
+    "subtitle": "Elit dəqiqlik məşqi. Danılmaz sübut.",
+    "tag_before": "Əvvəl",
+    "tag_result": "Nəticə",
+    "stats": {
+      "lost": "İtirdi",
+      "gained": "Qazandı"
+    },
+    "a11y": {
+      "before_alt": "Əvvəl şəkli",
+      "after_alt": "Sonra şəkli"
+    }
+  },
+  "dashboard": {
+    "welcome": "Xoş gəldin, Komandir.",
+    "systems_nominal": "Sistemlər normaldır. Əməliyyata hazırdır.",
+    "activity_flow": "Aktivlik Axını",
+    "weekly_calorie_burn": "Həftəlik kalori yandırılması",
+    "settings": {
+      "title": "Parametrlər",
+      "subtitle": "Dil və görünüş ayarlarını idarə edin.",
+      "language": {
+        "title": "Dil",
+        "desc": "İnterfeys dilini seçin.",
+        "current": "Cari dil"
+      },
+      "theme": {
+        "title": "Tema",
+        "desc": "Light/Dark rejimini dəyişin.",
+        "current": "Cari tema",
+        "dark": "Qaranlıq",
+        "light": "Açıq"
+      }
+    },
+    "stats": {
+      "active_streak": "Aktiv Seriya",
+      "total_volume": "Ümumi Həcm",
+      "training_hours": "Məşq Saatı",
+      "workouts": "Məşqlər",
+      "days": "Gün",
+      "days_lower": "gün",
+      "tons": "ton",
+      "hrs": "saat",
+      "this_week": "Bu həftə",
+      "target": "Hədəf: {{count}}"
+    },
+    "plans": {
+      "custom": "Fərdi",
+      "library": "Kitabxana",
+      "untitled_plan": "Adsız Plan",
+      "days": "Gün",
+      "general": "Ümumi",
+      "delete": "Planı Sil",
+      "confirm_delete": "Bu planı silmək istədiyinizə əminsiniz?",
+      "instruction_title": "Təlimat",
+      "instruction_text": "Ağırlıqdan çox formaya (hərəkəti düzgün etməyə) fokuslan. İstirahət vaxtlarını stabil saxla (60-90 san). İlk böyük hərəkətdən öncə yaxşı qızış.",
+      "day": "Gün",
+      "unknown_muscle": "Bilinməyən Əzələ",
+      "sets": "SET",
+      "reps": "TƏKRAR",
+      "rest_day": "İstirahət Günü və ya hərəkət əlavə edilməyib.",
+      "hypertrophy": "Hipertrofiya",
+      "frequency": "Tezlik",
+      "duration": "Müddət",
+      "intensity_label": "Gərginlik",
+      "min_lower": "dəq",
+      "deploy": "Tətbiq Et",
+      "quick_edit": "Sürətli Düzəliş",
+      "view_analytics": "Analitikaya Bax",
+      "delete_protocol": "Protokolu Sil",
+      "freq_short": "Tezlik",
+      "time_short": "Vaxt",
+      "level_short": "Səviyyə",
+      "m_short": "d"
+    },
+    "next_mission": {
+      "next_protocol": "Növbəti Protokol",
+      "upper_body": "ÜST BƏDƏN",
+      "destruction": "MƏHV ET",
+      "duration": "Müddət",
+      "min": "DƏQ",
+      "intensity": "İntensivlik",
+      "high": "YÜKSƏK",
+      "start_session": "SESSİYAYA BAŞLA"
+    },
+    "my_routines": {
+      "custom_builds": "Mənim Yığdığım Planlar",
+      "saved_from_library": "Kitabxanadan Seçilənlər"
+    },
+    "empty_state": {
+      "title": "Məşq Planı Tapılmadı",
+      "desc": "Öz planınızı yaradaraq və ya kitabxanamızdan seçərək fitness səyahətinizə başlayın.",
+      "select_premade": "Hazır Plan Seçin",
+      "build_own": "Öz Planını Yarat"
+    },
+    "routines_header": {
+      "title": "Məşq Planları",
+      "subtitle": "Aktiv planlarınızı və yadda saxlanılan məşqləri idarə edin.",
+      "create_plan": "Plan Yarat"
+    },
+    "routines_tabs": {
+      "my_plans": "Planlarım",
+      "find_plan": "Plan Tap"
+    },
+    "sidebar": {
+      "toggle_sidebar": "Menyunu Gizlət",
+      "overview": "İcmal",
+      "my_routine": "Məşqlərim",
+      "my_exercises": "Hərəkətlərim",
+      "analytics": "Analitika",
+      "diet": "Qidalanma",
+      "progress": "Proqres İzləyici",
+      "general": "Ümumi",
+      "store": "Mağaza və Planlar",
+      "settings": "Tənzimləmələr",
+      "back_to_website": "Ana səhifəyə Qayıt",
+      "account": "Hesab",
+      "logout": "Çıxış"
+    },
+    "exercises": {
+      "new_custom_exercise": "Yeni Fərdi Hərəkət",
+      "exercise_name": "Hərəkətin Adı",
+      "name_placeholder": "məs. Super Ştanq Qaldırma",
+      "equipment": "Avadanlıq",
+      "selected_muscle": "Seçilmiş Əzələ",
+      "none_selected": "Seçilməyib",
+      "tap_map_hint": "Seçmək üçün bədən xəritəsinə toxunun.",
+      "cancel": "Ləğv Et",
+      "save_exercise": "Hərəkəti Yadda Saxla",
+      "alert_name": "Zəhmət olmasa hərəkətin adını daxil edin",
+      "alert_muscle": "Zəhmət olmasa xəritədən hədəf əzələni seçin",
+      "no_custom_exercises": "Fərdi Hərəkət Yoxdur",
+      "no_custom_desc": "Məşqlərinizə əlavə etmək üçün öz hərəkətlərinizi yaradın.",
+      "confirm_delete_ex": "Bu hərəkət silinsin?",
+      "custom_badge": "Fərdi",
+      "main_muscle": "Əsas Əzələ",
+      "general": "Ümumi",
+      "equipment_label": "Avadanlıq",
+      "none": "Yoxdur",
+      "search_placeholder": "{{count}}+ məşq arasında axtarış...",
+      "library_badge": "Kitabxana",
+      "target": "Hədəf",
+      "no_found": "Hərəkət tapılmadı.",
+      "adjust_search": "Axtarışınızı və ya kateqoriyanızı dəyişməyə cəhd edin.",
+      "load_more": "Daha Çox Yüklə",
+      "showing_count": "Ümumi {{total}} hərəkətdən {{visible}} göstərilir",
+      "library_title": "Hərəkət Kitabxanası",
+      "library_subtitle": "Fərdi hərəkətlərinizi idarə edin və ya bazada axtarış edin.",
+      "create_custom_btn": "Fərdi Hərəkət Yarat",
+      "categories": {
+        "all": "Hamısı",
+        "chest": "Sinə",
+        "back": "Kürək",
+        "legs": "Ayaq",
+        "shoulders": "Çiyin",
+        "arms": "Qol",
+        "abs": "Qarın",
+        "cardio": "Kardio"
+      }
+    },
+    "nutrition": {
+      "net_calories": "Xalis Kalori",
+      "daily_fuel_limit": "Gündəlik Yanacaq Limiti",
+      "warning_surplus": "XƏBƏRDARLIQ: ARTIQ",
+      "nominal": "NOMİNAL",
+      "kcal": "kkal",
+      "fuel_level": "Yanacaq Səviyyəsi",
+      "over": "Artıq",
+      "remaining": "Qaldı",
+      "no_logs": "Hələlik heç bir qeyd tapılmadı.",
+      "start_tracking": "Tarixçəni görmək üçün gündəlik qidalanmanı izləməyə başlayın.",
+      "total_intake": "Ümumi Qəbul",
+      "prot": "Zülal",
+      "meal_types": {
+        "breakfast": "Səhər Yeməyi",
+        "lunch": "Nahar",
+        "dinner": "Şam Yeməyi",
+        "snack": "Atışdırmalıq"
+      },
+      "back": "Geri",
+      "add_fuel": "Qida Əlavə Et",
+      "search_db_placeholder": "Bazada axtarış (məs. Toyuq, Düyü)...",
+      "no_matching_fuel": "Uyğun qida tapılmadı.",
+      "base": "Baza",
+      "total_kcal": "Cəmi Kkal",
+      "serving_size": "Porsiya Ölçüsü",
+      "protein": "Zülal",
+      "carbs": "Karbohidrat",
+      "fats": "Yağlar",
+      "cancel": "Ləğv Et",
+      "add_to_log": "Loga Əlavə Et",
+      "hydration_status": "Su Balansı",
+      "ml": "ml",
+      "target_label": "Hədəf",
+      "add_amount": "{{amount}}ml Əlavə Et",
+      "fuelled": "Dolduruldu",
+      "g": "q",
+      "macros": {
+        "protein": "Zülal",
+        "carbohydrates": "Karbohidrat",
+        "fats": "Yağlar"
+      },
+      "items_logged": "{{count}} qida qeyd edildi",
+      "no_fuel": "Hələlik qida əlavə edilməyib.",
+      "p": "Z",
+      "c": "K",
+      "f": "Y",
+      "settings": {
+        "title": "Hədəfləri Tənzimlə",
+        "save_btn": "Yadda Saxla",
+        "labels": {
+          "calories": "Kalori",
+          "protein": "Zülal",
+          "carbohydrates": "Karbohidrat",
+          "fats": "Yağlar",
+          "water": "Su"
+        }
+      },
+      "system_status": "Sistem Statusu: Onlayn",
+      "log_label": "Gündəlik",
+      "subtitle": "Real-vaxt metabolik izləmə və yanacaq idarəetmə sistemi.",
+      "settings_btn": "Hədəflər",
+      "fuel_timeline": "Qidalanma Zamanı",
+      "mission_complete_title": "Günü Bitir?",
+      "mission_complete_desc": "Bugünkü datanı təsdiqlə və missiya qeydlərinə (tarixçəyə) arxivlə.",
+      "finish_day_btn": "Bitir və Qeyd Et",
+      "archiving": "Arxivlənir...",
+      "tabs": {
+        "active_protocol": "Aktiv Protokol",
+        "mission_logs": "Missiya Qeydləri"
+      }
+    },
+    "progress": {
+      "heatmap_title": "DAVAMLILIQ XƏRİTƏSİ",
+      "training_density": "Məşq Sıxlığı",
+      "rest": "İstirahət",
+      "max": "Maks",
+      "log_entry": "MƏLUMAT_GİRİŞİ",
+      "log_subtitle": "Sistem datası və biometrikaları yenilə",
+      "body_metrics": "BƏDƏN METRİKALARI",
+      "visual_evidence": "Vizual Sübut",
+      "primary_stats": "ƏSAS STATİSTİKA",
+      "measurements": "ÖLÇÜMLƏR",
+      "current_weight": "Cari Çəki",
+      "body_fat": "Piy Faizi",
+      "chest": "Sinə",
+      "waist": "Bel",
+      "arms": "Qol (S)",
+      "thighs": "Bud (S)",
+      "visual_coming_soon": "Şəkil yükləmə sistemi tezliklə...",
+      "cancel": "Ləğv Et",
+      "save_entry": "Qeyd Et",
+      "alert_required": "Zəhmət olmasa, ən azı Çəki və Piy Faizini daxil edin!",
+      "anthropometric_title": "ANTROPOMETRİK DATA",
+      "anthropometric_subtitle": "Bədən quruluşunu izləmək üçün detallı ölçü qeydləri.",
+      "last_updated": "Son yenilənmə",
+      "prev": "Əvvəlki",
+      "curr": "Cari",
+      "body_sections": {
+        "upper": "Yuxarı Bədən",
+        "lower": "Aşağı Bədən"
+      },
+      "measurements_list": {
+        "chest": "Sinə Dövrəsi",
+        "arms": "Qol (Gərgin)",
+        "waist": "Bel (Ən incə)",
+        "thighs": "Bud (Orta)",
+        "calves": "Baldir"
+      },
+      "performance": {
+        "pr_suffix": "SR",
+        "benchPress": "Sinə Presi",
+        "squat": "Oturaq Məşq",
+        "deadlift": "Yerdən Dartma",
+        "cardio_title": "Kardiovaskulyar Dözümlülük",
+        "cardio_subtitle": "1 Mil Qaçış Zaman Trendi",
+        "current_pace": "Cari Temp",
+        "improved_by": "{{percent}}% inkişaf"
+      },
+      "gallery": {
+        "comparison_title": "ƏVVƏL / SONRA MÜQAYİSƏSİ",
+        "slider_hint": "İnteraktiv Sürüşdürücü",
+        "before": "Əvvəl",
+        "after": "Sonra",
+        "select_left": "Sol Şəkil (Əvvəl)",
+        "select_right": "Sağ Şəkil (Sonra)",
+        "all_uploads": "BÜTÜN ŞƏKİLLƏRİN XRONOLOGİYASI",
+        "add_new": "Yenisini Əlavə Et"
+      },
+      "strength_index": "GÜC İNDEKSİ",
+      "time_range": "Zaman Aralığı",
+      "weight": "Çəki",
+      "strength": "Güc",
+      "stats_overview": {
+        "progress_label": "Proqres",
+        "keep_it_up": "Belə davam et!",
+        "titles": {
+          "weight": "Cari Çəki",
+          "body_fat": "Piy Faizi",
+          "muscle_mass": "Əzələ Kütləsi",
+          "streak": "Aktiv Seriya"
+        },
+        "labels": {
+          "total_loss": "ümumi itki",
+          "reduction": "azalma",
+          "gained": "qazanılıb",
+          "consistency": "ardıcıllıq"
+        }
+      },
+      "home": {
+        "system_active": "Sistem Aktivdir",
+        "phase_subtitle": "Metabolik Analiz // Rekompozisiya Mərhələsi",
+        "log_entry_btn": "Qeyd Əlavə Et",
+        "tabs": {
+          "overview": "İcmal",
+          "analytics": "Performans",
+          "body": "Ölçülər",
+          "gallery": "Vizual Jurnal"
+        }
+      }
+    },
+    "store": {
+      "title": "Mağaza və Planlar",
+      "subtitle": "Premium avadanlıq və elit məşq protokolları.",
+      "coming_soon_title": "Mini-Mağaza Tezliklə Aktivləşəcək",
+      "coming_soon_desc": "Dashboard daxilində xüsusi bir mağaza paneli qururuq. Premium planlar, ləvazimatlar və əlavələr burada əlçatan olacaq.",
+      "eyebrow": "İdarəetmə Paneli Mağazası",
+      "description": "Sürətli alış-veriş. Tətbiqdən çıxmağa ehtiyac yoxdur.",
+      "showing": "Göstərilir:",
+      "of": "/",
+      "products": "məhsul",
+      "search_placeholder": "Məhsulları axtar...",
+      "all": "Hamısı",
+      "no_products": "Axtarışınıza uyğun məhsul tapılmadı.",
+      "open_full_store": "Tam Mağaza Səhifəsini Aç",
+      "not_found_title": "Məhsul Tapılmadı",
+      "not_found_desc": "Bu məhsul silinmiş ola bilər və ya keçid yanlışdır.",
+      "back_to_store": "Mağazaya Qayıt",
+      "back": "Geri",
+      "checkout": "Ödənişə Keç"
+    }
+  },
+  "store": {
+    "cart": {
+      "title": "Səbətiniz",
+      "item": "məhsul",
+      "items": "məhsul",
+      "products": "çeşid",
+      "empty_label": "Boşdur",
+      "status_active": "Aktiv",
+      "secure_checkout": "Təhlükəsiz ödəniş",
+      "fast_delivery": "Sürətli çatdırılma",
+      "empty_title": "Səbətiniz boşdur",
+      "empty_desc": "Görünür, hələ ki səbətinizə heç nə əlavə etməmisiniz.",
+      "start_shopping": "Alış-verişə Başla",
+      "actions": {
+        "clear": "Təmizlə"
+      },
+      "summary": {
+        "subtotal": "Cəmi",
+        "savings": "Qənaətiniz",
+        "checkout_btn": "Təhlükəsiz Ödəniş",
+        "tax_shipping_note": "Vergilər və çatdırılma ödəniş zamanı hesablanır."
+      }
+    },
+    "product": {
+      "untitled": "Adsız Məhsul",
+      "default_desc": "Elit performans üçün peşəkar səviyyəli avadanlıq.",
+      "default_category": "Ləvazimat",
+      "in_cart": "Səbətdə: {{count}}",
+      "badges": {
+        "new": "Yeni",
+        "hot": "Populyar"
+      },
+      "actions": {
+        "add": "Əlavə et",
+        "add_more": "Daha çox",
+        "wishlist_aria": "İstək siyahısına əlavə et"
+      },
+      "info": {
+        "reviews": "{{count}} rəy",
+        "save_percent": "{{percent}}% qənaət",
+        "availability": "Mövcudluq",
+        "in_stock": "Stokda var",
+        "out_of_stock": "Stokda yoxdur",
+        "low_stock": "Cəmi {{count}} ədəd qaldı!",
+        "qty": "Say",
+        "add_to_cart": "Səbətə əlavə et",
+        "in_cart": "Səbətdə: {{count}}",
+        "sold_out": "Tükənib",
+        "tags": "Teqlər",
+        "details": "Məhsul detalları",
+        "trust": {
+          "secure_payment": "Təhlükəsiz ödəniş",
+          "encrypted": "Şifrələnmiş əməliyyat",
+          "fast_shipping": "Sürətli çatdırılma",
+          "dispatch": "24 saat ərzində göndərilmə"
+        }
+      }
+    },
+    "gallery": {
+      "no_images": "Şəkil tapılmadı",
+      "alt_view": "{{title}}, görünüş {{index}}",
+      "alt_thumbnail": "Kiçik şəkil {{index}}",
+      "prev_aria": "Əvvəlki şəkil",
+      "next_aria": "Növbəti şəkil",
+      "aria_select": "Şəkil {{index}}-i seç"
+    },
+    "review": {
+      "verified": "Təsdiqlənmiş",
+      "anonymous": "Anonim",
+      "fallback_user": "İstifadəçi"
+    },
+    "review_form": {
+      "title": "Rəy yazın",
+      "subtitle": "Digərlərinə daha yaxşı seçim etməkdə kömək etmək üçün təcrübənizi bölüşün.",
+      "verified_label": "Təsdiqlənmiş alış",
+      "name_label": "Adınız",
+      "name_placeholder": "məs. Alex",
+      "title_label": "Başlıq",
+      "title_placeholder": "Qısa xülasə",
+      "body_label": "Rəy",
+      "body_placeholder": "Dürüst rəyinizi yazın...",
+      "submit_btn": "Rəyi Paylaş",
+      "posting": "Paylaşılır...",
+      "aria_rating": "{{count}} ulduz seç",
+      "errors": {
+        "no_id": "Məhsul ID tapılmadı.",
+        "no_rating": "Zəhmət olmasa qiymətləndirmə seçin.",
+        "title_short": "Başlıq ən azı 3 simvol olmalıdır.",
+        "body_short": "Rəy ən azı 10 simvol olmalıdır.",
+        "generic": "Xəta baş verdi."
+      }
+    },
+    "reviews": {
+      "title": "Müştəri Rəyləri",
+      "based_on": "{{count}} rəy əsasında",
+      "verified_purchases": "Təsdiqlənmiş alışlar daxildir",
+      "sort": {
+        "label": "Sırala",
+        "placeholder": "Rəyləri sırala",
+        "options": {
+          "newest": "Ən yeni",
+          "highest": "Ən yüksək qiymət",
+          "lowest": "Ən aşağı qiymət"
+        }
+      },
+      "empty": {
+        "title": "Hələlik rəy yoxdur",
+        "desc": "Bu məhsul haqqında fikirlərinizi bölüşən ilk şəxs olun."
+      }
+    },
+    "sidebar": {
+      "filters_title": "Filtrlər",
+      "filters_desc": "Mağaza nəticələrini daralt",
+      "search_placeholder": "Məhsul axtar...",
+      "all_products": "Bütün Məhsullar",
+      "top_rated": "Ən Yüksək Reytinq",
+      "best_sellers": "Ən Çox Satılanlar / Trend",
+      "reset_filters": "Filtrləri Təmizlə",
+      "quick_search": "Sürətli Axtarış",
+      "categories": "Kateqoriyalar",
+      "gym_equipment": "İdman Ləvazimatları",
+      "popular_tags": "Populyar Teqlər",
+      "all": "Hamısı",
+      "sort_by": "Sıralama",
+      "sort_options": {
+        "featured": "Önə Çıxanlar",
+        "price_asc": "Qiymət: Ucuzdan Bahaya",
+        "price_desc": "Qiymət: Bahadan Ucuza",
+        "rating": "Müştəri Reytinqi"
+      },
+      "quick_products": {
+        "shaker": "Apex Şeyker",
+        "pre_workout": "Məşqöncəsi (Pre-Workout)",
+        "creatine": "Kreatin",
+        "gloves": "İdman Əlcəkləri",
+        "band": "Ağıllı Qolbaq"
+      }
+    },
+    "checkout": {
+      "title": "Ödəniş",
+      "subtitle": "Sifariş detallarınızı aşağıda tamamlayın.",
+      "back_btn": "Geri",
+      "secure_label": "Təhlükəsiz Ödəniş",
+      "step1_label": "Addım 1",
+      "shipping_title": "Çatdırılma detalları",
+      "delivery_badge": "Çatdırılma",
+      "step2_label": "Addım 2",
+      "payment_title": "Ödəniş üsulu",
+      "payment_badge": "Ödəniş",
+      "summary_label": "Xülasə",
+      "summary_items_one": "1 məhsul",
+      "summary_items_other": "{{count}} məhsul",
+      "edit_cart": "Səbəti Redaktə Et",
+      "qty_label": "Say",
+      "subtotal": "Məbləğ",
+      "savings": "Qənaət",
+      "shipping": "Çatdırılma",
+      "shipping_free": "Pulsuz",
+      "tax": "Vergi",
+      "total_label": "Cəmi",
+      "pay_btn": "{{price}} Ödə",
+      "processing_btn": "Gözləyin...",
+      "terms_hint": "Bu sifarişi verməklə siz bizim Xidmət Şərtlərimizlə razılaşırsınız.",
+      "form": {
+        "email": "E-poçt",
+        "name": "Tam Adınız",
+        "phone": "Telefon",
+        "country": "Ölkə",
+        "address1": "Ünvan 1",
+        "address1_placeholder": "Küçə, bina, mənzil",
+        "address2": "Ünvan 2 (Könüllü)",
+        "address2_placeholder": "Əlavə detallar",
+        "city": "Şəhər",
+        "postalCode": "Poçt İndeksi",
+        "notes": "Qeydlər (Könüllü)",
+        "notes_placeholder": "Darvaza kodu, çatdırılma təlimatları..."
+      },
+      "payment_methods": {
+        "card": "Kart",
+        "paypal": "PayPal",
+        "cash": "Nəğd"
+      },
+      "payment_hint": {
+        "cash": "Qapıda ödəniş",
+        "mock": "Sınaq ödənişi"
+      },
+      "trust": {
+        "ssl": "Təhlükəsiz SSL",
+        "money_back": "Geri Ödəniş Zəmanəti"
+      },
+      "empty": {
+        "title": "Səbətiniz boşdur",
+        "subtitle": "Ödənişə davam etmək üçün səbətinizə məhsul əlavə edin.",
+        "btn": "Mağazaya Bax"
+      },
+      "footer": {
+        "help": "Kömək lazımdır?",
+        "contact": "Dəstəklə Əlaqə"
+      },
+      "errors": {
+        "email": "E-poçt tələb olunur.",
+        "fullName": "Tam ad tələb olunur.",
+        "phone": "Telefon nömrəsi tələb olunur.",
+        "address": "Ünvan tələb olunur.",
+        "city": "Şəhər tələb olunur.",
+        "country": "Ölkə tələb olunur.",
+        "postalCode": "Poçt indeksi tələb olunur.",
+        "payment": "Zəhmət olmasa ödəniş üsulunu seçin.",
+        "empty_cart": "Səbətiniz boşdur.",
+        "generic": "Sifariş verərkən xəta baş verdi."
+      }
+    },
+    "confirmation": {
+      "not_found_title": "Sifariş tapılmadı",
+      "not_found_desc": "Bu sifarişin vaxtı keçmiş ola bilər və ya link yanlışdır.",
+      "back_to_store": "Mağazaya qayıt",
+      "badge_confirmed": "Sifariş Təsdiqləndi",
+      "thanks_title": "Sifarişiniz üçün təşəkkürlər!",
+      "thanks_desc": "Sifarişiniz uğurla yerləşdirildi. Yenilikləri {{email}} ünvanına göndərəcəyik.",
+      "order_id_label": "ID:",
+      "status_label": "Status:",
+      "continue_shopping": "Alış-verişə davam et",
+      "view_dashboard": "Panelə bax",
+      "items_title": "Sifariş olunanlar",
+      "qty_label": "Say",
+      "payment_totals_title": "Ödəniş və Cəmi",
+      "subtotal": "Məbləğ",
+      "savings": "Qənaət",
+      "shipping": "Çatdırılma",
+      "shipping_free": "Pulsuz",
+      "tax": "Vergi",
+      "total_label": "Cəmi",
+      "payment_method_label": "Ödəniş Üsulu",
+      "payment_paid": "ÖDƏNİLİB",
+      "payment_cod": "QAPIDA ÖDƏNİŞ",
+      "address_title": "Çatdırılma Ünvanı",
+      "delivery_notes_label": "Çatdırılma qeydləri",
+      "footer_hint": "Başqa bir sifariş vermək istəyirsiniz?",
+      "browse_store": "Mağazaya bax",
+      "trust": {
+        "protected_title": "Qorunur",
+        "protected_desc": "Ödəniş və sifariş təhlükəsizdir.",
+        "shipping_title": "Sürətli Çatdırılma",
+        "shipping_desc": "Təxminən 24–48 saat.",
+        "tracking_title": "İzləmə Məlumatı",
+        "tracking_desc": "Göndərildikdə e-poçt alacaqsınız."
+      }
+    },
+    "detail": {
+      "not_found_title": "Məhsul tapılmadı",
+      "not_found_desc": "Bu məhsul silinmiş ola bilər və ya link yanlışdır.",
+      "back_to_store": "Mağazaya qayıt",
+      "back_btn": "Geri",
+      "breadcrumb": {
+        "home": "Ana Səhifə",
+        "store": "Mağaza"
+      },
+      "badges": {
+        "featured": "Önə Çıxan"
+      }
+    },
+    "main": {
+      "official_gear": "RƏSMİ GEYİM VƏ LƏVAZİMATLAR",
+      "store_title": "MAĞAZA",
+      "hero_desc": "Elit idmançılar üçün nəzərdə tutulmuş premium əlavələr, yüksək performanslı geyimlər və məşq ləvazimatları.",
+      "filters": "Filtrlər",
+      "active_filters": "{{count}} aktiv",
+      "refine_products": "Məhsulları daralt",
+      "found": "Tapıldı",
+      "items": "məhsul",
+      "clear_all": "Təmizlə",
+      "showing": "Göstərilir",
+      "of": "/",
+      "products": "məhsul",
+      "reset_filters": "Filtrləri sıfırla",
+      "no_matches": "Uyğun nəticə tapılmadı",
+      "adjust_filters": "Daha çox nəticə görmək üçün filtrləri dəyişin.",
+      "clear_all_filters": "Bütün Filtrləri Təmizlə",
+      "viewed": "Baxılan:",
+      "load_more": "Daha çox yüklə"
+    }
+  },
+  "workouts": {
+    "filter": {
+      "step_01": "01. MƏQSƏDİNİ SEÇ",
+      "title": "Hədəf",
+      "reset": "SIFIRLA",
+      "all": "Hamısı",
+      "muscle": "Əzələ Yığımı",
+      "fat_loss": "Piq Yandırma",
+      "strength": "Güc",
+      "endurance": "Dözümlülük",
+      "flexibility": "Çeviklik",
+      "pro_tip_title": "ADRENALİNİ ARTIR",
+      "pro_tip_desc": "Pro planlara keçid edərək 500-dən çox eksklüziv məşq proqramını əldə et.",
+      "unlock_pro": "PRO-NU AKTİVLƏŞDİR",
+      "protocol": {
+        "preface": "TƏHLÜKƏSİZLİK PROTOKOLU",
+        "title_part1": "APEXPRO",
+        "title_part2": "QAYDALAR VƏ TƏHLÜKƏSİZLİK",
+        "rules": {
+          "01": {
+            "title": "FORMA ÖNCƏLİYİ",
+            "text": "Zədə riskini azaltmaq üçün texniki formanı həmişə ağırlıqdan üstün tutun."
+          },
+          "02": {
+            "title": "SİSTEMATİK ARTIM",
+            "text": "Gərginliyin artmasını təmin etmək üçün ciddi məşq jurnalı saxlayın."
+          },
+          "03": {
+            "title": "MNS BƏRPASI",
+            "text": "Setlər arasındakı istirahət intervalları sinir bərpası üçün vacibdir."
+          },
+          "04": {
+            "title": "HİDRASİYA",
+            "text": "Metabolik hüceyrə funksiyalarını dəstəkləmək üçün su qəbulu sabit olmalıdır."
+          },
+          "05": {
+            "title": "İSİNMƏ",
+            "text": "Məşqdən əvvəl 5-10 dəqiqəlik isinmə hərəkətləri mütləqdir."
+          },
+          "06": {
+            "title": "AĞRI HƏDDİ",
+            "text": "Kəskin oynaq ağrısı hiss etdiyiniz anda məşqi dayandırın."
+          },
+          "07": {
+            "title": "ZÜLAL SİNTEZİ",
+            "text": "Optimal əzələ bərpası üçün protokolu yüksək keyfiyyətli qidalarla dəstəkləyin."
+          },
+          "08": {
+            "title": "YUXU REJİMİ",
+            "text": "7-9 saatlıq dərin yuxu proqramın aktiv hissəsi hesab olunur."
+          },
+          "09": {
+            "title": "TEMPOYA NƏZARƏT",
+            "text": "Protokolda göstərilən ekssentrik və konsentrik vaxtlara əməl edin."
+          },
+          "10": {
+            "title": "EKSPERT MƏSLƏHƏTİ",
+            "text": "Hər hansı fizioloji probleminiz varsa, peşəkar mütəxəssislə məsləhətləşin."
+          }
+        }
+      }
+    },
+    "card": {
+      "target": "HƏDƏF",
+      "by": "MÜƏLLİF:",
+      "frequency": "TEZLİK",
+      "days_week": "GÜN/HƏFTƏ",
+      "gear": "LƏVAZİMAT",
+      "levels": {
+        "beginner": "BAŞLANĞIC",
+        "intermediate": "ORTA",
+        "advanced": "QABAQCIL"
+      },
+      "goals": {
+        "building_muscle": "Əzələ Yığımı",
+        "fat_loss": "Piy Yandırma",
+        "strength": "Güc",
+        "endurance": "Dözümlülük",
+        "flexibility": "Çeviklik"
+      },
+      "equipment": {
+        "full_gym": "Tam Zal",
+        "dumbbells": "Qantel",
+        "no_equipment": "Avadanlıqsız",
+        "bands": "Rezin Halka",
+        "bodyweight": "Bədən Çəkisi",
+        "kettlebells": "Girya"
+      }
+    },
+    "browse": {
+      "protocol_db": "/// PROTOKOL_MƏLUMAT_BAZASI_V1.0",
+      "hero_part1": "ÖZ İRSİNİ",
+      "hero_part2": "FORMAYA SAL",
+      "search_placeholder": "NÖVBƏTİ PROTOKOLUNU TAP...",
+      "system_output": "SİSTEM_ÇIXIŞI",
+      "results": "NƏTİCƏ",
+      "sort_placeholder": "SORTİROVKA PARAMETRLƏRİ",
+      "load_more": "NÖVBƏTİ PROTOKOLLARI YÜKLƏ",
+      "no_results_title": "404_DATA_TAPILMADI",
+      "no_results_desc": "Cari filtrlərə uyğun heç bir məşq protokolu aşkar edilmədi.",
+      "reset_system": "SİSTEMİ SIFIRLA",
+      "sort": {
+        "recommended": "Tövsiyə olunan",
+        "rating": "Reytinq: Yüksəkdən Aşağıya",
+        "difficulty_asc": "Çətinlik: Asandan Çətinə",
+        "difficulty_desc": "Çətinlik: Çətindən Asana"
+      }
+    },
+    "detail": {
+      "error_404": "ERROR_404: PROTOKOL_OFFLINE",
+      "back_to_terminal": "TERMİNALA QAYIT",
+      "breadcrumb": "ƏMƏLİYYAT / PROTOKOLLAR",
+      "mission_title": "MİSSİYA_HƏDƏFİ",
+      "steps_title": "PROTOKOL_ADDIMLARI",
+      "sidebar_title": "PROTOKOLU_AKTİVLƏŞDİR",
+      "sidebar_desc": "Protokol məlumatlarını məşq terminalınızla sinxronizasiya edin.",
+      "initiate_btn": "PROQRAMI BAŞLAT",
+      "specs_title": "METADATA_SPESİFİKASİYALAR",
+      "intensity": "İntensivlik",
+      "target_muscle": "Hədəf",
+      "level_label": "Səviyyə",
+      "rating_label": "Reytinq",
+      "modal_title": "SİNKİ TƏSDİQLƏ",
+      "modal_desc": "{{title}} protokolunun icrasına başlansın?",
+      "modal_abort": "İMTİNA",
+      "modal_confirm": "TƏSDİQLƏ"
+    }
+  },
+  "builder": {
+    "day": {
+      "default_name": "Gün {{num}}"
+    },
+    "exercise": {
+      "targets": {
+        "chest": "Sinə",
+        "back": "Kürək",
+        "legs": "Ayaqlar",
+        "shoulders": "Çiyinlər",
+        "arms": "Qollar",
+        "core": "Pres (Core)",
+        "full_body": "Tam Bədən",
+        "cardio": "Kardio"
+      }
+    },
+    "card": {
+      "set": "Set",
+      "kg": "Kq",
+      "reps": "Təkrar",
+      "rest": "İstirahət",
+      "add_set": "Set Əlavə Et"
+    },
+    "header": {
+      "back": "Panelə Qayıt",
+      "title_part1": "Məşq",
+      "title_part2": "Yaradıcısı",
+      "input_placeholder": "Splitinə ad ver (məs. Arnold Split)",
+      "save_btn": "Yadda Saxla"
+    },
+    "tabs": {
+      "my_split": "Mənim Splitim",
+      "exercises": "Məşqlər"
+    },
+    "library": {
+      "search_placeholder": "Məşqləri axtar...",
+      "available": "Mövcud Məşqlər"
+    },
+    "toolbar": {
+      "days_suffix": "Gün",
+      "add_day_btn": "Gün Əlavə Et"
+    },
+    "footer": {
+      "add_day_full": "Digər Məşq Günü Əlavə Et"
+    },
+    "alerts": {
+      "name_required": "Zəhmət olmasa, məşq proqramınıza ad verin!",
+      "min_day_required": "Ən azı bir gün lazımdır."
+    },
+    "save_meta": {
+      "author": "Sən"
+    }
+  },
+  "exercises": {
+    "filters": {
+      "system_prefix": "SİSTEM_İDARƏETMƏ",
+      "title": "Nəzarət Paneli",
+      "reset": "SIFIRLA",
+      "group_target": "Hədəf Bölgə",
+      "group_equipment": "Ləvazimat",
+      "group_modality": "Mexanika",
+      "status_label": "SİSTEM_STATUSU",
+      "sync_label": "SİNK",
+      "mode_label": "REJİM",
+      "targets": {
+        "all": "Hamısı",
+        "chest": "Sinə",
+        "back": "Kürək",
+        "legs": "Ayaqlar",
+        "shoulders": "Çiyinlər",
+        "arms": "Qollar",
+        "core": "Pres (Core)",
+        "cardio": "Kardio"
+      },
+      "equipment": {
+        "all": "Hamısı",
+        "barbell": "Ştanq",
+        "dumbbell": "Qantel",
+        "cables": "Kabel",
+        "machine": "Trenajor",
+        "bodyweight": "Bədən Çəkisi"
+      },
+      "modality": {
+        "all": "Hamısı",
+        "compound": "Baza (Compound)",
+        "isolation": "İzolyasiya"
+      }
+    },
+    "modal": {
+      "visual_link": "BÖLMƏ_VİZUALİZASİYA_KEÇİDİ",
+      "primary_target": "Əsas_Hədəf",
+      "synergists": "Sinergist_Qruplar",
+      "status_ready": "Status: İcra üçün Hazırdır",
+      "level": "Səviyyə",
+      "steps_title": "İCRA_ADDIMLARI",
+      "tips_title": "TAKTİKİ_ZƏKA"
+    },
+    "stats": {
+      "title": "SİSTEM_DİAQNOSTİKASI",
+      "total_label": "Ümumi_Məlumat_Vahidləri",
+      "detected_label": "Aşkar_Edilmiş_Ardıcıllıqlar",
+      "sync_efficiency": "Sinxronizasiya_Effektivliyi",
+      "status_stable": "STABİL",
+      "status_filter_on": "FİLTR_AKTİVDİR",
+      "status_standby": "GÖZLƏMƏDƏ",
+      "module_info": "Modul: EX_LIB_V1",
+      "latency_info": "Gecikmə: 0.2ms",
+      "interface_engaged": "ApexPro Texniki İnterfeysi İşə Salındı"
+    },
+    "card": {
+      "levels": {
+        "beginner": "Başlanğıc",
+        "intermediate": "Orta",
+        "advanced": "Peşəkar"
+      }
+    },
+    "library": {
+      "hero_tag": "TAKTİKİ_MƏŞQ_MƏLUMAT_BAZASI_V1",
+      "hero_sub": "Fiziki Mükəmməlliyin Standartı",
+      "search_placeholder": "HƏRƏKƏT PATERNİNİ MÜƏYYƏNLƏŞDİR (məs. BENCH PRESS)...",
+      "detected_units": "AŞKAR_EDİLMİŞ_VAHİDLƏR",
+      "live_sync": "CANLI_MƏLUMAT_SİNXRONİZASİYASI",
+      "load_more": "DAHA ÇOX TAKTİKİ VAHİD YÜKLƏ",
+      "empty_title": "Sıfır Vahid Aşkar Edildi",
+      "empty_sub": "Heç bir hərəkət tapılmadı. Parametrləri sıfırlayın.",
+      "reset_btn": "AXTARIŞ ƏMRİNİ SIFIRLA"
+    }
+  },
+  "blog": {
+    "hero": {
+      "indicator": "MƏLUMAT_AXINI_AKTİVDİR",
+      "description_main": "Elit performans elminin sirrini açırıq.",
+      "description_sub": "Protokollar, mexaniki analiz və bərpa doktrinaları."
+    },
+    "search": {
+      "placeholder": "MƏLUMAT MÖVZUSUNUN ŞİFRƏSİNİ AÇ...",
+      "sync_status": "Sistem_Sinki"
+    },
+    "grid": {
+      "title": "Şifrəsi_Açılmış_Brifinqlər",
+      "no_match": "UYĞUNLUQ_TAPILMADI",
+      "refine_search": "Axtarış parametrlərini dəqiqləşdirin."
+    },
+    "card": {
+      "read_more": "Məlumatı Oxu"
+    },
+    "post": {
+      "error_title": "404",
+      "error_subtitle": "XƏTA: MƏLUMAT_TAPILMADI",
+      "return_base": "Bazaya_Qayıt",
+      "abort_return": "Ləğv_Et_və_Qayıt",
+      "duration": "Müddət",
+      "operator": "Operator",
+      "directive_title": "Əməliyyat_Direktivi",
+      "directive_desc": "Bu brifinq yüksək həddli məşq protokollarını ehtiva edir. Dəqiqliklə icra edin.",
+      "download_pdf": "PDF_Yüklə",
+      "share_intel": "Məlumatı_Bölüş",
+      "related_directives": "Əlaqəli_Direktivlər"
+    }
+  },
+  "faq": {
+    "hero": {
+      "indicator": "DƏSTƏK_VƏ_RESURLAR",
+      "description": "Əməliyyat yardımı və ümumi direktivlər. Missiyanızı optimallaşdırmaq üçün cavabları tapın."
+    },
+    "sidebar": {
+      "title_p1": "Hələ də",
+      "title_p2": "Sualın Var?",
+      "description": "Taktiki dəstək bölməmiz əməliyyat sualları üçün 24/7 xidmətinizdədir.",
+      "button": "Dəstəklə_Əlaqə",
+      "secure_status": "Şifrəli Rabitə Təhlükəsizdir"
+    },
+    "grid": {
+      "title": "Sistem_Brifinqləri"
+    },
+    "questions": {
+      "q1": {
+        "title": "Apex Fitness kimlər üçündür?",
+        "answer": "Apex həm yeni başlayanlar, həm də peşəkar idmançılar üçün nəzərdə tutulub. Süni intellekt sistemimiz mövcud gücünüzə və struktur hazırlığınıza uyğun proqram hazırlayır."
+      },
+      "q2": {
+        "title": "Məşq proqramlarını evdə edə bilərəm?",
+        "answer": "Bəli. 'Routine Builder' bölməsində avadanlıqsız mühitlər üçün optimallaşdırılmış protokollar əldə etmək olar."
+      },
+      "q3": {
+        "title": "Qidalanma planı fərdidir?",
+        "answer": "Tamamilə. Boy, çəki və metabolizm sürəti kimi biometrik dataları analiz edərək dəqiq makro və kalori direktivlərini hesablayırıq."
+      },
+      "q4": {
+        "title": "Geri ödəniş mümkündür?",
+        "answer": "Biz protokollarımıza güvənirik. İlk 14 gün ərzində performans dəyişikliyi görməsəniz, investisiyanızın 100% geri ödənilməsini təmin edirik."
+      }
+    }
+  },
+  "company": {
+    "about": {
+      "badge": "HAQQIMIZDA",
+      "badge_note": "Performans düşüncəli insanlar üçün",
+      "title": "Biz",
+      "title_highlight": "səs-küy yox, sistem qururuq.",
+      "subtitle": "APEXPRO — məşq planlama, exercise database, qidalanma izləmə və progress analitikasını birləşdirən performans platformasıdır. Təmiz atletik dizayn və “no-BS” yanaşma ilə.",
+      "cta_primary": "Əlaqə",
+      "cta_secondary": "Workout-lara bax",
+      "stats": {
+        "s1_label": "Fokus",
+        "s1_value": "Performans",
+        "s2_label": "Stil",
+        "s2_value": "Minimal & Tactical",
+        "s3_label": "Alətlər",
+        "s3_value": "Builder + Database",
+        "s4_label": "Hədəf",
+        "s4_value": "Davamlılıq"
+      },
+      "mission_title": "Missiya",
+      "mission_body": "Məşq qərarlarını asanlaşdırmaq. Sürtünməni azaltmaq. İdmançını data və strukturla idarədə saxlamaq — premium təcrübə ilə.",
+      "tags": {
+        "tag1": "Workout Plans",
+        "tag2": "Exercise Database",
+        "tag3": "Progress Tracking"
+      },
+      "values_title": "Dəyərlər",
+      "values": {
+        "performance_title": "Performans",
+        "performance_desc": "Hər şey səni irəli aparmaq üçün qurulur — sürətli, ölçülə bilən, təkrarlanan.",
+        "simplicity_title": "Sadəlik",
+        "simplicity_desc": "Təmiz UI, aydın addımlar. Artıq detal yoxdur.",
+        "integrity_title": "Dürüstlük",
+        "integrity_desc": "Dürüst funksiyalar, şəffaf məntiq, sabit təcrübə.",
+        "community_title": "Community",
+        "community_desc": "Uzunmüddətli düşünən və ciddi məşq edən insanlar üçün qururuq."
+      },
+      "bottom_cta_title": "Məşq səviyyəni artırmağa hazırsan?",
+      "bottom_cta_subtitle": "Store-dan başla və ya resurslara bax — sadə, stabil, davamlı.",
+      "bottom_cta_store": "Store-a keç",
+      "bottom_cta_blog": "Blog-u oxu"
+    },
+     "contact": {
+      "badge": "DƏSTƏK",
+      "badge_note": "Sürətli • Təmiz • İnsan yönlü",
+      "title": "Əlaqə",
+      "title_highlight": "APEXPRO Dəstək",
+      "subtitle": "Sualın, problem və ya təklifin var? Qısa yaz, biz düzgün istiqamətləndirəcəyik.",
+      "privacy_note": "Həssas məlumat yazma (şifrə, kart məlumatı və s.). Aydın və qısa saxla.",
+      "mail_body_hello": "Salam APEXPRO komandası,",
+      "mail_body_footer": "APEXPRO Contact səhifəsindən göndərildi.",
+      "cards": {
+        "email_title": "Email",
+        "email_desc": "Suallar və texniki problemlər üçün birbaşa dəstək kanalı.",
+        "email_action": "Mail aç",
+        "faq_title": "FAQ",
+        "faq_desc": "Ən çox verilən sualların cavabları burada var.",
+        "faq_action": "FAQ-a keç",
+        "location_title": "Lokasiya",
+        "location_desc": "Online-first. Hər yerdən işləyən platforma.",
+        "location_hint": "Gələcəkdə iş saatları və live chat əlavə olunacaq."
+      },
+      "form": {
+        "title": "Sürətli mesaj",
+        "subtitle": "Account tələb olunmur — mesajı uyğun yerə yönləndiririk.",
+        "badge": "No-BS",
+        "name": "Ad",
+        "name_ph": "Adın",
+        "email": "Email",
+        "email_ph": "you@example.com",
+        "topic": "Mövzu",
+        "topic_ph": "məs: Store sifarişi, login problemi, təklif",
+        "message": "Mesaj",
+        "message_ph": "Mesajını yaz (ən az 10 simvol)…",
+        "message_hint": "Tip: bug-dursa, addımları və gözlədiyin nəticəni yaz.",
+        "alt_text": "Ya da birbaşa email:",
+        "send": "Göndər",
+        "disabled_hint": "Mesaj ən az 10 simvol olmalıdır."
+      }
+    }
+
+  },
+
+
+  "legal": {
+    "terms": {
+      "badge": "HÜQUQİ",
+      "badge_note": "Xidmət Şərtləri",
+      "title": "Xidmət",
+      "title_highlight": "Şərtləri",
+      "subtitle": "Bu Şərtlər APEXPRO-dan istifadə qaydalarını tənzimləyir. Saytdan istifadə etdikdə və ya hesab yaratdıqda bu Şərtləri qəbul etmiş olursan.",
+      "last_updated_label": "Son yenilənmə:",
+      "last_updated_value": "19 Fevral 2026",
+      "scope_note": "Website, dashboard və store üçün keçərlidir",
+      "summary_title": "Qısa xülasə (sadə dildə)",
+      "summary": {
+        "b1": "Platformadan hörmətli və qanuni istifadə et.",
+        "b2": "Account və fəaliyyətdə məsuliyyət sənindir.",
+        "b3": "Store alışlarında ayrıca refund qaydaları ola bilər.",
+        "b4": "Şərtlər yenilənə bilər; istifadə davam edərsə, qəbul sayılır."
+      },
+      "sections": {
+        "acceptance_title": "1) Qəbul",
+        "acceptance_body": "APEXPRO-a daxil olduqda və ya istifadə etdikdə bu Şərtlərə və məhsul daxilində yerləşdirilən əlavə qaydalara riayət etməyə razılaşırsan. Razı deyilsənsə, platformadan istifadə etmə.",
+        "account_title": "2) Hesab",
+        "account_b1": "Hesab yaradarkən düzgün məlumat ver.",
+        "account_b2": "Giriş məlumatlarını təhlükəsiz saxla. Hesab altında edilən hərəkətlərə görə məsuliyyət sənindir.",
+        "account_b3": "Sui-istifadə, fırıldaqçılıq və ya təhlükəsizlik riski olarsa hesabı dayandıra bilərik.",
+        "use_title": "3) İcazəli istifadə",
+        "use_body": "APEXPRO-dan şəxsi məşq planlama, öyrənmə və Store alışları üçün istifadə edə bilərsən. Məhsuldan sui-istifadə etmə və digər istifadəçilərə zərər vermə.",
+        "use_allowed_title": "İcazəlidir",
+        "use_allowed_b1": "Routine yaratmaq, progress izləmək, profil idarə etmək.",
+        "use_allowed_b2": "Store-dan məhsul almaq (mövcud olduqda).",
+        "use_allowed_b3": "Feedback vermək və bug bildirmək.",
+        "use_not_title": "Qadağandır",
+        "use_not_b1": "Platformanı hack etmək, disrupt etmək, scraping etmək və ya reverse engineer etmək.",
+        "use_not_b2": "Qanunsuz, zərərli və ya təhqiredici kontent paylaşmaq.",
+        "use_not_b3": "Fırıldaqçılıq və ya başqasını təqlid etmək.",
+        "store_title": "4) Store alışları",
+        "store_body": "Store məhsulları həm digital, həm fiziki ola bilər. Vergi, çatdırılma və fulfillment qaydaları lokasiya və məhsul tipinə görə dəyişə bilər.",
+        "store_refunds_note": "Refund/Return:",
+        "store_refunds_note_hint": "ayrı Refund Policy yayımlanacaq. Hələlik refund-lar Support üzərindən case-by-case həll olunur.",
+        "disclaimer_title": "5) Sağlamlıq bildirişi",
+        "disclaimer_body": "APEXPRO fitness məlumatı və alətləri ümumi məqsədlə təqdim edir. Bu tibbi məsləhət deyil. Yeni məşq və ya qidalanma planına başlamazdan əvvəl mütəxəssisə müraciət et.",
+        "liability_title": "6) Məsuliyyətin məhdudlaşdırılması",
+        "liability_body": "Qanunun icazə verdiyi maksimum həddə APEXPRO dolayı və ya nəticə etibarilə yaranan zərərlərə görə məsuliyyət daşımır. İstifadə öz riskinlədir.",
+        "changes_title": "7) Dəyişikliklər",
+        "changes_body": "Bu Şərtləri zaman-zaman yeniləyə bilərik. Əhəmiyyətli dəyişiklik olarsa saytda bildiriş yerləşdirəcəyik. Yenilənmədən sonra istifadə davam edərsə, qəbul etmiş sayılırsan."
+      },
+      "bottom_cta_title": "Məlumatların necə idarə olunduğunu bilmək istəyirsən?",
+      "bottom_cta_subtitle": "Privacy Policy-ni oxu və ya sualın varsa bizə yaz.",
+      "bottom_cta_privacy": "Privacy Policy",
+      "bottom_cta_contact": "Dəstəyə yaz",
+      "footer_note": "Bu sənəd ilkin mərhələ üçün draft kimi hazırlanıb və sistemlər (ödəniş/politikalar) formalaşdıqca daha da dəqiqləşdiriləcək."
+    },
+    "privacy": {
+      "badge": "HÜQUQİ",
+      "badge_note": "Məxfilik Siyasəti",
+      "title": "Məxfilik",
+      "title_highlight": "Siyasəti",
+      "subtitle": "Bu siyasət hansı məlumatları topladığımızı, necə istifadə etdiyimizi və sənin hansı seçimlərinin olduğunu izah edir. Məqsədimiz minimum toplama, təhlükəsizlik və şəffaflıqdır.",
+      "last_updated_label": "Son yenilənmə:",
+      "last_updated_value": "19 Fevral 2026",
+      "privacy_note": "Şəxsi məlumatlarını satmırıq.",
+      "highlights": {
+        "h1_title": "Təhlükəsizlik yönlü",
+        "h1_body": "Məlumatları qorumaq üçün ağlabatan tədbirlər görür və topladığımızı minimum saxlayırıq.",
+        "h2_title": "Minimum toplama",
+        "h2_body": "Məhsulun işləməsi və təcrübənin yaxşılaşması üçün lazım olanı toplayırıq.",
+        "h3_title": "Satış yoxdur",
+        "h3_body": "Şəxsi məlumatlarını reklamçılara satmırıq."
+      },
+      "sections": {
+        "collect_title": "1) Topladığımız məlumatlar",
+        "collect_body": "Dəqiq məlumatlar istifadə etdiyin funksiyalardan asılıdır. MVP mərhələsində bəzi məlumatlar cihazında lokal saxlanıla bilər.",
+        "collect_a_title": "Hesab & profil",
+        "collect_a_b1": "Qeydiyyat zamanı hesab identifikatorları (məs: email)",
+        "collect_a_b2": "Profil ayarları və seçimlər (dil, tema)",
+        "collect_a_b3": "Sənin əlavə etdiyin optional fitness qeydləri",
+        "collect_b_title": "İstifadə & texniki",
+        "collect_b_b1": "Sadə texniki loglar (cihaz/brauzer, error event-lər)",
+        "collect_b_b2": "UI-ni yaxşılaşdırmaq üçün page interaction-lar (mümkünsə aggregated)",
+        "collect_b_b3": "Checkout üçün lazım olan Store action-ları",
+        "use_title": "2) Məlumatlardan necə istifadə edirik",
+        "use_b1": "Əsas funksiyaları təmin etmək (dashboard, routines, store, blog).",
+        "use_b2": "Təhlükəsizlik, sui-istifadənin qarşısını alma və problemlərin həlli.",
+        "use_b3": "Məhsul təcrübəsini və performansı yaxşılaşdırmaq.",
+        "use_b4": "Lazımi servis yeniliklərini bildirmək (mövcud olduqda).",
+        "storage_title": "3) Saxlanma & təhlükəsizlik",
+        "storage_body": "İlkin inkişaf mərhələsində bəzi funksiyalar məlumatları brauzerdə lokal saxlayır (LocalStorage). Backend əlavə edildikdə saxlanma və retention detalları burada yenilənəcək.",
+        "storage_note": "Tip: brauzer storage-ni silsən, lokal saxlanan routine/cart/preference-lər itə bilər.",
+        "cookies_title": "4) Cookies & analitika",
+        "cookies_body": "Sessiya, preference və əsas analitika üçün cookie və ya bənzər texnologiyalar istifadə oluna bilər. Mümkün olduqda privacy-friendly, minimal analitikanı üstün tuturuq.",
+        "choices_title": "5) Sənin seçimlərin",
+        "choices_b1": "Bəzi ayarları dashboard-dan dəyişə bilərsən (tema/dil).",
+        "choices_b2": "Support-a yazıb saxlanılan data barədə sual verə bilərsən.",
+        "choices_b3": "Brauzerdə site storage-ni təmizləyərək lokal datanı silə bilərsən."
+      },
+      "bottom_cta_title": "Məxfiliklə bağlı sualın var?",
+      "bottom_cta_subtitle": "Bizə yaz — nə saxlanır, niyə saxlanır izah edək.",
+      "bottom_cta_contact": "Dəstəyə yaz",
+      "bottom_cta_terms": "Şərtləri oxu",
+      "footer_note": "Bu siyasət ilkin mərhələ üçün draft kimi hazırlanıb və data/ödəniş sistemləri inkişaf etdikcə daha da dəqiqləşdiriləcək."
+    }
+  },
+
+   "membership": {
+    "title": "Membership",
+    "subtitle": "Elite planı ilə Nutrition və Progress Tracker açılır.",
+    "badge": { "elite": "ELITE" },
+    "status": { "free": "FREE" },
+    "actions": {
+      "join_elite": "Join Elite",
+      "upgrade": "Upgrade",
+      "cancel": "Cancel",
+      "loading": "Loading…",
+      "go_membership": "Membership-ə keç",
+      "go_dashboard": "Dashboard",
+      "back": "Geri",
+      "continue": "Davam et"
+    },
+    "paywall": {
+      "title": "Elite tələb olunur",
+      "desc": "Bu bölmə yalnız Elite üzvlərə açıqdır."
+    },
+    "plans": {
+      "recommended": "Tövsiyə",
+      "interval": { "month": "ay", "year": "il" }
+    },
+    "benefits": {
+      "title": "Elite üstünlükləri",
+      "items": {
+        "1": "Nutrition (Diet Plan) tam açıq",
+        "2": "Progress Tracker tam açıq",
+        "3": "Hesab üzrə Elite statusu (email-ə bağlı)"
+      }
+    },
+    "account": {
+      "title": "Hesab",
+      "status": "Status"
+    },
+    "success": {
+      "title": "Upgrade uğurla tamamlandı",
+      "desc": "Elite aktivdir. İstədiyin bölməyə geri qayıda bilərsən."
+    },
+    "login": {
+      "title": "Davam etmək üçün giriş et",
+      "desc": "Membership dəyişiklikləri hesabla bağlıdır.",
+      "cta": "Login"
+    },
+    "elite_profile": {
+      "title": "Elite Profile",
+      "desc": "Bu səhifədə sonra height/weight/goals və BMI hesablanması olacaq."
+    },
+     "errors": {
+      "upgrade_failed": "Upgrade tamamlanmadı. Yenidən cəhd et.",
+      "cancel_failed": "Cancel alınmadı. Yenidən cəhd et."
+    },
+     "hero": {
+      "kicker": "Performance Membership",
+      "title": "Elite Membership",
+      "subtitle": "Nutrition və Progress Tracker yalnız Elite üzvlərə açıqdır. Abunəlik hesab (email) üzrə yadda qalır.",
+      "trust_line": "Cancel anytime • Email-based access"
+    },
+    "status": {
+      "free": "FREE",
+      "elite": "ELITE"
+    },
+    "plans": {
+      "title": "Planı seç",
+      "subtitle": "Aylıq və ya illik — istədiyin kimi.",
+      "recommended": "Tövsiyə",
+      "interval": {
+        "month": "ay",
+        "year": "il"
+      }
+    },
+    "perks": {
+      "title": "Elite nə verir?",
+      "desc": "Əsas məqsəd: real subscription hissi + lokal (backend olmadan) stabil işləsin."
+    },
+    "account": {
+      "title": "Hesab",
+      "status": "Status"
+    },
+    "actions": {
+      "upgrade": "Upgrade",
+      "cancel": "Cancel",
+      "loading": "Loading…",
+      "back": "Geri",
+      "continue": "Davam et",
+      "go_dashboard": "Dashboard",
+      "join_elite": "Join Elite",
+      "go_membership": "Membership-ə keç"
+    },
+    "success": {
+      "kicker": "Upgrade successful",
+      "title": "Elite aktiv oldu",
+      "desc": "İndi Nutrition və Progress Tracker açıqdır. İstəsən dərhal bölmələrə keçə bilərsən.",
+      "quick": {
+        "nutrition": "Nutrition (Diet Plan)",
+        "progress": "Progress Tracker",
+        "open": "Aç"
+      }
+    },
+    "login": {
+      "title": "Davam etmək üçün giriş et",
+      "desc": "Membership dəyişiklikləri hesabla bağlıdır.",
+      "cta": "Login"
+    },
+    "errors": {
+      "upgrade_failed": "Upgrade tamamlanmadı. Yenidən cəhd et.",
+      "cancel_failed": "Cancel alınmadı. Yenidən cəhd et."
+    },
+     "paywall": {
+      "badge": "Elite required",
+      "title": "Bu bölmə Elite üçün açıqdır",
+      "desc": "Nutrition və Progress Tracker yalnız Elite üzvlərə aktivdir. Upgrade etdikdən sonra dərhal istifadə edə bilərsən.",
+      "cta_primary": "Elite-ə keç",
+      "cta_secondary": "Geri qayıt",
+      "hint": "Abunəlik hesab (email) üzrə yadda qalır."
+    },
+    "badge": {
+      "elite": "ELITE ACTIVE"
+    },
+     "benefits": {
+      "title": "Elite Benefits",
+      "subtitle": "Performans üçün əsas unlock-lar.",
+      "tag": "ELITE PERKS",
+      "items": {
+        "nutrition": {
+          "title": "Nutrition unlocked",
+          "desc": "Diet plan və qida istiqaməti — Elite ilə açılır."
+        },
+        "progress": {
+          "title": "Progress Tracker unlocked",
+          "desc": "Çəki, ölçü və irəliləyiş izləmə — Elite üçün aktivdir."
+        },
+        "insights": {
+          "title": "Training insights",
+          "desc": "Rutinlər və data ilə daha düzgün planlama hissi."
+        },
+        "account": {
+          "title": "Account-based access",
+          "desc": "Abunəlik email hesabına görə yadda qalır (backend olmadan)."
+        }
+      }
+    },
+     "cta": {
+      "badge": "JOIN ELITE",
+      "badge_active": "ELITE ACTIVE",
+      "title": "Unlock Nutrition & Progress",
+      "title_active": "Elite hazırdır",
+      "desc": "Diet Plan və Progress Tracker Elite ilə açılır.",
+      "desc_active": "Bütün Elite bölmələri aktivdir. İstəsən planını idarə edə bilərsən.",
+      "hint": "Account-based • Cancel anytime",
+      "upgrade": "Upgrade",
+      "manage": "Manage",
+      "login": "Login"
+    },
+     "planCard": {
+      "monthly_note": "Aylıq plan — istənilən vaxt cancel edə bilərsən.",
+      "yearly_note": "İllik plan — daha sərfəli uzunmüddətli seçim.",
+      "bullet_1": "Nutrition & Diet Plan unlock",
+      "bullet_2": "Progress Tracker unlock",
+      "bullet_3": "Account-based access (email)"
+    }
+  },
+  "days": {
+    "mon": "B.e",
+    "tue": "Ç.A",
+    "wed": "Çər",
+    "thu": "C.A",
+    "fri": "Cüm",
+    "sat": "Şən",
+    "sun": "Baz"
+  },
+  "settings": {
+    "title": "Tənzimləmələr",
+    "theme": "Tema",
+    "language": "Dil"
+  },
+  "theme": {
+    "dark": "Qaranlıq",
+    "light": "Aydın"
+  }
 }

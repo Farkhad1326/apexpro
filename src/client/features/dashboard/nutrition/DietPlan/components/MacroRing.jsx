@@ -1,11 +1,13 @@
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 
 // --- SHADCN COMPONENTS ---
 import { Card, CardContent } from "@/shared/ui/shared/card";
 import { Badge } from "@/shared/ui/shared/badge";
 
 const MacroRing = ({ label, current, target, color }) => {
+    const { t } = useTranslation();
     const percentage = Math.min(100, Math.round((current / target) * 100));
     const remaining = Math.max(0, target - current);
 
@@ -14,31 +16,41 @@ const MacroRing = ({ label, current, target, color }) => {
         { name: 'Remaining', value: remaining },
     ];
 
+    // Rejimə uyğun olaraq qrafikin boş hissəsinin rəngi (Light: zinc-200, Dark: zinc-800)
+    const emptyPieceColor = "#e4e4e7"; // Default Light (zinc-200)
+    const darkEmptyPieceColor = "#27272a"; // Dark (zinc-800)
+
     return (
-        <Card className="border-white/5 bg-zinc-900/50 relative overflow-hidden group shadow-none">
-            {/* Arxa fon parıltısı (Glow Effect) */}
+        <Card className="border-zinc-200 dark:border-white/5 bg-white/50 dark:bg-zinc-900/50 relative overflow-hidden group shadow-sm dark:shadow-none transition-colors duration-300">
+            {/* Arxa fon parıltısı (Glow Effect) - Hibrid Opacity */}
             <div
-                className="absolute -top-10 -right-10 w-32 h-32 blur-[60px] opacity-10 transition-opacity duration-500 group-hover:opacity-25 pointer-events-none"
+                className="absolute -top-10 -right-10 w-32 h-32 blur-[60px] opacity-5 dark:opacity-10 transition-opacity duration-500 group-hover:opacity-20 dark:group-hover:opacity-25 pointer-events-none"
                 style={{ backgroundColor: color }}
             />
 
-            <CardContent className="p-5 flex items-center justify-between h-28">
+            <CardContent className="p-5 flex items-center justify-between h-28 relative z-10">
 
                 {/* Sol tərəf: Info */}
-                <div className="flex flex-col justify-center gap-1 z-10">
-                    <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                        {label}
+                <div className="flex flex-col justify-center gap-1">
+                    <span className="text-xs font-bold uppercase tracking-widest text-zinc-500 dark:text-muted-foreground transition-colors">
+                        {/* Label-i açar kimi istifadə edərək tərcümə edirik (məs: protein, carbs, fats) */}
+                        {t(`dashboard.nutrition.macros.${label.toLowerCase()}`)}
                     </span>
 
                     <div className="flex items-baseline gap-1.5">
-                        <span className="text-3xl font-black text-white leading-none" style={{ color: percentage >= 100 ? color : undefined }}>
+                        <span 
+                            className="text-3xl font-black text-zinc-900 dark:text-white leading-none transition-colors" 
+                            style={{ color: percentage >= 100 ? color : undefined }}
+                        >
                             {current}
                         </span>
-                        <span className="text-xs text-muted-foreground font-medium">/ {target}g</span>
+                        <span className="text-xs text-zinc-500 dark:text-muted-foreground font-medium transition-colors">
+                            / {target}{t("dashboard.nutrition.g")}
+                        </span>
                     </div>
 
-                    <Badge variant="outline" className="w-fit mt-1 border-white/5 bg-white/5 text-[10px] font-mono text-zinc-400">
-                        {percentage}% Fuelled
+                    <Badge variant="outline" className="w-fit mt-1 border-zinc-200 dark:border-white/5 bg-zinc-100 dark:bg-white/5 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 transition-colors">
+                        {percentage}% {t("dashboard.nutrition.fuelled")}
                     </Badge>
                 </div>
 
@@ -58,7 +70,11 @@ const MacroRing = ({ label, current, target, color }) => {
                                 stroke="none"
                             >
                                 <Cell key="consumed" fill={color} />
-                                <Cell key="remaining" fill="#27272a" />
+                                {/* Boş hissə rəngini CSS-lə idarə edə bilmədiyimiz üçün JS ilə ötürürük */}
+                                <Cell 
+                                    key="remaining" 
+                                    fill={document.documentElement.classList.contains('dark') ? darkEmptyPieceColor : emptyPieceColor} 
+                                />
                             </Pie>
                         </PieChart>
                     </ResponsiveContainer>

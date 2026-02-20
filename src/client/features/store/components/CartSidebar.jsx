@@ -1,7 +1,6 @@
-// client/features/store/components/CartSidebar.jsx
-
 import React, { memo, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import {
   ArrowRight,
   Minus,
@@ -28,6 +27,7 @@ import { Badge } from "@/shared/ui/shared/badge";
 import { Button } from "@/shared/ui/shared/button";
 
 const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
+  const { t } = useTranslation(); // ✅ Tərcümə Hook-u
   const navigate = useNavigate();
 
   const {
@@ -45,12 +45,12 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
 
   const isEmpty = totalQty <= 0;
 
-  // Header Metadata
+  // Header Metadata - Lokallaşdırılmış
   const headerMeta = useMemo(() => {
-    if (isEmpty) return "Empty";
-    const a = totalQty === 1 ? "item" : "items";
-    return `${totalQty} ${a} • ${uniqueCount} products`;
-  }, [isEmpty, totalQty, uniqueCount]);
+    if (isEmpty) return t("store.cart.empty_label");
+    const itemLabel = totalQty === 1 ? t("store.cart.item") : t("store.cart.items");
+    return `${totalQty} ${itemLabel} • ${uniqueCount} ${t("store.cart.products")}`;
+  }, [isEmpty, totalQty, uniqueCount, t]);
 
   const handleGoStore = () => {
     onOpenChange(false);
@@ -70,7 +70,6 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
           "w-full sm:max-w-[440px] p-0 overflow-hidden h-dvh flex flex-col transition-colors duration-300",
           "bg-white text-zinc-900 border-l border-gray-200",
           "dark:bg-[#09090b] dark:text-white dark:border-white/10",
-          // ✅ FIX 1: Shadcn-in avtomatik X düyməsini zorla gizlədirik (!important ilə)
           "[&>button.absolute]:!hidden"
         )}
       >
@@ -85,20 +84,19 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <SheetTitle className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white">
-                  Your Cart
+                  {t("store.cart.title")}
                 </SheetTitle>
 
                 <div className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-white/50">
                   <span>{headerMeta}</span>
                   {!isEmpty && (
                     <Badge className="bg-emerald-100 text-emerald-700 dark:bg-white/5 dark:text-white/70 border-none px-2 py-0.5 h-5 rounded-md shadow-none hover:bg-emerald-100">
-                      Active
+                      {t("store.cart.status_active")}
                     </Badge>
                   )}
                 </div>
               </div>
 
-              {/* Custom Header Actions */}
               <div className="flex items-center gap-2">
                 {!isEmpty && (
                   <Button
@@ -113,11 +111,10 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
                     )}
                   >
                     <Trash2 size={14} className="mr-1.5" />
-                    Clear
+                    {t("store.cart.actions.clear")}
                   </Button>
                 )}
 
-                {/* Bizim Custom Close Button */}
                 <button
                   type="button"
                   onClick={() => onOpenChange(false)}
@@ -136,8 +133,8 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
             <div className="mt-4 flex items-center gap-2 text-xs text-gray-500 dark:text-white/40 font-medium">
               <ShieldCheck size={14} className="text-zinc-900 dark:text-accent" />
               <span>
-                Secure checkout •{" "}
-                <span className="text-zinc-900 dark:text-white/80 font-bold">Fast delivery</span>
+                {t("store.cart.secure_checkout")} •{" "}
+                <span className="text-zinc-900 dark:text-white/80 font-bold">{t("store.cart.fast_delivery")}</span>
               </span>
             </div>
           </SheetHeader>
@@ -164,10 +161,10 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
 
                   <div>
                     <h3 className="text-lg font-black tracking-tight text-zinc-900 dark:text-white">
-                      Your cart is empty
+                      {t("store.cart.empty_title")}
                     </h3>
                     <p className="mt-2 text-sm text-gray-500 dark:text-white/55 max-w-[260px] mx-auto">
-                      Looks like you haven't added anything to your cart yet.
+                      {t("store.cart.empty_desc")}
                     </p>
                   </div>
 
@@ -179,7 +176,7 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
                       "dark:bg-accent dark:text-black dark:hover:bg-[#c9e82e] dark:shadow-[0_0_20px_rgba(212,244,88,0.25)]"
                     )}
                   >
-                    Start Shopping
+                    {t("store.cart.start_shopping")}
                     <ArrowRight size={16} className="ml-2" />
                   </Button>
                 </div>
@@ -193,8 +190,6 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
                       <div
                         key={item.productId}
                         className={cx(
-                          // ✅ FIX 2: Layout dəyişikliyi (Grid istifadə edirik)
-                          // Grid daşmanın qarşısını Flex-dən daha yaxşı alır
                           "relative w-full grid grid-cols-[80px_1fr] gap-4 rounded-2xl p-3 transition-all duration-300",
                           "bg-white border border-gray-100 shadow-sm",
                           "dark:bg-white/[0.03] dark:border-white/10 dark:hover:bg-white/[0.05]"
@@ -249,7 +244,6 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
                                 </span>
                              </div>
 
-                             {/* Qty Controller - ✅ FIX 3: shrink-0 və specific width */}
                              <div className={cx(
                                 "flex-shrink-0 flex items-center gap-1 rounded-lg p-1",
                                 "bg-gray-100 dark:bg-white/10"
@@ -293,7 +287,9 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
             )}>
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-500 dark:text-white/55 font-medium">Subtotal</span>
+                  <span className="text-gray-500 dark:text-white/55 font-medium">
+                    {t("store.cart.summary.subtotal")}
+                  </span>
                   <span className="font-bold text-zinc-900 dark:text-white text-base">
                     {formatPrice(subtotal, currency)}
                   </span>
@@ -301,7 +297,9 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
 
                 {savings > 0 && (
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-500 dark:text-white/55 font-medium">You save</span>
+                    <span className="text-gray-500 dark:text-white/55 font-medium">
+                      {t("store.cart.summary.savings")}
+                    </span>
                     <span className="font-bold text-emerald-600 dark:text-accent">
                       -{formatPrice(savings, currency)}
                     </span>
@@ -317,12 +315,12 @@ const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
                   "dark:bg-accent dark:text-black dark:hover:bg-[#c9e82e] dark:shadow-[0_0_20px_rgba(212,244,88,0.25)]"
                 )}
               >
-                Checkout Securely
+                {t("store.cart.summary.checkout_btn")}
                 <ArrowRight size={18} className="ml-2" />
               </Button>
 
               <p className="text-[10px] text-center text-gray-400 dark:text-white/30">
-                Taxes and shipping calculated at checkout.
+                {t("store.cart.summary.tax_shipping_note")}
               </p>
             </div>
           )}

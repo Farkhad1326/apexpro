@@ -18,23 +18,23 @@ import { WishlistProvider } from "@/client/features/store/model/WishlistContext"
 export const AppProviders = ({ children }) => {
   return (
     <BrowserRouter>
-    <PreferencesProvider>
-      <AuthProvider>
-        <ExerciseProvider>
-          <RoutineProvider>
-            <PlanProvider>
-              <TrackerProvider>
-                <CartProvider>
-                  <WishlistProvider>
-                    {children}
-                  </WishlistProvider>
-                </CartProvider>
-              </TrackerProvider>
-            </PlanProvider>
-          </RoutineProvider>
-        </ExerciseProvider>
-      </AuthProvider>
-    </PreferencesProvider>
+      <PreferencesProvider>
+        <AuthProvider>
+          <ExerciseProvider>
+            <RoutineProvider>
+              <PlanProvider>
+                <TrackerProvider>
+                  <CartProvider>
+                    <WishlistProvider>
+                      {children}
+                    </WishlistProvider>
+                  </CartProvider>
+                </TrackerProvider>
+              </PlanProvider>
+            </RoutineProvider>
+          </ExerciseProvider>
+        </AuthProvider>
+      </PreferencesProvider>
     </BrowserRouter>
   );
 };

@@ -1,5 +1,6 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Dumbbell,
   Instagram,
@@ -7,24 +8,82 @@ import {
   Youtube,
   Mail,
   MapPin,
-  Phone,
-  ArrowUpRight
-} from 'lucide-react';
+  ArrowUpRight,
+} from "lucide-react";
 
-// Shadcn komponentləri
 import { Button } from "@/shared/ui/shared/button";
 import { Input } from "@/shared/ui/shared/input";
 
 const Footer = () => {
+  const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
+
+  const productsLinks = [
+    { key: "signup", path: "/auth?mode=signup" },
+    { key: "login", path: "/auth?mode=login" },
+    { key: "membership", path: "/membership" }, // hələlik qalır
+    { key: "store", path: "/store" },
+  ];
+
+  const resourcesLinks = [
+    { key: "workout_plans", path: "/workouts" },
+    { key: "exercise_database", path: "/exercises" },
+    { key: "routine_builder", path: "/builder" },
+  ];
+
+  const supportLinks = [
+    { key: "about_us", path: "/about" },
+    { key: "contact_us", path: "/contact" },
+    { key: "faq", path: "/faq" },
+    { key: "blog", path: "/blog" },
+  ];
+
+  const legalLinks = [
+    { key: "terms", path: "/terms" },
+    { key: "privacy", path: "/privacy" },
+  ];
+
+  const FooterLink = ({ to, label }) => (
+    // ✅ DƏYİŞİKLİK BURADA: flex items-center saxlanıldı, lakin gap silindi və relative verildi.
+    <Link
+      to={to}
+      className="text-muted-foreground hover:text-foreground inline-flex items-center group transition-colors duration-200 text-sm font-medium relative"
+    >
+      {/* ✅ İkon 'absolute' edildi ki, yer tutub mətni sağa itələməsin */}
+      <ArrowUpRight
+        size={14}
+        className="absolute -left-5 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200 text-accent"
+      />
+      {/* Mətn Hover olanda çox incə sağa sürüşür ki, effekt eyni qalsın */}
+      <span className="transition-transform duration-200 group-hover:translate-x-1">
+        {label}
+      </span>
+    </Link>
+  );
+
+  const FooterCol = ({ title, links }) => (
+    // ✅ DƏYİŞİKLİK BURADA: items-start və text-left əlavə olundu ki, hər şey əvvəldən başlasın
+    <div className="flex flex-col items-start text-left">
+      <h4 className="text-foreground font-bold uppercase tracking-widest text-sm mb-6 italic leading-none">
+        {title}
+      </h4>
+      <ul className="space-y-4 pl-0">
+        {links.map((item) => (
+          <li key={item.key} className="leading-none flex justify-start">
+            <FooterLink to={item.path} label={t(`footer.links.${item.key}`)} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 
   return (
     <footer className="bg-background pt-24 pb-12 border-t border-border overflow-hidden relative">
       <div className="container relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-20">
-
-          {/* Sütun 1: Brend və Missiya */}
-          <div className="space-y-6">
+        {/* TOP: brand + nav columns + join */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-20">
+          {/* Brand (narrower) */}
+          <div className="lg:col-span-3 space-y-6">
             <Link to="/" className="flex items-center gap-2 group w-fit">
               <div className="bg-accent p-2 rounded-lg group-hover:rotate-12 transition-transform duration-300 shadow-sm">
                 <Dumbbell className="text-accent-foreground" size={24} />
@@ -33,14 +92,16 @@ const Footer = () => {
                 Apex<span className="text-accent">Pro</span>
               </span>
             </Link>
+
             <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
-              Pushing the boundaries of human performance through science-based training and elite technology. Join the evolution.
+              {t("footer.brand_mission")}
             </p>
+
             <div className="flex gap-4">
               {[Instagram, Twitter, Youtube].map((Icon, i) => (
-                <a 
-                  key={i} 
-                  href="#" 
+                <a
+                  key={i}
+                  href="#"
                   className="p-3 bg-muted hover:bg-accent text-muted-foreground hover:text-accent-foreground rounded-full transition-all duration-200 hover:scale-110"
                   aria-label="Social Link"
                 >
@@ -50,110 +111,115 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Sütun 2: Quick Links */}
-          <div>
-            <h4 className="text-foreground font-bold uppercase tracking-widest text-sm mb-8 italic">Navigation</h4>
-            <ul className="space-y-4">
-              {['Store', 'Workouts', 'Exercises', 'Blog', 'FAQ'].map((item) => (
-                <li key={item}>
-                  <Link
-                    to={`/${item.toLowerCase()}`}
-                    className="text-muted-foreground hover:text-accent flex items-center gap-2 group transition-colors duration-200 text-sm font-medium"
-                  >
-                    <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200 text-accent" />
-                    {item}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* Columns block (wider) */}
+          <div className="lg:col-span-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-12 gap-y-10">
+              <FooterCol
+                title={t("footer.sections.products")}
+                links={productsLinks}
+              />
+              <FooterCol
+                title={t("footer.sections.resources")}
+                links={resourcesLinks}
+              />
+              <FooterCol
+                title={t("footer.sections.support")}
+                links={supportLinks}
+              />
+              <FooterCol
+                title={t("footer.sections.legal")}
+                links={legalLinks}
+              />
+            </div>
           </div>
 
-          {/* Sütun 3: Support */}
-          <div>
-            <h4 className="text-foreground font-bold uppercase tracking-widest text-sm mb-8 italic">Support</h4>
-            <ul className="space-y-4">
-              {['Privacy Policy', 'Terms of Service', 'Membership Guide', 'Refund Policy'].map((item) => (
-                <li key={item}>
-                  <a href="#" className="text-muted-foreground hover:text-foreground transition-colors duration-200 text-sm font-medium">
-                    {item}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Join the Elite */}
+          <div className="lg:col-span-3 space-y-6">
+            <h4 className="text-foreground font-bold uppercase tracking-widest text-sm mb-2 italic leading-none">
+              {t("footer.join_elite")}
+            </h4>
 
-          {/* Sütun 4: Newsletter */}
-          <div className="space-y-6">
-            <h4 className="text-foreground font-bold uppercase tracking-widest text-sm mb-4 italic">Join the Elite</h4>
-            <p className="text-muted-foreground text-sm">Subscribe for weekly training protocols and exclusive drops.</p>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {t("footer.subscribe_desc")}
+            </p>
 
-            <form className="relative group">
+            <form className="relative" onSubmit={(e) => e.preventDefault()}>
               <Input
                 type="email"
-                placeholder="Email address"
+                placeholder={t("footer.email_placeholder")}
                 className="
-                  w-full 
-                  bg-muted/50 
-                  border border-border 
-                  rounded-2xl 
-                  py-4 px-6 
-                  pr-28 
-                  text-sm 
-                  text-foreground 
+                  w-full
+                  bg-muted/50
+                  border border-border
+                  rounded-2xl
+                  py-4 px-6
+                  pr-28
+                  text-sm
+                  text-foreground
                   placeholder:text-muted-foreground/70
-                  focus-visible:outline-none 
+                  focus-visible:outline-none
                   focus-visible:ring-2
                   focus-visible:ring-accent/50
-                  focus-visible:border-accent 
-                  transition-all 
+                  focus-visible:border-accent
+                  transition-all
                   h-auto
                 "
               />
               <Button
                 type="submit"
                 className="
-                  absolute 
-                  right-2 
-                  top-2 
-                  bottom-2 
-                  bg-accent 
-                  text-accent-foreground 
-                  hover:bg-accent/90 
-                  px-4 
-                  rounded-xl 
-                  font-bold 
-                  text-xs 
-                  uppercase 
-                  hover:scale-[0.98] 
+                  absolute
+                  right-2
+                  top-2
+                  bottom-2
+                  bg-accent
+                  text-accent-foreground
+                  hover:bg-accent/90
+                  px-4
+                  rounded-xl
+                  font-bold
+                  text-xs
+                  uppercase
+                  hover:scale-[0.98]
                   active:scale-95
                   transition-all
                 "
               >
-                Join
+                {t("footer.join_button")}
               </Button>
             </form>
+
+            <div className="text-[11px] text-muted-foreground/70 leading-relaxed">
+              {t("footer.newsletter_note")}
+            </div>
           </div>
         </div>
 
-        {/* Alt Hissə */}
+        {/* Bottom bar */}
         <div className="relative pt-12 border-t border-border flex flex-col md:flex-row justify-between items-center gap-6 z-20">
           <p className="text-muted-foreground/60 text-[10px] font-bold uppercase tracking-[0.2em] text-center md:text-left">
-            © {currentYear} Apex Fitness Collective. All rights reserved.
+            © {currentYear} Apex Fitness Collective.{" "}
+            {t("footer.all_rights_reserved")}
           </p>
+
           <div className="flex gap-8 text-[10px] font-black uppercase text-muted-foreground/80 tracking-widest">
             <span className="flex items-center gap-2 hover:text-foreground transition-colors cursor-default">
-              <MapPin size={12} className="text-accent" /> Global HQ
+              <MapPin size={12} className="text-accent" /> {t("footer.global_hq")}
             </span>
-            <span className="flex items-center gap-2 hover:text-foreground transition-colors cursor-pointer">
+
+            <a
+              href="mailto:support@apex.fit"
+              className="flex items-center gap-2 hover:text-foreground transition-colors"
+            >
               <Mail size={12} className="text-accent" /> support@apex.fit
-            </span>
+            </a>
           </div>
         </div>
       </div>
 
-      {/* Arxa fona nəhəng tekst dekorasiyası (Subtle in both modes) */}
+      {/* Background wordmark */}
       <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-[10rem] md:text-[18rem] font-black text-foreground/[0.03] uppercase italic select-none pointer-events-none whitespace-nowrap z-0">
-        Elite Performance
+        {t("footer.elite_performance")}
       </div>
     </footer>
   );

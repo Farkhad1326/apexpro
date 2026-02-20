@@ -1,6 +1,5 @@
-// client/pages/exercises/components/ExerciseStats.jsx
-
 import React from 'react';
+import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { Database, Activity, Cpu, Layers } from 'lucide-react';
 import { cx } from "@/client/features/store/lib/helpers";
 
@@ -16,7 +15,7 @@ const StatLine = ({ label, value, subValue, colorClass }) => (
       </p>
     </div>
     {subValue && (
-      <span className="text-[10px] font-mono font-bold text-zinc-300 dark:text-zinc-700 mb-0.5">
+      <span className="text-[10px] font-mono font-bold text-zinc-300 dark:text-zinc-700 mb-0.5 uppercase">
         {subValue}
       </span>
     )}
@@ -24,11 +23,13 @@ const StatLine = ({ label, value, subValue, colorClass }) => (
 );
 
 const ExerciseStats = ({ total, filtered, isFilterActive }) => {
+  const { t } = useTranslation(); // ✅ Hook
+  
   // Filtrləmə faizini hesablayaq
   const matchPercentage = total > 0 ? Math.round((filtered / total) * 100) : 0;
 
   return (
-    <div className="mt-12 p-8 bg-white dark:bg-zinc-900/30 border border-zinc-100 dark:border-zinc-900 relative overflow-hidden group">
+    <div className="mt-12 p-8 bg-white dark:bg-zinc-900/30 border border-zinc-100 dark:border-zinc-900 relative overflow-hidden group rounded-2xl">
       
       {/* Decorative Corner */}
       <div className="absolute top-0 right-0 w-8 h-8 border-t border-r border-zinc-200 dark:border-zinc-800 transition-colors group-hover:border-accent" />
@@ -37,23 +38,23 @@ const ExerciseStats = ({ total, filtered, isFilterActive }) => {
       <div className="flex items-center gap-3 mb-8">
         <Cpu size={16} className="text-accent animate-pulse" />
         <h5 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-900 dark:text-white">
-          System_Diagnostics
+          {t("exercises.stats.title")}
         </h5>
       </div>
 
       <div className="space-y-6">
         {/* Database Total */}
         <StatLine 
-          label="Total_Database_Units" 
+          label={t("exercises.stats.total_label")} 
           value={total} 
-          subValue="STABLE" 
+          subValue={t("exercises.stats.status_stable")} 
         />
 
         {/* Filtered Results */}
         <StatLine 
-          label="Detected_Sequences" 
+          label={t("exercises.stats.detected_label")} 
           value={filtered} 
-          subValue={isFilterActive ? "FILTER_ON" : "STANDBY"}
+          subValue={isFilterActive ? t("exercises.stats.status_filter_on") : t("exercises.stats.status_standby")}
           colorClass={isFilterActive ? "bg-accent" : "bg-zinc-800"}
         />
 
@@ -61,7 +62,7 @@ const ExerciseStats = ({ total, filtered, isFilterActive }) => {
         <div className="pt-2">
           <div className="flex justify-between items-center mb-2">
             <span className="text-[9px] font-black text-zinc-400 dark:text-zinc-600 uppercase tracking-widest flex items-center gap-2">
-              <Layers size={10} /> Sync_Efficiency
+              <Layers size={10} /> {t("exercises.stats.sync_efficiency")}
             </span>
             <span className="text-[10px] font-mono font-black text-accent">{matchPercentage}%</span>
           </div>
@@ -77,13 +78,13 @@ const ExerciseStats = ({ total, filtered, isFilterActive }) => {
       {/* Footer Meta */}
       <div className="mt-8 pt-6 border-t border-zinc-50 dark:border-zinc-800/50 flex flex-col gap-2">
         <div className="flex items-center justify-between text-[8px] font-mono text-zinc-300 dark:text-zinc-700 uppercase tracking-widest">
-          <span>Module: EX_LIB_V1</span>
-          <span>Latency: 0.2ms</span>
+          <span>{t("exercises.stats.module_info")}</span>
+          <span>{t("exercises.stats.latency_info")}</span>
         </div>
         <div className="flex items-center gap-2">
           <Activity size={10} className="text-accent/50" />
           <span className="text-[9px] font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-tighter italic">
-            ApexPro Technical Interface Engaged
+            {t("exercises.stats.interface_engaged")}
           </span>
         </div>
       </div>

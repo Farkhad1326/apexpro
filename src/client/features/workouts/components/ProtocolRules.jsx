@@ -1,84 +1,78 @@
-// client/components/ProtocolRules.jsx
-
 import React from 'react';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, Zap } from 'lucide-react';
+import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import { cx } from "@/client/features/store/lib/helpers";
 
 const ProtocolRules = () => {
-  const rules = [
-    { id: "01", title: "FORM_PRIORITY", text: "Always prioritize technical form over load weight to mitigate injury risk." },
-    { id: "02", title: "PROGRESSIVE_OVERLOAD", text: "Maintain a rigorous training log to ensure systematic increases in tension." },
-    { id: "03", title: "CNS_RECOVERY", text: "Mandatory rest intervals between sets are essential for neural recovery." },
-    { id: "04", title: "HYDRATION_SYNC", text: "Fluid intake must remain constant to support metabolic cellular functions." },
-    { id: "05", title: "WARMUP_REQD", text: "Standard 5-10 minute thermal warmup is non-negotiable before deployment." },
-    { id: "06", title: "PAIN_THRESHOLD", text: "Terminate exercise immediately if acute or sharp joint pain is detected." },
-    { id: "07", title: "PROTEIN_SYNTHESIS", text: "Support protocol with high-quality nutrients for optimal muscle repair." },
-    { id: "08", title: "SLEEP_PROTOCOL", text: "7-9 hours of deep sleep is considered an active part of the program." },
-    { id: "09", title: "TEMPO_CONTROL", text: "Respect the eccentric and concentric timing as specified in the protocol." },
-    { id: "10", title: "CONSULT_EXPERT", text: "Consult professional guidance for any pre-existing physiological conditions." }
+  const { t } = useTranslation();
+
+  // ✅ Qaydaların ID-ləri (Tərcümələr json-dan gələcək)
+  const ruleIds = [
+    "01", "02", "03", "04", "05", 
+    "06", "07", "08", "09", "10"
   ];
 
   return (
     <section className={cx(
-      "mt-24 pt-20 pb-20 border-t relative transition-colors duration-300",
+      "relative pt-32 pb-32 border-t overflow-hidden transition-colors duration-300",
       // Light
-      "bg-gray-50 border-gray-200",
+      "bg-white border-gray-200",
       // Dark
-      "dark:bg-black dark:border-zinc-800"
+      "dark:bg-black dark:border-zinc-900"
     )}>
-      <div className="container mx-auto px-4">
+      {/* Background Graphic - Nike Aesthetic */}
+      <div className="absolute top-0 right-0 opacity-[0.02] dark:opacity-[0.05] pointer-events-none select-none">
+        <h2 className="text-[20vw] font-black italic leading-none -mr-10 -mt-10 uppercase">
+          Rules
+        </h2>
+      </div>
+
+      <div className="container mx-auto px-4 relative z-10">
         
-        {/* Header */}
-        <h3 className={cx(
-            "text-xl font-black italic mb-12 flex items-center gap-3 tracking-[0.2em] uppercase",
-            "text-zinc-900 dark:text-white"
-        )}>
-          <span className="text-emerald-600 dark:text-accent">
-            <ShieldAlert size={24} />
-          </span> 
-          APEX_SAFETY_&_RULES
-        </h3>
+        {/* Header - Gymshark Performance Style */}
+        <div className="flex flex-col mb-20">
+          <div className="flex items-center gap-2 mb-4">
+            <Zap size={14} className="text-emerald-600 dark:text-accent fill-current" />
+            <span className="text-[10px] font-black tracking-[0.4em] text-gray-400 uppercase">
+              {t("workouts.protocol.preface")}
+            </span>
+          </div>
+          <h3 className={cx(
+              "text-4xl md:text-6xl font-black italic tracking-tighter uppercase leading-none",
+              "text-zinc-900 dark:text-white"
+          )}>
+            {t("workouts.protocol.title_part1")} <br />
+            <span className="text-emerald-600 dark:text-accent">
+              {t("workouts.protocol.title_part2")}
+            </span>
+          </h3>
+        </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-x-16 gap-y-12">
-          {rules.map((rule) => (
-            <div key={rule.id} className="flex gap-5 group cursor-default">
+        {/* Grid - Nike Minimalist Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-20 gap-y-16">
+          {ruleIds.map((id) => (
+            <div key={id} className="group flex flex-col gap-4 cursor-pointer">
               
-              {/* Left Indicator (ID & Line) */}
-              <div className="flex flex-col items-center">
-                <span className={cx(
-                    "font-mono text-[10px] font-black group-hover:scale-110 transition-transform",
-                    "text-emerald-600 dark:text-accent"
-                )}>
-                  [{rule.id}]
+              {/* ID & Title Row */}
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-xs font-black text-emerald-600 dark:text-accent">
+                  {id}
                 </span>
-                <div className={cx(
-                    "w-[2px] h-full mt-2 transition-colors duration-300",
-                    // Light
-                    "bg-gray-200 group-hover:bg-emerald-400",
-                    // Dark
-                    "dark:bg-zinc-800 dark:group-hover:bg-accent/50"
-                )}></div>
+                <div className="h-[2px] flex-1 bg-gray-100 dark:bg-zinc-800 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-zinc-900 dark:bg-accent -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out" />
+                </div>
+                <h5 className="font-black text-xs tracking-widest uppercase text-zinc-900 dark:text-white/90">
+                  {t(`workouts.protocol.rules.${id}.title`)}
+                </h5>
               </div>
 
-              {/* Content */}
-              <div className="pb-2">
-                <h5 className={cx(
-                    "font-black text-[10px] tracking-widest uppercase mb-1.5 transition-colors",
-                    "text-emerald-700 dark:text-accent/90"
-                )}>
-                  {rule.title}
-                </h5>
-                <p className={cx(
-                    "text-xs md:text-sm font-medium leading-relaxed uppercase tracking-tight transition-colors duration-300",
-                    // Light
-                    "text-gray-500 group-hover:text-zinc-900",
-                    // Dark
-                    "dark:text-zinc-500 dark:group-hover:text-white"
-                )}>
-                  {rule.text}
-                </p>
-              </div>
+              {/* Text */}
+              <p className={cx(
+                  "text-sm md:text-base font-bold leading-relaxed uppercase tracking-tight transition-colors duration-300",
+                  "text-gray-500 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-white"
+              )}>
+                {t(`workouts.protocol.rules.${id}.text`)}
+              </p>
             </div>
           ))}
         </div>

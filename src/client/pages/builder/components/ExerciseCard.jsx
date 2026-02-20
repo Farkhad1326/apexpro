@@ -1,14 +1,14 @@
-// client/features/routine/components/ExerciseCard.jsx
-
 import React from 'react';
 import { Trash2, Plus, Minus } from 'lucide-react';
+import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { cx } from "@/client/features/store/lib/helpers";
 
 import { Input } from '@/shared/ui/shared/input';
 import { Button } from '@/shared/ui/shared/button';
 
 const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
-  
+  const { t } = useTranslation(); // ✅ Hook
+
   // Set əlavə etmək
   const addSet = () => {
     const newSet = { 
@@ -23,7 +23,7 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
 
   // Seti silmək
   const removeSet = (setId) => {
-    if (exercise.sets.length === 1) return; // Ən azı 1 set qalmalıdır
+    if (exercise.sets.length === 1) return;
     const updatedSets = exercise.sets.filter(s => s.id !== setId);
     onUpdateSets(dayId, exercise.uniqueId, updatedSets);
   };
@@ -36,13 +36,14 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
     onUpdateSets(dayId, exercise.uniqueId, updatedSets);
   };
 
+  // ✅ Hədəf əzələ qrupu üçün i18n key
+  const targetKey = exercise.target?.toLowerCase().replace(/\s+/g, '_') || '';
+
   return (
     <div 
       className={cx(
         "rounded-2xl border mb-3 overflow-hidden transition-all duration-200",
-        // Light
         "bg-white border-gray-200 shadow-sm",
-        // Dark (Solid)
         "dark:bg-zinc-900 dark:border-zinc-800"
       )}
     >
@@ -50,18 +51,14 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
       {/* --- HEADER --- */}
       <div className={cx(
         "flex justify-between items-center px-4 py-3 border-b",
-        // Light
         "bg-gray-50 border-gray-100",
-        // Dark
         "dark:bg-black/20 dark:border-white/5"
       )}>
         <div className="flex items-center gap-3 min-w-0">
-          {/* Number Badge */}
           <div className="hidden sm:flex h-6 w-6 items-center justify-center rounded-full bg-gray-200 dark:bg-zinc-800 text-[10px] font-black text-gray-500 dark:text-zinc-500">
              {index + 1}
           </div>
 
-          {/* Image */}
           <div className={cx(
               "h-10 w-10 rounded-lg overflow-hidden shrink-0 border",
               "bg-white border-gray-200",
@@ -74,13 +71,13 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
             />
           </div>
 
-          {/* Name */}
           <div className="min-w-0">
              <h4 className="font-bold text-sm truncate text-zinc-900 dark:text-white">
                 {exercise.name}
              </h4>
              <p className="text-[10px] uppercase font-bold tracking-wider text-gray-400 dark:text-zinc-500">
-                {exercise.target}
+                {/* ✅ Dinamik tərcümə */}
+                {t(`builder.exercise.targets.${targetKey}`, exercise.target)}
              </p>
           </div>
         </div>
@@ -97,12 +94,12 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
 
       {/* --- SETS TABLE --- */}
       <div className="p-3">
-        {/* Table Head */}
+        {/* Table Head - ✅ Tərcümə olundu */}
         <div className="grid grid-cols-10 gap-2 mb-2 px-1 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-center text-gray-400 dark:text-zinc-500">
-          <div className="col-span-1">Set</div>
-          <div className="col-span-3">Kg</div>
-          <div className="col-span-3">Reps</div>
-          <div className="col-span-2">Rest</div>
+          <div className="col-span-1">{t("builder.card.set")}</div>
+          <div className="col-span-3">{t("builder.card.kg")}</div>
+          <div className="col-span-3">{t("builder.card.reps")}</div>
+          <div className="col-span-2">{t("builder.card.rest")}</div>
           <div className="col-span-1"></div>
         </div>
 
@@ -110,8 +107,6 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
         <div className="space-y-2">
           {exercise.sets.map((set, setIdx) => (
             <div key={set.id} className="grid grid-cols-10 gap-2 items-center px-1">
-              
-              {/* Set Number */}
               <div className="col-span-1 flex justify-center">
                 <div className={cx(
                     "w-6 h-6 rounded-md text-xs flex items-center justify-center font-bold font-mono",
@@ -122,15 +117,12 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
                 </div>
               </div>
 
-              {/* KG Input */}
               <div className="col-span-3">
                 <Input 
                   type="number" 
                   className={cx(
                     "w-full h-9 px-0 text-center text-sm font-mono font-bold rounded-lg transition-all",
-                    // Light
                     "bg-white border-gray-200 text-zinc-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500",
-                    // Dark (Solid)
                     "dark:bg-zinc-950 dark:border-zinc-800 dark:text-white dark:focus:border-accent dark:focus:ring-1 dark:focus:ring-accent"
                   )}
                   placeholder="0"
@@ -139,15 +131,12 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
                 />
               </div>
 
-              {/* Reps Input */}
               <div className="col-span-3">
                 <Input 
                   type="number" 
                   className={cx(
                     "w-full h-9 px-0 text-center text-sm font-mono font-bold rounded-lg transition-all",
-                    // Light
                     "bg-white border-gray-200 text-zinc-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500",
-                    // Dark (Solid)
                     "dark:bg-zinc-950 dark:border-zinc-800 dark:text-white dark:focus:border-accent dark:focus:ring-1 dark:focus:ring-accent"
                   )}
                   value={set.reps}
@@ -155,15 +144,12 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
                 />
               </div>
 
-               {/* Rest Input */}
                <div className="col-span-2">
                 <Input 
                   type="number" 
                   className={cx(
                     "w-full h-9 px-0 text-center text-xs font-mono font-medium rounded-lg transition-all",
-                    // Light
                     "bg-gray-50 border-gray-200 text-gray-500 focus:bg-white focus:border-emerald-500",
-                    // Dark
                     "dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:focus:bg-zinc-950 dark:focus:border-accent"
                   )}
                   value={set.rest}
@@ -171,7 +157,6 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
                 />
               </div>
 
-              {/* Delete Set Button */}
               <div className="col-span-1 flex justify-center">
                 <Button
                   variant="ghost"
@@ -193,19 +178,17 @@ const ExerciseCard = ({ exercise, dayId, onRemove, onUpdateSets, index }) => {
           ))}
         </div>
 
-        {/* Add Set Button */}
+        {/* Add Set Button - ✅ Tərcümə olundu */}
         <Button 
           variant="ghost"
           onClick={addSet}
           className={cx(
             "w-full mt-4 h-9 text-xs font-bold uppercase tracking-wider rounded-lg border border-dashed transition-all",
-            // Light
             "border-gray-300 text-gray-500 hover:border-emerald-500 hover:text-emerald-700 hover:bg-emerald-50",
-            // Dark
             "dark:border-zinc-700 dark:text-zinc-500 dark:hover:border-accent dark:hover:text-accent dark:hover:bg-accent/10"
           )}
         >
-          <Plus size={14} className="mr-2" /> Add Set
+          <Plus size={14} className="mr-2" /> {t("builder.card.add_set")}
         </Button>
 
       </div>

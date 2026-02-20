@@ -1,11 +1,1541 @@
 {
-  "nav.store": "Store",
-  "nav.workouts": "Workouts",
-  "nav.exercises": "Exercises",
-  "nav.more": "More",
-  "settings.title": "Settings",
-  "settings.theme": "Theme",
-  "settings.language": "Language",
-  "theme.dark": "Dark",
-  "theme.light": "Light"
+  "navbar": {
+    "home": "Home",
+    "store": "Store",
+    "workouts": "Workouts",
+    "routine_database": "Routine Database",
+    "routine_builder": "Routine Builder",
+    "exercises": "Exercises",
+    "more": "More",
+    "blog_tips": "Blog & Tips",
+    "faq": "FAQ",
+    "my_profile": "My Profile",
+    "login": "Login",
+    "cart": "Cart"
+  },
+  "footer": {
+    "brand_mission": "Pushing the boundaries of human performance through science-based training and elite technology. Join the evolution.",
+    "navigation": "Navigation",
+    "nav_store": "Store",
+    "nav_workouts": "Workouts",
+    "nav_exercises": "Exercises",
+    "nav_blog": "Blog",
+    "nav_faq": "FAQ",
+    "support": "Support",
+    "privacy_policy": "Privacy Policy",
+    "terms_of_service": "Terms of Service",
+    "membership_guide": "Membership Guide",
+    "refund_policy": "Refund Policy",
+    "join_elite": "Join the Elite",
+    "subscribe_desc": "Subscribe for weekly training protocols and exclusive drops.",
+    "email_placeholder": "Email address",
+    "join_button": "Join",
+    "all_rights_reserved": "All rights reserved.",
+    "global_hq": "Global HQ",
+    "elite_performance": "Elite Performance",
+    "sections": {
+      "products": "Products",
+      "resources": "Resources",
+      "support": "Support",
+      "legal": "Legal"
+    },
+    "links": {
+      "signup": "Sign Up",
+      "login": "Login",
+      "membership": "Membership",
+      "store": "Store",
+      "workout_plans": "Workout Plans",
+      "exercise_database": "Exercise Database",
+      "routine_builder": "Routine Builder",
+      "about_us": "About Us",
+      "contact_us": "Contact Us",
+      "faq": "FAQ",
+      "blog": "Blog",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "refund": "Refund Policy"
+    },
+    "newsletter_note": "No spam. Just updates, drops, and performance tips."
+  },
+  "cta": {
+    "badge": "Limited Spots Available",
+    "title_line1": "Stop Wishing.",
+    "title_line2_before": "Start",
+    "title_line2_emphasis": "Dominating.",
+    "description": "Join the Apex community today and get your first 14 days of premium coaching for free. No commitments.",
+    "primary_button": "Get Started Now",
+    "secondary_button": "Read Success Stories",
+    "background_text": "APEX"
+  },
+  "features": {
+    "eyebrow": "Core Modules",
+    "title_why": "WHY",
+    "title_apex": "APEX",
+    "description_before": "APEX isn’t just an app — routine builder, ready plans, exercise database, progress tracker, nutrition, and store all working together as a ",
+    "description_emphasis": "results system",
+    "description_after": ".",
+    "key_metric": "Key Metric:",
+    "metric": "Metric",
+    "controls": {
+      "previous": "Previous",
+      "next": "Next",
+      "go_to_slide": "Go to slide {{num}}"
+    },
+    "items": {
+      "routine_builder": {
+        "category": "Routine Builder",
+        "title": "Build routines with military-level structure.",
+        "desc": "Split, exercise logic, weekly flow — everything aligned for results.",
+        "stat": "Smart Builder"
+      },
+      "ready_routines": {
+        "category": "Ready Routines",
+        "title": "Ready plans that actually work.",
+        "desc": "Strength, hypertrophy, cut, recomposition — pick and start instantly.",
+        "stat": "Instant Start"
+      },
+      "exercises_database": {
+        "category": "Exercises Database",
+        "title": "Clean library. Fast decisions.",
+        "desc": "Muscle group + equipment filters → find the right move in seconds.",
+        "stat": "500+ Exercises"
+      },
+      "progress_tracker": {
+        "category": "Progress Tracker",
+        "title": "Precision analytics that keeps users consistent.",
+        "desc": "PRs, weekly trends, volume load — progress becomes addictive (good way).",
+        "stat": "Live Metrics"
+      },
+      "diet_nutrition": {
+        "category": "Diet & Nutrition",
+        "title": "Fuel the machine. Macro-ready nutrition.",
+        "desc": "Macros + meal planning to fit your goal — not generic advice.",
+        "stat": "Macro Sync"
+      },
+      "apex_store": {
+        "category": "APEX Store",
+        "title": "Gear up with premium performance products.",
+        "desc": "Supplements, recovery tools, equipment — clean & curated selection.",
+        "stat": "Premium Store"
+      },
+      "user_profile": {
+        "category": "User Profile",
+        "title": "A profile that personalizes the entire experience.",
+        "desc": "Your goals, history, achievements — everything adapts to you.",
+        "stat": "Personalized"
+      }
+    }
+  },
+  "premium_hero": {
+    "a11y": {
+      "hero_light_alt": "Athlete sprinting (light mode)",
+      "hero_dark_alt": "Athlete sprinting (dark mode)",
+      "start_training": "Start training",
+      "watch_demo": "Watch demo"
+    },
+    "badge": "New Generation Fitness System",
+    "headline": {
+      "prefix": "DEFY YOUR",
+      "accent": "LIMITS",
+      "punct": "."
+    },
+    "subtitle": "Precision training + premium performance tracking. Build elite routines, track progress, and level up your body — fast.",
+    "cta": {
+      "primary": "Start Training",
+      "secondary": "Watch demo"
+    },
+    "stats": {
+      "accuracy": {
+        "label": "Accuracy",
+        "hint": "Precision analytics"
+      },
+      "tracking": {
+        "label": "Tracking",
+        "hint": "Always-on monitor"
+      },
+      "athletes": {
+        "label": "Athletes",
+        "hint": "Elite community"
+      }
+    },
+    "quick_chips": {
+      "workout_builder": "Workout Builder",
+      "store_plans": "Store & Plans",
+      "progress_tracker": "Progress Tracker"
+    },
+    "scroll": "Scroll"
+  },
+  "pricing": {
+    "badge": "Membership Plans",
+    "title_prefix": "CHOOSE YOUR",
+    "title_accent": "LEVEL",
+    "most_popular": "Most Popular",
+    "cta": "Get Started",
+    "billed": "Billed {{period}}",
+    "billing": {
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "monthly_lower": "monthly",
+      "yearly_lower": "yearly",
+      "save": "Save {{percent}}%",
+      "toggle_aria": "Toggle billing period"
+    },
+    "plans": {
+      "basic": {
+        "name": "Starter",
+        "price": {
+          "monthly": "19",
+          "yearly": "190"
+        },
+        "description": "Perfect for beginners starting their journey.",
+        "features": [
+          "Standard Workout Library",
+          "Basic Progress Tracking",
+          "Community Access",
+          "Mobile App Access"
+        ]
+      },
+      "pro": {
+        "name": "Pro Athlete",
+        "price": {
+          "monthly": "39",
+          "yearly": "390"
+        },
+        "description": "Most popular choice for consistent results.",
+        "features": [
+          "AI Personal Trainer",
+          "Custom Nutrition Plans",
+          "Advanced Analytics",
+          "Priority Support",
+          "Video Form Analysis"
+        ]
+      },
+      "elite": {
+        "name": "Elite",
+        "price": {
+          "monthly": "79",
+          "yearly": "790"
+        },
+        "description": "Exclusive coaching for peak performance.",
+        "features": [
+          "1-on-1 Human Coaching",
+          "Custom Supplement Plan",
+          "Bio-Feedback Integration",
+          "Exclusive Events Access",
+          "VIP Lounge"
+        ]
+      }
+    }
+  },
+  "results": {
+    "badge": "Real Transformations",
+    "title_prefix": "PROVEN",
+    "title_accent": "RESULTS",
+    "subtitle": "Elite precision training. Undeniable proof.",
+    "tag_before": "Before",
+    "tag_result": "Result",
+    "stats": {
+      "lost": "Lost",
+      "gained": "Gained"
+    },
+    "a11y": {
+      "before_alt": "Before photo",
+      "after_alt": "After photo"
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome back, Commander.",
+    "systems_nominal": "Systems nominal. Ready for deployment.",
+    "activity_flow": "Activity Flow",
+    "weekly_calorie_burn": "Weekly calorie burn",
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Manage language and appearance.",
+      "language": {
+        "title": "Language",
+        "desc": "Choose the UI language.",
+        "current": "Current language"
+      },
+      "theme": {
+        "title": "Theme",
+        "desc": "Switch between light and dark mode.",
+        "current": "Current theme",
+        "dark": "Dark",
+        "light": "Light"
+      }
+    },
+    "stats": {
+      "active_streak": "Active Streak",
+      "total_volume": "Total Volume",
+      "training_hours": "Training Hours",
+      "workouts": "Workouts",
+      "days": "Days",
+      "days_lower": "days",
+      "tons": "tons",
+      "hrs": "hrs",
+      "this_week": "This week",
+      "target": "Target: {{count}}"
+    },
+    "plans": {
+      "custom": "Custom",
+      "library": "Library",
+      "untitled_plan": "Untitled Plan",
+      "days": "Days",
+      "general": "General",
+      "delete": "Delete Plan",
+      "confirm_delete": "Are you sure you want to remove this plan?",
+      "instruction_title": "Instruction",
+      "instruction_text": "Focus on form over weight. Keep rest periods consistent (60-90s). Warm up properly before starting the first compound movement.",
+      "day": "Day",
+      "unknown_muscle": "Unknown Muscle",
+      "sets": "SETS",
+      "reps": "REPS",
+      "rest_day": "Rest Day or No exercises added.",
+      "hypertrophy": "Hypertrophy",
+      "frequency": "Frequency",
+      "duration": "Duration",
+      "intensity_label": "Intensity",
+      "min_lower": "min",
+      "deploy": "Deploy",
+      "quick_edit": "Quick Edit",
+      "view_analytics": "View Analytics",
+      "delete_protocol": "Delete Protocol",
+      "freq_short": "Freq",
+      "time_short": "Time",
+      "level_short": "Level",
+      "m_short": "m"
+    },
+    "next_mission": {
+      "next_protocol": "Next Protocol",
+      "upper_body": "UPPER BODY",
+      "destruction": "DESTRUCTION",
+      "duration": "Duration",
+      "min": "MIN",
+      "intensity": "Intensity",
+      "high": "HIGH",
+      "start_session": "START SESSION"
+    },
+    "my_routines": {
+      "custom_builds": "My Custom Builds",
+      "saved_from_library": "Saved From Library"
+    },
+    "empty_state": {
+      "title": "No Training Plans Found",
+      "desc": "Start your fitness journey by creating a custom plan or choosing from our library.",
+      "select_premade": "Select a Premade Plan",
+      "build_own": "Build Your Own Plan"
+    },
+    "routines_header": {
+      "title": "Training Plans",
+      "subtitle": "Manage your active routines and saved workouts.",
+      "create_plan": "Create Plan"
+    },
+    "routines_tabs": {
+      "my_plans": "My Plans",
+      "find_plan": "Find Plan"
+    },
+    "sidebar": {
+      "toggle_sidebar": "Toggle Sidebar",
+      "overview": "Overview",
+      "my_routine": "My Routine",
+      "my_exercises": "My Exercises",
+      "analytics": "Analytics",
+      "diet": "Diet & Nutrition",
+      "progress": "Progress Tracker",
+      "general": "General",
+      "store": "Store & Plans",
+      "settings": "Settings",
+      "back_to_website": "Back to Website",
+      "account": "Account",
+      "logout": "Log out"
+    },
+    "exercises": {
+      "new_custom_exercise": "New Custom Exercise",
+      "exercise_name": "Exercise Name",
+      "name_placeholder": "e.g. Super Bench Press",
+      "equipment": "Equipment",
+      "selected_muscle": "Selected Muscle",
+      "none_selected": "None selected",
+      "tap_map_hint": "Tap on the body map to select.",
+      "cancel": "Cancel",
+      "save_exercise": "Save Exercise",
+      "alert_name": "Please enter exercise name",
+      "alert_muscle": "Please select a target muscle from the map",
+      "no_custom_exercises": "No Custom Exercises",
+      "no_custom_desc": "Create your own exercises to add them to your routines.",
+      "confirm_delete_ex": "Delete this exercise?",
+      "custom_badge": "Custom",
+      "main_muscle": "Main Muscle",
+      "general": "General",
+      "equipment_label": "Equipment",
+      "none": "None",
+      "search_placeholder": "Search {{count}}+ exercises...",
+      "library_badge": "Library",
+      "target": "Target",
+      "no_found": "No exercises found.",
+      "adjust_search": "Try adjusting your search or category.",
+      "load_more": "Load More Exercises",
+      "showing_count": "Showing {{visible}} of {{total}} exercises",
+      "library_title": "Exercise Library",
+      "library_subtitle": "Manage your custom exercises or browse the database.",
+      "create_custom_btn": "Create Custom Exercise",
+      "categories": {
+        "all": "All",
+        "chest": "Chest",
+        "back": "Back",
+        "legs": "Legs",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "abs": "Abs",
+        "cardio": "Cardio"
+      }
+    },
+    "nutrition": {
+      "net_calories": "Net Calories",
+      "daily_fuel_limit": "Daily Fuel Limit",
+      "warning_surplus": "WARNING: SURPLUS",
+      "nominal": "NOMINAL",
+      "kcal": "kcal",
+      "fuel_level": "Fuel Level",
+      "over": "Over",
+      "remaining": "Remaining",
+      "no_logs": "No mission logs found yet.",
+      "start_tracking": "Start tracking your daily fuel to see history here.",
+      "total_intake": "Total Intake",
+      "prot": "Prot",
+      "meal_types": {
+        "breakfast": "Breakfast",
+        "lunch": "Lunch",
+        "dinner": "Dinner",
+        "snack": "Snack"
+      },
+      "back": "Back",
+      "add_fuel": "Add Fuel",
+      "search_db_placeholder": "Search database (e.g. Chicken, Rice)...",
+      "no_matching_fuel": "No matching fuel found.",
+      "base": "Base",
+      "total_kcal": "Total Kcal",
+      "serving_size": "Serving Size",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fats": "Fats",
+      "cancel": "Cancel",
+      "add_to_log": "Add to Log",
+      "hydration_status": "Hydration Status",
+      "ml": "ml",
+      "target_label": "Target",
+      "add_amount": "Add {{amount}}ml",
+      "fuelled": "Fuelled",
+      "g": "g",
+      "macros": {
+        "protein": "Protein",
+        "carbohydrates": "Carbohydrates",
+        "fats": "Fats"
+      },
+      "items_logged": "{{count}} items logged",
+      "no_fuel": "No fuel loaded yet.",
+      "p": "P",
+      "c": "C",
+      "f": "F",
+      "settings": {
+        "title": "Configure Targets",
+        "save_btn": "Save Configuration",
+        "labels": {
+          "calories": "Calories",
+          "protein": "Protein",
+          "carbohydrates": "Carbs",
+          "fats": "Fats",
+          "water": "Water"
+        }
+      },
+      "system_status": "System Status: Online",
+      "log_label": "Log",
+      "subtitle": "Real-time metabolic tracking and fuel management system.",
+      "settings_btn": "Targets",
+      "fuel_timeline": "Fuel Timeline",
+      "mission_complete_title": "Mission Complete?",
+      "mission_complete_desc": "Lock in today's data and archive it to the mission logs.",
+      "finish_day_btn": "Finish & Log Day",
+      "archiving": "Archiving...",
+      "tabs": {
+        "active_protocol": "Active Protocol",
+        "mission_logs": "Mission Logs"
+      }
+    },
+    "progress": {
+      "heatmap_title": "CONSISTENCY MAP",
+      "training_density": "Training Density",
+      "rest": "Rest",
+      "max": "Max",
+      "log_entry": "LOG_ENTRY",
+      "log_subtitle": "Update system data & biometrics",
+      "body_metrics": "BODY METRICS",
+      "visual_evidence": "Visual Evidence",
+      "primary_stats": "PRIMARY STATS",
+      "measurements": "CIRCUMFERENCE MEASUREMENTS",
+      "current_weight": "Current Weight",
+      "body_fat": "Body Fat",
+      "chest": "Chest",
+      "waist": "Waist",
+      "arms": "Arms (R)",
+      "thighs": "Thighs (R)",
+      "visual_coming_soon": "Visual upload logic coming soon...",
+      "cancel": "Cancel",
+      "save_entry": "Save Entry",
+      "alert_required": "Please enter at least Weight and Body Fat!",
+      "anthropometric_title": "ANTHROPOMETRİK DATA",
+      "anthropometric_subtitle": "Detailed circumference tracking to monitor recomposition.",
+      "last_updated": "Last updated",
+      "prev": "Previous",
+      "curr": "Current",
+      "body_sections": {
+        "upper": "Upper Body",
+        "lower": "Lower Body"
+      },
+      "measurements_list": {
+        "chest": "Chest Girth",
+        "arms": "Arms (Flexed)",
+        "waist": "Waist (Narrowest)",
+        "thighs": "Thighs (Mid)",
+        "calves": "Calves"
+      },
+      "performance": {
+        "pr_suffix": "PR",
+        "benchPress": "Bench Press",
+        "squat": "Squat",
+        "deadlift": "Deadlift",
+        "cardio_title": "Cardiovascular Endurance",
+        "cardio_subtitle": "1 Mile Run Time Trend",
+        "current_pace": "Current Pace",
+        "improved_by": "Improved by {{percent}}%"
+      },
+      "gallery": {
+        "comparison_title": "BEFORE / AFTER COMPARISON",
+        "slider_hint": "Interactive Slider",
+        "before": "Before",
+        "after": "After",
+        "select_left": "Left Image (Before)",
+        "select_right": "Right Image (After)",
+        "all_uploads": "ALL UPLOADS TIMELINE",
+        "add_new": "Add New"
+      },
+      "strength_index": "STRENGTH INDEX",
+      "time_range": "Time Range",
+      "weight": "Weight",
+      "strength": "Strength",
+      "stats_overview": {
+        "progress_label": "Progress",
+        "keep_it_up": "Keep it up!",
+        "titles": {
+          "weight": "Current Weight",
+          "body_fat": "Body Fat",
+          "muscle_mass": "Muscle Mass",
+          "streak": "Active Streak"
+        },
+        "labels": {
+          "total_loss": "total loss",
+          "reduction": "reduction",
+          "gained": "gained",
+          "consistency": "consistency"
+        }
+      },
+      "home": {
+        "system_active": "System Active",
+        "phase_subtitle": "Metabolic Analysis // Recomposition Phase",
+        "log_entry_btn": "Log Entry",
+        "tabs": {
+          "overview": "Dashboard",
+          "analytics": "Performance",
+          "body": "Measurements",
+          "gallery": "Visual Log"
+        }
+      }
+    },
+    "store": {
+      "title": "Store & Plans",
+      "subtitle": "Premium equipment and elite training protocols.",
+      "coming_soon_title": "Mini-Store Deploying Soon",
+      "coming_soon_desc": "We are building a dedicated storefront right inside your dashboard. Premium plans, gear, and supplements will be available here.",
+      "eyebrow": "Dashboard Store",
+      "description": "Quick shop inside your dashboard. No need to leave the app.",
+      "showing": "Showing",
+      "of": "of",
+      "products": "products",
+      "search_placeholder": "Search products...",
+      "all": "All",
+      "no_products": "No products found matching your search.",
+      "open_full_store": "Open Full Store Page",
+      "not_found_title": "Product Not Found",
+      "not_found_desc": "This product may have been removed or the link is incorrect.",
+      "back_to_store": "Back to Dashboard Store",
+      "back": "Back",
+      "checkout": "Checkout"
+    }
+  },
+  "store": {
+    "cart": {
+      "title": "Your Cart",
+      "item": "item",
+      "items": "items",
+      "products": "products",
+      "empty_label": "Empty",
+      "status_active": "Active",
+      "secure_checkout": "Secure checkout",
+      "fast_delivery": "Fast delivery",
+      "empty_title": "Your cart is empty",
+      "empty_desc": "Looks like you haven't added anything to your cart yet.",
+      "start_shopping": "Start Shopping",
+      "actions": {
+        "clear": "Clear"
+      },
+      "summary": {
+        "subtotal": "Subtotal",
+        "savings": "You save",
+        "checkout_btn": "Checkout Securely",
+        "tax_shipping_note": "Taxes and shipping calculated at checkout."
+      }
+    },
+    "product": {
+      "untitled": "Untitled Product",
+      "default_desc": "Professional grade equipment for elite performance.",
+      "default_category": "Gear",
+      "in_cart": "In cart: {{count}}",
+      "badges": {
+        "new": "New",
+        "hot": "Hot"
+      },
+      "actions": {
+        "add": "Add",
+        "add_more": "Add More",
+        "wishlist_aria": "Toggle wishlist"
+      },
+      "info": {
+        "reviews": "{{count}} reviews",
+        "save_percent": "Save {{percent}}%",
+        "availability": "Availability",
+        "in_stock": "In Stock",
+        "out_of_stock": "Out of Stock",
+        "low_stock": "Only {{count}} left!",
+        "qty": "Qty",
+        "add_to_cart": "Add to Cart",
+        "in_cart": "{{count}} in cart",
+        "sold_out": "Sold Out",
+        "tags": "Tags",
+        "details": "Product Details",
+        "trust": {
+          "secure_payment": "Secure Payment",
+          "encrypted": "Encrypted transaction",
+          "fast_shipping": "Fast Shipping",
+          "dispatch": "Dispatch in 24h"
+        }
+      }
+    },
+    "gallery": {
+      "no_images": "No images available",
+      "alt_view": "{{title}}, view {{index}}",
+      "alt_thumbnail": "Thumbnail {{index}}",
+      "prev_aria": "Previous image",
+      "next_aria": "Next image",
+      "aria_select": "Select image {{index}}"
+    },
+    "review": {
+      "verified": "Verified",
+      "anonymous": "Anonymous",
+      "fallback_user": "User"
+    },
+    "review_form": {
+      "title": "Write a review",
+      "subtitle": "Share your experience to help others choose better.",
+      "verified_label": "Verified purchase",
+      "name_label": "Your name",
+      "name_placeholder": "e.g. Alex",
+      "title_label": "Title",
+      "title_placeholder": "Short summary",
+      "body_label": "Review",
+      "body_placeholder": "Write your honest review...",
+      "submit_btn": "Post Review",
+      "posting": "Posting...",
+      "aria_rating": "Set rating {{count}}",
+      "errors": {
+        "no_id": "Product id not found.",
+        "no_rating": "Please select a rating.",
+        "title_short": "Title must be at least 3 characters.",
+        "body_short": "Review must be at least 10 characters.",
+        "generic": "Something went wrong."
+      }
+    },
+    "reviews": {
+      "title": "Customer Reviews",
+      "based_on": "based on {{count}} reviews",
+      "verified_purchases": "Verified purchases included",
+      "sort": {
+        "label": "Sort",
+        "placeholder": "Sort reviews",
+        "options": {
+          "newest": "Newest",
+          "highest": "Highest Rating",
+          "lowest": "Lowest Rating"
+        }
+      },
+      "empty": {
+        "title": "No reviews yet",
+        "desc": "Be the first to share your thoughts about this product."
+      }
+    },
+    "sidebar": {
+      "filters_title": "Filters",
+      "filters_desc": "Refine your store results",
+      "search_placeholder": "Search items...",
+      "all_products": "All Products",
+      "top_rated": "Top Rated",
+      "best_sellers": "Best Sellers / Trending",
+      "reset_filters": "Clear & Reset Filters",
+      "quick_search": "Quick Search",
+      "categories": "Categories",
+      "gym_equipment": "Gym Equipment",
+      "popular_tags": "Popular Tags",
+      "all": "All",
+      "sort_by": "Sort By",
+      "sort_options": {
+        "featured": "Featured",
+        "price_asc": "Price: Low to High",
+        "price_desc": "Price: High to Low",
+        "rating": "Customer Rating"
+      },
+      "quick_products": {
+        "shaker": "Apex Shaker",
+        "pre_workout": "Pre-Workout",
+        "creatine": "Creatine",
+        "gloves": "Gym Gloves",
+        "band": "Smart Band"
+      }
+    },
+    "checkout": {
+      "title": "Checkout",
+      "subtitle": "Complete your order details below.",
+      "back_btn": "Back",
+      "secure_label": "Secure Checkout",
+      "step1_label": "Step 1",
+      "shipping_title": "Shipping details",
+      "delivery_badge": "Delivery",
+      "step2_label": "Step 2",
+      "payment_title": "Payment method",
+      "payment_badge": "Payment",
+      "summary_label": "Summary",
+      "summary_items_one": "1 item",
+      "summary_items_other": "{{count}} items",
+      "edit_cart": "Edit Cart",
+      "qty_label": "Qty",
+      "subtotal": "Subtotal",
+      "savings": "Savings",
+      "shipping": "Shipping",
+      "shipping_free": "Free",
+      "tax": "Tax",
+      "total_label": "Total",
+      "pay_btn": "Pay {{price}}",
+      "processing_btn": "Processing...",
+      "terms_hint": "By placing this order, you agree to our Terms of Service.",
+      "form": {
+        "email": "Email",
+        "name": "Full Name",
+        "phone": "Phone",
+        "country": "Country",
+        "address1": "Address Line 1",
+        "address1_placeholder": "Street, building, apartment",
+        "address2": "Address Line 2 (Optional)",
+        "address2_placeholder": "Extra details",
+        "city": "City",
+        "postalCode": "Postal Code",
+        "notes": "Notes (Optional)",
+        "notes_placeholder": "Gate code, delivery instructions..."
+      },
+      "payment_methods": {
+        "card": "Card",
+        "paypal": "PayPal",
+        "cash": "Cash"
+      },
+      "payment_hint": {
+        "cash": "Pay on delivery",
+        "mock": "Mock payment"
+      },
+      "trust": {
+        "ssl": "Secure SSL",
+        "money_back": "Money Back"
+      },
+      "empty": {
+        "title": "Your cart is empty",
+        "subtitle": "Add products to your cart to proceed with checkout.",
+        "btn": "Browse Store"
+      },
+      "footer": {
+        "help": "Need help?",
+        "contact": "Contact Support"
+      },
+      "errors": {
+        "email": "Email is required.",
+        "fullName": "Full name is required.",
+        "phone": "Phone number is required.",
+        "address": "Address is required.",
+        "city": "City is required.",
+        "country": "Country is required.",
+        "postalCode": "Postal code is required.",
+        "payment": "Please select a payment method.",
+        "empty_cart": "Your cart is empty.",
+        "generic": "Failed to place order."
+      }
+    },
+    "confirmation": {
+      "not_found_title": "Order not found",
+      "not_found_desc": "This order may have expired or the link is incorrect.",
+      "back_to_store": "Back to Store",
+      "badge_confirmed": "Order Confirmed",
+      "thanks_title": "Thanks for your order!",
+      "thanks_desc": "Your order has been placed successfully. We’ll send updates to {{email}}.",
+      "order_id_label": "ID:",
+      "status_label": "Status:",
+      "continue_shopping": "Continue Shopping",
+      "view_dashboard": "View Dashboard",
+      "items_title": "Order Items",
+      "qty_label": "Qty",
+      "payment_totals_title": "Payment & Totals",
+      "subtotal": "Subtotal",
+      "savings": "Savings",
+      "shipping": "Shipping",
+      "shipping_free": "Free",
+      "tax": "Tax",
+      "total_label": "Total",
+      "payment_method_label": "Payment Method",
+      "payment_paid": "PAID",
+      "payment_cod": "PAY ON DELIVERY",
+      "address_title": "Shipping Address",
+      "delivery_notes_label": "Delivery Notes",
+      "footer_hint": "Want another order?",
+      "browse_store": "Browse Store",
+      "trust": {
+        "protected_title": "Protected",
+        "protected_desc": "Payment & order secured.",
+        "shipping_title": "Fast Shipping",
+        "shipping_desc": "Estimated 24–48 hours.",
+        "tracking_title": "Tracking Info",
+        "tracking_desc": "Emailed when shipped."
+      }
+    },
+    "detail": {
+      "not_found_title": "Product not found",
+      "not_found_desc": "This product may have been removed or the link is incorrect.",
+      "back_to_store": "Back to Store",
+      "back_btn": "Back",
+      "breadcrumb": {
+        "home": "Home",
+        "store": "Store"
+      },
+      "badges": {
+        "featured": "Featured"
+      }
+    },
+    "main": {
+      "official_gear": "Official Gear",
+      "store_title": "STORE",
+      "hero_desc": "Premium supplements, high-performance apparel, and training essentials designed for the elite athlete.",
+      "filters": "Filters",
+      "active_filters": "{{count}} active",
+      "refine_products": "Refine products",
+      "found": "Found",
+      "items": "items",
+      "clear_all": "Clear All",
+      "showing": "Showing",
+      "of": "of",
+      "products": "products",
+      "reset_filters": "Reset Filters",
+      "no_matches": "No matches found",
+      "adjust_filters": "Adjust your filters to see more results.",
+      "clear_all_filters": "Clear All Filters",
+      "viewed": "You've viewed",
+      "load_more": "Load More"
+    }
+  },
+  "workouts": {
+    "filter": {
+      "step_01": "01. CHOOSE YOUR GOAL",
+      "title": "Target",
+      "reset": "RESET",
+      "all": "All",
+      "muscle": "Building Muscle",
+      "fat_loss": "Fat Loss",
+      "strength": "Strength",
+      "endurance": "Endurance",
+      "flexibility": "Flexibility",
+      "pro_tip_title": "BOOST YOUR ADRENALINE",
+      "pro_tip_desc": "Unlock pro plans to get access to over 500 exclusive workout programs.",
+      "unlock_pro": "ACTIVATE PRO",
+      "protocol": {
+        "preface": "SAFETY PROTOCOL",
+        "title_part1": "APEXPRO",
+        "title_part2": "RULES & SAFETY",
+        "rules": {
+          "01": {
+            "title": "FORM PRIORITY",
+            "text": "Always prioritize technical form over load weight to mitigate injury risk."
+          },
+          "02": {
+            "title": "PROGRESSIVE OVERLOAD",
+            "text": "Maintain a rigorous training log to ensure systematic increases in tension."
+          },
+          "03": {
+            "title": "CNS RECOVERY",
+            "text": "Mandatory rest intervals between sets are essential for neural recovery."
+          },
+          "04": {
+            "title": "HYDRATION SYNC",
+            "text": "Fluid intake must remain constant to support metabolic cellular functions."
+          },
+          "05": {
+            "title": "WARMUP REQD",
+            "text": "Standard 5-10 minute thermal warmup is non-negotiable before deployment."
+          },
+          "06": {
+            "title": "PAIN THRESHOLD",
+            "text": "Terminate exercise immediately if acute or sharp joint pain is detected."
+          },
+          "07": {
+            "title": "PROTEIN SYNTHESIS",
+            "text": "Support protocol with high-quality nutrients for optimal muscle repair."
+          },
+          "08": {
+            "title": "SLEEP PROTOCOL",
+            "text": "7-9 hours of deep sleep is considered an active part of the program."
+          },
+          "09": {
+            "title": "TEMPO CONTROL",
+            "text": "Respect the eccentric and concentric timing as specified in the protocol."
+          },
+          "10": {
+            "title": "CONSULT EXPERT",
+            "text": "Consult professional guidance for any pre-existing physiological conditions."
+          }
+        }
+      }
+    },
+    "card": {
+      "target": "TARGET",
+      "by": "BY",
+      "frequency": "FREQUENCY",
+      "days_week": "DAYS/WEEK",
+      "gear": "GEAR",
+      "levels": {
+        "beginner": "BEGINNER",
+        "intermediate": "INTERMEDIATE",
+        "advanced": "ADVANCED"
+      },
+      "goals": {
+        "building_muscle": "Building Muscle",
+        "fat_loss": "Fat Loss",
+        "strength": "Strength",
+        "endurance": "Endurance",
+        "flexibility": "Flexibility"
+      },
+      "equipment": {
+        "full_gym": "Full Gym",
+        "dumbbells": "Dumbbells",
+        "no_equipment": "No Equipment",
+        "bands": "Bands",
+        "bodyweight": "Bodyweight",
+        "kettlebells": "Kettlebells"
+      }
+    },
+    "browse": {
+      "protocol_db": "/// PROTOCOL_DATABASE_V1.0",
+      "hero_part1": "FORGE YOUR",
+      "hero_part2": "LEGACY",
+      "search_placeholder": "FIND YOUR NEXT PROTOCOL...",
+      "system_output": "SYSTEM_OUTPUT",
+      "results": "RESULTS",
+      "sort_placeholder": "SORT PARAMETERS",
+      "load_more": "INITIALIZE NEXT PROTOCOLS",
+      "no_results_title": "404_DATABASE_EMPTY",
+      "no_results_desc": "No protocols found with current filter parameters.",
+      "reset_system": "RESET SYSTEM",
+      "sort": {
+        "recommended": "Recommended",
+        "rating": "Rating: High to Low",
+        "difficulty_asc": "Difficulty: Easy to Hard",
+        "difficulty_desc": "Difficulty: Hard to Easy"
+      }
+    },
+    "detail": {
+      "error_404": "ERROR_404: PROTOCOL_OFFLINE",
+      "back_to_terminal": "BACK TO TERMINAL",
+      "breadcrumb": "OPERATIONAL / PROTOCOLS",
+      "mission_title": "MISSION_OBJECTIVE",
+      "steps_title": "PROTOCOL_STEPS",
+      "sidebar_title": "INITIALIZE_PROTOCOL",
+      "sidebar_desc": "Sync protocol data with your training terminal log.",
+      "initiate_btn": "INITIATE PROGRAM",
+      "specs_title": "METADATA_SPECS",
+      "intensity": "Intensity",
+      "target_muscle": "Target",
+      "level_label": "Level",
+      "rating_label": "Rating",
+      "modal_title": "CONFIRM SYNC",
+      "modal_desc": "Initiate the {{title}} protocol deployment?",
+      "modal_abort": "ABORT",
+      "modal_confirm": "CONFIRM"
+    }
+  },
+  "builder": {
+    "day": {
+      "default_name": "Day {{num}}"
+    },
+    "exercise": {
+      "targets": {
+        "chest": "Chest",
+        "back": "Back",
+        "legs": "Legs",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "core": "Core",
+        "full_body": "Full Body",
+        "cardio": "Cardio"
+      }
+    },
+    "card": {
+      "set": "Set",
+      "kg": "Kg",
+      "reps": "Reps",
+      "rest": "Rest",
+      "add_set": "Add Set"
+    },
+    "header": {
+      "back": "Back to Dashboard",
+      "title_part1": "Routine",
+      "title_part2": "Builder",
+      "input_placeholder": "Name your split (e.g. Arnold Split)",
+      "save_btn": "Save Routine"
+    },
+    "tabs": {
+      "my_split": "My Split",
+      "exercises": "Exercises"
+    },
+    "library": {
+      "search_placeholder": "Search exercises...",
+      "available": "Available Exercises"
+    },
+    "toolbar": {
+      "days_suffix": "Days",
+      "add_day_btn": "Add Day"
+    },
+    "footer": {
+      "add_day_full": "Add Another Training Day"
+    },
+    "alerts": {
+      "name_required": "Please give your routine a name!",
+      "min_day_required": "You need at least one day."
+    },
+    "save_meta": {
+      "author": "You"
+    }
+  },
+  "exercises": {
+    "filters": {
+      "system_prefix": "SYSTEM_CONTROL",
+      "title": "Control Panel",
+      "reset": "RESET",
+      "group_target": "Target Region",
+      "group_equipment": "Equipment Load",
+      "group_modality": "Modality",
+      "status_label": "SYSTEM_STATUS",
+      "sync_label": "SYNC",
+      "mode_label": "MODE",
+      "targets": {
+        "all": "All",
+        "chest": "Chest",
+        "back": "Back",
+        "legs": "Legs",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "core": "Core",
+        "cardio": "Cardio"
+      },
+      "equipment": {
+        "all": "All",
+        "barbell": "Barbell",
+        "dumbbell": "Dumbbell",
+        "cables": "Cables",
+        "machine": "Machine",
+        "bodyweight": "Bodyweight"
+      },
+      "modality": {
+        "all": "All",
+        "compound": "Compound",
+        "isolation": "Isolation"
+      }
+    },
+    "modal": {
+      "visual_link": "UNIT_VISUALIZATION_LINK",
+      "primary_target": "Primary_Target",
+      "synergists": "Synergist_Groups",
+      "status_ready": "Status: Ready_for_Execution",
+      "level": "Level",
+      "steps_title": "DEPLOYMENT_STEPS",
+      "tips_title": "TACTICAL_INTELLIGENCE"
+    },
+    "stats": {
+      "title": "SYSTEM_DIAGNOSTICS",
+      "total_label": "TOTAL_DATABASE_UNITS",
+      "detected_label": "DETECTED_SEQUENCES",
+      "sync_efficiency": "SYNC_EFFICIENCY",
+      "status_stable": "STABLE",
+      "status_filter_on": "FILTER_ON",
+      "status_standby": "STANDBY",
+      "module_info": "Module: EX_LIB_V1",
+      "latency_info": "Latency: 0.2ms",
+      "interface_engaged": "ApexPro Technical Interface Engaged"
+    },
+    "card": {
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      }
+    },
+    "library": {
+      "hero_tag": "TACTICAL_EXERCISE_DATABASE_V1",
+      "hero_sub": "The Standard of Physical Excellence",
+      "search_placeholder": "IDENTIFY MOVEMENT PATTERN (e.g. BENCH PRESS)...",
+      "detected_units": "DETECTED_UNITS",
+      "live_sync": "LIVE_DB_SYNCHRONIZATION",
+      "load_more": "LOAD MORE TACTICAL UNITS",
+      "empty_title": "Zero Units Detected",
+      "empty_sub": "No movements found. Reset parameters to re-sync.",
+      "reset_btn": "RESET SEARCH COMMAND"
+    }
+  },
+  "blog": {
+    "hero": {
+      "indicator": "INTEL_STREAM_ACTIVE",
+      "description_main": "Declassifying elite performance science.",
+      "description_sub": "Protocols, mechanical analysis, and recovery doctrines."
+    },
+    "search": {
+      "placeholder": "DECRYPT INTEL SUBJECT...",
+      "sync_status": "System_Sync"
+    },
+    "grid": {
+      "title": "Decrypted_Briefings",
+      "no_match": "NO_MATCH_FOUND",
+      "refine_search": "Refine your search parameters."
+    },
+    "card": {
+      "read_more": "Decrypt Intel"
+    },
+    "post": {
+      "error_title": "404",
+      "error_subtitle": "ERROR: INTEL_NOT_FOUND",
+      "return_base": "Return_to_Base",
+      "abort_return": "Abort_&_Return",
+      "duration": "Duration",
+      "operator": "Operator",
+      "directive_title": "Operational_Directive",
+      "directive_desc": "This briefing contains high-threshold training protocols. Execute with precision.",
+      "download_pdf": "Download_PDF",
+      "share_intel": "Share_Intel",
+      "related_directives": "Related_Directives"
+    }
+  },
+  "faq": {
+    "hero": {
+      "indicator": "SUPPORT_AND_RESOURCES",
+      "description": "Operational assistance and common directives. Find the answers to optimize your mission."
+    },
+    "sidebar": {
+      "title_p1": "Still Have",
+      "title_p2": "Questions?",
+      "description": "Our tactical support unit is available 24/7 for operational queries.",
+      "button": "Contact_Support",
+      "secure_status": "Encrypted Communication Secure"
+    },
+    "grid": {
+      "title": "System_Briefings"
+    },
+    "questions": {
+      "q1": {
+        "title": "Who is Apex Fitness for?",
+        "answer": "Apex is designed for both beginners and professional athletes. Our AI system creates a program tailored to your current level of output and structural readiness."
+      },
+      "q2": {
+        "title": "Can I do the workout programs at home?",
+        "answer": "Affirmative. In the 'Routine Builder' section, select 'Home Workout' to receive protocols optimized for zero-equipment environments."
+      },
+      "q3": {
+        "title": "Is the nutrition plan personalized?",
+        "answer": "Absolutely. We analyze biometric data including height, weight, and metabolic rate to calculate precise daily macros and calorie directives."
+      },
+      "q4": {
+        "title": "Is a refund possible?",
+        "answer": "We stand by our protocols. If you do not see performance shifts within the first 14 days, we provide a 100% refund of your investment."
+      }
+    }
+  },
+  "company": {
+    "about": {
+      "badge": "ABOUT",
+      "badge_note": "Built for performance-minded people",
+      "title": "We build",
+      "title_highlight": "training systems, not noise.",
+      "subtitle": "APEXPRO is a performance platform that combines workout planning, exercise intelligence, nutrition tracking and progress visibility — designed with a clean athletic aesthetic and a no-BS mindset.",
+      "cta_primary": "Contact us",
+      "cta_secondary": "Explore workouts",
+      "stats": {
+        "s1_label": "Focus",
+        "s1_value": "Performance",
+        "s2_label": "Style",
+        "s2_value": "Minimal & Tactical",
+        "s3_label": "Tools",
+        "s3_value": "Builder + Database",
+        "s4_label": "Goal",
+        "s4_value": "Consistency"
+      },
+      "mission_title": "Mission",
+      "mission_body": "Make training decisions easier. Reduce friction. Keep the athlete in control — with data, structure and a premium experience.",
+      "tags": {
+        "tag1": "Workout Plans",
+        "tag2": "Exercise Database",
+        "tag3": "Progress Tracking"
+      },
+      "values_title": "Values",
+      "values": {
+        "performance_title": "Performance",
+        "performance_desc": "Everything is built to move you forward — fast, measurable, repeatable.",
+        "simplicity_title": "Simplicity",
+        "simplicity_desc": "Clean UI, clear actions. No clutter, no distractions.",
+        "integrity_title": "Integrity",
+        "integrity_desc": "Honest features, transparent logic, consistent experience.",
+        "community_title": "Community",
+        "community_desc": "We build for people who train hard and think long-term."
+      },
+      "bottom_cta_title": "Ready to level up your training?",
+      "bottom_cta_subtitle": "Start from the Store or learn from resources — keep it simple, keep it consistent.",
+      "bottom_cta_store": "Go to Store",
+      "bottom_cta_blog": "Read the Blog"
+    },
+     "contact": {
+      "badge": "SUPPORT",
+      "badge_note": "Fast, clean, human help",
+      "title": "Contact",
+      "title_highlight": "APEXPRO Support",
+      "subtitle": "Tell us what you need — feedback, issues, suggestions. We keep it simple and focused.",
+      "privacy_note": "We don’t ask for sensitive data. Keep it short and clear.",
+      "mail_body_hello": "Hello APEXPRO team,",
+      "mail_body_footer": "Sent from APEXPRO Contact page.",
+      "cards": {
+        "email_title": "Email",
+        "email_desc": "Direct support channel for issues and questions.",
+        "email_action": "Open mail",
+        "faq_title": "FAQ",
+        "faq_desc": "Most common questions are already answered here.",
+        "faq_action": "Go to FAQ",
+        "location_title": "Location",
+        "location_desc": "Online-first. Built to work anywhere.",
+        "location_hint": "Business hours and live chat will be added later."
+      },
+      "form": {
+        "title": "Quick message",
+        "subtitle": "No account required. We’ll route it correctly.",
+        "badge": "No-BS form",
+        "name": "Name",
+        "name_ph": "Your name",
+        "email": "Email",
+        "email_ph": "you@example.com",
+        "topic": "Topic",
+        "topic_ph": "e.g. Store order, login issue, feedback",
+        "message": "Message",
+        "message_ph": "Write your message (10+ characters)…",
+        "message_hint": "Tip: include a screenshot description and steps to reproduce if it’s a bug.",
+        "alt_text": "Or email us directly:",
+        "send": "Send",
+        "disabled_hint": "Message must be at least 10 characters."
+      }
+    }
+  },
+  "legal": {
+    "terms": {
+      "badge": "LEGAL",
+      "badge_note": "Terms of Service",
+      "title": "Terms",
+      "title_highlight": "of Service",
+      "subtitle": "These Terms govern your access to and use of APEXPRO. By using the website or creating an account, you agree to these Terms.",
+      "last_updated_label": "Last updated:",
+      "last_updated_value": "Feb 19, 2026",
+      "scope_note": "Applies to website, dashboard and store",
+      "summary_title": "Quick summary (plain language)",
+      "summary": {
+        "b1": "Use the platform respectfully and lawfully.",
+        "b2": "You are responsible for your account and activity.",
+        "b3": "Store purchases may have separate refund rules.",
+        "b4": "We may update these Terms; continued use means acceptance."
+      },
+      "sections": {
+        "acceptance_title": "1) Acceptance",
+        "acceptance_body": "By accessing or using APEXPRO, you agree to follow these Terms and any additional rules posted inside the product. If you do not agree, do not use the platform.",
+        "account_title": "2) Accounts",
+        "account_b1": "Provide accurate information when creating an account.",
+        "account_b2": "Keep your credentials secure. You are responsible for actions taken under your account.",
+        "account_b3": "We may suspend accounts for abuse, fraud, or security reasons.",
+        "use_title": "3) Acceptable use",
+        "use_body": "You can use APEXPRO for personal training planning, learning, and purchases in the Store. Do not misuse the product or harm other users.",
+        "use_allowed_title": "Allowed",
+        "use_allowed_b1": "Create routines, track progress, manage your profile.",
+        "use_allowed_b2": "Purchase products from the Store (where available).",
+        "use_allowed_b3": "Share feedback and report bugs.",
+        "use_not_title": "Not allowed",
+        "use_not_b1": "Attempt to hack, disrupt, scrape, or reverse engineer the platform.",
+        "use_not_b2": "Post illegal, harmful, or abusive content.",
+        "use_not_b3": "Use the platform for fraud or impersonation.",
+        "store_title": "4) Store purchases",
+        "store_body": "Store items may include digital and physical products. Taxes, shipping and fulfillment may vary based on location and item type.",
+        "store_refunds_note": "Refunds and returns:",
+        "store_refunds_note_hint": "a dedicated Refund Policy will be published. Until then, refunds are handled case-by-case via Support.",
+        "disclaimer_title": "5) Health disclaimer",
+        "disclaimer_body": "APEXPRO provides fitness information and tools for general purposes. It is not medical advice. Consult a qualified professional before starting a new training or nutrition plan.",
+        "liability_title": "6) Limitation of liability",
+        "liability_body": "To the maximum extent permitted by law, APEXPRO is not liable for indirect or consequential damages. Your use is at your own risk.",
+        "changes_title": "7) Changes",
+        "changes_body": "We may update these Terms from time to time. If changes are material, we will post notice on the website. Continued use after updates means you accept the changes."
+      },
+      "bottom_cta_title": "Want to understand how we handle data?",
+      "bottom_cta_subtitle": "Read our Privacy Policy or contact us for questions.",
+      "bottom_cta_privacy": "Privacy Policy",
+      "bottom_cta_contact": "Contact Support",
+      "footer_note": "This document is a working draft for early-stage product release and will be refined as policies and payment systems mature."
+    },
+    "privacy": {
+      "badge": "LEGAL",
+      "badge_note": "Privacy Policy",
+      "title": "Privacy",
+      "title_highlight": "Policy",
+      "subtitle": "This Policy explains what data we collect, how we use it, and what choices you have. We aim to keep things minimal, secure, and transparent.",
+      "last_updated_label": "Last updated:",
+      "last_updated_value": "Feb 19, 2026",
+      "privacy_note": "We do not sell your personal data.",
+      "highlights": {
+        "h1_title": "Security-minded",
+        "h1_body": "We take reasonable measures to protect your data and reduce what we collect.",
+        "h2_title": "Minimal collection",
+        "h2_body": "We collect what’s needed to run the product and improve the experience.",
+        "h3_title": "No selling",
+        "h3_body": "We do not sell your personal information to advertisers."
+      },
+      "sections": {
+        "collect_title": "1) Data we collect",
+        "collect_body": "The exact data depends on what features you use. In an MVP phase, some data may be stored locally on your device.",
+        "collect_a_title": "Account & profile",
+        "collect_a_b1": "Account identifiers (e.g., email) when you sign up",
+        "collect_a_b2": "Profile settings and preferences (language, theme)",
+        "collect_a_b3": "Optional fitness-related entries you choose to add",
+        "collect_b_title": "Usage & technical",
+        "collect_b_b1": "Basic technical logs (device/browser, error events)",
+        "collect_b_b2": "Page interactions to improve UI (aggregated where possible)",
+        "collect_b_b3": "Store actions needed for checkout flow",
+        "use_title": "2) How we use data",
+        "use_b1": "Provide core features (dashboard, routines, store, blog).",
+        "use_b2": "Maintain security, prevent abuse, and troubleshoot issues.",
+        "use_b3": "Improve product experience and performance.",
+        "use_b4": "Communicate essential service updates (where applicable).",
+        "storage_title": "3) Storage & security",
+        "storage_body": "Some features may store data locally in your browser (LocalStorage) during early development. If/when we add a backend, storage and retention details will be updated here.",
+        "storage_note": "Tip: clearing browser storage may remove locally stored routines, carts, or preferences.",
+        "cookies_title": "4) Cookies & analytics",
+        "cookies_body": "We may use cookies or similar technologies for session, preferences, and basic analytics. Where possible, we prefer privacy-friendly, minimal analytics.",
+        "choices_title": "5) Your choices",
+        "choices_b1": "You can update some settings (theme/language) from the dashboard.",
+        "choices_b2": "You can request support or ask questions about stored data.",
+        "choices_b3": "You can clear local data by clearing site storage in your browser."
+      },
+      "bottom_cta_title": "Questions about privacy?",
+      "bottom_cta_subtitle": "Contact us and we’ll clarify what’s stored and why.",
+      "bottom_cta_contact": "Contact Support",
+      "bottom_cta_terms": "Read Terms",
+      "footer_note": "This policy is a working draft and will be refined as data storage and payment systems evolve."
+    }
+  },
+  "membership": {
+    "title": "Membership",
+    "subtitle": "Elite unlocks Nutrition and Progress Tracker.",
+    "badge": { "elite": "ELITE" },
+    "status": { "free": "FREE" },
+    "actions": {
+      "join_elite": "Join Elite",
+      "upgrade": "Upgrade",
+      "cancel": "Cancel",
+      "loading": "Loading…",
+      "go_membership": "Go to Membership",
+      "go_dashboard": "Dashboard",
+      "back": "Back",
+      "continue": "Continue"
+    },
+    "paywall": {
+      "title": "Elite required",
+      "desc": "This section is available to Elite members only."
+    },
+    "plans": {
+      "recommended": "Recommended",
+      "interval": { "month": "month", "year": "year" }
+    },
+    "benefits": {
+      "title": "Elite benefits",
+      "items": {
+        "1": "Full access to Nutrition (Diet Plan)",
+        "2": "Full access to Progress Tracker",
+        "3": "Elite status persists per account (email-based)"
+      }
+    },
+    "account": {
+      "title": "Account",
+      "status": "Status"
+    },
+    "success": {
+      "title": "Upgrade completed",
+      "desc": "Elite is active. You can return to your target section."
+    },
+    "login": {
+      "title": "Sign in to continue",
+      "desc": "Membership changes are tied to your account.",
+      "cta": "Login"
+    },
+    "elite_profile": {
+      "title": "Elite Profile",
+      "desc": "Later we’ll collect height/weight/goals and calculate BMI here."
+    },
+     "errors": {
+      "upgrade_failed": "Upgrade did not complete. Please try again.",
+      "cancel_failed": "Cancel failed. Please try again."
+    },
+     "hero": {
+      "kicker": "Performance Membership",
+      "title": "Elite Membership",
+      "subtitle": "Nutrition and Progress Tracker are available to Elite members only. Your subscription persists per account (email).",
+      "trust_line": "Cancel anytime • Email-based access"
+    },
+    "status": {
+      "free": "FREE",
+      "elite": "ELITE"
+    },
+    "plans": {
+      "title": "Choose your plan",
+      "subtitle": "Monthly or yearly — pick what fits you.",
+      "recommended": "Recommended",
+      "interval": {
+        "month": "month",
+        "year": "year"
+      }
+    },
+    "perks": {
+      "title": "What you get with Elite",
+      "desc": "Real subscription feel + stable local (no-backend) persistence."
+    },
+    "account": {
+      "title": "Account",
+      "status": "Status"
+    },
+    "actions": {
+      "upgrade": "Upgrade",
+      "cancel": "Cancel",
+      "loading": "Loading…",
+      "back": "Back",
+      "continue": "Continue",
+      "go_dashboard": "Dashboard",
+      "join_elite": "Join Elite",
+      "go_membership": "Go to Membership"
+    },
+    "success": {
+      "kicker": "Upgrade successful",
+      "title": "Elite is active",
+      "desc": "Nutrition and Progress Tracker are now unlocked. Jump in right away.",
+      "quick": {
+        "nutrition": "Nutrition (Diet Plan)",
+        "progress": "Progress Tracker",
+        "open": "Open"
+      }
+    },
+    "login": {
+      "title": "Sign in to continue",
+      "desc": "Membership changes are tied to your account.",
+      "cta": "Login"
+    },
+    "errors": {
+      "upgrade_failed": "Upgrade did not complete. Please try again.",
+      "cancel_failed": "Cancel failed. Please try again."
+    },
+     "paywall": {
+      "badge": "Elite required",
+      "title": "This section is Elite-only",
+      "desc": "Nutrition and Progress Tracker are available to Elite members only. Upgrade to unlock instantly.",
+      "cta_primary": "Go Elite",
+      "cta_secondary": "Go back",
+      "hint": "Subscription persists per account (email)."
+    },
+    "badge": {
+      "elite": "ELITE ACTIVE"
+    },
+     "benefits": {
+      "title": "Elite Benefits",
+      "subtitle": "Key unlocks for performance.",
+      "tag": "ELITE PERKS",
+      "items": {
+        "nutrition": {
+          "title": "Nutrition unlocked",
+          "desc": "Diet plan and nutrition guidance — unlocked with Elite."
+        },
+        "progress": {
+          "title": "Progress Tracker unlocked",
+          "desc": "Weight, measurements and tracking — available for Elite."
+        },
+        "insights": {
+          "title": "Training insights",
+          "desc": "A more structured planning feel powered by your data."
+        },
+        "account": {
+          "title": "Account-based access",
+          "desc": "Subscription persists per email account (no backend)."
+        }
+      }
+    },
+     "cta": {
+      "badge": "JOIN ELITE",
+      "badge_active": "ELITE ACTIVE",
+      "title": "Unlock Nutrition & Progress",
+      "title_active": "Elite is active",
+      "desc": "Diet Plan and Progress Tracker unlock with Elite.",
+      "desc_active": "All Elite sections are active. You can manage your plan anytime.",
+      "hint": "Account-based • Cancel anytime",
+      "upgrade": "Upgrade",
+      "manage": "Manage",
+      "login": "Login"
+    },
+     "planCard": {
+      "monthly_note": "Monthly plan — cancel anytime.",
+      "yearly_note": "Yearly plan — better value long-term.",
+      "bullet_1": "Unlock Nutrition & Diet Plan",
+      "bullet_2": "Unlock Progress Tracker",
+      "bullet_3": "Account-based access (email)"
+    }
+  },
+  "days": {
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
+  },
+  "settings": {
+    "title": "Settings",
+    "theme": "Theme",
+    "language": "Language"
+  },
+  "theme": {
+    "dark": "Dark",
+    "light": "Light"
+  }
 }

@@ -1,7 +1,6 @@
-// client/features/store/components/ReviewsList.jsx
-
 import React, { useMemo, useState } from "react";
 import { Star, ShieldCheck, ArrowUpDown, MessageSquareOff } from "lucide-react";
+import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
 import ReviewCard from "./ReviewCard";
 import ReviewForm from "./ReviewForm";
@@ -19,10 +18,9 @@ import {
 } from "@/shared/ui/shared/select";
 
 const ReviewsList = ({ productId }) => {
+  const { t } = useTranslation(); // ✅ Tərcümə Hook-u
   const [sort, setSort] = useState("newest");
   
-  // Local state to force re-render when a new review is added via ReviewForm
-  // (Since we are using localStorage service, we might need to refresh the list manually)
   const [refreshKey, setRefreshKey] = useState(0);
 
   const reviews = useMemo(() => {
@@ -58,16 +56,14 @@ const ReviewsList = ({ productId }) => {
   return (
     <div className="flex flex-col gap-8">
       
-      {/* 1. REVIEW FORM (Write a review) */}
+      {/* 1. REVIEW FORM */}
       <ReviewForm productId={productId} onReviewAdded={handleReviewAdded} />
 
       {/* 2. REVIEWS LIST CONTAINER */}
       <div
         className={cx(
           "rounded-3xl p-6 sm:p-8 transition-colors duration-300",
-          // Light
           "bg-white border border-gray-200 shadow-sm",
-          // Dark
           "dark:bg-white/[0.03] dark:border-white/10 dark:backdrop-blur-xl dark:shadow-[0_0_30px_rgba(0,0,0,0.35)]"
         )}
       >
@@ -75,7 +71,7 @@ const ReviewsList = ({ productId }) => {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
           <div>
             <h3 className="text-xl font-black tracking-tight text-zinc-900 dark:text-white">
-              Customer Reviews
+              {t("store.reviews.title")}
             </h3>
 
             <div className="mt-3 flex items-center gap-4">
@@ -87,12 +83,12 @@ const ReviewsList = ({ productId }) => {
               </div>
 
               <span className="text-sm text-gray-400 dark:text-white/35">
-                based on {reviews.length} reviews
+                {t("store.reviews.based_on", { count: reviews.length })}
               </span>
 
               <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded-full">
                 <ShieldCheck size={14} />
-                Verified purchases included
+                {t("store.reviews.verified_purchases")}
               </div>
             </div>
           </div>
@@ -101,33 +97,29 @@ const ReviewsList = ({ productId }) => {
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-400 dark:text-white/35">
               <ArrowUpDown size={14} className="text-zinc-900 dark:text-accent" />
-              Sort
+              {t("store.reviews.sort.label")}
             </div>
 
             <Select value={sort} onValueChange={setSort}>
               <SelectTrigger
                 className={cx(
-                  "h-11 w-[160px] rounded-xl transition-all",
-                  // Light
+                  "h-11 w-[180px] rounded-xl transition-all",
                   "bg-gray-50 border-gray-200 text-zinc-900 focus:ring-zinc-900",
-                  // Dark
                   "dark:bg-black/30 dark:border-white/10 dark:text-white dark:focus:ring-white/20"
                 )}
               >
-                <SelectValue placeholder="Sort reviews" />
+                <SelectValue placeholder={t("store.reviews.sort.placeholder")} />
               </SelectTrigger>
 
               <SelectContent 
                 className={cx(
-                    // Light
                     "bg-white border-gray-200 text-zinc-900",
-                    // Dark
                     "dark:bg-[#0f0f11] dark:border-white/10 dark:text-white"
                 )}
               >
-                <SelectItem value="newest">Newest</SelectItem>
-                <SelectItem value="highest">Highest Rating</SelectItem>
-                <SelectItem value="lowest">Lowest Rating</SelectItem>
+                <SelectItem value="newest">{t("store.reviews.sort.options.newest")}</SelectItem>
+                <SelectItem value="highest">{t("store.reviews.sort.options.highest")}</SelectItem>
+                <SelectItem value="lowest">{t("store.reviews.sort.options.lowest")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -141,9 +133,9 @@ const ReviewsList = ({ productId }) => {
             <div className="h-12 w-12 rounded-full bg-white dark:bg-white/5 flex items-center justify-center mb-3 shadow-sm">
                 <MessageSquareOff className="text-gray-400 dark:text-white/40" size={24} />
             </div>
-            <p className="text-sm font-bold text-zinc-900 dark:text-white">No reviews yet</p>
+            <p className="text-sm font-bold text-zinc-900 dark:text-white">{t("store.reviews.empty.title")}</p>
             <p className="mt-1 text-xs text-gray-500 dark:text-white/45 max-w-[200px]">
-              Be the first to share your thoughts about this product.
+              {t("store.reviews.empty.desc")}
             </p>
           </div>
         ) : (

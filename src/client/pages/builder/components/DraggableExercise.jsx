@@ -1,15 +1,19 @@
-// client/features/routine/components/DraggableExercise.jsx
-
 import React from 'react';
 import { Plus, GripVertical } from 'lucide-react';
+import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { Button } from '@/shared/ui/shared/button';
 import { cx } from "@/client/features/store/lib/helpers";
 
 const DraggableExercise = ({ exercise, onAdd }) => {
+  const { t } = useTranslation(); // ✅ Hook
+  
   const handleDragStart = (e) => {
     e.dataTransfer.setData("exercise", JSON.stringify(exercise));
     e.dataTransfer.effectAllowed = "copy";
   };
+
+  // ✅ Hədəf əzələ qrupu üçün i18n key formatlaşdırılması
+  const targetKey = exercise.target?.toLowerCase().replace(/\s+/g, '_') || '';
 
   return (
     <div 
@@ -17,20 +21,14 @@ const DraggableExercise = ({ exercise, onAdd }) => {
       onDragStart={handleDragStart}
       className={cx(
         "group flex items-center gap-3 p-3 rounded-2xl border transition-all duration-200 cursor-grab active:cursor-grabbing select-none",
-        
-        // --- Light Mode ---
         "bg-white border-gray-100 shadow-sm hover:border-emerald-400 hover:shadow-md",
-        
-        // --- Dark Mode (Solid) ---
         "dark:bg-zinc-900 dark:border-zinc-800 dark:hover:border-accent/50 dark:hover:bg-zinc-800/50"
       )}
     >
-      {/* Drag Handle Visual */}
       <div className="text-gray-300 dark:text-zinc-700 cursor-grab">
         <GripVertical size={16} />
       </div>
 
-      {/* Image */}
       <div className={cx(
         "w-12 h-12 rounded-lg overflow-hidden shrink-0 pointer-events-none border",
         "bg-gray-50 border-gray-100",
@@ -43,26 +41,23 @@ const DraggableExercise = ({ exercise, onAdd }) => {
         />
       </div>
 
-      {/* Info */}
       <div className="flex-1 min-w-0 pointer-events-none">
         <h4 className="font-bold text-sm truncate text-zinc-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-accent transition-colors">
             {exercise.name}
         </h4>
         <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-500">
-            {exercise.target}
+            {/* ✅ Dinamik tərcümə */}
+            {t(`builder.exercise.targets.${targetKey}`, exercise.target)}
         </p>
       </div>
 
-      {/* Add Button */}
       <Button 
         size="icon"
         variant="ghost"
         onClick={() => onAdd(exercise)}
         className={cx(
             "h-8 w-8 rounded-lg transition-all",
-            // Light
             "bg-gray-100 text-gray-500 hover:bg-emerald-100 hover:text-emerald-700",
-            // Dark
             "dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-accent dark:hover:text-black"
         )}
       >

@@ -1,14 +1,11 @@
 // client/features/store/model/storeService.js
-
 /**
- * ✅ StoreService (bulletproof + fast)
- * - Works with data/products.js + data/reviews.js
- * - Case-insensitive filters (category/tag)
- * - Search supports: "pre-workout" == "pre workout"
- * - "featured" is SORT (not filter)
- * - "all" works correctly
- * - Normalizes fields (title/name, compareAtPrice/oldPrice, images/image)
- * - Caches rating sort to avoid heavy recompute
+ * ✅ StoreService (self-healing canonical LS)
+ * - Products: LocalStorage canonical (apexpro.store.products.v1)
+ * - Reviews: LocalStorage canonical (apexpro.store.reviews.v1)
+ *   - ALWAYS merges: seed(base file) + legacy + current LS
+ *   - Fixes "extra-only LS" issue after refresh
+ *   - Fixes boolean strings: "false"/"true" for isHidden/verified
  */
 
 import productsDefault, { products as productsNamed } from "../data/products";
@@ -20,27 +17,45 @@ import reviewsDefault, { reviews as reviewsNamed } from "../data/reviews";
 const RAW_PRODUCTS = Array.isArray(productsNamed)
   ? productsNamed
   : Array.isArray(productsDefault)
-  ? productsDefault
-  : [];
+    ? productsDefault
+    : [];
 
 const RAW_REVIEWS = Array.isArray(reviewsNamed)
   ? reviewsNamed
   : Array.isArray(reviewsDefault)
-  ? reviewsDefault
-  : [];
-
-// LocalStorage key for user-added reviews
-const LS_REVIEWS_KEY = "apexpro.store.reviews.v1";
+    ? reviewsDefault
+    : [];
 
 // -----------------------------
-// Helpers (no external deps)
+// LocalStorage keys
+// -----------------------------
+const LS_PRODUCTS_KEY = "apexpro.store.products.v1";
+
+// ✅ Canonical reviews key
+const LS_REVIEWS_KEY = "apexpro.store.reviews.v1";
+
+// ✅ Legacy reviews key (migrate -> delete)
+const LEGACY_REVIEWS_KEY = "apex_store_extra_reviews_v1";
+
+// -----------------------------
+// Helpers
 // -----------------------------
 const isBrowser = () => typeof window !== "undefined";
 
 const safeStr = (v) => String(v ?? "");
 
+const toBool = (v, fallback = false) => {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "number") return v !== 0;
+  if (typeof v === "string") {
+    const s = v.trim().toLowerCase();
+    if (["true", "1", "yes", "y", "on"].includes(s)) return true;
+    if (["false", "0", "no", "n", "off", ""].includes(s)) return false;
+  }
+  return fallback;
+};
+
 const normalizeText = (v) => {
-  // normalize: lowercase, trim, collapse spaces, convert _/- to space
   return safeStr(v)
     .toLowerCase()
     .replace(/[_-]+/g, " ")
@@ -49,14 +64,14 @@ const normalizeText = (v) => {
     .trim();
 };
 
-const readLS = (key, fallback) => {
-  if (!isBrowser()) return fallback;
+const readLSRaw = (key) => {
+  if (!isBrowser()) return null;
   try {
     const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
+    if (!raw) return null;
     return JSON.parse(raw);
   } catch {
-    return fallback;
+    return null;
   }
 };
 
@@ -69,96 +84,258 @@ const writeLS = (key, value) => {
   }
 };
 
-// -----------------------------
-// Normalizers (fix schema mismatch issues)
-// -----------------------------
-const buildSearchIndex = (p) => {
-  // include metaKeywords too (datasetində var)
-  const metaKeywords = Array.isArray(p?.metaKeywords) ? p.metaKeywords : [];
-
-  const parts = [
-    p?.title,
-    p?.name,
-    p?.brand,
-    p?.category,
-    p?.subCategory,
-    p?.shortDescription,
-    p?.fullDescription,
-    ...(p?.tags || []),
-    ...metaKeywords,
-  ];
-
-  return normalizeText(parts.filter(Boolean).join(" "));
+const removeLS = (key) => {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
 };
 
+const safeNum = (v, fallback = 0) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+const safeISO = (v) => {
+  const d = new Date(v ?? "");
+  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+};
+
+// -----------------------------
+// PRODUCTS (canonical LS)
+// -----------------------------
 const normalizeProduct = (p) => {
   const images =
     Array.isArray(p?.images) && p.images.length
       ? p.images
       : p?.image
-      ? [p.image]
-      : [];
+        ? [p.image]
+        : [];
 
   const tags =
     Array.isArray(p?.tags)
       ? p.tags
       : typeof p?.tags === "string"
-      ? [p.tags]
-      : [];
+        ? [p.tags]
+        : [];
 
-  const normalizedTags = tags
-    .map((t) => safeStr(t).trim())
-    .filter(Boolean);
+  const normalizedTags = tags.map((t) => safeStr(t).trim()).filter(Boolean);
 
   const categoryLabel = safeStr(p?.category ?? "Other").trim() || "Other";
-
   const title = p?.title ?? p?.name ?? "Untitled Product";
 
-  // pricing (supports compareAtPrice / oldPrice / discountPrice)
   const compareAtPrice = p?.compareAtPrice ?? p?.oldPrice ?? null;
   const discountPrice = p?.discountPrice ?? null;
+  const price = safeNum(p?.price ?? 0);
 
-  const price = Number(p?.price ?? 0);
+  const buildSearchIndex = (pp) => {
+    const metaKeywords = Array.isArray(pp?.metaKeywords) ? pp.metaKeywords : [];
+    const parts = [
+      pp?.title,
+      pp?.name,
+      pp?.brand,
+      pp?.category,
+      pp?.subCategory,
+      pp?.shortDescription,
+      pp?.fullDescription,
+      ...(pp?.tags || []),
+      ...metaKeywords,
+    ];
+    return normalizeText(parts.filter(Boolean).join(" "));
+  };
 
   return {
     ...p,
-    id: safeStr(p?.id ?? ""),
-    slug: safeStr(p?.slug ?? ""),
+    id: safeStr(p?.id ?? "").trim(),
+    slug: safeStr(p?.slug ?? "").trim(),
     title,
     brand: p?.brand ?? "ApexPro",
-
     category: categoryLabel,
-    subCategory: safeStr(p?.subCategory ?? ""),
+    subCategory: safeStr(p?.subCategory ?? "").trim(),
     currency: p?.currency ?? "USD",
 
-    // ✅ keep both for compatibility with UI
     compareAtPrice: compareAtPrice != null ? Number(compareAtPrice) : null,
     oldPrice: compareAtPrice != null ? Number(compareAtPrice) : null,
     discountPrice: discountPrice != null ? Number(discountPrice) : null,
 
     price,
-
     images,
     image: images?.[0] ?? null,
-
     tags: normalizedTags,
 
-    // fast keys
     _categoryKey: normalizeText(categoryLabel),
     _tagKeys: normalizedTags.map(normalizeText),
-    _searchIndex: buildSearchIndex({ ...p, title, category: categoryLabel, tags: normalizedTags }),
+    _searchIndex: buildSearchIndex({
+      ...p,
+      title,
+      category: categoryLabel,
+      tags: normalizedTags,
+    }),
   };
 };
 
-const ALL_PRODUCTS = RAW_PRODUCTS.map(normalizeProduct);
+const ensureProductsSeed = () => {
+  const raw = readLSRaw(LS_PRODUCTS_KEY);
+  const ls = Array.isArray(raw) ? raw : null;
+  if (ls && ls.length) return ls.map(normalizeProduct);
+
+  const seeded = RAW_PRODUCTS.map((p) => normalizeProduct(p));
+  writeLS(LS_PRODUCTS_KEY, seeded);
+  return seeded;
+};
+
+const getAllProductsLS = () => {
+  const raw = readLSRaw(LS_PRODUCTS_KEY);
+  const ls = Array.isArray(raw) ? raw : null;
+  const list = ls && ls.length ? ls : ensureProductsSeed();
+  return list.map(normalizeProduct);
+};
 
 // -----------------------------
-// Facets (unique labels)
-// NOTE: UI-də sən "All" buttonu özün render edirsən.
-// Ona görə service "all" əlavə eləmir -> duplication olmur ✅
+// REVIEWS (canonical LS, self-healing)
+// -----------------------------
+const clampRating = (r) => {
+  const n = Math.round(Number(r ?? 0));
+  if (!Number.isFinite(n)) return 5;
+  return Math.min(5, Math.max(1, n));
+};
+
+const normalizeReview = (r, idx = 0, source = "seed") => {
+  const productId = safeStr(r?.productId ?? "").trim();
+
+  const id =
+    safeStr(r?.id ?? "").trim() || `seed_${productId || "unknown"}_${idx}`;
+
+  // ✅ UI expects: reviewerName + body + verifiedPurchase
+  const reviewerName = safeStr(
+    r?.reviewerName ?? r?.userName ?? r?.name ?? "Anonymous"
+  ).trim();
+
+  const body = safeStr(r?.body ?? r?.comment ?? "").trim();
+
+  const verifiedPurchase = toBool(
+    r?.verifiedPurchase ?? r?.verified,
+    false
+  );
+
+  const createdAt = safeISO(r?.createdAt ?? r?.date ?? new Date().toISOString());
+  const updatedAt = safeISO(r?.updatedAt ?? createdAt);
+
+  const isHidden = toBool(r?.isHidden, false);
+
+  // ✅ Keep backward-compatible aliases too (if other code uses them)
+  const userName = reviewerName;
+  const comment = body;
+  const verified = verifiedPurchase;
+
+  const title = safeStr(r?.title ?? r?.headline ?? "").trim();
+
+  return {
+    id,
+    productId,
+    rating: clampRating(r?.rating ?? 5),
+    title,
+
+    // ✅ canonical fields for UI
+    reviewerName,
+    body,
+    verifiedPurchase,
+
+    createdAt,
+    updatedAt,
+
+    // moderation / admin compat
+    isHidden,
+
+    // backward compat aliases
+    userName,
+    comment,
+    verified,
+
+    source: safeStr(r?.source ?? source).trim() || source,
+  };
+};
+const mergeById = (...lists) => {
+  const map = new Map();
+  lists.forEach((arr) => {
+    (Array.isArray(arr) ? arr : []).forEach((x) => {
+      const id = safeStr(x?.id).trim();
+      if (!id) return;
+      map.set(id, x);
+    });
+  });
+  return Array.from(map.values());
+};
+
+const ensureReviewsCanonical = () => {
+  // 0) Seed normalized (base dataset always exists logically)
+  const seed = RAW_REVIEWS.map((r, i) => normalizeReview(r, i, "seed"));
+
+  // 1) Current LS (might be "extra-only")
+  const rawLS = readLSRaw(LS_REVIEWS_KEY);
+  const lsList = Array.isArray(rawLS) ? rawLS : [];
+  const lsNorm = lsList.map((r, i) => normalizeReview(r, i, r?.source || "ls"));
+
+  // 2) Legacy merge (if exists)
+  const rawLegacy = readLSRaw(LEGACY_REVIEWS_KEY);
+  const legacyList = Array.isArray(rawLegacy) ? rawLegacy : [];
+  const legacyNorm = legacyList.map((r, i) => normalizeReview(r, i, "legacy"));
+
+  // 3) Merge order: seed -> legacy -> ls (LS wins)
+  const merged = mergeById(seed, legacyNorm, lsNorm);
+
+  // 4) Decide if we should write back (self-heal)
+  const seedIds = new Set(seed.map((x) => x.id));
+  const mergedIds = new Set(merged.map((x) => x.id));
+
+  // if any seed review is missing => LS is "extra-only" or corrupted => repair
+  const missingSeed = Array.from(seedIds).some((id) => !mergedIds.has(id));
+
+  // detect boolean corruption in raw LS (e.g., "false" string)
+  const hasBadBooleans = lsList.some(
+    (r) =>
+      (r?.isHidden != null && typeof r.isHidden !== "boolean") ||
+      (r?.verified != null && typeof r.verified !== "boolean") ||
+      (r?.verifiedPurchase != null && typeof r.verifiedPurchase !== "boolean")
+  );
+
+  const hadLegacy = legacyList.length > 0;
+
+  // If LS is missing/invalid OR legacy exists OR seed missing OR booleans corrupted => write back canonical
+  const shouldWrite =
+    !Array.isArray(rawLS) || hadLegacy || missingSeed || hasBadBooleans;
+
+  if (shouldWrite) {
+    writeLS(LS_REVIEWS_KEY, merged);
+    if (hadLegacy) removeLS(LEGACY_REVIEWS_KEY);
+  }
+
+  return merged;
+};
+
+const getAllReviewsLS = () => ensureReviewsCanonical();
+
+const writeAllReviewsLS = (list) => {
+  const normalized = (Array.isArray(list) ? list : []).map((r, i) =>
+    normalizeReview(r, i, r?.source || "ls")
+  );
+
+  // also keep seed present (self-heal even on writes)
+  const seed = RAW_REVIEWS.map((r, i) => normalizeReview(r, i, "seed"));
+  const merged = mergeById(seed, normalized);
+
+  writeLS(LS_REVIEWS_KEY, merged);
+  return merged;
+};
+
+// -----------------------------
+// Facets (categories/tags) - products LS-dən
 // -----------------------------
 export const getCategories = () => {
-  const map = new Map(); // key -> label
+  const ALL_PRODUCTS = getAllProductsLS();
+  const map = new Map();
   ALL_PRODUCTS.forEach((p) => {
     const key = p._categoryKey;
     if (!key) return;
@@ -171,7 +348,8 @@ export const getCategories = () => {
 };
 
 export const getTags = () => {
-  const map = new Map(); // key -> label
+  const ALL_PRODUCTS = getAllProductsLS();
+  const map = new Map();
   ALL_PRODUCTS.forEach((p) => {
     (p.tags || []).forEach((t) => {
       const key = normalizeText(t);
@@ -186,22 +364,21 @@ export const getTags = () => {
 };
 
 // -----------------------------
-// Reviews helpers
+// Reviews public API (store)
 // -----------------------------
-const getStoredReviews = () => {
-  const ls = readLS(LS_REVIEWS_KEY, []);
-  return Array.isArray(ls) ? ls : [];
-};
-
 export const getReviewsForProduct = (productId) => {
-  const pid = safeStr(productId ?? "");
+  const pid = safeStr(productId ?? "").trim();
   if (!pid) return [];
 
-  const seed = RAW_REVIEWS.filter((r) => safeStr(r.productId) === pid);
-  const extra = getStoredReviews().filter((r) => safeStr(r.productId) === pid);
+  const all = getAllReviewsLS();
+
+  // ✅ hidden olanları store-da göstərmirik
+  const list = all.filter(
+    (r) => safeStr(r.productId).trim() === pid && r.isHidden !== true
+  );
 
   // newest first
-  return [...extra, ...seed].sort((a, b) => {
+  return list.sort((a, b) => {
     const da = new Date(a.createdAt || 0).getTime();
     const db = new Date(b.createdAt || 0).getTime();
     return db - da;
@@ -209,99 +386,110 @@ export const getReviewsForProduct = (productId) => {
 };
 
 export const addReview = (productId, review) => {
-  const pid = safeStr(productId ?? "");
+  const pid = safeStr(productId ?? "").trim();
   if (!pid) return;
 
-  const prev = getStoredReviews();
+  const prev = getAllReviewsLS();
 
   const genId = () => {
-    // crypto randomUUID varsa istifadə et, yoxdursa fallback
     try {
-      if (isBrowser() && window.crypto?.randomUUID) return `rev_${window.crypto.randomUUID()}`;
-    } catch {
-      // ignore
-    }
-    return `rev_${Date.now()}`;
+      if (isBrowser() && window.crypto?.randomUUID)
+        return `rev_${window.crypto.randomUUID()}`;
+    } catch { }
+    return `rev_${Date.now()}_${Math.random().toString(16).slice(2, 8)}`;
   };
 
-  const newReview = {
-    id: review?.id || genId(),
-    productId: pid,
-    rating: Number(review?.rating ?? 5),
-    title: safeStr(review?.title ?? ""),
-    comment: safeStr(review?.comment ?? ""),
-    userName: safeStr(review?.userName ?? "Anonymous"),
-    createdAt: review?.createdAt ?? new Date().toISOString(),
-    verified: Boolean(review?.verified ?? true),
-  };
+  const reviewerName = safeStr(
+    review?.reviewerName ?? review?.userName ?? review?.name ?? "Anonymous"
+  ).trim();
 
-  writeLS(LS_REVIEWS_KEY, [newReview, ...prev]);
+  const body = safeStr(review?.body ?? review?.comment ?? "").trim();
+
+  const verifiedPurchase = toBool(
+    review?.verifiedPurchase ?? review?.verified,
+    true
+  );
+
+  const newReview = normalizeReview(
+    {
+      id: review?.id || genId(),
+      productId: pid,
+      rating: Number(review?.rating ?? 5),
+      title: safeStr(review?.title ?? "").trim(),
+
+      reviewerName,
+      body,
+      verifiedPurchase,
+
+      createdAt: review?.createdAt ?? new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+
+      isHidden: false,
+      source: "user",
+    },
+    0,
+    "user"
+  );
+
+  writeAllReviewsLS([newReview, ...prev]);
 };
 
 export const getRatingSummary = (productId) => {
   const list = getReviewsForProduct(productId);
 
-  if (!list.length) {
-    return { average: 0, total: 0 };
-  }
+  if (!list.length) return { average: 0, total: 0 };
 
   const total = list.length;
   const sum = list.reduce((acc, r) => acc + Number(r.rating || 0), 0);
   const average = Number((sum / total).toFixed(1));
-
   return { average, total };
 };
 
 // -----------------------------
-// Public store API
+// Products public API (store)
 // -----------------------------
-export const getAllProducts = () => ALL_PRODUCTS;
+export const getAllProducts = () => getAllProductsLS();
 
 export const getProductBySlug = (slug) => {
-  const s = safeStr(slug ?? "");
+  const s = safeStr(slug ?? "").trim();
   if (!s) return null;
+  const ALL_PRODUCTS = getAllProductsLS();
   return ALL_PRODUCTS.find((p) => p.slug === s) || null;
 };
 
 export const getProductById = (id) => {
-  const pid = safeStr(id ?? "");
+  const pid = safeStr(id ?? "").trim();
   if (!pid) return null;
+  const ALL_PRODUCTS = getAllProductsLS();
   return ALL_PRODUCTS.find((p) => p.id === pid) || null;
 };
 
-/**
- * ✅ MAIN: getProducts
- * NOTE: featured = sort (NOT filtering to only featured)
- */
 export const getProducts = ({
   search = "",
   category = "all",
   tag = "all",
   sort = "featured",
 } = {}) => {
+  const ALL_PRODUCTS = getAllProductsLS();
   const q = normalizeText(search);
   const qTerms = q ? q.split(" ").filter(Boolean) : [];
 
   let list = [...ALL_PRODUCTS];
 
-  // Search (multi-term: "pre workout" -> must match all words)
   if (qTerms.length) {
     list = list.filter((p) => qTerms.every((t) => p._searchIndex.includes(t)));
   }
 
-  // Category filter (case-insensitive)
   if (category !== "all") {
     const ck = normalizeText(category);
     list = list.filter((p) => p._categoryKey === ck);
   }
 
-  // Tag filter (case-insensitive)
   if (tag !== "all") {
     const tk = normalizeText(tag);
     list = list.filter((p) => (p._tagKeys || []).includes(tk));
   }
 
-  // Sort
   const ratingCache = new Map();
   const getLiveRating = (p) => {
     if (ratingCache.has(p.id)) return ratingCache.get(p.id);
@@ -312,7 +500,6 @@ export const getProducts = ({
   };
 
   const getEffectivePrice = (p) => {
-    // discountPrice varsa onu götür (real store logic)
     const dp = Number(p.discountPrice ?? 0);
     const base = Number(p.price ?? 0);
     return dp > 0 ? dp : base;
@@ -322,27 +509,30 @@ export const getProducts = ({
     case "featured":
       list.sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
       break;
-
     case "popular":
       list.sort((a, b) => Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller)));
       break;
-
     case "rating":
       list.sort((a, b) => getLiveRating(b) - getLiveRating(a));
       break;
-
     case "price_asc":
       list.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
       break;
-
     case "price_desc":
       list.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
       break;
-
     default:
-      // unknown sort -> do nothing (safe)
       break;
   }
 
   return list;
 };
+
+// -----------------------------
+// Bootstrap (optional but helps on cold start)
+// -----------------------------
+if (isBrowser()) {
+  // ensure seeds exist (products) + reviews canonical repair (seed merge)
+  ensureProductsSeed();
+  ensureReviewsCanonical();
+}
