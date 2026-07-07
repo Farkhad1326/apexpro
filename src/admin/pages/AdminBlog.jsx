@@ -140,10 +140,10 @@ export default function AdminBlog() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6 lg:p-8">
       <BlogHeader total={total} seedCount={seed.length} canWrite={canWrite} />
 
-      <div className="border border-zinc-800 bg-zinc-950">
+      <div className="border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50">
         <BlogToolbar
           q={q}
           onChangeQ={setQ}

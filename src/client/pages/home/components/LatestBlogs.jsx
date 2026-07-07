@@ -1,9 +1,9 @@
+/* eslint-disable no-unused-vars */
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock, ArrowUpRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-// --- ANIMATED TITLE ---
 const AnimatedTitle = ({ children, className }) => {
   return (
     <motion.h2
@@ -55,112 +55,106 @@ const recentPosts = [
 
 const LatestBlog = () => {
   return (
-    <section className="py-24 overflow-hidden transition-colors duration-300">
+    <section className="py-16 md:py-24 overflow-hidden transition-colors duration-300">
       <div className="container mx-auto px-6">
         
-        {/* Header Section */}
-        {/* DÜZƏLİŞ: items-start (mobil) -> items-end (desktop) */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-8 md:gap-12">
-            <div className="space-y-6 max-w-3xl">
+        {/* Header Section: Stacked on mobile, side-by-side on md+ */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-20 gap-8">
+            <div className="space-y-4 md:space-y-6 max-w-4xl">
                 {/* Badge Container */}
                 <motion.div 
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#D4F458] rounded-full bg-[#D4F458]/10"
+                    className="inline-flex items-center gap-2 px-4 py-1.5 border border-emerald-500/50 dark:border-[#D4F458] rounded-full bg-emerald-500/10 dark:bg-[#D4F458]/10"
                 >
-                    <span className="w-2 h-2 rounded-full bg-[#D4F458] animate-pulse" />
-                    <span className="text-xs font-black text-[#D4F458] uppercase tracking-[0.2em]">
+                    <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-[#D4F458] animate-pulse" />
+                    <span className="text-[10px] md:text-xs font-black text-emerald-600 dark:text-[#D4F458] uppercase tracking-[0.2em]">
                         The Blog
                     </span>
                 </motion.div>
 
-                {/* Title Container */}
-                <AnimatedTitle className="text-5xl md:text-7xl font-black italic uppercase leading-[0.95] tracking-tight">
-                    {/* DÜZƏLİŞ: Mobildə 1px stroke, Desktopda 2px stroke */}
-                    <span className="text-transparent [-webkit-text-stroke:1px_#1f2937] md:[-webkit-text-stroke:2px_#1f2937] dark:[-webkit-text-stroke:1px_white] dark:md:[-webkit-text-stroke:2px_white] mr-3 md:mr-4">
+                {/* Title Container: Optimized font sizes for each breakpoint */}
+                <AnimatedTitle className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-black italic uppercase leading-[0.9] tracking-tighter">
+                    <span className="text-transparent [-webkit-text-stroke:1px_#1f2937] md:[-webkit-text-stroke:2px_#1f2937] dark:[-webkit-text-stroke:1px_white] dark:md:[-webkit-text-stroke:2px_white] block sm:inline mr-0 sm:mr-4">
                         LATEST
                     </span>
-                    <span className="text-[#D4F458]">INSIGHTS</span>
+                    <span className="text-emerald-600 dark:text-[#D4F458] transition-colors">INSIGHTS</span>
                 </AnimatedTitle>
             </div>
 
-            {/* View All Button - DÜZƏLİŞ: Kiçildilmiş ölçü (px-6 py-3) */}
-            <Link to="/blog">
+            {/* View All Button */}
+            <Link to="/blog" className="w-full md:w-auto">
                 <motion.button 
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    // px-8 py-4 əvəzinə px-6 py-3, text-sm əlavə edildi
-                    className="group relative px-6 py-3 bg-black dark:bg-white text-white dark:text-black rounded-xl font-black uppercase tracking-widest text-sm overflow-hidden shadow-lg"
+                    className="group relative w-full md:w-auto px-8 py-4 bg-black dark:bg-white text-white dark:text-black rounded-xl font-black uppercase tracking-widest text-[11px] overflow-hidden shadow-2xl"
                 >
-                    <span className="relative z-10 flex items-center gap-2">
+                    <span className="relative z-10 flex items-center justify-center gap-2">
                         View All Articles <ArrowRight size={16} />
                     </span>
-                    {/* Shine Effect */}
                     <div className="absolute top-0 -left-[100%] w-[200%] h-full bg-gradient-to-r from-transparent via-white/20 dark:via-black/10 to-transparent skew-x-[-20deg] group-hover:translate-x-[200%] transition-transform duration-700 ease-in-out" />
                 </motion.button>
             </Link>
         </div>
 
-        {/* Blog Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {/* Blog Grid: Responsive column count */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-12 md:gap-x-8 lg:gap-x-10">
             {recentPosts.map((post, index) => (
                 <motion.div
                     key={post.id}
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: index * 0.2, duration: 0.5 }}
+                    transition={{ delay: index * 0.1, duration: 0.5 }}
                 >
                     <Link to={`/blog`} className="group flex flex-col h-full cursor-pointer">
                         
-                        {/* Image Container */}
-                        <div className="relative h-[300px] rounded-[2rem] overflow-hidden mb-6 border border-black/5 dark:border-white/10">
-                            {/* Image with Zoom Effect */}
+                        {/* Image Container: Aspect ratio ensures visual consistency */}
+                        <div className="relative aspect-[4/5] sm:aspect-video lg:aspect-[4/5] rounded-[2.5rem] overflow-hidden mb-8 border border-black/5 dark:border-white/10 shadow-lg">
                             <img 
                                 src={post.image} 
                                 alt={post.title} 
-                                className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out grayscale-[20%] group-hover:grayscale-0"
+                                className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-1000 ease-out grayscale-[10%] group-hover:grayscale-0"
                             />
                             
-                            {/* Dark Overlay on Hover */}
-                            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-                            {/* Category Badge (Top Left) */}
+                            {/* Category Badge */}
                             <div className="absolute top-6 left-6">
-                                <span className="bg-[#D4F458] text-black text-[10px] font-black uppercase px-4 py-2 rounded-lg tracking-widest shadow-lg">
+                                <span className="bg-emerald-500 dark:bg-[#D4F458] text-black text-[9px] font-black uppercase px-4 py-2 rounded-lg tracking-[0.2em] shadow-2xl transition-colors">
                                     {post.category}
                                 </span>
                             </div>
 
-                            {/* Floating Arrow (Bottom Right - Reveals on Hover) */}
-                            <div className="absolute bottom-6 right-6 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-out">
-                                <div className="w-12 h-12 bg-white dark:bg-black rounded-full flex items-center justify-center shadow-xl">
-                                    <ArrowUpRight size={20} className="text-black dark:text-[#D4F458]" />
+                            {/* Floating Arrow (Mobile: Visible, Desktop: Reveals on Hover) */}
+                            <div className="absolute bottom-6 right-6 md:translate-y-12 md:opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-out">
+                                <div className="w-12 h-12 bg-white dark:bg-black rounded-full flex items-center justify-center shadow-2xl border border-white/20">
+                                    <ArrowUpRight size={20} className="text-emerald-600 dark:text-[#D4F458]" />
                                 </div>
                             </div>
                         </div>
 
-                        {/* Content */}
-                        <div className="flex flex-col flex-grow relative px-2">
+                        {/* Content Area */}
+                        <div className="flex flex-col flex-grow px-2">
                             {/* Meta Info */}
-                            <div className="flex items-center gap-4 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-3">
-                                <span className="flex items-center gap-1.5">
-                                    <Calendar size={12} className="text-[#D4F458]" /> {post.date}
+                            <div className="flex items-center gap-4 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-4">
+                                <span className="flex items-center gap-1.5 transition-colors">
+                                    <Calendar size={12} className="text-emerald-600 dark:text-[#D4F458]" /> {post.date}
                                 </span>
-                                <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
-                                <span className="flex items-center gap-1.5">
-                                    <Clock size={12} className="text-[#D4F458]" /> {post.readTime}
+                                <span className="w-1 h-1 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                                <span className="flex items-center gap-1.5 transition-colors">
+                                    <Clock size={12} className="text-emerald-600 dark:text-[#D4F458]" /> {post.readTime}
                                 </span>
                             </div>
 
-                            {/* Title with Underline Animation */}
-                            <h3 className="text-2xl font-black italic uppercase leading-[1.1] text-black dark:text-white mb-4 group-hover:text-[#D4F458] dark:group-hover:text-[#D4F458] transition-colors duration-300">
+                            {/* Title with GymShark Typography */}
+                            <h3 className="text-2xl md:text-3xl font-black italic uppercase leading-[1.1] text-zinc-950 dark:text-white mb-6 group-hover:text-emerald-600 dark:group-hover:text-[#D4F458] transition-colors duration-300">
                                 {post.title}
                             </h3>
 
-                            {/* Decorative Line */}
-                            <div className="w-full h-px bg-gray-200 dark:bg-white/10 mt-auto group-hover:bg-[#D4F458] transition-colors duration-300" />
+                            {/* Interactive Underline */}
+                            <div className="w-12 h-1 bg-zinc-200 dark:bg-zinc-800 mt-auto group-hover:w-full group-hover:bg-emerald-600 dark:group-hover:bg-[#D4F458] transition-all duration-500" />
                         </div>
                     </Link>
                 </motion.div>

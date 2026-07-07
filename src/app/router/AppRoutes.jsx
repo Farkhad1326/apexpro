@@ -3,6 +3,10 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 // Guards
 import ProtectedRoute from "@/app/guards/ProtectedRoute";
+import ProGuard from "@/app/guards/ProGuard";
+
+// Providers
+import { BiometricsProvider } from "@/client/features/dashboard/biometrics/model/BiometricsContext";
 
 // Layouts
 import Layout from "@/app/layouts/Layout";
@@ -15,7 +19,7 @@ import RoutineBuilder from "@/client/pages/builder/RoutineBuilder";
 import FAQ from "@/client/pages/FAQsec/FAQ";
 import NotFound from "@/client/pages/NotFound";
 
-// ✅ BLOG
+// BLOG
 import Blog from "@/client/pages/blog/pages/Blog";
 import BlogPost from "@/client/pages/blog/pages/BlogPost";
 
@@ -32,6 +36,9 @@ import OrderConfirmation from "@/client/features/store/pages/OrderConfirmation";
 // Auth
 import AuthPage from "@/client/features/auth/AuthPage";
 
+// ASSESSMENT (The Hook)
+import AssessmentFlow from "@/client/features/assessment/pages/AssessmentFlow";
+
 // Dashboard
 import DashboardHome from "@/client/features/dashboard/Home";
 import MyRoutines from "@/client/features/dashboard/MyRoutines";
@@ -43,14 +50,18 @@ import ProgressTracker from "@/client/features/dashboard/ProgressTracker/pages/T
 import DashboardStore from "@/client/features/dashboard/store/pages/DashboardStore";
 import DashboardStoreProductDetail from "@/client/features/dashboard/store/pages/DashboardStoreProductDetail";
 
-// Dashboard Settings
-import DashboardSettings from "@/client/features/dashboard/settings/pages/Settings";
+// ✅ YENİ: Bizim hazırladığımız Modular Settings Page
+// (Fayl yolunu öz strukturuna görə yoxla, mən təklif etdiyim strukturla yazıram)
+import SettingsPage from "@/client/pages/settings/SettingsPage"; 
+
+// Membership (Pricing)
+import MembershipPage from "@/client/features/membership/pages/MembershipPage";
+import UpgradeSuccess from "@/client/features/membership/pages/UpgradeSuccess";
 
 // Admin
 import AdminRoute from "@/app/guards/AdminRoute";
 import AdminLayout from "@/admin/layouts/AdminLayout";
 import AdminHome from "@/admin/pages/AdminHome";
-
 import RequirePerm from "@/admin/guards/RequirePerm";
 import { PERMS } from "@/admin/guards/permissions";
 import AdminUsers from "@/admin/pages/AdminUsers";
@@ -62,75 +73,45 @@ import AdminWorkouts from "@/admin/pages/AdminWorkouts";
 import AdminBlog from "@/admin/pages/AdminBlog";
 import AdminSettings from "@/admin/pages/AdminSettings";
 
-/* ------------------------------------------------------------------ */
-/* NEW: Company/Legal pages (safe lazy import with fallback)            */
-/* ------------------------------------------------------------------ */
-
-
-
-// ProRoute
-
-import ProRoute from "@/app/guards/ProRoute";
-import MembershipPage from "@/client/features/membership/pages/MembershipPage";
-import UpgradeSuccess from "@/client/features/membership/pages/UpgradeSuccess";
-
-
-const FEATURE_PAGES = import.meta.glob("/src/client/features/**/pages/*.jsx");
-
 function PlaceholderPage({ title }) {
   return (
     <div className="min-h-[60vh] px-6 py-10">
       <div className="max-w-3xl">
         <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="mt-3 text-sm opacity-70">
-          Bu səhifə hələ hazırlanmayıb. Sonra real kontent əlavə olunacaq.
-        </p>
+        <p className="mt-3 text-sm opacity-70">Bu səhifə hələ hazırlanmayıb.</p>
       </div>
     </div>
   );
 }
 
-function lazyFeaturePage(absPath, title) {
-  return React.lazy(() => {
-    const loader = FEATURE_PAGES[absPath];
-    if (loader) return loader();
-    return Promise.resolve({
-      default: () => <PlaceholderPage title={title} />,
-    });
-  });
-}
-
-const AboutUs = lazyFeaturePage(
-  "/src/client/features/company/pages/AboutUs.jsx",
-  "About Us"
+const AboutUs = React.lazy(() =>
+  import("@/client/features/company/pages/AboutUs").catch(() => ({
+    default: () => <PlaceholderPage title="About Us" />,
+  }))
 );
-
-const ContactUs = lazyFeaturePage(
-  "/src/client/features/company/pages/ContactUs.jsx",
-  "Contact Us"
+const ContactUs = React.lazy(() =>
+  import("@/client/features/company/pages/ContactUs").catch(() => ({
+    default: () => <PlaceholderPage title="Contact Us" />,
+  }))
 );
-
-const PrivacyPolicy = lazyFeaturePage(
-  "/src/client/features/legal/pages/PrivacyPolicy.jsx",
-  "Privacy Policy"
+const PrivacyPolicy = React.lazy(() =>
+  import("@/client/features/legal/pages/PrivacyPolicy").catch(() => ({
+    default: () => <PlaceholderPage title="Privacy Policy" />,
+  }))
 );
-
-const TermsOfService = lazyFeaturePage(
-  "/src/client/features/legal/pages/TermsOfService.jsx",
-  "Terms of Service"
+const TermsOfService = React.lazy(() =>
+  import("@/client/features/legal/pages/TermsOfService").catch(() => ({
+    default: () => <PlaceholderPage title="Terms of Service" />,
+  }))
 );
-
-const RefundPolicy = lazyFeaturePage(
-  "/src/client/features/legal/pages/RefundPolicy.jsx",
-  "Refund Policy"
+const RefundPolicy = React.lazy(() =>
+  import("@/client/features/legal/pages/RefundPolicy").catch(() => ({
+    default: () => <PlaceholderPage title="Refund Policy" />,
+  }))
 );
 
 function RouteFallback() {
-  return (
-    <div className="min-h-[40vh] px-6 py-10">
-      <p className="text-sm opacity-70">Loading…</p>
-    </div>
-  );
+  return <div className="min-h-[40vh] px-6 py-10 text-sm opacity-70">Loading…</div>;
 }
 
 export default function AppRoutes() {
@@ -139,92 +120,42 @@ export default function AppRoutes() {
       {/* ================= PUBLIC ZONE ================= */}
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
-
-        {/* Core */}
         <Route path="workouts" element={<BrowseWorkouts />} />
         <Route path="workouts/:id" element={<WorkoutDetail />} />
         <Route path="exercises" element={<ExerciseLibrary />} />
         <Route path="builder" element={<RoutineBuilder />} />
         <Route path="faq" element={<FAQ />} />
-
-        {/* Public Store */}
         <Route path="store" element={<Store />} />
         <Route path="store/product/:slug" element={<ProductDetail />} />
-        <Route
-          path="store/checkout"
-          element={
-            <ProtectedRoute>
-              <Checkout />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="store/order-confirmation/:orderId"
-          element={<OrderConfirmation />}
-        />
-
-        {/* Blog */}
+        <Route path="store/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+        <Route path="store/order-confirmation/:orderId" element={<OrderConfirmation />} />
         <Route path="blog" element={<Blog />} />
         <Route path="blog/:id" element={<BlogPost />} />
-
-        {/* Auth */}
         <Route path="auth" element={<AuthPage />} />
+        <Route path="assessment" element={<AssessmentFlow />} />
 
-        {/* ✅ NEW: Support/Company */}
-        <Route
-          path="about"
+        {/* ✅ SETTINGS - Navbar Dropdown-dan gələn keçid üçün (Qorunur) */}
+        <Route 
+          path="settings" 
           element={
-            <Suspense fallback={<RouteFallback />}>
-              <AboutUs />
-            </Suspense>
-          }
-        />
-        <Route
-          path="contact"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <ContactUs />
-            </Suspense>
-          }
+            <ProtectedRoute>
+              <SettingsPage />
+            </ProtectedRoute>
+          } 
         />
 
-        {/* ✅ NEW: Legal */}
-        <Route
-          path="privacy"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <PrivacyPolicy />
-            </Suspense>
-          }
-        />
-        <Route
-          path="terms"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <TermsOfService />
-            </Suspense>
-          }
-        />
-        <Route
-          path="refund"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <RefundPolicy />
-            </Suspense>
-          }
-        />
+        {/* Support/Company/Legal */}
+        <Route path="about" element={<Suspense fallback={<RouteFallback />}><AboutUs /></Suspense>} />
+        <Route path="contact" element={<Suspense fallback={<RouteFallback />}><ContactUs /></Suspense>} />
+        <Route path="privacy" element={<Suspense fallback={<RouteFallback />}><PrivacyPolicy /></Suspense>} />
+        <Route path="terms" element={<Suspense fallback={<RouteFallback />}><TermsOfService /></Suspense>} />
+        <Route path="refund" element={<Suspense fallback={<RouteFallback />}><RefundPolicy /></Suspense>} />
 
-        <Route path="*" element={<NotFound />} />
-
-
-
+        {/* Membership / Pricing */}
         <Route path="membership" element={<MembershipPage />} />
         <Route path="membership/success" element={<UpgradeSuccess />} />
 
-
-
-
-
+        <Route path="*" element={<NotFound />} />
       </Route>
 
       {/* ================= DASHBOARD ZONE ================= */}
@@ -232,7 +163,9 @@ export default function AppRoutes() {
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <DashboardLayout />
+            <BiometricsProvider>
+              <DashboardLayout />
+            </BiometricsProvider>
           </ProtectedRoute>
         }
       >
@@ -242,21 +175,25 @@ export default function AppRoutes() {
 
         <Route path="diet"
           element={
-            <ProRoute>
+            <ProGuard featureName="Tactical Diet Plan">
               <DietPlan />
-            </ProRoute>
+            </ProGuard>
           }
         />
-        <Route path="progress" element={
-          <ProRoute>
-            <ProgressTracker />
-          </ProRoute>} />
+        <Route path="progress" 
+          element={
+            <ProGuard featureName="Performance Tracker">
+              <ProgressTracker />
+            </ProGuard>
+          } 
+        />
 
         <Route path="store" element={<DashboardStore />} />
         <Route path="store/product/:slug" element={<DashboardStoreProductDetail />} />
         <Route path="store/checkout" element={<Checkout />} />
-
-        <Route path="settings" element={<DashboardSettings />} />
+        
+        {/* Dashboard daxilindəki settings keçidini də bizim yeni səhifəyə bağlayırıq */}
+        <Route path="settings" element={<SettingsPage />} />
       </Route>
 
       {/* ================= ADMIN ZONE ================= */}
@@ -270,82 +207,15 @@ export default function AppRoutes() {
       >
         <Route index element={<Navigate to="overview" replace />} />
         <Route path="overview" element={<AdminHome />} />
-
-        <Route
-          path="store/products"
-          element={
-            <RequirePerm perm={PERMS.STORE_PRODUCTS_READ}>
-              <AdminProducts />
-            </RequirePerm>
-          }
-        />
-
-        <Route
-          path="store/orders"
-          element={
-            <RequirePerm perm={PERMS.STORE_ORDERS_READ}>
-              <AdminOrders />
-            </RequirePerm>
-          }
-        />
-
-        <Route
-          path="store/reviews"
-          element={
-            <RequirePerm perm={PERMS.STORE_REVIEWS_MODERATE}>
-              <AdminReviews />
-            </RequirePerm>
-          }
-        />
-
-        <Route
-          path="exercises"
-          element={
-            <RequirePerm perm={PERMS.EXERCISES_READ}>
-              <AdminExercises />
-            </RequirePerm>
-          }
-        />
-
-        <Route
-          path="workouts"
-          element={
-            <RequirePerm perm={PERMS.WORKOUTS_READ}>
-              <AdminWorkouts />
-            </RequirePerm>
-          }
-        />
-
-        <Route
-          path="users"
-          element={
-            <RequirePerm perm={PERMS.USERS_MANAGE}>
-              <AdminUsers />
-            </RequirePerm>
-          }
-        />
-
-        <Route
-          path="blog"
-          element={
-            <RequirePerm perm={PERMS.BLOG_READ}>
-              <AdminBlog />
-            </RequirePerm>
-          }
-        />
-
+        <Route path="store/products" element={<RequirePerm perm={PERMS.STORE_PRODUCTS_READ}><AdminProducts /></RequirePerm>} />
+        <Route path="store/orders" element={<RequirePerm perm={PERMS.STORE_ORDERS_READ}><AdminOrders /></RequirePerm>} />
+        <Route path="store/reviews" element={<RequirePerm perm={PERMS.STORE_REVIEWS_MODERATE}><AdminReviews /></RequirePerm>} />
+        <Route path="exercises" element={<RequirePerm perm={PERMS.EXERCISES_READ}><AdminExercises /></RequirePerm>} />
+        <Route path="workouts" element={<RequirePerm perm={PERMS.WORKOUTS_READ}><AdminWorkouts /></RequirePerm>} />
+        <Route path="users" element={<RequirePerm perm={PERMS.USERS_MANAGE}><AdminUsers /></RequirePerm>} />
+        <Route path="blog" element={<RequirePerm perm={PERMS.BLOG_READ}><AdminBlog /></RequirePerm>} />
         <Route path="settings" element={<AdminSettings />} />
-
         <Route path="*" element={<Navigate to="/admin/overview" replace />} />
-
-
-
-
-
-
-
-
-
       </Route>
     </Routes>
   );

@@ -12,7 +12,9 @@ function Badge({ children, muted = false }) {
     <span
       className={
         "inline-flex items-center border px-2 py-1 font-mono text-[10px] uppercase tracking-widest " +
-        (muted ? "border-zinc-800 text-zinc-400" : "border-zinc-700 text-zinc-200")
+        (muted
+          ? "border-zinc-200 text-zinc-600 dark:border-zinc-800 dark:text-zinc-400"
+          : "border-zinc-300 text-zinc-700 dark:border-zinc-700 dark:text-zinc-200")
       }
     >
       {children}
@@ -31,12 +33,13 @@ export default function BlogRow({ post, onClick }) {
   return (
     <tr
       onClick={() => onClick?.(post)}
-      className="border-b border-zinc-900 hover:bg-zinc-950 cursor-pointer"
+      className="border-b border-zinc-200 hover:bg-zinc-50 cursor-pointer dark:border-zinc-900 dark:hover:bg-zinc-950"
     >
+      {/* Post (always visible) */}
       <td className="px-4 py-3">
-        <div className="flex items-center gap-3">
-          <div className="relative w-14 h-10 border border-zinc-800 bg-black overflow-hidden">
-            <div className="absolute inset-0 flex items-center justify-center font-mono text-[9px] uppercase tracking-widest text-zinc-700">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative w-14 h-10 border border-zinc-200 bg-zinc-50 overflow-hidden shrink-0 dark:border-zinc-800 dark:bg-black">
+            <div className="absolute inset-0 flex items-center justify-center font-mono text-[9px] uppercase tracking-widest text-zinc-500 dark:text-zinc-700">
               img
             </div>
             {img ? (
@@ -52,21 +55,39 @@ export default function BlogRow({ post, onClick }) {
             ) : null}
           </div>
 
-          <div>
-            <div className="text-sm text-zinc-200">{post?.title || "-"}</div>
-            <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 mt-1">
+          <div className="min-w-0">
+            <div className="text-sm text-zinc-900 dark:text-zinc-200 truncate">
+              {post?.title || "-"}
+            </div>
+            <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-600 dark:text-zinc-600 mt-1 break-all">
               {post?.id || "-"} • {post?.slug || "-"}
             </div>
           </div>
         </div>
       </td>
 
-      <td className="px-4 py-3 text-sm text-zinc-300">{post?.category || "-"}</td>
-      <td className="px-4 py-3 text-sm text-zinc-300">{post?.author || "-"}</td>
-      <td className="px-4 py-3 text-sm text-zinc-300">{status}</td>
-      <td className="px-4 py-3 text-sm text-zinc-300">{pub}</td>
-      <td className="px-4 py-3 text-sm text-zinc-400">{updated}</td>
+      {/* Hide some columns on small screens to stay mobile-friendly */}
+      <td className="hidden sm:table-cell px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300">
+        {post?.category || "-"}
+      </td>
 
+      <td className="hidden md:table-cell px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300">
+        {post?.author || "-"}
+      </td>
+
+      <td className="hidden sm:table-cell px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300">
+        {status}
+      </td>
+
+      <td className="hidden lg:table-cell px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300">
+        {pub}
+      </td>
+
+      <td className="hidden xl:table-cell px-4 py-3 text-sm text-zinc-600 dark:text-zinc-400">
+        {updated}
+      </td>
+
+      {/* State (keep visible) */}
       <td className="px-4 py-3">
         <Badge muted={isArchived}>{isArchived ? "archived" : "active"}</Badge>
       </td>

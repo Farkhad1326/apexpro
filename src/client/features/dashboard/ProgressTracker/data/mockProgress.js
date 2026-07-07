@@ -1,3 +1,4 @@
+/* eslint-disable */
 // Mock progress data for a 6‑month recomp/cut phase.
 // The athlete is a 26‑year‑old male (180 cm tall) aiming to drop from 85 kg (~22 % body fat) to 76 kg (~12 % BF) while gaining strength.
 // 

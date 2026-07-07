@@ -14,6 +14,36 @@ import {
 import { Button } from "@/shared/ui/shared/button";
 import { Input } from "@/shared/ui/shared/input";
 
+const FooterLink = ({ to, label }) => (
+  <Link
+    to={to}
+    className="text-muted-foreground hover:text-foreground inline-flex items-center group transition-colors duration-200 text-sm font-medium relative"
+  >
+    <ArrowUpRight
+      size={14}
+      className="absolute -left-5 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200 text-emerald-600 dark:text-accent"
+    />
+    <span className="transition-transform duration-200 group-hover:translate-x-1">
+      {label}
+    </span>
+  </Link>
+);
+
+const FooterCol = ({ title, links, t }) => (
+  <div className="flex flex-col items-start text-left">
+    <h4 className="text-foreground font-bold uppercase tracking-widest text-sm mb-6 italic leading-none">
+      {title}
+    </h4>
+    <ul className="space-y-4 pl-0">
+      {links.map((item) => (
+        <li key={item.key} className="leading-none flex justify-start">
+          <FooterLink to={item.path} label={t(`footer.links.${item.key}`)} />
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
 const Footer = () => {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
@@ -21,7 +51,7 @@ const Footer = () => {
   const productsLinks = [
     { key: "signup", path: "/auth?mode=signup" },
     { key: "login", path: "/auth?mode=login" },
-    { key: "membership", path: "/membership" }, // hələlik qalır
+    { key: "membership", path: "/membership" },
     { key: "store", path: "/store" },
   ];
 
@@ -43,53 +73,19 @@ const Footer = () => {
     { key: "privacy", path: "/privacy" },
   ];
 
-  const FooterLink = ({ to, label }) => (
-    // ✅ DƏYİŞİKLİK BURADA: flex items-center saxlanıldı, lakin gap silindi və relative verildi.
-    <Link
-      to={to}
-      className="text-muted-foreground hover:text-foreground inline-flex items-center group transition-colors duration-200 text-sm font-medium relative"
-    >
-      {/* ✅ İkon 'absolute' edildi ki, yer tutub mətni sağa itələməsin */}
-      <ArrowUpRight
-        size={14}
-        className="absolute -left-5 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200 text-accent"
-      />
-      {/* Mətn Hover olanda çox incə sağa sürüşür ki, effekt eyni qalsın */}
-      <span className="transition-transform duration-200 group-hover:translate-x-1">
-        {label}
-      </span>
-    </Link>
-  );
-
-  const FooterCol = ({ title, links }) => (
-    // ✅ DƏYİŞİKLİK BURADA: items-start və text-left əlavə olundu ki, hər şey əvvəldən başlasın
-    <div className="flex flex-col items-start text-left">
-      <h4 className="text-foreground font-bold uppercase tracking-widest text-sm mb-6 italic leading-none">
-        {title}
-      </h4>
-      <ul className="space-y-4 pl-0">
-        {links.map((item) => (
-          <li key={item.key} className="leading-none flex justify-start">
-            <FooterLink to={item.path} label={t(`footer.links.${item.key}`)} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-
   return (
     <footer className="bg-background pt-24 pb-12 border-t border-border overflow-hidden relative">
       <div className="container relative z-10">
         {/* TOP: brand + nav columns + join */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-20">
-          {/* Brand (narrower) */}
+          {/* Brand */}
           <div className="lg:col-span-3 space-y-6">
             <Link to="/" className="flex items-center gap-2 group w-fit">
-              <div className="bg-accent p-2 rounded-lg group-hover:rotate-12 transition-transform duration-300 shadow-sm">
-                <Dumbbell className="text-accent-foreground" size={24} />
+              <div className="bg-emerald-600 dark:bg-accent p-2 rounded-lg group-hover:rotate-12 transition-transform duration-300 shadow-sm">
+                <Dumbbell className="text-white dark:text-accent-foreground" size={24} />
               </div>
               <span className="text-2xl font-black tracking-tighter uppercase italic text-foreground">
-                Apex<span className="text-accent">Pro</span>
+                Apex<span className="text-emerald-600 dark:text-accent">Pro</span>
               </span>
             </Link>
 
@@ -102,7 +98,7 @@ const Footer = () => {
                 <a
                   key={i}
                   href="#"
-                  className="p-3 bg-muted hover:bg-accent text-muted-foreground hover:text-accent-foreground rounded-full transition-all duration-200 hover:scale-110"
+                  className="p-3 bg-muted hover:bg-emerald-600 dark:hover:bg-accent text-muted-foreground hover:text-white dark:hover:text-accent-foreground rounded-full transition-all duration-200 hover:scale-110"
                   aria-label="Social Link"
                 >
                   <Icon size={18} />
@@ -111,24 +107,28 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Columns block (wider) */}
+          {/* Columns block */}
           <div className="lg:col-span-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-x-12 gap-y-10">
               <FooterCol
                 title={t("footer.sections.products")}
                 links={productsLinks}
+                t={t}
               />
               <FooterCol
                 title={t("footer.sections.resources")}
                 links={resourcesLinks}
+                t={t}
               />
               <FooterCol
                 title={t("footer.sections.support")}
                 links={supportLinks}
+                t={t}
               />
               <FooterCol
                 title={t("footer.sections.legal")}
                 links={legalLinks}
+                t={t}
               />
             </div>
           </div>
@@ -159,8 +159,10 @@ const Footer = () => {
                   placeholder:text-muted-foreground/70
                   focus-visible:outline-none
                   focus-visible:ring-2
-                  focus-visible:ring-accent/50
-                  focus-visible:border-accent
+                  focus-visible:ring-emerald-500/50
+                  dark:focus-visible:ring-accent/50
+                  focus-visible:border-emerald-500
+                  dark:focus-visible:border-accent
                   transition-all
                   h-auto
                 "
@@ -172,9 +174,12 @@ const Footer = () => {
                   right-2
                   top-2
                   bottom-2
-                  bg-accent
-                  text-accent-foreground
-                  hover:bg-accent/90
+                  bg-emerald-600
+                  dark:bg-accent
+                  text-white
+                  dark:text-accent-foreground
+                  hover:bg-emerald-700
+                  dark:hover:bg-accent/90
                   px-4
                   rounded-xl
                   font-bold
@@ -204,14 +209,14 @@ const Footer = () => {
 
           <div className="flex gap-8 text-[10px] font-black uppercase text-muted-foreground/80 tracking-widest">
             <span className="flex items-center gap-2 hover:text-foreground transition-colors cursor-default">
-              <MapPin size={12} className="text-accent" /> {t("footer.global_hq")}
+              <MapPin size={12} className="text-emerald-600 dark:text-accent" /> {t("footer.global_hq")}
             </span>
 
             <a
               href="mailto:support@apex.fit"
               className="flex items-center gap-2 hover:text-foreground transition-colors"
             >
-              <Mail size={12} className="text-accent" /> support@apex.fit
+              <Mail size={12} className="text-emerald-600 dark:text-accent" /> support@apex.fit
             </a>
           </div>
         </div>

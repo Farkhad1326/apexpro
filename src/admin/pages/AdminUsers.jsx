@@ -10,12 +10,39 @@ const cx = (...cls) => cls.filter(Boolean).join(" ");
 const RoleBadge = ({ role }) => {
   const r = String(role || "").toUpperCase();
   const base =
-    "inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-black tracking-widest";
+    "inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-black tracking-widest whitespace-nowrap";
   if (r === ROLES.SUPERADMIN)
-    return <span className={cx(base, "border-zinc-300 bg-zinc-100 text-zinc-900 dark:border-white/10 dark:bg-white/10 dark:text-white")}>SUPERADMIN</span>;
+    return (
+      <span
+        className={cx(
+          base,
+          "border-zinc-300 bg-zinc-100 text-zinc-900 dark:border-white/10 dark:bg-white/10 dark:text-white"
+        )}
+      >
+        SUPERADMIN
+      </span>
+    );
   if (r === ROLES.ADMIN)
-    return <span className={cx(base, "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200")}>ADMIN</span>;
-  return <span className={cx(base, "border-zinc-200 bg-white text-zinc-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/60")}>USER</span>;
+    return (
+      <span
+        className={cx(
+          base,
+          "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200"
+        )}
+      >
+        ADMIN
+      </span>
+    );
+  return (
+    <span
+      className={cx(
+        base,
+        "border-zinc-200 bg-white text-zinc-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/60"
+      )}
+    >
+      USER
+    </span>
+  );
 };
 
 export default function AdminUsers() {
@@ -61,15 +88,17 @@ export default function AdminUsers() {
 
   return (
     <div>
-      <div className="mb-4 flex items-start justify-between gap-4 flex-wrap">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <div className="text-2xl font-black tracking-tight">Users</div>
+          <div className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white">
+            Users
+          </div>
           <div className="mt-1 text-sm text-zinc-500 dark:text-white/60">
             Manage roles. SUPERADMIN is protected.
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-black">
+        <div className="flex items-center gap-2 text-xs font-black flex-wrap">
           <span className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-zinc-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">
             Total: {counts.total}
           </span>
@@ -89,7 +118,7 @@ export default function AdminUsers() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by name, email, role..."
-          className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-zinc-400 dark:placeholder:text-white/30"
+          className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-zinc-400 dark:placeholder:text-white/30 text-zinc-900 dark:text-white"
         />
       </div>
 
@@ -101,11 +130,12 @@ export default function AdminUsers() {
 
       {/* Table */}
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-white/[0.03]">
-        <div className="grid grid-cols-[1.2fr_1.2fr_0.6fr_1fr] gap-3 border-b border-zinc-200 px-4 py-3 text-[11px] font-black uppercase tracking-[0.25em] text-zinc-400 dark:border-white/10 dark:text-white/35">
+        {/* Header row: mobile 2 cols, md+ 4 cols */}
+        <div className="grid grid-cols-[1fr_auto] md:grid-cols-[1.2fr_1.2fr_0.6fr_1fr] gap-3 border-b border-zinc-200 px-4 py-3 text-[11px] font-black uppercase tracking-[0.25em] text-zinc-400 dark:border-white/10 dark:text-white/35">
           <div>User</div>
-          <div>Email</div>
-          <div>Role</div>
-          <div>Actions</div>
+          <div className="hidden md:block">Email</div>
+          <div className="hidden md:block">Role</div>
+          <div className="text-right md:text-left">Actions</div>
         </div>
 
         {filtered.length === 0 ? (
@@ -121,37 +151,54 @@ export default function AdminUsers() {
             return (
               <div
                 key={u.id || u.email}
-                className="grid grid-cols-[1.2fr_1.2fr_0.6fr_1fr] gap-3 px-4 py-4 border-b border-zinc-100 last:border-b-0 dark:border-white/5"
+                className="grid grid-cols-[1fr_auto] md:grid-cols-[1.2fr_1.2fr_0.6fr_1fr] gap-3 px-4 py-4 border-b border-zinc-100 last:border-b-0 dark:border-white/5"
               >
-                <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-2xl border border-zinc-200 bg-zinc-50 flex items-center justify-center dark:border-white/10 dark:bg-white/5">
+                {/* User cell */}
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-9 w-9 rounded-2xl border border-zinc-200 bg-zinc-50 flex items-center justify-center shrink-0 dark:border-white/10 dark:bg-white/5">
                     {isSuper ? <Shield size={16} /> : <UserIcon size={16} />}
                   </div>
-                  <div>
-                    <div className="text-sm font-black text-zinc-900 dark:text-white">
-                      {u.fullName || "—"} {isCurrent ? <span className="text-zinc-400 dark:text-white/40">(you)</span> : null}
+                  <div className="min-w-0">
+                    <div className="text-sm font-black text-zinc-900 dark:text-white truncate">
+                      {u.fullName || "—"}{" "}
+                      {isCurrent ? (
+                        <span className="text-zinc-400 dark:text-white/40">(you)</span>
+                      ) : null}
                     </div>
                     <div className="text-xs font-bold text-zinc-500 dark:text-white/55">
                       id: {u.id ?? "—"}
                     </div>
+
+                    {/* mobile-only: show email + role under name */}
+                    <div className="md:hidden mt-2 space-y-1">
+                      <div className="text-xs font-bold text-zinc-700 dark:text-white/75 break-all">
+                        {u.email || "—"}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <RoleBadge role={role} />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="text-sm font-bold text-zinc-700 dark:text-white/75 break-all">
+                {/* Email (md+) */}
+                <div className="hidden md:block text-sm font-bold text-zinc-700 dark:text-white/75 break-all">
                   {u.email || "—"}
                 </div>
 
-                <div className="flex items-center">
+                {/* Role (md+) */}
+                <div className="hidden md:flex items-center">
                   <RoleBadge role={role} />
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
+                {/* Actions */}
+                <div className="flex items-center gap-2 flex-wrap justify-end md:justify-start">
                   <button
                     type="button"
                     onClick={() => onChangeRole(u, ROLES.USER)}
                     disabled={isSuper}
                     className={cx(
-                      "rounded-xl px-3 py-2 text-xs font-black border transition-colors",
+                      "rounded-xl px-3 py-2 text-xs font-black border transition-colors whitespace-nowrap",
                       "border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50",
                       "dark:border-white/10 dark:bg-white/[0.03] dark:text-white/75 dark:hover:bg-white/10",
                       isSuper ? "opacity-50 cursor-not-allowed" : ""
@@ -165,7 +212,7 @@ export default function AdminUsers() {
                     onClick={() => onChangeRole(u, ROLES.ADMIN)}
                     disabled={isSuper}
                     className={cx(
-                      "rounded-xl px-3 py-2 text-xs font-black border transition-colors",
+                      "rounded-xl px-3 py-2 text-xs font-black border transition-colors whitespace-nowrap",
                       "border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100",
                       "dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/15",
                       isSuper ? "opacity-50 cursor-not-allowed" : ""

@@ -56,7 +56,7 @@ const PremiumHeroSection = () => {
           <img
             src={heroLight}
             alt={t("premium_hero.a11y.hero_light_alt")}
-            className="h-full w-full object-cover object-[65%_center] md:object-[85%_center]"
+            className="h-full w-full object-cover object-center md:object-[85%_center]"
             draggable="false"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/40 to-transparent" />
@@ -71,7 +71,7 @@ const PremiumHeroSection = () => {
           <img
             src={heroDark}
             alt={t("premium_hero.a11y.hero_dark_alt")}
-            className="h-full w-full object-cover object-[65%_center] md:object-[85%_center]"
+            className="h-full w-full object-cover object-center md:object-[85%_center]"
             draggable="false"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 to-transparent" />
@@ -92,48 +92,50 @@ const PremiumHeroSection = () => {
           }}
         />
 
-        {/* Brand glow */}
-        <div className="absolute -top-44 left-[-12%] h-[540px] w-[540px] rounded-full blur-3xl bg-accent/25 dark:bg-accent/20" />
+        {/* Brand glow - Emerald in Light, Lime in Dark */}
+        <div className="absolute -top-44 left-[-12%] h-[540px] w-[540px] rounded-full blur-3xl bg-emerald-500/10 dark:bg-accent/20" />
       </div>
 
       {/* ===================== CONTENT ===================== */}
-      <div className="relative z-10 w-full pt-20 pb-32 md:pt-0 md:pb-0">
-        <div className="container mx-auto">
-          <div className="max-w-3xl flex flex-col gap-8 md:gap-10">
+      <div className="relative z-10 w-full pt-28 pb-24 md:pt-32 md:pb-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:max-w-[1400px]">
+          <div className="max-w-3xl flex flex-col gap-6 sm:gap-8 md:gap-10">
             {/* Badge */}
             <div className="inline-flex items-center gap-3 w-fit animate-in fade-in slide-in-from-bottom-4 duration-700">
-              <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-background/50 dark:bg-black/40 backdrop-blur-xl border border-border/50 shadow-sm">
-                <span className="relative flex h-2.5 w-2.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent/60 opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
+              <div className="flex items-center gap-2 md:gap-3 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-background/50 dark:bg-black/40 backdrop-blur-xl border border-border/50 shadow-sm">
+                <span className="relative flex h-2 w-2 md:h-2.5 md:w-2.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500/60 dark:bg-accent/60 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 md:h-2.5 md:w-2.5 rounded-full bg-emerald-600 dark:bg-accent" />
                 </span>
 
-                <span className="text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.22em] text-foreground/90 whitespace-nowrap">
+                <span className="text-[9px] sm:text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.2em] md:tracking-[0.22em] text-foreground/90 whitespace-nowrap">
                   {t("premium_hero.badge")}
                 </span>
               </div>
             </div>
 
             {/* Headline */}
-            <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
-              <h1 className="uppercase italic font-black tracking-normal md:tracking-[-0.045em] leading-[0.9] text-5xl sm:text-6xl md:text-7xl lg:text-[88px]">
+            <div className="flex flex-col gap-3 md:gap-4 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
+              <h1 className="uppercase italic font-black tracking-tight md:tracking-[-0.045em] leading-[0.95] md:leading-[0.9] text-[42px] sm:text-6xl md:text-7xl lg:text-[88px]">
                 <span
                   className="
                     text-foreground
                     md:text-transparent
                     md:[-webkit-text-stroke:2px_#09090b]
                     dark:md:[-webkit-text-stroke:2px_white]
-                    mr-2 md:mr-3
+                    mr-1.5 md:mr-3
                   "
                 >
                   {t("premium_hero.headline.prefix")}
                 </span>
 
-                <span className="text-accent">{t("premium_hero.headline.accent")}</span>
+                <span className="text-emerald-600 dark:text-accent transition-colors duration-500">
+                  {t("premium_hero.headline.accent")}
+                </span>
                 <span className="text-foreground">{t("premium_hero.headline.punct")}</span>
               </h1>
 
-              <p className="text-[15px] md:text-lg leading-relaxed text-muted-foreground max-w-xl font-medium">
+              <p className="text-[14px] sm:text-[15px] md:text-lg leading-relaxed text-muted-foreground max-w-xl font-medium">
                 {t("premium_hero.subtitle")}
               </p>
             </div>
@@ -141,7 +143,7 @@ const PremiumHeroSection = () => {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 sm:items-center pt-2 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-200">
               <button
-                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-accent to-[#b8dc2a] text-black font-black uppercase tracking-[0.18em] text-xs rounded-xl shadow-[0_0_20px_rgba(212,244,88,0.3)] hover:shadow-[0_0_30px_rgba(212,244,88,0.5)] transition-all duration-300 hover:scale-[1.02] active:scale-95 overflow-hidden w-full sm:w-auto"
+                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-emerald-600 to-emerald-400 dark:from-accent dark:to-[#b8dc2a] text-black font-black uppercase tracking-[0.18em] text-xs rounded-xl shadow-[0_0_20px_rgba(5,150,105,0.3)] dark:shadow-[0_0_20px_rgba(212,244,88,0.3)] hover:shadow-[0_0_30px_rgba(5,150,105,0.5)] dark:hover:shadow-[0_0_30px_rgba(212,244,88,0.5)] transition-all duration-300 hover:scale-[1.02] active:scale-95 overflow-hidden w-full sm:w-auto"
                 aria-label={t("premium_hero.a11y.start_training")}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
@@ -160,7 +162,7 @@ const PremiumHeroSection = () => {
               >
                 <PlayCircle
                   size={18}
-                  className="text-foreground/80 group-hover:text-accent transition-colors"
+                  className="text-foreground/80 group-hover:text-emerald-600 dark:group-hover:text-accent transition-colors"
                 />
                 <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-foreground/80">
                   {t("premium_hero.cta.secondary")}
@@ -175,17 +177,17 @@ const PremiumHeroSection = () => {
                 return (
                   <div
                     key={idx}
-                    className="group relative overflow-hidden rounded-xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/30 backdrop-blur-md px-4 py-3 md:px-5 md:py-4 transition-all duration-300 hover:bg-white/60 dark:hover:bg-white/5 hover:border-accent/30"
+                    className="group relative overflow-hidden rounded-xl border border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/30 backdrop-blur-md px-4 py-3 md:px-5 md:py-4 transition-all duration-300 hover:bg-white/60 dark:hover:bg-white/5 hover:border-emerald-500/30 dark:hover:border-accent/30"
                   >
                     {/* Hover Glow */}
                     <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-accent/10 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 dark:bg-accent/10 blur-2xl rounded-full -translate-y-1/2 translate-x-1/2" />
                     </div>
 
                     <div className="relative flex items-center gap-3 md:gap-4">
                       {/* Icon Box */}
-                      <div className="shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                        <Icon size={20} className="text-accent" />
+                      <div className="shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-lg bg-emerald-500/10 dark:bg-accent/10 border border-emerald-500/20 dark:border-accent/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <Icon size={20} className="text-emerald-600 dark:text-accent" />
                       </div>
 
                       {/* Text Content */}
@@ -215,7 +217,7 @@ const PremiumHeroSection = () => {
                   key={i}
                   className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(212,244,88,0.5)]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-accent shadow-[0_0_8px_rgba(16,185,129,0.5)] dark:shadow-[0_0_8px_rgba(212,244,88,0.5)]" />
                   {item}
                 </div>
               ))}
@@ -232,7 +234,7 @@ const PremiumHeroSection = () => {
           </span>
 
           <div className="relative w-6 h-10 rounded-full border border-foreground/20 bg-background/20 backdrop-blur-sm">
-            <span className="absolute left-1/2 top-2 -translate-x-1/2 w-[2px] h-[6px] rounded-full bg-accent animate-scrollDot" />
+            <span className="absolute left-1/2 top-2 -translate-x-1/2 w-[2px] h-[6px] rounded-full bg-emerald-600 dark:bg-accent animate-scrollDot" />
           </div>
         </div>
       </div>

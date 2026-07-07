@@ -1,295 +1,207 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router-dom";
-import {
-  ShieldCheck,
-  LogIn,
-  ArrowRight,
-  Sparkles,
-  BadgeCheck,
-  CreditCard,
-  Zap,
-} from "lucide-react";
-
-import { Card } from "@/shared/ui/shared/card";
+import { Check, X, Zap, Shield, Crown, ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/shared/button";
-
+import { cx } from "@/client/features/store/lib/helpers";
 import { useAuth } from "@/client/features/auth/model/AuthContext";
 import useMembership from "@/client/features/membership/model/useMembership";
-import { PLANS, PLAN_IDS } from "@/client/features/membership/model/membership.constants";
 
-import EliteBadge from "@/client/features/membership/components/EliteBadge";
-import EliteBenefits from "@/client/features/membership/components/EliteBenefits";
-import PlanCard from "@/client/features/membership/components/PlanCard";
+const pricingPlans = [
+  {
+    id: "free",
+    name: "Operative",
+    price: "0",
+    description: "Baza məşq protokolları və standart tapşırıqlar.",
+    icon: Shield,
+    features: [
+      { name: "Standart Məşq Kitabxanası", active: true },
+      { name: "Baza İdman Planları", active: true },
+      { name: "Fərdi BMI Analizi", active: false },
+      { name: "Taktiki Qidalanma Planı (Diet)", active: false },
+      { name: "Performans İzləyicisi (Tracker)", active: false },
+    ],
+    buttonText: "Current Status",
+    popular: false,
+  },
+  {
+    id: "pro",
+    name: "Tactical",
+    price: "19",
+    description: "Orta səviyyəli atletlər üçün qabaqcıl alətlər.",
+    icon: Zap,
+    features: [
+      { name: "Standart Məşq Kitabxanası", active: true },
+      { name: "Baza İdman Planları", active: true },
+      { name: "Fərdi BMI Analizi", active: true },
+      { name: "Taktiki Qidalanma Planı (Diet)", active: true },
+      { name: "Performans İzləyicisi (Tracker)", active: false },
+    ],
+    buttonText: "Upgrade to Tactical",
+    popular: false,
+  },
+  {
+    id: "elite",
+    name: "Apex Elite",
+    price: "49",
+    description: "Maksimum nəticə üçün tam limitlərin qaldırılması.",
+    icon: Crown,
+    features: [
+      { name: "Standart Məşq Kitabxanası", active: true },
+      { name: "Baza İdman Planları", active: true },
+      { name: "Fərdi BMI Analizi", active: true },
+      { name: "Taktiki Qidalanma Planı (Diet)", active: true },
+      { name: "Performans İzləyicisi (Tracker)", active: true },
+      { name: "7/24 Prioritet Dəstək", active: true },
+    ],
+    buttonText: "Unlock Elite Access",
+    popular: true,
+  },
+];
 
-function SoftDivider() {
-  return <div className="h-px w-full bg-black/10 dark:bg-white/10" />;
-}
-
-export default function MembershipPage() {
+const MembershipPage = () => {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const { isElite, membership, upgrade, cancel, refresh, loading } = useMembership();
-  const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { upgrade } = useMembership();
 
-  const [busyPlanId, setBusyPlanId] = useState(null);
-  const [error, setError] = useState("");
-
-  const plans = useMemo(() => {
-    return [
-      PLANS?.[PLAN_IDS.ELITE_MONTHLY],
-      PLANS?.[PLAN_IDS.ELITE_YEARLY],
-    ].filter(Boolean);
+  useEffect(() => {
+    window.scrollTo(0, 0);
   }, []);
 
-  const fromPath =
-    location?.state?.from?.pathname
-      ? `${location.state.from.pathname}${location.state.from.search || ""}`
-      : "/dashboard";
-
-  // Not logged in → allow page, but show login CTA
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-3xl px-6 py-10">
-        <Card className="p-6">
-          <div className="flex items-start gap-3">
-            <div className="rounded-2xl border p-2 bg-white/60 dark:bg-white/5">
-              <LogIn className="h-5 w-5" />
-            </div>
-            <div className="flex-1">
-              <h1 className="text-xl font-semibold">
-                {t("membership.login.title")}
-              </h1>
-              <p className="mt-2 text-sm opacity-75">
-                {t("membership.login.desc")}
-              </p>
-
-              <Button
-                className="mt-5 gap-2"
-                onClick={() => navigate("/auth", { state: { from: location } })}
-              >
-                {t("membership.login.cta")}
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </Card>
-      </div>
-    );
-  }
-
-  const handleSelectPlan = async (planId) => {
-    try {
-      setError("");
-      setBusyPlanId(planId);
-
-      const result = await upgrade(planId);
-      const after = await refresh();
-
-      const ok =
-        Boolean(result?.isElite) ||
-        Boolean(after?.membership?.isElite) ||
-        Boolean(after?.isElite);
-
-      if (!ok) {
-        setError(t("membership.errors.upgrade_failed"));
-        return;
-      }
-
-      navigate("/membership/success", {
-        state: { from: location?.state?.from || { pathname: fromPath } },
-      });
-    } catch {
-      setError(t("membership.errors.upgrade_failed"));
-    } finally {
-      setBusyPlanId(null);
+  const handleSubscribe = async (planId) => {
+    if (!user) {
+      navigate("/auth?mode=signup", { state: { returnTo: "/membership" } });
+      return;
     }
-  };
 
-  const handleCancel = async () => {
-    try {
-      setError("");
-      setBusyPlanId("cancel");
-      await cancel();
-      await refresh();
-    } catch {
-      setError(t("membership.errors.cancel_failed"));
-    } finally {
-      setBusyPlanId(null);
-    }
+
+    if (planId === "free") return;
+
+    await upgrade("elite_monthly");
+
+    // Burada normalda Checkout / Stripe səhifəsinə yönləndirmə olmalıdır.
+    // Şablon olaraq "UpgradeSuccess" və ya Checkout səhifəsinə ata bilərik.
+    navigate("/membership/success");
   };
 
   return (
-    <div className="relative">
-      {/* Performance-style background */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[520px] w-[980px] -translate-x-1/2 rounded-full blur-3xl opacity-60 dark:opacity-40
-                        bg-[radial-gradient(circle_at_center,rgba(202,255,0,0.35),transparent_60%)]" />
-        <div className="absolute inset-0 opacity-[0.06] dark:opacity-[0.08]"
-             style={{
-               backgroundImage:
-                 "linear-gradient(to right, rgba(0,0,0,0.8) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.8) 1px, transparent 1px)",
-               backgroundSize: "48px 48px",
-             }}
-        />
-      </div>
+    <div className="min-h-screen bg-background pt-32 pb-24 relative overflow-hidden">
+      {/* Background Ambience */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[500px] bg-accent/5 blur-[150px] rounded-full pointer-events-none" />
 
-      <div className="mx-auto max-w-5xl px-6 py-10">
-        {/* HERO */}
-        <div className="rounded-3xl border bg-white/70 dark:bg-white/5 backdrop-blur p-6 md:p-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold bg-white/60 dark:bg-white/5">
-                <Sparkles className="h-4 w-4" />
-                {t("membership.hero.kicker")}
-              </div>
+      <div className="container px-6 relative z-10">
 
-              <h1 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight">
-                {t("membership.hero.title")}
-              </h1>
+        {/* Header Section */}
+        <div className="text-center max-w-3xl mx-auto mb-20 animate-in fade-in slide-in-from-bottom-8 duration-700">
+          <h1 className="text-5xl md:text-7xl font-black italic uppercase tracking-tighter text-foreground mb-6">
+            Choose Your <span className="text-accent">Clearance Level</span>
+          </h1>
+          <p className="text-muted-foreground text-sm md:text-base font-bold tracking-widest uppercase leading-relaxed">
+            Sistemə tam giriş əldə et. Hədəflərinə çatmaq üçün düzgün modulu seç və elit atletlərin sırasına qoşul.
+          </p>
+        </div>
 
-              <p className="mt-3 text-sm md:text-base opacity-80 leading-relaxed">
-                {t("membership.hero.subtitle")}
-              </p>
+        {/* Pricing Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {pricingPlans.map((plan, index) => {
+            const Icon = plan.icon;
+            const isElite = plan.popular;
 
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                {isElite ? (
-                  <EliteBadge />
-                ) : (
-                  <div className="rounded-full border px-3 py-1 text-xs font-semibold bg-white/60 dark:bg-white/5">
-                    {t("membership.status.free")}
+            return (
+              <div
+                key={plan.id}
+                className={cx(
+                  "relative flex flex-col p-8 rounded-[2rem] border backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 animate-in fade-in slide-in-from-bottom-8",
+                  isElite
+                    ? "bg-card/40 border-accent/50 shadow-[0_0_40px_rgba(202,255,0,0.15)] z-10 md:-mt-8 md:mb-8"
+                    : "bg-card/20 border-border/50 hover:border-border"
+                )}
+                style={{ animationDelay: `${index * 150}ms` }}
+              >
+                {/* Popular Badge */}
+                {isElite && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-1 shadow-[0_0_20px_rgba(202,255,0,0.4)]">
+                    <Zap size={12} /> Tövsiyə Edilən
                   </div>
                 )}
 
-                <div className="inline-flex items-center gap-2 text-xs opacity-80">
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>{t("membership.hero.trust_line")}</span>
-                </div>
-              </div>
-
-              {error ? (
-                <div className="mt-5 rounded-2xl border p-3 text-sm bg-white/60 dark:bg-white/5">
-                  {error}
-                </div>
-              ) : null}
-            </div>
-
-            {/* Right-side mini status card */}
-            <Card className="w-full md:w-[360px] p-5 rounded-3xl bg-white/70 dark:bg-white/5 backdrop-blur">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <CreditCard className="h-5 w-5" />
-                  <div>
-                    <div className="text-sm font-semibold">
-                      {t("membership.account.title")}
+                {/* Card Header */}
+                <div className="mb-8">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className={cx(
+                      "p-3 rounded-xl",
+                      isElite ? "bg-accent/20 text-accent" : "bg-muted text-muted-foreground"
+                    )}>
+                      <Icon size={24} />
                     </div>
-                    <div className="text-xs opacity-70">
-                      {user?.email || "-"}
-                    </div>
+                    <h3 className="text-2xl font-black uppercase italic tracking-tighter">{plan.name}</h3>
                   </div>
+                  <p className="text-sm text-muted-foreground font-medium h-10">
+                    {plan.description}
+                  </p>
                 </div>
 
-                {isElite ? (
-                  <div className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold bg-white/60 dark:bg-white/5">
-                    <BadgeCheck className="h-4 w-4" />
-                    {t("membership.status.elite")}
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold bg-white/60 dark:bg-white/5">
-                    {t("membership.status.free")}
-                  </div>
-                )}
-              </div>
+                {/* Price */}
+                <div className="mb-8 flex items-end gap-1">
+                  <span className="text-5xl font-black italic tracking-tighter text-foreground">
+                    ${plan.price}
+                  </span>
+                  <span className="text-muted-foreground font-bold uppercase tracking-widest text-xs mb-2">/aylık</span>
+                </div>
 
-              <SoftDivider />
+                {/* Features List */}
+                <div className="flex-1 space-y-4 mb-10">
+                  {plan.features.map((feature, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      {feature.active ? (
+                        <div className="w-5 h-5 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
+                          <Check size={12} className="text-accent" />
+                        </div>
+                      ) : (
+                        <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center shrink-0">
+                          <X size={12} className="text-muted-foreground/50" />
+                        </div>
+                      )}
+                      <span className={cx(
+                        "text-sm font-bold",
+                        feature.active ? "text-foreground" : "text-muted-foreground/50 line-through"
+                      )}>
+                        {feature.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
 
-              <div className="mt-4 text-xs opacity-75">
-                {membership?.status
-                  ? `${t("membership.account.status")}: ${membership.status}`
-                  : null}
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Button variant="outline" onClick={() => navigate(fromPath)}>
-                  {t("membership.actions.back")}
+                {/* CTA Button */}
+                <Button
+                  onClick={() => handleSubscribe(plan.id)}
+                  variant={isElite ? "default" : "outline"}
+                  disabled={plan.id === "free"}
+                  className={cx(
+                    "w-full h-14 font-black uppercase tracking-widest text-xs transition-all rounded-xl",
+                    isElite
+                      ? "bg-accent text-accent-foreground hover:bg-accent/90 shadow-[0_0_20px_rgba(202,255,0,0.2)] hover:scale-[1.02]"
+                      : "border-border/50 text-foreground hover:bg-muted disabled:opacity-50"
+                  )}
+                >
+                  {plan.buttonText} {isElite && <ArrowRight size={16} className="ml-2" />}
                 </Button>
-
-                {isElite ? (
-                  <Button
-                    variant="outline"
-                    disabled={busyPlanId === "cancel"}
-                    onClick={handleCancel}
-                    className="gap-2"
-                  >
-                    {busyPlanId === "cancel"
-                      ? t("membership.actions.loading")
-                      : t("membership.actions.cancel")}
-                  </Button>
-                ) : null}
               </div>
-            </Card>
-          </div>
+            );
+          })}
         </div>
 
-        {/* PLANS */}
-        <div className="mt-8">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-lg md:text-xl font-bold tracking-tight">
-                {t("membership.plans.title")}
-              </h2>
-              <p className="mt-1 text-sm opacity-75">
-                {t("membership.plans.subtitle")}
-              </p>
-            </div>
-
-            {loading ? (
-              <div className="text-xs opacity-70">{t("membership.actions.loading")}</div>
-            ) : null}
-          </div>
-
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            {plans.map((p, idx) => (
-              <div key={p.id} className="relative">
-                {/* subtle glow for recommended */}
-                {idx === 0 ? (
-                  <div className="pointer-events-none absolute -inset-1 rounded-3xl blur-xl opacity-40 dark:opacity-30
-                                  bg-[radial-gradient(circle_at_top,rgba(202,255,0,0.45),transparent_60%)]" />
-                ) : null}
-
-                <div className="relative">
-                  <PlanCard
-                    plan={p}
-                    recommended={idx === 0}
-                    loading={busyPlanId === p.id}
-                    onSelect={handleSelectPlan}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 rounded-3xl border bg-white/70 dark:bg-white/5 backdrop-blur p-6">
-            <div className="flex items-start gap-3">
-              <div className="rounded-2xl border p-2 bg-white/60 dark:bg-white/5">
-                <Zap className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold">
-                  {t("membership.perks.title")}
-                </div>
-                <p className="mt-1 text-sm opacity-75">
-                  {t("membership.perks.desc")}
-                </p>
-              </div>
-            </div>
-
-            {/* Existing benefits component */}
-            <EliteBenefits />
-          </div>
+        {/* FAQ Teaser */}
+        <div className="mt-20 text-center">
+          <p className="text-muted-foreground text-sm font-bold">
+            Sistem haqqında suallarınız var? <span className="text-accent cursor-pointer hover:underline">Taktiki Dəstək FAQ</span> bölməsinə baxın.
+          </p>
         </div>
+
       </div>
     </div>
   );
-}
+};
+
+export default MembershipPage;

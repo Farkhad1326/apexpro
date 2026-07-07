@@ -1,5 +1,5 @@
 // src/admin/components/layout/AdminSidebar.jsx
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
   Shield,
@@ -20,6 +20,9 @@ import {
 import { useAuth } from "@/client/features/auth/model/AuthContext";
 import { can, PERMS } from "@/admin/guards/permissions";
 import { cx } from "@/client/features/store/lib/helpers";
+
+// ✅ Orders count (real)
+import { listOrders } from "@/admin/features/store/orders/ordersService";
 
 // --- 1. TACTICAL NAV ITEM (DARK & LIGHT MODE AWARE) ---
 const NavItem = ({ to, icon: Icon, label, end, badge, onClick }) => {
@@ -45,8 +48,8 @@ const NavItem = ({ to, icon: Icon, label, end, badge, onClick }) => {
                 size={18}
                 className={cx(
                   "transition-transform duration-300",
-                  isActive 
-                    ? "text-accent scale-110" 
+                  isActive
+                    ? "text-accent scale-110"
                     : "text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:scale-110"
                 )}
               />
@@ -62,7 +65,7 @@ const NavItem = ({ to, icon: Icon, label, end, badge, onClick }) => {
           </div>
 
           {/* Active Indicator / Badge */}
-          {badge && (
+          {badge !== null && badge !== undefined && badge !== "" && (
             <span className="font-mono text-[9px] font-black bg-accent text-black px-2 py-0.5 shadow-[0_0_10px_rgba(212,244,88,0.3)]">
               {badge}
             </span>
@@ -92,12 +95,54 @@ export default function AdminSidebar() {
   const { user, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
 
+  // ✅ Real orders count
+  const [ordersCount, setOrdersCount] = useState(0);
+
+  useEffect(() => {
+    const readCount = () => {
+      try {
+        const all = listOrders?.();
+        const count = Array.isArray(all) ? all.length : 0;
+        setOrdersCount(count);
+      } catch {
+        setOrdersCount(0);
+      }
+    };
+
+    readCount();
+
+    // Update when:
+    // 1) localStorage changes in another tab
+    const onStorage = (e) => {
+      // optional: if key is provided, react only to orders key; but keep it safe
+      // if (!e?.key || e.key === "apexpro.store.orders.v1") readCount();
+      readCount();
+    };
+
+    // 2) user returns to tab (common after creating orders elsewhere)
+    const onFocus = () => readCount();
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
+
   const role = user?.role || "USER";
   const showUsers = can(user, PERMS.USERS_MANAGE);
   const showBlog = can(user, PERMS.BLOG_READ);
   const showFaq = can(user, PERMS.FAQ_READ);
 
   const toggleSidebar = () => setIsOpen(!isOpen);
+
+  // ✅ Badge string (show nothing when 0)
+  const ordersBadge = useMemo(() => {
+    const n = Number(ordersCount) || 0;
+    return n > 0 ? String(n) : null;
+  }, [ordersCount]);
 
   return (
     <>
@@ -111,8 +156,8 @@ export default function AdminSidebar() {
             APEX<span className="text-zinc-400">PRO</span>
           </div>
         </div>
-        <button 
-          onClick={toggleSidebar} 
+        <button
+          onClick={toggleSidebar}
           className="text-zinc-900 dark:text-white p-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
         >
           {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -158,7 +203,16 @@ export default function AdminSidebar() {
 
           <NavSection title="Store Management" />
           <NavItem to="/admin/store/products" icon={Store} label="Store • Products" onClick={() => setIsOpen(false)} />
-          <NavItem to="/admin/store/orders" icon={ClipboardList} label="Store • Orders" onClick={() => setIsOpen(false)} badge="3" />
+
+          {/* ✅ Real badge here */}
+          <NavItem
+            to="/admin/store/orders"
+            icon={ClipboardList}
+            label="Store • Orders"
+            onClick={() => setIsOpen(false)}
+            badge={ordersBadge}
+          />
+
           <NavItem to="/admin/store/reviews" icon={MessageSquare} label="Store • Reviews" onClick={() => setIsOpen(false)} />
 
           <NavSection title="Database" />
@@ -185,7 +239,6 @@ export default function AdminSidebar() {
         {/* SYSTEM STATUS FOOTER */}
         <div className="flex-shrink-0 border-t border-zinc-200 dark:border-zinc-900 bg-zinc-50 dark:bg-zinc-950">
           <div className="p-6 space-y-5">
-            
             {/* User Info HUD */}
             <div className="flex items-center justify-between bg-white dark:bg-zinc-900/50 p-3 border border-zinc-200 dark:border-zinc-800">
               <div>
@@ -199,7 +252,7 @@ export default function AdminSidebar() {
               <div className="h-1.5 w-1.5 rounded-none bg-accent animate-pulse shadow-[0_0_8px_#D4F458]" />
             </div>
 
-            {/* Logout Button (Tactical Shadcn Alternative) */}
+            {/* Logout Button */}
             <button
               onClick={logout}
               className="group w-full h-12 flex items-center justify-center gap-3 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-red-500 hover:border-red-500 hover:text-white dark:hover:bg-red-600 dark:hover:border-red-600 transition-all font-mono text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-600 dark:text-zinc-400 rounded-none"
@@ -207,7 +260,6 @@ export default function AdminSidebar() {
               <LogOut size={14} className="group-hover:-translate-x-1 transition-transform" />
               Terminate_Session
             </button>
-            
           </div>
         </div>
       </aside>

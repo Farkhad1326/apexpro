@@ -7,9 +7,10 @@ import { cx } from "@/client/features/store/lib/helpers";
 
 const WorkoutCard = ({ data }) => {
   const { t } = useTranslation();
+  const { addRoutine, myRoutines } = useRoutine();
+
   if (!data) return null;
 
-  const { addRoutine, myRoutines } = useRoutine();
   const { id, title, thumbnail, image, meta } = data;
   const displayImage = thumbnail || image;
 

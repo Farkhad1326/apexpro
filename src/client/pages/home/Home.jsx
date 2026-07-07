@@ -6,6 +6,7 @@ import Results from './components/Results';
 import Pricing from './components/Pricing';
 import CTA from './components/CTA';
 import LatestBlog from './components/LatestBlogs';
+import BmiScanner from './components/BmiScanner';
 
 const Home = () => {
   return (
@@ -13,6 +14,7 @@ const Home = () => {
       <Hero />
       <Marquee />
       <Features />
+      <BmiScanner />
       <Results />
       <Pricing />
       <LatestBlog />

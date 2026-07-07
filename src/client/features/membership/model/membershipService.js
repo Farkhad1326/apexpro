@@ -41,24 +41,53 @@ function getPlan(planId) {
   return PLANS?.[id] || PLANS?.[ELITE_PLAN_ID] || null;
 }
 
+// -----------------------------
+// Tier helpers (elite / tactical / free)
+// -----------------------------
+function normTier(v) {
+  const t = String(v || "").trim().toLowerCase();
+  return t || null;
+}
+
+function inferTier(plan, planId) {
+  // 1) if plan has explicit tier -> use it
+  const fromPlan = normTier(plan?.tier);
+  if (fromPlan) return fromPlan;
+
+  // 2) infer from ids
+  const id = String(plan?.id || planId || "").toLowerCase();
+  if (id.includes("tactical")) return "tactical";
+  if (id.includes("elite")) return "elite";
+  if (id.includes("free")) return "free";
+
+  // 3) fallback to ELITE_TIER constant (usually "elite")
+  return normTier(ELITE_TIER) || "elite";
+}
+
 function buildActiveRecord(email, planId) {
   const plan = getPlan(planId);
   const now = nowISO();
 
-  // Fallback if plan missing
+  // plan interval
   const interval = plan?.interval || "month";
 
   const currentPeriodStart = now;
   const currentPeriodEnd =
     interval === "year" ? addYearsISO(now, 1) : addMonthsISO(now, 1);
 
+  const tier = inferTier(plan, planId);
+  const eliteTier = normTier(ELITE_TIER) || "elite";
+  const isElite = tier === eliteTier;
+
   return {
     ...DEFAULT_MEMBERSHIP,
     email,
     status: MEMBERSHIP_STATUS.ACTIVE,
     planId: plan?.id || planId || ELITE_PLAN_ID,
-    tier: ELITE_TIER,
-    isElite: true,
+
+    // ✅ FIX: tier/isElite plan-a görə
+    tier,
+    isElite,
 
     startedAt: now,
     currentPeriodStart,
@@ -77,9 +106,14 @@ function buildCanceledRecord(prev, email) {
     ...(prev && typeof prev === "object" ? prev : {}),
     email,
     status: MEMBERSHIP_STATUS.CANCELED,
+
+    // canceled -> no access
     isElite: false,
+
+    // keep last tier/planId for UI display
     tier: prev?.tier || null,
     planId: prev?.planId || null,
+
     canceledAt: now,
     updatedAt: now,
     createdAt: prev?.createdAt || now,
@@ -89,10 +123,6 @@ function buildCanceledRecord(prev, email) {
 // -----------------------------
 // Public API
 // -----------------------------
-/**
- * Read membership by email (canonical).
- * Returns membership object or null.
- */
 export function getMembership(email) {
   const e = normalizeEmail(email);
   if (!e) return null;
@@ -110,6 +140,7 @@ export function getMembershipByEmail(email) {
 
 /**
  * True if user has ACTIVE elite membership.
+ * (tactical active -> false; çünki bu yalnız ELITE üçündür)
  */
 export function isElite(email) {
   const m = getMembership(email);
@@ -118,19 +149,35 @@ export function isElite(email) {
 }
 
 /**
- * Upgrade/purchase Elite (writes to LocalStorage).
- * Supports flexible signatures:
+ * Convenience: active membership (elite OR tactical)
+ */
+export function hasActiveMembership(email) {
+  const m = getMembership(email);
+  if (!m) return false;
+  return m.status === MEMBERSHIP_STATUS.ACTIVE;
+}
+
+/**
+ * Convenience: active tier ("elite" | "tactical" | "free")
+ */
+export function getActiveTier(email) {
+  const m = getMembership(email);
+  if (!m) return "free";
+  if (m.status !== MEMBERSHIP_STATUS.ACTIVE) return "free";
+  return normTier(m.tier) || "free";
+}
+
+/**
+ * Upgrade/purchase (writes to LocalStorage).
+ * Supports:
  * - upgrade(email, planId)
  * - upgrade({ email, planId })
  */
 export function upgrade(arg1, arg2) {
   const email =
-    typeof arg1 === "object" && arg1
-      ? normalizeEmail(arg1.email)
-      : normalizeEmail(arg1);
+    typeof arg1 === "object" && arg1 ? normalizeEmail(arg1.email) : normalizeEmail(arg1);
 
-  const planId =
-    typeof arg1 === "object" && arg1 ? arg1.planId : arg2;
+  const planId = typeof arg1 === "object" && arg1 ? arg1.planId : arg2;
 
   if (!email) return null;
 
@@ -148,8 +195,8 @@ export function upgrade(arg1, arg2) {
 }
 
 /**
- * Cancel elite membership (writes to LocalStorage).
- * Supports flexible signatures:
+ * Cancel membership (writes to LocalStorage).
+ * Supports:
  * - cancel(email)
  * - cancel({ email })
  */
@@ -177,12 +224,13 @@ export const purchaseElite = upgrade;
 export const cancelElite = cancel;
 export const unsubscribe = cancel;
 
-// Default export for convenience
 export default {
   getMembership,
   readMembership,
   getMembershipByEmail,
   isElite,
+  hasActiveMembership,
+  getActiveTier,
   upgrade,
   upgradeToElite,
   subscribeElite,

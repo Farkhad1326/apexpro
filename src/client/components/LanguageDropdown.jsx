@@ -1,77 +1,78 @@
-import React from "react";
-import { Globe } from "lucide-react";
+import React, { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { Globe, Check } from "lucide-react";
+
 import { Button } from "@/shared/ui/shared/button";
 import {
   DropdownMenu,
+  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
 } from "@/shared/ui/shared/dropdown-menu";
-import { usePreferences } from "@/client/providers/PreferencesProvider";
-import { cx } from "@/client/features/store/lib/helpers";
 
-export default function LanguageDropdown({ className = "" }) {
-  const { language, setLanguage } = usePreferences();
+const LANGS = [
+  { code: "en", label: "English" },
+  { code: "az", label: "Azərbaycanca" },
+];
 
-  const items = [
-    { code: "en", label: "EN" },
-    { code: "az", label: "AZ" },
-    { code: "tr", label: "TR" },
-  ];
+const LS_LANG_KEY = "apexpro.lang";
+
+export default function LanguageDropdown({ align = "end" }) {
+  const { i18n, t } = useTranslation();
+
+  const current = (i18n.resolvedLanguage || i18n.language || "en").split("-")[0];
+
+  const langs = useMemo(() => LANGS, []);
+
+  const changeLanguage = async (code) => {
+    const next = String(code || "").trim();
+    if (!next || next === current) return;
+
+    // Persist first (fast + reliable)
+    try {
+      localStorage.setItem(LS_LANG_KEY, next);
+    } catch {}
+
+    // Update html lang attribute
+    try {
+      document.documentElement.setAttribute("lang", next);
+    } catch {}
+
+    // Then switch i18n
+    await i18n.changeLanguage(next);
+  };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
-          type="button"
-          className={cx(
-            // Layout
-            "h-10 rounded-full px-4 gap-2",
-            // Premium Surface Styling
-            "bg-card/70 dark:bg-card/60",
-            "border border-border/60",
-            "backdrop-blur-xl",
-            "shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)]",
-            // Interactive States
-            "hover:bg-muted/80 hover:text-foreground",
-            "transition-all duration-200 active:scale-95",
-            // Typography
-            "text-muted-foreground",
-            className
-          )}
+          variant="ghost"
+          size="icon"
+          className="h-10 w-10 rounded-full"
+          aria-label={t("navbar.language", "Language")}
         >
-          <Globe size={16} className="text-current" />
-          <span className="text-xs font-black text-foreground uppercase tracking-wider">
-            {language}
-          </span>
+          <Globe size={18} />
         </Button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
-        className={cx(
-          // Premium Dropdown Surface
-          "min-w-[120px] p-1 rounded-xl",
-          "bg-card/90 dark:bg-card/80 backdrop-blur-2xl",
-          "border border-border/60",
-          "shadow-[0_10px_30px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]"
-        )}
-        side="bottom"
-        align="end"
+        align={align}
         sideOffset={8}
+        // ✅ CRITICAL: overlay (z-[120]) üstündə görünsün deyə
+        className="z-[300] min-w-[170px]"
       >
-        {items.map((it) => (
+        {langs.map((l) => (
           <DropdownMenuItem
-            key={it.code}
-            onClick={() => setLanguage(it.code)}
-            className={cx(
-              "cursor-pointer rounded-lg px-3 py-2.5 my-0.5 text-sm font-medium transition-colors duration-200",
-              "focus:bg-muted/50 focus:text-foreground outline-none",
-              language === it.code
-                ? "text-accent bg-accent/10 font-bold"
-                : "text-foreground/70 hover:text-foreground"
-            )}
+            key={l.code}
+            // ✅ Radix üçün ən stabil yol: onSelect
+            onSelect={(e) => {
+              e.preventDefault();
+              changeLanguage(l.code);
+            }}
+            className="flex items-center justify-between"
           >
-            {it.label}
+            <span>{l.label}</span>
+            {current === l.code ? <Check size={16} /> : null}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

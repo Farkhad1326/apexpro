@@ -4,32 +4,21 @@ import BlogRow from "./BlogRow";
 export default function BlogGrid({ rows, onSelect }) {
   const items = Array.isArray(rows) ? rows : [];
 
+  const thCls =
+    "px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-600 dark:text-zinc-500 whitespace-nowrap";
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left">
-        <thead className="bg-black">
-          <tr className="border-b border-zinc-800">
-            <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-              Post
-            </th>
-            <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-              Category
-            </th>
-            <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-              Author
-            </th>
-            <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-              Status
-            </th>
-            <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-              Published
-            </th>
-            <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-              Updated
-            </th>
-            <th className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-              State
-            </th>
+        <thead className="bg-zinc-50 dark:bg-black sticky top-0 z-10">
+          <tr className="border-b border-zinc-200 dark:border-zinc-800">
+            <th className={thCls}>Post</th>
+            <th className={thCls}>Category</th>
+            <th className={thCls}>Author</th>
+            <th className={thCls}>Status</th>
+            <th className={thCls}>Published</th>
+            <th className={thCls}>Updated</th>
+            <th className={thCls}>State</th>
           </tr>
         </thead>
 
@@ -37,7 +26,9 @@ export default function BlogGrid({ rows, onSelect }) {
           {items.length === 0 ? (
             <tr>
               <td className="px-4 py-4" colSpan={7}>
-                <div className="font-mono text-[11px] text-zinc-500">No results.</div>
+                <div className="font-mono text-[11px] text-zinc-600 dark:text-zinc-500">
+                  No results.
+                </div>
               </td>
             </tr>
           ) : (

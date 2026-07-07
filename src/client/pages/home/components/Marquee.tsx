@@ -23,17 +23,9 @@ const logos: LogoData[] = [
 const BrandMarquee: React.FC = () => {
   return (
     <div className="bg-transparent relative z-10">
-      {/* Changes for Light/Dark mode:
-        1. bg-neutral-900/50 -> bg-muted/30 (Subtle strip in both modes)
-        2. border-white/5 -> border-border/60
-      */}
       <div className="w-full bg-muted/30 border-y border-border/60 py-10 overflow-hidden relative backdrop-blur-sm">
         
-        {/* Gradient Masks:
-          Changed 'from-black' to 'from-background'. 
-          This ensures the fade blends into the page color (white in light mode, dark in dark mode) 
-          instead of showing a black shadow in light mode.
-        */}
+        {/* Gradient Masks */}
         <div className="pointer-events-none absolute top-0 left-0 w-24 md:w-32 h-full bg-gradient-to-r from-background to-transparent z-20"></div>
         <div className="pointer-events-none absolute top-0 right-0 w-24 md:w-32 h-full bg-gradient-to-l from-background to-transparent z-20"></div>
 
@@ -47,10 +39,9 @@ const BrandMarquee: React.FC = () => {
                 {logo.text}
                 {logo.suffix && (
                   <span className={cn(
-                    "ml-0.5",
-                    // highlight -> text-accent
-                    logo.highlight ? "text-accent" : 
-                    // gray -> text-muted-foreground
+                    "ml-0.5 transition-colors duration-500",
+                    // ✅ RƏNG DƏYİŞİKLİYİ: Light: Emerald-600, Dark: Accent (Lime)
+                    logo.highlight ? "text-emerald-600 dark:text-accent" : 
                     logo.gray ? "text-muted-foreground" : 
                     "text-foreground"
                   )}>

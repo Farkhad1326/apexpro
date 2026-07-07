@@ -166,63 +166,57 @@
     "scroll": "Scroll"
   },
   "pricing": {
-    "badge": "Membership Plans",
+    "badge": "Pricing Plans",
     "title_prefix": "CHOOSE YOUR",
-    "title_accent": "LEVEL",
-    "most_popular": "Most Popular",
-    "cta": "Get Started",
-    "billed": "Billed {{period}}",
+    "title_accent": "PROTOCOL",
+    "recommended": "RECOMMENDED",
     "billing": {
       "monthly": "Monthly",
       "yearly": "Yearly",
-      "monthly_lower": "monthly",
-      "yearly_lower": "yearly",
-      "save": "Save {{percent}}%",
-      "toggle_aria": "Toggle billing period"
+      "monthly_lower": "mo",
+      "yearly_lower": "yr",
+      "save": "Save {{percent}}%"
     },
+    "cta": "ACTIVATE NOW",
     "plans": {
-      "basic": {
-        "name": "Starter",
+      "operative": {
+        "name": "Operative",
+        "description": "For basic training and foundation.",
         "price": {
-          "monthly": "19",
-          "yearly": "190"
+          "monthly": "0",
+          "yearly": "0"
         },
-        "description": "Perfect for beginners starting their journey.",
         "features": [
-          "Standard Workout Library",
-          "Basic Progress Tracking",
-          "Community Access",
-          "Mobile App Access"
+          "Standard Exercise Library",
+          "Basic Workout Plans",
+          "Community Access"
         ]
       },
-      "pro": {
-        "name": "Pro Athlete",
+      "tactical": {
+        "name": "Tactical",
+        "description": "For those aiming for serious results.",
         "price": {
-          "monthly": "39",
-          "yearly": "390"
+          "monthly": "19",
+          "yearly": "15"
         },
-        "description": "Most popular choice for consistent results.",
         "features": [
-          "AI Personal Trainer",
-          "Custom Nutrition Plans",
-          "Advanced Analytics",
-          "Priority Support",
-          "Video Form Analysis"
+          "Everything in Operative",
+          "Personal BMI Analysis",
+          "Tactical Nutrition Plan"
         ]
       },
       "elite": {
-        "name": "Elite",
+        "name": "Apex Elite",
+        "description": "Maximum performance and priority support.",
         "price": {
-          "monthly": "79",
-          "yearly": "790"
+          "monthly": "49",
+          "yearly": "39"
         },
-        "description": "Exclusive coaching for peak performance.",
         "features": [
-          "1-on-1 Human Coaching",
-          "Custom Supplement Plan",
-          "Bio-Feedback Integration",
-          "Exclusive Events Access",
-          "VIP Lounge"
+          "Everything in Tactical",
+          "Performance Tracker",
+          "24/7 Priority Support",
+          "AI Workout Generator"
         ]
       }
     }
@@ -303,7 +297,26 @@
       "freq_short": "Freq",
       "time_short": "Time",
       "level_short": "Level",
-      "m_short": "m"
+      "m_short": "m",
+      "details": {
+        "title": "Routine Details",
+        "close": "Close",
+        "day_name": "Day {{num}}",
+        "exercises": "exercises",
+        "no_days": "This routine has no days.",
+        "no_exercises": "No exercises for this day.",
+        "exercise_untitled": "Untitled exercise",
+        "total_exercises": "Exercises",
+        "total_sets": "Sets",
+        "total_days": "Days",
+        "sets_label": "sets",
+        "set": "Set",
+        "reps": "reps",
+        "reps_na": "no reps",
+        "rest": "rest",
+        "rest_na": "no rest",
+        "no_sets": "No sets"
+      }
     },
     "next_mission": {
       "next_protocol": "Next Protocol",
@@ -1218,7 +1231,7 @@
       "bottom_cta_store": "Go to Store",
       "bottom_cta_blog": "Read the Blog"
     },
-     "contact": {
+    "contact": {
       "badge": "SUPPORT",
       "badge_note": "Fast, clean, human help",
       "title": "Contact",
@@ -1259,110 +1272,119 @@
   },
   "legal": {
     "terms": {
-      "badge": "LEGAL",
-      "badge_note": "Terms of Service",
-      "title": "Terms",
-      "title_highlight": "of Service",
-      "subtitle": "These Terms govern your access to and use of APEXPRO. By using the website or creating an account, you agree to these Terms.",
+      "badge": "TERMS PROTOCOL",
+      "badge_note": "Service rules • Platform scope • User responsibilities",
+      "title": "TERMS OF",
+      "title_highlight": "SERVICE.",
+      "subtitle": "These terms govern your use of ApexPro. By accessing the platform, you agree to follow the rules below.",
       "last_updated_label": "Last updated:",
-      "last_updated_value": "Feb 19, 2026",
-      "scope_note": "Applies to website, dashboard and store",
-      "summary_title": "Quick summary (plain language)",
+      "last_updated_value": "2026-02-20",
+      "scope_note": "Applies to web, dashboard, and store usage.",
+      "summary_title": "Quick summary",
       "summary": {
-        "b1": "Use the platform respectfully and lawfully.",
-        "b2": "You are responsible for your account and activity.",
-        "b3": "Store purchases may have separate refund rules.",
-        "b4": "We may update these Terms; continued use means acceptance."
+        "b1": "Use the platform responsibly and lawfully",
+        "b2": "Keep your account secure and accurate",
+        "b3": "Digital content access may be immediate and limited by usage",
+        "b4": "Health content is informational — consult a professional"
       },
+      "summary_footer_left": "STATUS",
+      "summary_footer_right": "ACTIVE",
       "sections": {
-        "acceptance_title": "1) Acceptance",
-        "acceptance_body": "By accessing or using APEXPRO, you agree to follow these Terms and any additional rules posted inside the product. If you do not agree, do not use the platform.",
-        "account_title": "2) Accounts",
-        "account_b1": "Provide accurate information when creating an account.",
-        "account_b2": "Keep your credentials secure. You are responsible for actions taken under your account.",
-        "account_b3": "We may suspend accounts for abuse, fraud, or security reasons.",
-        "use_title": "3) Acceptable use",
-        "use_body": "You can use APEXPRO for personal training planning, learning, and purchases in the Store. Do not misuse the product or harm other users.",
+        "acceptance_title": "Acceptance",
+        "acceptance_body": "By creating an account or using ApexPro, you accept these Terms and agree to comply with them.",
+        "account_title": "Account",
+        "account_b1": "You are responsible for activity under your account",
+        "account_b2": "Provide accurate information and keep it updated",
+        "account_b3": "Do not share access credentials with others",
+        "use_title": "Use of the platform",
+        "use_body": "ApexPro provides training, nutrition tracking, and store features. Use them in a safe, respectful, and lawful manner.",
         "use_allowed_title": "Allowed",
-        "use_allowed_b1": "Create routines, track progress, manage your profile.",
-        "use_allowed_b2": "Purchase products from the Store (where available).",
-        "use_allowed_b3": "Share feedback and report bugs.",
+        "use_allowed_b1": "Use features for personal fitness planning",
+        "use_allowed_b2": "Purchase products for personal use",
+        "use_allowed_b3": "Contact support for help and issues",
         "use_not_title": "Not allowed",
-        "use_not_b1": "Attempt to hack, disrupt, scrape, or reverse engineer the platform.",
-        "use_not_b2": "Post illegal, harmful, or abusive content.",
-        "use_not_b3": "Use the platform for fraud or impersonation.",
-        "store_title": "4) Store purchases",
-        "store_body": "Store items may include digital and physical products. Taxes, shipping and fulfillment may vary based on location and item type.",
-        "store_refunds_note": "Refunds and returns:",
-        "store_refunds_note_hint": "a dedicated Refund Policy will be published. Until then, refunds are handled case-by-case via Support.",
-        "disclaimer_title": "5) Health disclaimer",
-        "disclaimer_body": "APEXPRO provides fitness information and tools for general purposes. It is not medical advice. Consult a qualified professional before starting a new training or nutrition plan.",
-        "liability_title": "6) Limitation of liability",
-        "liability_body": "To the maximum extent permitted by law, APEXPRO is not liable for indirect or consequential damages. Your use is at your own risk.",
-        "changes_title": "7) Changes",
-        "changes_body": "We may update these Terms from time to time. If changes are material, we will post notice on the website. Continued use after updates means you accept the changes."
+        "use_not_b1": "Abuse, harassment, or harmful behavior",
+        "use_not_b2": "Reverse-engineering or disrupting the service",
+        "use_not_b3": "Fraudulent purchases or misuse of content",
+        "store_title": "Store & payments",
+        "store_body": "Prices, availability, and product details may change. Payments are required for purchases and some premium services.",
+        "store_refunds_note": "Refunds are handled under our policy:",
+        "store_refunds_note_hint": "See Refund Policy for details.",
+        "disclaimer_title": "Health disclaimer",
+        "disclaimer_body": "Training and nutrition content is educational and not a substitute for medical advice. Always use good judgment and consult a professional when needed.",
+        "liability_title": "Limitation of liability",
+        "liability_body": "To the maximum extent permitted by law, ApexPro is not liable for indirect, incidental, or consequential damages.",
+        "changes_title": "Changes to terms",
+        "changes_body": "We may update these Terms from time to time. Continued use means you accept the updated terms."
       },
-      "bottom_cta_title": "Want to understand how we handle data?",
-      "bottom_cta_subtitle": "Read our Privacy Policy or contact us for questions.",
-      "bottom_cta_privacy": "Privacy Policy",
-      "bottom_cta_contact": "Contact Support",
-      "footer_note": "This document is a working draft for early-stage product release and will be refined as policies and payment systems mature."
+      "bottom_cta_title": "Need more clarity?",
+      "bottom_cta_subtitle": "Review Privacy Policy or contact support for help.",
+      "bottom_cta_privacy": "Privacy",
+      "bottom_cta_contact": "Contact",
+      "footer_note": "This page is informational and does not constitute legal advice.",
+      "ghost_text": "RULES. SAFETY. ACCOUNTABILITY."
     },
     "privacy": {
-      "badge": "LEGAL",
-      "badge_note": "Privacy Policy",
-      "title": "Privacy",
-      "title_highlight": "Policy",
-      "subtitle": "This Policy explains what data we collect, how we use it, and what choices you have. We aim to keep things minimal, secure, and transparent.",
+      "badge": "PRIVACY PROTOCOL",
+      "badge_note": "Plain-language overview • Secure by design",
+      "title": "PRIVACY",
+      "title_highlight": "POLICY.",
+      "subtitle": "This policy explains what we collect, why we collect it, and how you can control your data inside ApexPro.",
       "last_updated_label": "Last updated:",
-      "last_updated_value": "Feb 19, 2026",
-      "privacy_note": "We do not sell your personal data.",
+      "last_updated_value": "2026-02-20",
+      "privacy_note": "We don’t sell your personal data.",
       "highlights": {
-        "h1_title": "Security-minded",
-        "h1_body": "We take reasonable measures to protect your data and reduce what we collect.",
+        "title": "KEY HIGHLIGHTS",
+        "h1_title": "Data protection",
+        "h1_body": "We use reasonable security measures and limit access to sensitive information.",
         "h2_title": "Minimal collection",
-        "h2_body": "We collect what’s needed to run the product and improve the experience.",
-        "h3_title": "No selling",
-        "h3_body": "We do not sell your personal information to advertisers."
+        "h2_body": "We collect only what’s needed to deliver features and improve performance.",
+        "h3_title": "Privacy controls",
+        "h3_body": "You can review, update, or request deletion of certain data."
       },
       "sections": {
-        "collect_title": "1) Data we collect",
-        "collect_body": "The exact data depends on what features you use. In an MVP phase, some data may be stored locally on your device.",
-        "collect_a_title": "Account & profile",
-        "collect_a_b1": "Account identifiers (e.g., email) when you sign up",
-        "collect_a_b2": "Profile settings and preferences (language, theme)",
-        "collect_a_b3": "Optional fitness-related entries you choose to add",
-        "collect_b_title": "Usage & technical",
-        "collect_b_b1": "Basic technical logs (device/browser, error events)",
-        "collect_b_b2": "Page interactions to improve UI (aggregated where possible)",
-        "collect_b_b3": "Store actions needed for checkout flow",
-        "use_title": "2) How we use data",
-        "use_b1": "Provide core features (dashboard, routines, store, blog).",
-        "use_b2": "Maintain security, prevent abuse, and troubleshoot issues.",
-        "use_b3": "Improve product experience and performance.",
-        "use_b4": "Communicate essential service updates (where applicable).",
-        "storage_title": "3) Storage & security",
-        "storage_body": "Some features may store data locally in your browser (LocalStorage) during early development. If/when we add a backend, storage and retention details will be updated here.",
-        "storage_note": "Tip: clearing browser storage may remove locally stored routines, carts, or preferences.",
-        "cookies_title": "4) Cookies & analytics",
-        "cookies_body": "We may use cookies or similar technologies for session, preferences, and basic analytics. Where possible, we prefer privacy-friendly, minimal analytics.",
-        "choices_title": "5) Your choices",
-        "choices_b1": "You can update some settings (theme/language) from the dashboard.",
-        "choices_b2": "You can request support or ask questions about stored data.",
-        "choices_b3": "You can clear local data by clearing site storage in your browser."
+        "collect_title": "Data we collect",
+        "collect_body": "We collect basic account information and usage data so the platform can function and improve.",
+        "collect_a_title": "Provided by you",
+        "collect_a_b1": "Account details (email, profile basics)",
+        "collect_a_b2": "Fitness preferences (goals, routine inputs)",
+        "collect_a_b3": "Support messages you send us",
+        "collect_b_title": "Collected automatically",
+        "collect_b_b1": "Device / browser signals (basic diagnostics)",
+        "collect_b_b2": "Usage events (feature interactions)",
+        "collect_b_b3": "Approximate location (region-level)",
+        "use_title": "How we use data",
+        "use_b1": "To provide and operate core features",
+        "use_b2": "To personalize your experience (where applicable)",
+        "use_b3": "To improve reliability, performance, and safety",
+        "use_b4": "To communicate important updates and support",
+        "storage_title": "Storage & security",
+        "storage_body": "We store data using reasonable safeguards. Access is limited to authorized processes and personnel.",
+        "storage_note": "No method of transmission or storage is 100% secure, but we continuously improve our protections.",
+        "cookies_title": "Cookies & analytics",
+        "cookies_body": "We may use cookies to keep you signed in, remember preferences, and understand usage trends.",
+        "choices_title": "Your choices",
+        "choices_b1": "Update account details in your profile",
+        "choices_b2": "Request access or deletion via support",
+        "choices_b3": "Control cookies via your browser settings"
       },
       "bottom_cta_title": "Questions about privacy?",
-      "bottom_cta_subtitle": "Contact us and we’ll clarify what’s stored and why.",
-      "bottom_cta_contact": "Contact Support",
-      "bottom_cta_terms": "Read Terms",
-      "footer_note": "This policy is a working draft and will be refined as data storage and payment systems evolve."
+      "bottom_cta_subtitle": "Reach out to support or review our Terms for more details.",
+      "bottom_cta_contact": "Contact",
+      "bottom_cta_terms": "Terms",
+      "footer_note": "This page is informational and does not constitute legal advice.",
+      "ghost_text": "SECURITY. TRANSPARENCY. CONTROL."
     }
   },
   "membership": {
     "title": "Membership",
     "subtitle": "Elite unlocks Nutrition and Progress Tracker.",
-    "badge": { "elite": "ELITE" },
-    "status": { "free": "FREE" },
+    "badge": {
+      "elite": "ELITE"
+    },
+    "status": {
+      "free": "FREE"
+    },
     "actions": {
       "join_elite": "Join Elite",
       "upgrade": "Upgrade",
@@ -1379,7 +1401,10 @@
     },
     "plans": {
       "recommended": "Recommended",
-      "interval": { "month": "month", "year": "year" }
+      "interval": {
+        "month": "month",
+        "year": "year"
+      }
     },
     "benefits": {
       "title": "Elite benefits",
@@ -1406,11 +1431,11 @@
       "title": "Elite Profile",
       "desc": "Later we’ll collect height/weight/goals and calculate BMI here."
     },
-     "errors": {
+    "errors": {
       "upgrade_failed": "Upgrade did not complete. Please try again.",
       "cancel_failed": "Cancel failed. Please try again."
     },
-     "hero": {
+    "hero": {
       "kicker": "Performance Membership",
       "title": "Elite Membership",
       "subtitle": "Nutrition and Progress Tracker are available to Elite members only. Your subscription persists per account (email).",
@@ -1466,7 +1491,7 @@
       "upgrade_failed": "Upgrade did not complete. Please try again.",
       "cancel_failed": "Cancel failed. Please try again."
     },
-     "paywall": {
+    "paywall": {
       "badge": "Elite required",
       "title": "This section is Elite-only",
       "desc": "Nutrition and Progress Tracker are available to Elite members only. Upgrade to unlock instantly.",
@@ -1477,7 +1502,7 @@
     "badge": {
       "elite": "ELITE ACTIVE"
     },
-     "benefits": {
+    "benefits": {
       "title": "Elite Benefits",
       "subtitle": "Key unlocks for performance.",
       "tag": "ELITE PERKS",
@@ -1500,7 +1525,7 @@
         }
       }
     },
-     "cta": {
+    "cta": {
       "badge": "JOIN ELITE",
       "badge_active": "ELITE ACTIVE",
       "title": "Unlock Nutrition & Progress",
@@ -1512,12 +1537,140 @@
       "manage": "Manage",
       "login": "Login"
     },
-     "planCard": {
+    "planCard": {
       "monthly_note": "Monthly plan — cancel anytime.",
       "yearly_note": "Yearly plan — better value long-term.",
       "bullet_1": "Unlock Nutrition & Diet Plan",
       "bullet_2": "Unlock Progress Tracker",
       "bullet_3": "Account-based access (email)"
+    }
+  },
+  "bmi_scanner": {
+    "badge": "QUICK SCAN",
+    "subtitle": "TRAIN SMARTER. MOVE SHARPER.",
+    "title_line1": "KNOW YOUR",
+    "title_line2": "BASELINE.",
+    "desc": "A fast body-mass check to set a clearer starting point — then we route you into the right protocol.",
+    "height_label": "Height",
+    "weight_label": "Weight",
+    "unit_cm": "CM",
+    "unit_kg": "KG",
+    "index_label": "BMI SCORE",
+    "index_subtitle": "Body Mass Index",
+    "gauge_hint": "RANGE 12–40",
+    "cta": "START PROTOCOL",
+    "cta_hover": "INITIALIZE SCAN",
+    "note": "BMI is a screening metric. For health decisions, consult a professional.",
+    "bg_text": "PERFORMANCE. RESILIENCE. POWER.",
+    "status": {
+      "underweight": "Underweight",
+      "healthy": "Healthy",
+      "overweight": "Overweight",
+      "obese": "Obese"
+    }
+  },
+  "refund": {
+    "badge": "SERVICE PROTOCOL",
+    "sub_badge": "TRANSPARENCY • TERMS • SUPPORT OPS",
+    "title_1": "REFUND",
+    "title_2": "POLICY.",
+    "hero_desc": "Transparency is a core value of the Apex Pro protocol. Review our service terms.",
+    "card_label": "POLICY NODE",
+    "card_footer_left": "STATUS",
+    "card_footer_right": "ACTIVE",
+    "sections": {
+      "window": {
+        "title": "Refund window",
+        "desc": "Requests are eligible within 14 days if the service has not been used or consumed."
+      },
+      "digital": {
+        "title": "Digital access",
+        "desc": "Digital products grant instant access; eligibility depends on usage state and timestamp."
+      },
+      "non_refundable": {
+        "title": "Non-refundable cases",
+        "desc": "Custom plans and personalized outputs are non-refundable once delivered."
+      }
+    },
+    "protocol_title": "01. THE PROTOCOL",
+    "detailed_text_1": "When using Apex Pro services, transparency is a priority. Digital products provide instant access — refunds are possible within 14 days if the service has not been used.",
+    "detailed_text_2": "However, personalized nutrition and training plans (Tactical & Elite) are non-refundable once produced.",
+    "micro_note_title": "NOTE",
+    "micro_note_desc": "Refund approvals depend on service usage state and timestamp. Contact support for verification.",
+    "support_title": "SUPPORT OPS",
+    "support_tag": "EMAIL",
+    "support_desc": "For any questions or a refund request, contact our support team.",
+    "support_email": "support@apexpro.com",
+    "support_email_href": "mailto:support@apexpro.com",
+    "support_footer_left": "RESPONSE",
+    "support_footer_right": "24–48H",
+    "ghost_text": "TRANSPARENCY. TRUST. PERFORMANCE."
+  },
+  "main_settings": {
+    "menu": {
+      "profile": "Profile",
+      "preferences": "Preferences",
+      "subscription": "Subscription",
+      "security": "Security"
+    },
+    "layout": {
+      "system_panel": "SYSTEM PANEL",
+      "need_help": "Need Help?",
+      "help_desc": "Have questions about settings or account security?",
+      "contact_support": "CONTACT SUPPORT"
+    },
+    "profile": {
+      "title": "Profile Settings",
+      "subtitle": "Manage your personal information and biometric identity.",
+      "change_avatar": "Update photo",
+      "full_name": "Full Name",
+      "email_address": "Email Address",
+      "bio": "Biography / Status",
+      "bio_placeholder": "Write a brief info about your goals...",
+      "save_changes": "Save Changes",
+      "confirm_update": "Confirm Update"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "subtitle": "Customize system interface and localization.",
+      "display_mode": "Display Mode",
+      "light_mode": "Light Mode",
+      "dark_mode": "Dark Mode",
+      "language": "System Language",
+      "confirm_selection": "Confirm Selection"
+    },
+    "subscription": {
+      "title": "Membership Plan",
+      "subtitle": "Manage your membership status and billing cycle.",
+      "active_status": "ACTIVE",
+      "current_plan": "CURRENT PLAN",
+      "plan_operative": "OPERATIVE (FREE)",
+      "upgrade_btn": "UPGRADE TO ELITE",
+      "manage_billing": "MANAGE BILLING",
+      "cancel_sub": "CANCEL SUBSCRIPTION",
+      "billing_period": "BILLING PERIOD",
+      "next_payment": "NEXT PAYMENT",
+      "features": {
+        "exclusive_workouts": "Exclusive Workouts",
+        "ai_tracking": "AI Performance Tracking",
+        "priority_support": "Priority Support",
+        "no_ads": "Ad-Free Interface"
+      }
+    },
+    "security": {
+      "title": "Security Protocol",
+      "subtitle": "Manage your account access and protection layers.",
+      "change_password": "Update Password",
+      "current_pass": "Current Password",
+      "new_pass": "New Password",
+      "confirm_pass": "Confirm Password",
+      "update_password_btn": "Change Password",
+      "confirm_security_update": "UPDATE SECURITY",
+      "extra_protection": "Extra Protection",
+      "2fa_title": "Two-Factor Authentication (2FA)",
+      "2fa_desc": "Activate an extra security layer by requiring a code sent to your mobile device when signing in.",
+      "off_status": "DISABLED",
+      "setup_btn": "START SETUP"
     }
   },
   "days": {

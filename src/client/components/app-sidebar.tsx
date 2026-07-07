@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
-import { useTranslation } from "react-i18next"; // ✅ Tərcümə
+import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
   Dumbbell,
@@ -14,6 +14,9 @@ import {
   Activity,
   PanelLeftClose,
   Home,
+  Crown, // ✅ Yeni
+  ChevronRight, // ✅ Yeni
+  ShieldCheck, // ✅ Yeni
 } from "lucide-react";
 
 import {
@@ -36,44 +39,44 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/shared/dropdown-menu";
 
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, Link, useNavigate } from "react-router-dom"; // ✅ useNavigate əlavə olundu
 import { useAuth } from "@/client/features/auth/model/AuthContext";
+import useMembership from "@/client/features/membership/model/useMembership"; // ✅ Sənin Membership Hook-un
 
-// ✅ Menu item type
+// Menu item type
 type NavItem = {
   title: string;
   url: string;
   icon: LucideIcon;
 };
 
-// ✅ util: trailing slash problemlərini aradan qaldırır
+// util: trailing slash problemlərini aradan qaldırır
 const normalizePath = (p?: string): string => {
   if (!p) return "/";
   const clean = p.replace(/\/+$/, "");
   return clean === "" ? "/" : clean;
 };
 
-// ✅ nested route-lar üçün active logic
+// nested route-lar üçün active logic
 const isRouteActive = (currentPath: string, itemUrl: string): boolean => {
   const cur = normalizePath(currentPath);
   const url = normalizePath(itemUrl);
 
-  // dashboard ana səhifəsi (dəqiq match)
   if (url === "/dashboard") return cur === "/dashboard";
-
-  // nested route-lar: /dashboard/store/** , /dashboard/progress/** və s.
   return cur === url || cur.startsWith(url + "/");
 };
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { t } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate(); // ✅ Yönləndirmə üçün
   const currentPath = location?.pathname || "/";
 
   const { toggleSidebar, isMobile } = useSidebar();
   const { user, logout } = useAuth();
+  const { isElite } = useMembership(); // ✅ Elite statusunu yoxlayırıq
 
-  // ✅ Dinamik Menyu Data (Tərcümə ilə birlikdə)
+  // Dinamik Menyu Data
   const navData = React.useMemo(() => ({
     main: [
       { title: t("dashboard.sidebar.overview"), url: "/dashboard", icon: LayoutDashboard },
@@ -90,7 +93,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
     ],
   }), [t]);
 
-  // ✅ User safe mapping (name/fullName fərqini də handle edir)
+  // User safe mapping
   const fullName = (user as any)?.fullName ?? (user as any)?.name ?? "Guest User";
   const email = (user as any)?.email ?? "guest@apex.com";
   const initials = fullName ? String(fullName).charAt(0).toUpperCase() : "G";
@@ -101,7 +104,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       className="border-r border-zinc-200 dark:border-white/5 bg-white dark:bg-[#0a0a0a] md:!relative fixed inset-y-0 z-50 transition-colors duration-300"
       {...props}
     >
-      <SidebarContent className="gap-2 px-3 pt-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <SidebarContent className="flex flex-col gap-2 px-3 pt-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {/* LOGO & TOGGLE */}
         <SidebarGroup>
           <SidebarMenu>
@@ -112,7 +115,6 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 className="group data-[state=open]:bg-zinc-100 dark:data-[state=open]:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/10 transition-all duration-300 rounded-xl mb-4 border border-transparent hover:border-zinc-200 dark:hover:border-white/5"
                 tooltip={t("dashboard.sidebar.toggle_sidebar") || "Toggle Sidebar"}
               >
-                {/* Hibrid Accent Rəngi */}
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-lime-500 dark:bg-[#D4F458] text-white dark:text-black shadow-sm dark:shadow-[0_0_12px_rgba(212,244,88,0.4)] transition-transform group-hover:scale-105">
                   <Zap className="size-5 font-black fill-current" />
                 </div>
@@ -166,6 +168,39 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
             ))}
           </SidebarMenu>
         </SidebarGroup>
+
+        {/* ✅ THE HOOK: JOIN ELITE CTA (Ancaq Elite olmayanlar üçün ən aşağıda) */}
+        {!isElite && (
+          <div className="mt-auto pt-8 pb-2 px-1 group-data-[collapsible=icon]:hidden">
+            <div 
+              onClick={() => navigate("/membership")}
+              className="relative overflow-hidden p-4 rounded-2xl bg-zinc-900 dark:bg-zinc-900/80 border border-lime-500/30 dark:border-[#D4F458]/30 shadow-[0_0_20px_rgba(132,204,22,0.1)] dark:shadow-[0_0_20px_rgba(212,244,88,0.05)] transition-all cursor-pointer hover:border-lime-500 dark:hover:border-[#D4F458] hover:shadow-[0_0_25px_rgba(132,204,22,0.2)] dark:hover:shadow-[0_0_25px_rgba(212,244,88,0.15)] group"
+            >
+              <div className="absolute -right-4 -top-4 text-lime-500/10 dark:text-[#D4F458]/10 -rotate-12 group-hover:rotate-0 transition-transform duration-500">
+                <Crown size={80} />
+              </div>
+
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="p-1.5 bg-lime-500 dark:bg-[#D4F458] text-black rounded-lg">
+                    <Zap size={14} fill="currentColor" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-lime-500 dark:text-[#D4F458]">
+                    {t("dashboard.sidebar.join_elite", "Join Elite")}
+                  </span>
+                </div>
+                
+                <h4 className="text-xs font-black uppercase italic tracking-tighter text-white mb-3 leading-tight">
+                  Unlock 100% Potential
+                </h4>
+                
+                <div className="flex items-center text-[9px] font-bold uppercase text-zinc-400 group-hover:text-lime-400 dark:group-hover:text-[#D4F458] transition-colors">
+                  Upgrade Now <ChevronRight size={12} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </SidebarContent>
 
       {/* FOOTER - USER PROFILE */}
@@ -189,22 +224,37 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="h-12 data-[state=open]:bg-zinc-100 dark:data-[state=open]:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/5 transition-all duration-300 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-white/5"
+                  className="h-14 data-[state=open]:bg-zinc-100 dark:data-[state=open]:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/5 transition-all duration-300 rounded-xl border border-transparent hover:border-zinc-200 dark:hover:border-white/5"
                 >
-                  <Avatar className="h-8 w-8 rounded-lg border border-zinc-200 dark:border-white/10">
+                  <Avatar className="h-9 w-9 rounded-lg border border-zinc-200 dark:border-white/10">
                     <AvatarImage src="" alt={fullName} />
                     <AvatarFallback className="rounded-lg bg-lime-500 dark:bg-[#D4F458] text-white dark:text-black font-bold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
 
+                  {/* ✅ USER PROFILE İNFO (Elite Check İlə) */}
                   <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate font-bold text-zinc-900 dark:text-white">
-                      {fullName}
-                    </span>
-                    <span className="truncate text-xs text-zinc-500 dark:text-gray-500">
-                      {email}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate font-bold text-zinc-900 dark:text-white">
+                        {fullName}
+                      </span>
+                      {/* Elite Badge */}
+                      {isElite && (
+                        <ShieldCheck size={14} className="text-lime-600 dark:text-[#D4F458]" />
+                      )}
+                    </div>
+                    
+                    {/* Alt yazı: Elite-dirsə status, deyilsə sadəcə email */}
+                    {isElite ? (
+                      <span className="text-[9px] font-black uppercase tracking-widest text-lime-600 dark:text-[#D4F458] mt-0.5">
+                        Elite Status
+                      </span>
+                    ) : (
+                      <span className="truncate text-xs text-zinc-500 dark:text-gray-500">
+                        {email}
+                      </span>
+                    )}
                   </div>
 
                   <Settings className="ml-auto size-4 text-zinc-400 dark:text-gray-600 group-data-[collapsible=icon]:hidden" />

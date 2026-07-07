@@ -160,63 +160,57 @@
     }
   },
   "pricing": {
-    "badge": "Üzvlük Planları",
-    "title_prefix": "SƏVİYYƏNİ",
-    "title_accent": "SEÇ",
-    "most_popular": "Ən Populyar",
-    "cta": "Başla",
-    "billed": "{{period}} ödəniş",
+    "badge": "Qiymət Planları",
+    "title_prefix": "SƏNİN",
+    "title_accent": "PROTOKOLUN",
+    "recommended": "TÖVSİYƏ EDİLƏN",
     "billing": {
       "monthly": "Aylıq",
       "yearly": "İllik",
-      "monthly_lower": "aylıq",
-      "yearly_lower": "illik",
-      "save": "{{percent}}% qənaət et",
-      "toggle_aria": "Ödəniş periodunu dəyiş"
+      "monthly_lower": "ay",
+      "yearly_lower": "il",
+      "save": "{{percent}}% Qənaət"
     },
+    "cta": "İNDİ AKTİVLƏŞDİR",
     "plans": {
-      "basic": {
-        "name": "Starter",
+      "operative": {
+        "name": "Operative",
+        "description": "Baza səviyyəli hazırlıq üçün.",
         "price": {
-          "monthly": "19",
-          "yearly": "190"
+          "monthly": "0",
+          "yearly": "0"
         },
-        "description": "Yeni başlayanlar üçün ideal seçim.",
         "features": [
           "Standart Məşq Kitabxanası",
-          "Əsas Proqres İzləmə",
-          "İcmaya Giriş",
-          "Mobil Tətbiqə Giriş"
+          "Baza İdman Planları",
+          "İcma Girişi"
         ]
       },
-      "pro": {
-        "name": "Pro Athlete",
+      "tactical": {
+        "name": "Tactical",
+        "description": "Ciddi nəticələr hədəfləyənlər üçün.",
         "price": {
-          "monthly": "39",
-          "yearly": "390"
+          "monthly": "19",
+          "yearly": "15"
         },
-        "description": "Davamlı nəticələr üçün ən populyar seçim.",
         "features": [
-          "AI Şəxsi Məşqçi",
-          "Fərdi Qidalanma Planları",
-          "İnkişaf Etmiş Analitika",
-          "Prioritet Dəstək",
-          "Video Form Analizi"
+          "Operative olan hər şey",
+          "Fərdi BMI Analizi",
+          "Taktiki Qidalanma Planı"
         ]
       },
       "elite": {
-        "name": "Elite",
+        "name": "Apex Elite",
+        "description": "Maksimum performans və dəstək.",
         "price": {
-          "monthly": "79",
-          "yearly": "790"
+          "monthly": "49",
+          "yearly": "39"
         },
-        "description": "Zirvə performansı üçün eksklüziv kouçinq.",
         "features": [
-          "1-ə-1 İnsan Kouçinqi",
-          "Fərdi Supplement Planı",
-          "Bio-Feedback İnteqrasiyası",
-          "Eksklüziv Tədbirlərə Giriş",
-          "VIP Lounge"
+          "Tactical olan hər şey",
+          "Performans İzləyicisi",
+          "7/24 Prioritet Dəstək",
+          "AI Məşq Generatoru"
         ]
       }
     }
@@ -1212,7 +1206,7 @@
       "bottom_cta_store": "Store-a keç",
       "bottom_cta_blog": "Blog-u oxu"
     },
-     "contact": {
+    "contact": {
       "badge": "DƏSTƏK",
       "badge_note": "Sürətli • Təmiz • İnsan yönlü",
       "title": "Əlaqə",
@@ -1250,117 +1244,122 @@
         "disabled_hint": "Mesaj ən az 10 simvol olmalıdır."
       }
     }
-
   },
-
-
   "legal": {
     "terms": {
-      "badge": "HÜQUQİ",
-      "badge_note": "Xidmət Şərtləri",
-      "title": "Xidmət",
-      "title_highlight": "Şərtləri",
-      "subtitle": "Bu Şərtlər APEXPRO-dan istifadə qaydalarını tənzimləyir. Saytdan istifadə etdikdə və ya hesab yaratdıqda bu Şərtləri qəbul etmiş olursan.",
+      "badge": "ŞƏRTLƏR PROTOKOLU",
+      "badge_note": "Xidmət qaydaları • Platforma dairəsi • İstifadəçi məsuliyyəti",
+      "title": "TERMS OF",
+      "title_highlight": "SERVICE.",
+      "subtitle": "Bu şərtlər ApexPro-dan istifadəni tənzimləyir. Platformaya daxil olmaqla aşağıdakı qaydalara razılıq verirsən.",
       "last_updated_label": "Son yenilənmə:",
-      "last_updated_value": "19 Fevral 2026",
-      "scope_note": "Website, dashboard və store üçün keçərlidir",
-      "summary_title": "Qısa xülasə (sadə dildə)",
+      "last_updated_value": "2026-02-20",
+      "scope_note": "Veb, dashboard və store istifadəsinə aiddir.",
+      "summary_title": "Qısa xülasə",
       "summary": {
-        "b1": "Platformadan hörmətli və qanuni istifadə et.",
-        "b2": "Account və fəaliyyətdə məsuliyyət sənindir.",
-        "b3": "Store alışlarında ayrıca refund qaydaları ola bilər.",
-        "b4": "Şərtlər yenilənə bilər; istifadə davam edərsə, qəbul sayılır."
+        "b1": "Platformadan məsuliyyətli və qanuni şəkildə istifadə et",
+        "b2": "Hesabını təhlükəsiz saxla və məlumatları düzgün tut",
+        "b3": "Rəqəmsal məzmun dərhal giriş verə bilər və istifadə statusuna görə məhdud ola bilər",
+        "b4": "Sağlamlıq məzmunu məlumat xarakterlidir — mütəxəssisə müraciət et"
       },
+      "summary_footer_left": "STATUS",
+      "summary_footer_right": "AKTİV",
       "sections": {
-        "acceptance_title": "1) Qəbul",
-        "acceptance_body": "APEXPRO-a daxil olduqda və ya istifadə etdikdə bu Şərtlərə və məhsul daxilində yerləşdirilən əlavə qaydalara riayət etməyə razılaşırsan. Razı deyilsənsə, platformadan istifadə etmə.",
-        "account_title": "2) Hesab",
-        "account_b1": "Hesab yaradarkən düzgün məlumat ver.",
-        "account_b2": "Giriş məlumatlarını təhlükəsiz saxla. Hesab altında edilən hərəkətlərə görə məsuliyyət sənindir.",
-        "account_b3": "Sui-istifadə, fırıldaqçılıq və ya təhlükəsizlik riski olarsa hesabı dayandıra bilərik.",
-        "use_title": "3) İcazəli istifadə",
-        "use_body": "APEXPRO-dan şəxsi məşq planlama, öyrənmə və Store alışları üçün istifadə edə bilərsən. Məhsuldan sui-istifadə etmə və digər istifadəçilərə zərər vermə.",
-        "use_allowed_title": "İcazəlidir",
-        "use_allowed_b1": "Routine yaratmaq, progress izləmək, profil idarə etmək.",
-        "use_allowed_b2": "Store-dan məhsul almaq (mövcud olduqda).",
-        "use_allowed_b3": "Feedback vermək və bug bildirmək.",
-        "use_not_title": "Qadağandır",
-        "use_not_b1": "Platformanı hack etmək, disrupt etmək, scraping etmək və ya reverse engineer etmək.",
-        "use_not_b2": "Qanunsuz, zərərli və ya təhqiredici kontent paylaşmaq.",
-        "use_not_b3": "Fırıldaqçılıq və ya başqasını təqlid etmək.",
-        "store_title": "4) Store alışları",
-        "store_body": "Store məhsulları həm digital, həm fiziki ola bilər. Vergi, çatdırılma və fulfillment qaydaları lokasiya və məhsul tipinə görə dəyişə bilər.",
-        "store_refunds_note": "Refund/Return:",
-        "store_refunds_note_hint": "ayrı Refund Policy yayımlanacaq. Hələlik refund-lar Support üzərindən case-by-case həll olunur.",
-        "disclaimer_title": "5) Sağlamlıq bildirişi",
-        "disclaimer_body": "APEXPRO fitness məlumatı və alətləri ümumi məqsədlə təqdim edir. Bu tibbi məsləhət deyil. Yeni məşq və ya qidalanma planına başlamazdan əvvəl mütəxəssisə müraciət et.",
-        "liability_title": "6) Məsuliyyətin məhdudlaşdırılması",
-        "liability_body": "Qanunun icazə verdiyi maksimum həddə APEXPRO dolayı və ya nəticə etibarilə yaranan zərərlərə görə məsuliyyət daşımır. İstifadə öz riskinlədir.",
-        "changes_title": "7) Dəyişikliklər",
-        "changes_body": "Bu Şərtləri zaman-zaman yeniləyə bilərik. Əhəmiyyətli dəyişiklik olarsa saytda bildiriş yerləşdirəcəyik. Yenilənmədən sonra istifadə davam edərsə, qəbul etmiş sayılırsan."
+        "acceptance_title": "Qəbul",
+        "acceptance_body": "Hesab yaratmaqla və ya ApexPro-dan istifadə etməklə bu Şərtləri qəbul edir və onlara əməl etməyə razılaşırsan.",
+        "account_title": "Hesab",
+        "account_b1": "Hesabın altında olan fəaliyyətdən sən cavabdehsən",
+        "account_b2": "Dəqiq məlumat ver və yeniləmələri vaxtında et",
+        "account_b3": "Giriş məlumatlarını başqaları ilə paylaşma",
+        "use_title": "Platformadan istifadə",
+        "use_body": "ApexPro məşq, qidalanma izləmə və store funksiyaları təqdim edir. Təhlükəsiz, hörmətli və qanuni şəkildə istifadə et.",
+        "use_allowed_title": "İcazə verilən",
+        "use_allowed_b1": "Funksiyalardan şəxsi fitnes planlaması üçün istifadə",
+        "use_allowed_b2": "Məhsulları şəxsi istifadə üçün almaq",
+        "use_allowed_b3": "Problem olduqda dəstəyə müraciət etmək",
+        "use_not_title": "İcazə verilməyən",
+        "use_not_b1": "Zorakılıq, təhqir və zərərli davranış",
+        "use_not_b2": "Xidməti pozmaq və ya reverse-engineering etmək",
+        "use_not_b3": "Fırıldaq alışlar və məzmunun sui-istifadəsi",
+        "store_title": "Store və ödənişlər",
+        "store_body": "Qiymətlər, mövcudluq və məhsul detalları dəyişə bilər. Alışlar və bəzi premium xidmətlər üçün ödəniş tələb olunur.",
+        "store_refunds_note": "Geri ödəniş qaydaları:",
+        "store_refunds_note_hint": "Detallar üçün Refund Policy-ə bax.",
+        "disclaimer_title": "Sağlamlıq xəbərdarlığı",
+        "disclaimer_body": "Məşq və qidalanma məzmunu təhsil xarakterlidir və tibbi məsləhəti əvəz etmir. Lazım olduqda mütəxəssisə müraciət et.",
+        "liability_title": "Məsuliyyətin məhdudlaşdırılması",
+        "liability_body": "Qanunun icazə verdiyi maksimum həddə ApexPro dolayı, təsadüfi və nəticəvi zərərlərə görə məsuliyyət daşımır.",
+        "changes_title": "Şərtlərdə dəyişiklik",
+        "changes_body": "Bu Şərtləri zaman-zaman yeniləyə bilərik. Davamlı istifadə yenilənmiş şərtləri qəbul etdiyin deməkdir."
       },
-      "bottom_cta_title": "Məlumatların necə idarə olunduğunu bilmək istəyirsən?",
-      "bottom_cta_subtitle": "Privacy Policy-ni oxu və ya sualın varsa bizə yaz.",
-      "bottom_cta_privacy": "Privacy Policy",
-      "bottom_cta_contact": "Dəstəyə yaz",
-      "footer_note": "Bu sənəd ilkin mərhələ üçün draft kimi hazırlanıb və sistemlər (ödəniş/politikalar) formalaşdıqca daha da dəqiqləşdiriləcək."
+      "bottom_cta_title": "Daha aydın olsun?",
+      "bottom_cta_subtitle": "Privacy Policy-ə bax və ya dəstəyə yaz.",
+      "bottom_cta_privacy": "Məxfilik",
+      "bottom_cta_contact": "Əlaqə",
+      "footer_note": "Bu səhifə məlumat xarakterlidir və hüquqi məsləhət deyil.",
+      "ghost_text": "QAYDALAR. TƏHLÜKƏSİZLİK. MƏSULİYYƏT."
     },
     "privacy": {
-      "badge": "HÜQUQİ",
-      "badge_note": "Məxfilik Siyasəti",
-      "title": "Məxfilik",
-      "title_highlight": "Siyasəti",
-      "subtitle": "Bu siyasət hansı məlumatları topladığımızı, necə istifadə etdiyimizi və sənin hansı seçimlərinin olduğunu izah edir. Məqsədimiz minimum toplama, təhlükəsizlik və şəffaflıqdır.",
+      "badge": "MƏXFİLİK PROTOKOLU",
+      "badge_note": "Sadə izah • Dizayn üzrə təhlükəsizlik",
+      "title": "PRIVACY",
+      "title_highlight": "POLICY.",
+      "subtitle": "Bu siyasət ApexPro daxilində hansı məlumatları topladığımızı, niyə topladığımızı və məlumatlarına necə nəzarət edə biləcəyini izah edir.",
       "last_updated_label": "Son yenilənmə:",
-      "last_updated_value": "19 Fevral 2026",
-      "privacy_note": "Şəxsi məlumatlarını satmırıq.",
+      "last_updated_value": "2026-02-20",
+      "privacy_note": "Biz şəxsi məlumatlarını satmırıq.",
       "highlights": {
-        "h1_title": "Təhlükəsizlik yönlü",
-        "h1_body": "Məlumatları qorumaq üçün ağlabatan tədbirlər görür və topladığımızı minimum saxlayırıq.",
+        "title": "ƏSAS MƏQAMLAR",
+        "h1_title": "Məlumatların qorunması",
+        "h1_body": "Məntiqli təhlükəsizlik tədbirləri tətbiq edirik və həssas məlumatlara girişi məhdudlaşdırırıq.",
         "h2_title": "Minimum toplama",
-        "h2_body": "Məhsulun işləməsi və təcrübənin yaxşılaşması üçün lazım olanı toplayırıq.",
-        "h3_title": "Satış yoxdur",
-        "h3_body": "Şəxsi məlumatlarını reklamçılara satmırıq."
+        "h2_body": "Yalnız funksiyaları işlətmək və performansı artırmaq üçün lazım olanları toplayırıq.",
+        "h3_title": "Məxfilik nəzarəti",
+        "h3_body": "Bəzi məlumatları nəzərdən keçirə, yeniləyə və silinməsini tələb edə bilərsən."
       },
       "sections": {
-        "collect_title": "1) Topladığımız məlumatlar",
-        "collect_body": "Dəqiq məlumatlar istifadə etdiyin funksiyalardan asılıdır. MVP mərhələsində bəzi məlumatlar cihazında lokal saxlanıla bilər.",
-        "collect_a_title": "Hesab & profil",
-        "collect_a_b1": "Qeydiyyat zamanı hesab identifikatorları (məs: email)",
-        "collect_a_b2": "Profil ayarları və seçimlər (dil, tema)",
-        "collect_a_b3": "Sənin əlavə etdiyin optional fitness qeydləri",
-        "collect_b_title": "İstifadə & texniki",
-        "collect_b_b1": "Sadə texniki loglar (cihaz/brauzer, error event-lər)",
-        "collect_b_b2": "UI-ni yaxşılaşdırmaq üçün page interaction-lar (mümkünsə aggregated)",
-        "collect_b_b3": "Checkout üçün lazım olan Store action-ları",
-        "use_title": "2) Məlumatlardan necə istifadə edirik",
-        "use_b1": "Əsas funksiyaları təmin etmək (dashboard, routines, store, blog).",
-        "use_b2": "Təhlükəsizlik, sui-istifadənin qarşısını alma və problemlərin həlli.",
-        "use_b3": "Məhsul təcrübəsini və performansı yaxşılaşdırmaq.",
-        "use_b4": "Lazımi servis yeniliklərini bildirmək (mövcud olduqda).",
-        "storage_title": "3) Saxlanma & təhlükəsizlik",
-        "storage_body": "İlkin inkişaf mərhələsində bəzi funksiyalar məlumatları brauzerdə lokal saxlayır (LocalStorage). Backend əlavə edildikdə saxlanma və retention detalları burada yenilənəcək.",
-        "storage_note": "Tip: brauzer storage-ni silsən, lokal saxlanan routine/cart/preference-lər itə bilər.",
-        "cookies_title": "4) Cookies & analitika",
-        "cookies_body": "Sessiya, preference və əsas analitika üçün cookie və ya bənzər texnologiyalar istifadə oluna bilər. Mümkün olduqda privacy-friendly, minimal analitikanı üstün tuturuq.",
-        "choices_title": "5) Sənin seçimlərin",
-        "choices_b1": "Bəzi ayarları dashboard-dan dəyişə bilərsən (tema/dil).",
-        "choices_b2": "Support-a yazıb saxlanılan data barədə sual verə bilərsən.",
-        "choices_b3": "Brauzerdə site storage-ni təmizləyərək lokal datanı silə bilərsən."
+        "collect_title": "Topladığımız məlumatlar",
+        "collect_body": "Platformanın işləməsi və inkişafı üçün əsas hesab məlumatları və istifadə məlumatları toplayırıq.",
+        "collect_a_title": "Sənin verdiyin",
+        "collect_a_b1": "Hesab məlumatları (email, profil əsasları)",
+        "collect_a_b2": "Fitnes seçimləri (hədəflər, rutin məlumatları)",
+        "collect_a_b3": "Bizə göndərdiyin dəstək mesajları",
+        "collect_b_title": "Avtomatik toplanan",
+        "collect_b_b1": "Cihaz/brauzer siqnalları (əsas diaqnostika)",
+        "collect_b_b2": "İstifadə hadisələri (funksiya qarşılıqlı əlaqələri)",
+        "collect_b_b3": "Təxmini məkan (region səviyyəsində)",
+        "use_title": "Məlumatlardan necə istifadə edirik",
+        "use_b1": "Əsas funksiyaları təmin etmək və idarə etmək üçün",
+        "use_b2": "Təcrübəni fərdiləşdirmək üçün (uyğun olduqda)",
+        "use_b3": "Etibarlılığı, performansı və təhlükəsizliyi artırmaq üçün",
+        "use_b4": "Vacib yeniliklər və dəstək üçün əlaqə saxlamaq üçün",
+        "storage_title": "Saxlama və təhlükəsizlik",
+        "storage_body": "Məlumatları məntiqli qorunma tədbirləri ilə saxlayırıq. Giriş yalnız icazəli proseslər və şəxslərlə məhdudlaşdırılır.",
+        "storage_note": "Heç bir ötürmə/saxlama metodu 100% təhlükəsiz deyil, amma qorumanı davamlı təkmilləşdiririk.",
+        "cookies_title": "Cookie-lər və analitika",
+        "cookies_body": "Sistemdə qalmağın, seçimlərin yadda saxlanması və istifadə trendlərini anlamaq üçün cookie-lərdən istifadə edə bilərik.",
+        "choices_title": "Sənin seçimlərin",
+        "choices_b1": "Profilində hesab məlumatlarını yenilə",
+        "choices_b2": "Dəstək vasitəsilə giriş və ya silmə tələbi göndər",
+        "choices_b3": "Cookie-ləri brauzer ayarlarından idarə et"
       },
       "bottom_cta_title": "Məxfiliklə bağlı sualın var?",
-      "bottom_cta_subtitle": "Bizə yaz — nə saxlanır, niyə saxlanır izah edək.",
-      "bottom_cta_contact": "Dəstəyə yaz",
-      "bottom_cta_terms": "Şərtləri oxu",
-      "footer_note": "Bu siyasət ilkin mərhələ üçün draft kimi hazırlanıb və data/ödəniş sistemləri inkişaf etdikcə daha da dəqiqləşdiriləcək."
+      "bottom_cta_subtitle": "Dəstəyə yaz və ya daha çox məlumat üçün Şərtlərə bax.",
+      "bottom_cta_contact": "Əlaqə",
+      "bottom_cta_terms": "Şərtlər",
+      "footer_note": "Bu səhifə məlumat xarakterlidir və hüquqi məsləhət deyil.",
+      "ghost_text": "TƏHLÜKƏSİZLİK. ŞƏFFAFLIQ. NƏZARƏT."
     }
   },
-
-   "membership": {
+  "membership": {
     "title": "Membership",
     "subtitle": "Elite planı ilə Nutrition və Progress Tracker açılır.",
-    "badge": { "elite": "ELITE" },
-    "status": { "free": "FREE" },
+    "badge": {
+      "elite": "ELITE"
+    },
+    "status": {
+      "free": "FREE"
+    },
     "actions": {
       "join_elite": "Join Elite",
       "upgrade": "Upgrade",
@@ -1377,7 +1376,10 @@
     },
     "plans": {
       "recommended": "Tövsiyə",
-      "interval": { "month": "ay", "year": "il" }
+      "interval": {
+        "month": "ay",
+        "year": "il"
+      }
     },
     "benefits": {
       "title": "Elite üstünlükləri",
@@ -1404,11 +1406,11 @@
       "title": "Elite Profile",
       "desc": "Bu səhifədə sonra height/weight/goals və BMI hesablanması olacaq."
     },
-     "errors": {
+    "errors": {
       "upgrade_failed": "Upgrade tamamlanmadı. Yenidən cəhd et.",
       "cancel_failed": "Cancel alınmadı. Yenidən cəhd et."
     },
-     "hero": {
+    "hero": {
       "kicker": "Performance Membership",
       "title": "Elite Membership",
       "subtitle": "Nutrition və Progress Tracker yalnız Elite üzvlərə açıqdır. Abunəlik hesab (email) üzrə yadda qalır.",
@@ -1464,7 +1466,7 @@
       "upgrade_failed": "Upgrade tamamlanmadı. Yenidən cəhd et.",
       "cancel_failed": "Cancel alınmadı. Yenidən cəhd et."
     },
-     "paywall": {
+    "paywall": {
       "badge": "Elite required",
       "title": "Bu bölmə Elite üçün açıqdır",
       "desc": "Nutrition və Progress Tracker yalnız Elite üzvlərə aktivdir. Upgrade etdikdən sonra dərhal istifadə edə bilərsən.",
@@ -1475,7 +1477,7 @@
     "badge": {
       "elite": "ELITE ACTIVE"
     },
-     "benefits": {
+    "benefits": {
       "title": "Elite Benefits",
       "subtitle": "Performans üçün əsas unlock-lar.",
       "tag": "ELITE PERKS",
@@ -1498,7 +1500,7 @@
         }
       }
     },
-     "cta": {
+    "cta": {
       "badge": "JOIN ELITE",
       "badge_active": "ELITE ACTIVE",
       "title": "Unlock Nutrition & Progress",
@@ -1510,7 +1512,7 @@
       "manage": "Manage",
       "login": "Login"
     },
-     "planCard": {
+    "planCard": {
       "monthly_note": "Aylıq plan — istənilən vaxt cancel edə bilərsən.",
       "yearly_note": "İllik plan — daha sərfəli uzunmüddətli seçim.",
       "bullet_1": "Nutrition & Diet Plan unlock",
@@ -1518,6 +1520,128 @@
       "bullet_3": "Account-based access (email)"
     }
   },
+  "bmi_scanner": {
+    "badge": "SÜRƏTLİ SKAN",
+    "subtitle": "DAHA AĞILLI MƏŞQ ET. DAHA KƏSKİN HƏRƏKƏT ET.",
+    "title_line1": "ÖZÜNÜ TANI",
+    "title_line2": "BAZANI.",
+    "desc": "Sürətli bədən kütləsi yoxlaması — başlanğıc nöqtəni dəqiqləşdir, sonra səni düzgün protokola yönləndirək.",
+    "height_label": "Boy",
+    "weight_label": "Çəki",
+    "unit_cm": "SM",
+    "unit_kg": "KQ",
+    "index_label": "BMI SKORU",
+    "index_subtitle": "Bədən Kütlə İndeksi",
+    "gauge_hint": "ARALIQ 12–40",
+    "cta": "PROTOKOLA BAŞLA",
+    "cta_hover": "SKANI BAŞLAT",
+    "note": "BMI sadəcə skrininq göstəricisidir. Sağlamlıq qərarları üçün mütəxəssisə müraciət et.",
+    "bg_text": "PERFORMANS. DÖZÜMLÜLÜK. GÜC.",
+    "status": {
+      "underweight": "Çəki azlığı",
+      "healthy": "Normal",
+      "overweight": "Artıq çəki",
+      "obese": "Piylənmə"
+    }
+  },
+  "refund": {
+    "badge": "XİDMƏT PROTOKOLU",
+    "sub_badge": "ŞƏFFAFLIQ • ŞƏRTLƏR • DƏSTƏK OPS",
+    "title_1": "REFUND",
+    "title_2": "POLICY.",
+    "hero_desc": "Şəffaflıq Apex Pro protokolunun əsas dəyəridir. Xidmət şərtlərimizi nəzərdən keçirin.",
+    "card_label": "POLICY NODE",
+    "card_footer_left": "STATUS",
+    "card_footer_right": "AKTİV",
+    "sections": {
+      "window": {
+        "title": "Geri ödəniş müddəti",
+        "desc": "Xidmət istifadə edilməyibsə, 14 gün ərzində müraciət etmək mümkündür."
+      },
+      "digital": {
+        "title": "Rəqəmsal giriş",
+        "desc": "Rəqəmsal məhsullar dərhal giriş verir; uyğunluq istifadə vəziyyəti və zamana görə müəyyən edilir."
+      },
+      "non_refundable": {
+        "title": "Geri qaytarılmayan hallar",
+        "desc": "Fərdiləşdirilmiş planlar və personal nəticələr təqdim edildikdən sonra geri qaytarılmır."
+      }
+    },
+    "protocol_title": "01. PROTOKOL",
+    "detailed_text_1": "Apex Pro xidmətlərindən istifadə edərkən şəffaflıq bizim üçün prioritetdir. Rəqəmsal məhsullar dərhal giriş təmin edir — xidmət istifadə olunmayıbsa, 14 gün ərzində geri ödəniş mümkündür.",
+    "detailed_text_2": "Lakin, fərdi şəkildə hazırlanmış qidalanma və məşq planları (Tactical & Elite) hazırlandıqdan sonra geri qaytarılmır.",
+    "micro_note_title": "QEYD",
+    "micro_note_desc": "Geri ödənişin təsdiqi xidmətin istifadə statusu və zamana görə dəyişir. Yoxlama üçün dəstəyə yazın.",
+    "support_title": "DƏSTƏK OPS",
+    "support_tag": "EMAIL",
+    "support_desc": "Hər hansı sual və ya geri ödəniş tələbi üçün dəstək komandamızla əlaqə saxlayın.",
+    "support_email": "support@apexpro.com",
+    "support_email_href": "mailto:support@apexpro.com",
+    "support_footer_left": "CAVAB",
+    "support_footer_right": "24–48 SAAT",
+    "ghost_text": "ŞƏFFAFLIQ. ETİMAD. PERFORMANS."
+  },
+  "settings": {
+  "menu": {
+    "profile": "Profil",
+    "preferences": "Üstünlüklər",
+    "subscription": "Abunəlik",
+    "security": "Təhlükəsizlik"
+  },
+  "status": {
+    "normal_status": "Normal Vəziyyət",
+    "underweight": "Çəki Çatışmazlığı",
+    "overweight": "Artıq Çəki",
+    "obese": "Piylənmə (Obez)"
+  },
+  "profile_title": "Profil Tənzimləmələri",
+  "profile_subtitle": "Fərdi məlumatlarını və biometrik kimliyini idarə et.",
+  "change_avatar": "Şəkli yenilə",
+  "full_name": "Tam Adınız",
+  "email_address": "E-poçt ünvanı",
+  "bio": "Bioqrafiya / Status",
+  "bio_placeholder": "Öz hədəflərin haqqında qısa məlumat yaz...",
+  "save_changes": "Dəyişiklikləri yadda saxla",
+  "confirm_update": "Yeniləməni təsdiqlə",
+  "preferences_title": "Üstünlüklər",
+  "preferences_subtitle": "Sistem interfeysini və lokalizasiyanı fərdiləşdir.",
+  "display_mode": "Görünüş Rejimi",
+  "light_mode": "Açıq Rejim",
+  "dark_mode": "Tünd Rejim",
+  "language": "Sistem Dili",
+  "confirm_selection": "Seçimi Təsdiqlə",
+  "subscription_title": "Abunəlik Planı",
+  "subscription_subtitle": "Üzvlük statusunu və ödəniş dövrünü idarə et.",
+  "active_status": "AKTİV",
+  "current_plan": "HAZIRKI PLAN",
+  "plan_operative": "OPERATİV (PULSUZ)",
+  "upgrade_btn": "ELITE-Ə KEÇİD ET",
+  "manage_billing": "ÖDƏNİŞİ İDARƏ ET",
+  "cancel_sub": "ABUNƏLİYİ DAYANDIR",
+  "billing_period": "ÖDƏNİŞ DÖVRÜ",
+  "next_payment": "NÖVBƏTİ ÖDƏNİŞ",
+  "feat_exclusive_workouts": "Eksklüziv Məşqlər",
+  "feat_ai_tracking": "AI Performans Analizi",
+  "feat_priority_support": "Prioritet Dəstək",
+  "feat_no_ads": "Reklamsız İnterfeys",
+  "security_title": "Təhlükəsizlik Protokolu",
+  "security_subtitle": "Hesabının giriş icazələrini və müdafiə qatlarını idarə et.",
+  "change_password": "Şifrəni Yenilə",
+  "current_pass": "Hazırki Şifrə",
+  "new_pass": "Yeni Şifrə",
+  "confirm_pass": "Şifrəni Təsdiqlə",
+  "update_password_btn": "Şifrəni Dəyiş",
+  "confirm_security_update": "TƏHLÜKƏSİZLİYİ YENİLƏ",
+  "extra_protection": "Əlavə Müdafiə",
+  "2fa_title": "İki Faktorlu Doğrulama (2FA)",
+  "2fa_desc": "Hesabına giriş edərkən mobil cihazına göndərilən kodla əlavə təhlükəsizlik qatını aktivləşdir.",
+  "off_status": "DEAKTİV",
+  "setup_btn": "QURULUMU BAŞLAT",
+  "system_panel": "SİSTEM PANELİ",
+  "need_help": "Dəstək lazımdır?",
+  "help_desc": "Tənzimləmələr və ya hesab təhlükəsizliyi ilə bağlı sualın var?",
+  "contact_support": "DƏSTƏK İLƏ ƏLAQƏ"
+},
   "days": {
     "mon": "B.e",
     "tue": "Ç.A",

@@ -147,7 +147,7 @@ export default function ReviewsDrawer({
     try {
       setBusy(true);
       setError("");
-      const nextApproved = !Boolean(review?.isApproved ?? review?.approved ?? true);
+      const nextApproved = !(review?.isApproved ?? review?.approved ?? true);
 
       if (typeof reviewsService.setReviewApproved === "function") {
         await reviewsService.setReviewApproved(id, nextApproved);
@@ -174,7 +174,7 @@ export default function ReviewsDrawer({
     try {
       setBusy(true);
       setError("");
-      const nextVerified = !Boolean(review?.verified ?? review?.isVerified ?? false);
+      const nextVerified = !(review?.verified ?? review?.isVerified ?? false);
 
       if (typeof reviewsService.setReviewVerified === "function") {
         await reviewsService.setReviewVerified(id, nextVerified);

@@ -23,7 +23,9 @@ const DayContainer = ({
 
   useEffect(() => {
     if (isActive) {
-      setIsExpanded(true);
+      setTimeout(() => {
+        setIsExpanded(true);
+      }, 0);
     }
   }, [isActive]);
 

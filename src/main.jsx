@@ -5,12 +5,15 @@ import { AppProviders } from "@/app/providers/AppProviders"; // Yeni faylımız
 import { Toaster } from "react-hot-toast";
 import "@/shared/assets/styles/global.css";
 import "@/i18n";
+import { ThemeProvider } from "next-themes"; 
 
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <AppProviders>
-      <App />
+      <ThemeProvider attribute="class">
+        <App />
+      </ThemeProvider>
       <Toaster position="top-right" />
     </AppProviders>
   </React.StrictMode>

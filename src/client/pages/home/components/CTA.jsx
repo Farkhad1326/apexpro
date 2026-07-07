@@ -9,13 +9,13 @@ const CTA = () => {
   return (
     <section className="py-20 relative overflow-hidden">
       <div className="container">
-        {/* Neon Gradient Qutusu */}
-        <div className="relative bg-accent rounded-[3rem] p-10 md:p-20 overflow-hidden group">
+        {/* Neon Gradient Qutusu - Light: Emerald, Dark: Accent */}
+        <div className="relative bg-emerald-600 dark:bg-accent rounded-[3rem] p-10 md:p-20 overflow-hidden group/box transition-colors duration-500">
           {/* Arxa fon dekoru */}
-          <div className="absolute top-0 right-0 p-40 bg-white/20 blur-[100px] rounded-full group-hover:bg-white/30 transition-colors duration-700" />
+          <div className="absolute top-0 right-0 p-40 bg-white/20 blur-[100px] rounded-full group-hover/box:bg-white/30 transition-colors duration-700" />
 
           <div className="relative z-10 flex flex-col items-center text-center space-y-8">
-            <div className="inline-flex items-center gap-2 bg-black text-accent px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 bg-black text-emerald-400 dark:text-accent px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-colors">
               <Sparkles size={14} /> {t("cta.badge")}
             </div>
 
@@ -31,11 +31,17 @@ const CTA = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 w-full justify-center pt-4">
+              {/* ✅ SHINE SWIPE EFFEKTLI DÜYMƏ */}
               <Link
                 to="/builder"
-                className="bg-black text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest hover:scale-105 transition-transform flex items-center justify-center gap-2"
+                className="group relative overflow-hidden bg-black text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest hover:scale-[1.03] transition-all flex items-center justify-center gap-2"
               >
-                {t("cta.primary_button")} <ArrowRight size={20} />
+                {/* Shine Element */}
+                <div className="absolute top-0 -left-[100%] w-[120%] h-full bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-[-25deg] group-hover:left-[100%] transition-all duration-1000 ease-in-out" />
+                
+                <span className="relative z-10 flex items-center gap-2">
+                  {t("cta.primary_button")} <ArrowRight size={20} />
+                </span>
               </Link>
 
               <Link
