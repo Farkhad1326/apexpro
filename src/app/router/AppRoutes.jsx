@@ -13,10 +13,10 @@ import Layout from "@/app/layouts/Layout";
 import DashboardLayout from "@/app/layouts/DashboardLayout";
 
 // Public Pages
-import Home from "@/client/pages/home/pages/Home";
+import Home from "@/client/pages/home/Home";
 import ExerciseLibrary from "@/client/pages/exercises/pages/ExerciseLibrary";
-import RoutineBuilder from "@/client/pages/builder/pages/RoutineBuilder";
-import FAQ from "@/client/pages/faq/pages/FAQ";
+import RoutineBuilder from "@/client/pages/builder/RoutineBuilder";
+import FAQ from "@/client/pages/faq/FAQ";
 import NotFound from "@/client/pages/NotFound";
 
 // BLOG
@@ -52,7 +52,7 @@ import DashboardStoreProductDetail from "@/client/features/dashboard/store/pages
 
 // ✅ YENİ: Bizim hazırladığımız Modular Settings Page
 // (Fayl yolunu öz strukturuna görə yoxla, mən təklif etdiyim strukturla yazıram)
-import SettingsPage from "@/client/pages/settings/pages/SettingsPage"; 
+import SettingsPage from "@/client/pages/settings/SettingsPage"; 
 
 // Membership (Pricing)
 import MembershipPage from "@/client/features/membership/pages/MembershipPage";
