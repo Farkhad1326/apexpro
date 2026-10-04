@@ -58,8 +58,18 @@ const WorkoutDetail = () => {
   }
 
   const { title, image, meta, description, schedule } = workout;
-  const levelKey = meta.level?.toLowerCase() || 'beginner';
-  const goalKey = meta.goal?.toLowerCase().replace(/\s+/g, '_') || '';
+  const levelKey = meta.level?.trim().toLowerCase() || 'beginner';
+  const rawGoalKey = meta.goal?.trim().toLowerCase().replace(/\s+/g, '_') || '';
+  const goalKey = rawGoalKey === 'muscle_gain' ? 'building_muscle' : rawGoalKey;
+  const rawEquipmentKey = meta.equipment?.trim().toLowerCase().replace(/\s+/g, '_') || '';
+  const equipmentKey =
+    rawEquipmentKey === 'bodyweight_only'
+      ? 'bodyweight'
+      : rawEquipmentKey === 'none'
+      ? 'no_equipment'
+      : rawEquipmentKey === 'dumbbell'
+      ? 'dumbbells'
+      : rawEquipmentKey;
 
   const handleConfirmJoin = () => {
     setIsJoinModalOpen(false);
@@ -86,7 +96,7 @@ const WorkoutDetail = () => {
           <div className="max-w-5xl">
             <div className="flex flex-wrap items-center gap-3 mb-6">
               <Badge className="bg-zinc-900 text-white dark:bg-accent dark:text-black px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] italic rounded-none">
-                {t(`workouts.goals.${goalKey}`, meta.goal)}
+                {t(`workouts.card.goals.${goalKey}`, meta.goal)}
               </Badge>
               <div className="h-6 w-[1px] bg-zinc-300 dark:bg-zinc-800" />
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
@@ -110,7 +120,7 @@ const WorkoutDetail = () => {
                 <Dumbbell className="text-emerald-600 dark:text-accent" size={24} />
                 <div className="flex flex-col">
                   <span className="text-zinc-400 text-[9px] font-black uppercase tracking-widest">{t("workouts.card.gear")}</span>
-                  <span className="text-lg font-black italic uppercase">{t(`workouts.equipment.${meta.equipment?.toLowerCase().replace(/\s+/g, '_')}`, meta.equipment)}</span>
+                  <span className="text-lg font-black italic uppercase">{t(`workouts.card.equipment.${equipmentKey}`, meta.equipment)}</span>
                 </div>
               </div>
             </div>

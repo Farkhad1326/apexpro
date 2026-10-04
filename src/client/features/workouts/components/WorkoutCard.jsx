@@ -25,9 +25,18 @@ const WorkoutCard = ({ data }) => {
   };
 
   // ✅ Dinamik dəyərlər üçün i18n açarlarının yaradılması
-  const levelKey = meta.level?.toLowerCase() || 'beginner';
-  const goalKey = meta.goal?.toLowerCase().replace(/\s+/g, '_') || '';
-  const equipmentKey = meta.equipment?.toLowerCase().replace(/\s+/g, '_') || '';
+  const levelKey = meta.level?.trim().toLowerCase() || 'beginner';
+  const rawGoalKey = meta.goal?.trim().toLowerCase().replace(/\s+/g, '_') || '';
+  const goalKey = rawGoalKey === 'muscle_gain' ? 'building_muscle' : rawGoalKey;
+  const rawEquipmentKey = meta.equipment?.trim().toLowerCase().replace(/\s+/g, '_') || '';
+  const equipmentKey =
+    rawEquipmentKey === 'bodyweight_only'
+      ? 'bodyweight'
+      : rawEquipmentKey === 'none'
+      ? 'no_equipment'
+      : rawEquipmentKey === 'dumbbell'
+      ? 'dumbbells'
+      : rawEquipmentKey;
 
   return (
     <Link
@@ -85,7 +94,7 @@ const WorkoutCard = ({ data }) => {
           <span className="text-[10px] font-black tracking-[0.2em] text-white/90 uppercase drop-shadow-md">
             {t("workouts.card.target")}: <span className="text-emerald-400 dark:text-accent">
               {/* Datadan gələn dəyəri tərcümə et, tapmasa özünü yaz */}
-              {t(`workouts.goals.${goalKey}`, meta.goal)}
+              {t(`workouts.card.goals.${goalKey}`, meta.goal)}
             </span>
           </span>
         </div>
@@ -127,7 +136,7 @@ const WorkoutCard = ({ data }) => {
               <span className="text-[9px] font-bold text-gray-400 dark:text-zinc-500 uppercase tracking-widest">{t("workouts.card.gear")}</span>
               <span className="text-xs font-black text-zinc-900 dark:text-white uppercase truncate" title={meta.equipment}>
                 {/* Datadan gələn avadanlığı tərcümə et */}
-                {t(`workouts.equipment.${equipmentKey}`, meta.equipment)}
+                {t(`workouts.card.equipment.${equipmentKey}`, meta.equipment)}
               </span>
             </div>
           </div>
