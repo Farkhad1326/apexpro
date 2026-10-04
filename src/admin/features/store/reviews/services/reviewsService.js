@@ -3,7 +3,7 @@
 import {
   getProductById as getAdminProductById,
   listProducts,
-} from "@/admin/features/store/products/productsService";
+} from "@/admin/features/store/products/services/productsService";
 
 // ✅ client seed faylında export adı RAW_REVIEWS yox, "reviews"-dur
 import { reviews as RAW_REVIEWS } from "@/client/features/store/data/reviews.js";

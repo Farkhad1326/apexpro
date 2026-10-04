@@ -22,7 +22,7 @@ import { can, PERMS } from "@/app/guards/permissions";
 import { cx } from "@/client/features/store/lib/helpers";
 
 // ✅ Orders count (real)
-import { listOrders } from "@/admin/features/store/orders/ordersService";
+import { listOrders } from "@/admin/features/store/orders/services/ordersService";
 
 // --- 1. TACTICAL NAV ITEM (DARK & LIGHT MODE AWARE) ---
 const NavItem = ({ to, icon: Icon, label, end, badge, onClick }) => {

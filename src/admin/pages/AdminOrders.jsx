@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 
-import { listOrders, getOrderById } from "@/admin/features/store/orders/ordersService";
+import { listOrders, getOrderById } from "@/admin/features/store/orders/services/ordersService";
 
 import OrdersHeader from "@/admin/features/store/orders/components/OrdersHeader";
 import OrdersToolbar from "@/admin/features/store/orders/components/OrdersToolbar";

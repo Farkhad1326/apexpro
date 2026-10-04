@@ -4,8 +4,8 @@ import { createPortal } from "react-dom"; // ✅ Portal üçün
 import { X, Pencil, Trash2, CheckCircle2, ShieldCheck, ShieldX, Send } from "lucide-react";
 import { cx } from "@/client/features/store/lib/helpers";
 
-import * as reviewsService from "@/admin/features/store/reviews/reviewsService";
-import * as productsService from "@/admin/features/store/products/productsService";
+import * as reviewsService from "@/admin/features/store/reviews/services/reviewsService";
+import * as productsService from "@/admin/features/store/products/services/productsService";
 
 const LS_REVIEWS_KEY = "apexpro.store.reviews.v1";
 

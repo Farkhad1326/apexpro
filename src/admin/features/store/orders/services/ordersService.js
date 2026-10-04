@@ -3,7 +3,7 @@
 import {
   listProducts,
   getProductById as getAdminProductById,
-} from "@/admin/features/store/products/productsService";
+} from "@/admin/features/store/products/services/productsService";
 
 const LS_ORDERS_KEY = "apexpro.store.orders.v1";
 

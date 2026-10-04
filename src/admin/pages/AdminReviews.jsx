@@ -20,7 +20,7 @@ import {
   setReviewVisibility,
   deleteReview,
   replyToReview,
-} from "@/admin/features/store/reviews/reviewsService";
+} from "@/admin/features/store/reviews/services/reviewsService";
 
 // -----------------------------
 // Small UI helpers (Hybrid design)

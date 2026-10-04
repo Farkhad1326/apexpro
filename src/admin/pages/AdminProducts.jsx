@@ -6,7 +6,7 @@ import {
   upsertProduct,
   archiveProduct,
   restoreProduct,
-} from "@/admin/features/store/products/productsService";
+} from "@/admin/features/store/products/services/productsService";
 
 import ProductsHeader from "@/admin/features/store/products/components/ProductsHeader";
 import ProductsToolbar from "@/admin/features/store/products/components/ProductsToolbar";

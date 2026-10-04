@@ -8,7 +8,7 @@ import {
   archiveWorkout,
   restoreWorkout,
   resetWorkouts,
-} from "@/admin/features/workouts/workoutsService";
+} from "@/admin/features/workouts/services/workoutsService";
 
 import { PERMS, can } from "@/app/guards/permissions";
 

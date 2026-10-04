@@ -8,7 +8,7 @@ import {
   archiveExercise,
   restoreExercise,
   resetExercises,
-} from "@/admin/features/exercises/exercisesService";
+} from "@/admin/features/exercises/services/exercisesService";
 
 import { PERMS, can } from "@/app/guards/permissions";
 

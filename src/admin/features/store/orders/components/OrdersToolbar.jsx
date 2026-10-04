@@ -1,7 +1,7 @@
 // src/admin/features/orders/components/OrdersToolbar.jsx
 import React from "react";
 import { Search, RefreshCcw, Filter } from "lucide-react";
-import { ORDER_STATUSES } from "@/admin/features/store/orders/ordersService";
+import { ORDER_STATUSES } from "@/admin/features/store/orders/services/ordersService";
 
 export default function OrdersToolbar({ q, onQ, status, onStatus, onRefresh }) {
   return (

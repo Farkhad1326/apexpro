@@ -7,7 +7,7 @@ import {
   archiveBlogPost,
   restoreBlogPost,
   resetBlogPosts,
-} from "@/admin/features/blog/blogService";
+} from "@/admin/features/blog/services/blogService";
 
 import { PERMS, can } from "@/app/guards/permissions";
 import { blogData } from "@/client/pages/blog/data/blogPosts";
