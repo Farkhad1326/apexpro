@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 
 import { cx } from "@/shared/lib/helpers";
+import { sanitizeHtml } from "@/shared/lib/sanitizeHtml";
 
 // Shadcn UI
 import { Button } from "@/shared/ui/shadcn/button";
@@ -142,7 +143,7 @@ const WorkoutDetail = () => {
             </div>
             <div
               className="text-xl md:text-2xl font-bold italic leading-snug uppercase tracking-tight text-zinc-500 dark:text-zinc-400 border-l-4 border-zinc-100 dark:border-zinc-900 pl-8 max-w-3xl"
-              dangerouslySetInnerHTML={{ __html: description }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }}
             />
           </section>
 

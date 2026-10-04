@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { sanitizeHtml } from "@/shared/lib/sanitizeHtml";
 
 function fmtDate(iso) {
   if (!iso) return "-";
@@ -217,7 +218,7 @@ export default function BlogDrawer({
             <div className="border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-black">
               <div
                 className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed space-y-3"
-                dangerouslySetInnerHTML={{ __html: post?.contentHtml || "" }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(post?.contentHtml || "") }}
               />
               {!post?.contentHtml ? (
                 <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-600">

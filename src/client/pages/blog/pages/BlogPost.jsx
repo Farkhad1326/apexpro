@@ -12,6 +12,7 @@ import {
   Calendar
 } from 'lucide-react';
 import { cx } from "@/shared/lib/helpers";
+import { sanitizeHtml } from "@/shared/lib/sanitizeHtml";
 
 const BlogPost = () => {
   const { id } = useParams();
@@ -138,7 +139,7 @@ const BlogPost = () => {
                          prose-ul:list-none prose-ul:pl-0 prose-ul:my-10 prose-ul:space-y-4
                          prose-li:border-l-2 prose-li:border-zinc-200 dark:prose-li:border-zinc-800 prose-li:pl-6 prose-li:py-2 prose-li:font-bold prose-li:uppercase prose-li:text-sm prose-li:tracking-wider prose-li:flex prose-li:flex-col
                          hover:prose-a:text-emerald-600 dark:hover:prose-a:text-accent transition-colors"
-              dangerouslySetInnerHTML={{ __html: post.content }} 
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }} 
             />
           </article>
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { sanitizeHtml } from "@/shared/lib/sanitizeHtml";
 
 function makeEmpty() {
   return {
@@ -276,7 +277,7 @@ export default function BlogEditModal({
                 <div className={`${subTitleCls} mb-2`}>preview</div>
                 <div
                   className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed space-y-3"
-                  dangerouslySetInnerHTML={{ __html: form.contentHtml || "" }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(form.contentHtml || "") }}
                 />
                 {!form.contentHtml ? (
                   <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-600 mt-2">
