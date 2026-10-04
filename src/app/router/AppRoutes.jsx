@@ -16,7 +16,7 @@ import DashboardLayout from "@/app/layouts/DashboardLayout";
 import Home from "@/client/pages/home/pages/Home";
 import ExerciseLibrary from "@/client/pages/exercises/pages/ExerciseLibrary";
 import RoutineBuilder from "@/client/pages/builder/pages/RoutineBuilder";
-import FAQ from "@/client/pages/FAQsec/pages/FAQ";
+import FAQ from "@/client/pages/faq/pages/FAQ";
 import NotFound from "@/client/pages/NotFound";
 
 // BLOG
@@ -41,10 +41,10 @@ import AssessmentFlow from "@/client/features/assessment/pages/AssessmentFlow";
 
 // Dashboard
 import DashboardHome from "@/client/features/dashboard/pages/Home";
-import MyRoutines from "@/client/features/dashboard/MyRoutines/pages/MyRoutines";
-import MyExercises from "@/client/features/dashboard/MyExercises/pages/MyExercises";
-import DietPlan from "@/client/features/dashboard/nutrition/DietPlan/pages/DietPlan";
-import ProgressTracker from "@/client/features/dashboard/ProgressTracker/pages/TrackerHome";
+import MyRoutines from "@/client/features/dashboard/my-routines/pages/MyRoutines";
+import MyExercises from "@/client/features/dashboard/my-exercises/pages/MyExercises";
+import DietPlan from "@/client/features/dashboard/nutrition/diet-plan/pages/DietPlan";
+import ProgressTracker from "@/client/features/dashboard/progress-tracker/pages/TrackerHome";
 
 // Dashboard Store
 import DashboardStore from "@/client/features/dashboard/store/pages/DashboardStore";

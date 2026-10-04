@@ -10,7 +10,7 @@ import { RoutineProvider } from "@/app/providers/RoutineContext";
 import { ExerciseProvider } from "@/app/providers/ExerciseContext";
 import { PlanProvider } from "@/app/providers/PlanContext";
 
-import { TrackerProvider } from "@/client/features/dashboard/ProgressTracker/model/TrackerContext";
+import { TrackerProvider } from "@/client/features/dashboard/progress-tracker/model/TrackerContext";
 import { CartProvider } from "@/client/features/store/model/CartContext";
 import { WishlistProvider } from "@/client/features/store/model/WishlistContext";
 

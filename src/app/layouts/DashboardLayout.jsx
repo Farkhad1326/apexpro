@@ -2,7 +2,7 @@ import React from "react";
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SidebarProvider, SidebarTrigger } from "@/shared/ui/shadcn/sidebar";
-import { AppSidebar } from "@/client/components/app-sidebar";
+import { AppSidebar } from "@/client/components/AppSidebar";
 import { Separator } from "@/shared/ui/shadcn/separator";
 
 // ✅ CART
