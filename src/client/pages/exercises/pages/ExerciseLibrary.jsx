@@ -6,8 +6,8 @@ import ExerciseFilters from '../components/ExerciseFilters';
 import ExerciseModal from '../components/ExerciseModal';
 import { Search, LayoutGrid, Info, ChevronDown, Activity } from 'lucide-react';
 import { cx } from "@/client/features/store/lib/helpers";
-import { Input } from "@/shared/ui/shared/input";
-import { Button } from "@/shared/ui/shared/button";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Button } from "@/shared/ui/shadcn/button";
 
 // Local Background Images
 import HeaderLightBg from "../images/gym_apex-light.png";

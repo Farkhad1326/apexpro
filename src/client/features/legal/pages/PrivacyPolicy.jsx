@@ -1,10 +1,10 @@
 // src/client/features/legal/pages/PrivacyPolicy.jsx
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "@/shared/ui/shared/badge";
-import { Card } from "@/shared/ui/shared/card";
-import { Separator } from "@/shared/ui/shared/separator";
-import { Button } from "@/shared/ui/shared/button";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { Card } from "@/shared/ui/shadcn/card";
+import { Separator } from "@/shared/ui/shadcn/separator";
+import { Button } from "@/shared/ui/shadcn/button";
 import {
   Lock,
   Database,

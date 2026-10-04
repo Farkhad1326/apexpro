@@ -5,7 +5,7 @@ import {
 import { useTracker } from '../model/TrackerContext';
 import { Dumbbell, Scale } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
-import { Button } from '@/shared/ui/shared/button';
+import { Button } from '@/shared/ui/shadcn/button';
 
 const ProgressChart = () => {
   const { t, i18n } = useTranslation();

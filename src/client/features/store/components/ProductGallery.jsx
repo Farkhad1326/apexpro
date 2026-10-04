@@ -5,8 +5,8 @@ import { ChevronLeft, ChevronRight, Maximize2, ImageOff } from "lucide-react";
 import { cx, normalizeImageUrl } from "../lib/helpers";
 
 // shadcn/ui
-import { Button } from "@/shared/ui/shared/button";
-import { Badge } from "@/shared/ui/shared/badge";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Badge } from "@/shared/ui/shadcn/badge";
 
 const ProductGallery = ({ images = [], title }) => {
   const { t } = useTranslation(); // ✅ Tərcümə Hook-u

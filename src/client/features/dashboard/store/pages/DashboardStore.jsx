@@ -4,7 +4,7 @@ import { Search, ShoppingBag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cx } from "@/client/features/store/lib/helpers";
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 
 import { getAllProducts } from "@/client/features/store/services/storeService";
 

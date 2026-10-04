@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ShieldCheck, Lock, Zap, ArrowRight, Dna } from "lucide-react";
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 import { useAssessment } from "../model/AssessmentContext";
 
 export const TeaserResult = () => {

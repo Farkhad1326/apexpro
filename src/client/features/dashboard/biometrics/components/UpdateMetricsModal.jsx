@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { X, Save, RefreshCw, ChevronRight } from "lucide-react";
-import { Button } from "@/shared/ui/shared/button";
-import { Input } from "@/shared/ui/shared/input";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Input } from "@/shared/ui/shadcn/input";
 import { useBiometrics } from "../model/BiometricsContext";
 import { cx } from "@/client/features/store/lib/helpers";
 

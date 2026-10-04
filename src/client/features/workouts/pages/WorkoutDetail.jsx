@@ -11,8 +11,8 @@ import {
 import { cx } from "@/client/features/store/lib/helpers";
 
 // Shadcn UI
-import { Button } from "@/shared/ui/shared/button";
-import { Badge } from "@/shared/ui/shared/badge";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Badge } from "@/shared/ui/shadcn/badge";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogClose,
-} from "@/shared/ui/shared/dialog";
+} from "@/shared/ui/shadcn/dialog";
 
 // Custom Components
 import ProtocolRules from '../../../components/ProtocolRules.jsx';

@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/shared/ui/shared/button";
-import { Input } from "@/shared/ui/shared/input";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Input } from "@/shared/ui/shadcn/input";
 import { cx } from "@/client/features/store/lib/helpers";
 import { useAssessment } from "../model/AssessmentContext"; // ✅ Context importu
 

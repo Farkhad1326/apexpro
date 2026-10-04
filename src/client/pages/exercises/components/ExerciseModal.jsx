@@ -2,9 +2,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose 
-} from "@/shared/ui/shared/dialog";
+} from "@/shared/ui/shadcn/dialog";
 // ✅ BADGE KOMPONENTİNİ BURADA İMPORT ETDİK
-import { Badge } from "@/shared/ui/shared/badge"; 
+import { Badge } from "@/shared/ui/shadcn/badge"; 
 import { 
   Info, ListChecks, Lightbulb, Target, 
   Activity, X, ChevronRight, ShieldCheck 

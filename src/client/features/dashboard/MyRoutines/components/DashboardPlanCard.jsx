@@ -11,16 +11,16 @@ import {
   Layers,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Card } from "@/shared/ui/shared/card";
-import { Button } from "@/shared/ui/shared/button";
-import { Badge } from "@/shared/ui/shared/badge";
+import { Card } from "@/shared/ui/shadcn/card";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Badge } from "@/shared/ui/shadcn/badge";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from "@/shared/ui/shared/dropdown-menu";
+} from "@/shared/ui/shadcn/dropdown-menu";
 
 // ✅ shadcn dialog + accordion
 import {
@@ -30,14 +30,14 @@ import {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
-} from "@/shared/ui/shared/dialog";
+} from "@/shared/ui/shadcn/dialog";
 
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
-} from "@/shared/ui/shared/accordion";
+} from "@/shared/ui/shadcn/accordion";
 
 import { useRoutine } from "@/app/providers/RoutineContext";
 import { cx } from "@/client/features/store/lib/helpers";

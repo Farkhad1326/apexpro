@@ -6,7 +6,7 @@ import { Heart } from "lucide-react";
 import { useWishlist } from "../model/WishlistContext";
 import { cx } from "../lib/helpers";
 
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 
 const WishlistButton = ({ productId, className = "" }) => {
   const { isInWishlist, toggleWishlist } = useWishlist();

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CheckCircle2, ArrowRight, Salad, Activity } from "lucide-react";
 
-import { Card } from "@/shared/ui/shared/card";
-import { Button } from "@/shared/ui/shared/button";
+import { Card } from "@/shared/ui/shadcn/card";
+import { Button } from "@/shared/ui/shadcn/button";
 
 export default function UpgradeSuccess() {
   const { t } = useTranslation();

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Lock, Crown, ArrowRight, ArrowLeft } from "lucide-react";
 
-import { Card } from "@/shared/ui/shared/card";
-import { Button } from "@/shared/ui/shared/button";
+import { Card } from "@/shared/ui/shadcn/card";
+import { Button } from "@/shared/ui/shadcn/button";
 
 /**
  * PaywallCard (Nike/GymShark hybrid vibe)

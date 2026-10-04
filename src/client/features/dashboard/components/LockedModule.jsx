@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Lock, Zap } from "lucide-react";
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 
 const LockedModule = ({ children, title, description }) => {
   const navigate = useNavigate();

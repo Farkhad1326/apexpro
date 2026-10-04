@@ -17,9 +17,9 @@ import {
   readStorage,
 } from "../lib/helpers";
 
-import { Button } from "@/shared/ui/shared/button";
-import { Badge } from "@/shared/ui/shared/badge";
-import { Separator } from "@/shared/ui/shared/separator";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { Separator } from "@/shared/ui/shadcn/separator";
 
 const LS_ORDERS_KEY = "apexpro.store.orders.v1";
 

@@ -4,10 +4,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Shield, Zap, Target, Users } from "lucide-react";
 
-import { Button } from "@/shared/ui/shared/button";
-import { Card } from "@/shared/ui/shared/card";
-import { Badge } from "@/shared/ui/shared/badge";
-import { Separator } from "@/shared/ui/shared/separator";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Card } from "@/shared/ui/shadcn/card";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { Separator } from "@/shared/ui/shadcn/separator";
 
 export default function AboutUs() {
   const { t } = useTranslation();

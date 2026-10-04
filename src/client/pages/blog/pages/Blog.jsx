@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { blogData } from '../data/blogPosts';
 import BlogCard from '../components/BlogCard';
 import { Terminal, Search, Activity, LayoutGrid } from 'lucide-react';
-import { Input } from "@/shared/ui/shared/input";
+import { Input } from "@/shared/ui/shadcn/input";
 import { cx } from "@/client/features/store/lib/helpers";
 
 

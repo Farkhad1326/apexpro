@@ -12,15 +12,15 @@ import BuilderLightBg from "@features/workouts/images/gym_interior_bright.png";
 import BuilderDarkBg from "@features/workouts/images/gym_industrial_dark.png";
 
 // Shadcn
-import { Input } from "@/shared/ui/shared/input";
-import { Button } from "@/shared/ui/shared/button";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Button } from "@/shared/ui/shadcn/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui/shared/select";
+} from "@/shared/ui/shadcn/select";
 
 const ITEMS_PER_PAGE = 6;
 const levelWeights = { "Beginner": 1, "Intermediate": 2, "Advanced": 3, "All": 0 };

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck, ShieldAlert, Crown, XCircle, Zap, AlertTriangle } from "lucide-react";
 import useMembership from "@/client/features/membership/hooks/useMembership";
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 import { cx } from "@/client/features/store/lib/helpers";
 
 const MembershipManager = () => {

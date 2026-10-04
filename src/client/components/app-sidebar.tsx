@@ -29,15 +29,15 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from "@/shared/ui/shared/sidebar";
+} from "@/shared/ui/shadcn/sidebar";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/shared/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/shadcn/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/shared/ui/shared/dropdown-menu";
+} from "@/shared/ui/shadcn/dropdown-menu";
 
 import { useLocation, Link, useNavigate } from "react-router-dom"; // ✅ useNavigate əlavə olundu
 import { useAuth } from "@/client/features/auth/model/AuthContext";

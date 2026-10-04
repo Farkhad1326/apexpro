@@ -3,12 +3,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Mail, MessageSquare, MapPin, ArrowRight, ShieldCheck } from "lucide-react";
 
-import { Button } from "@/shared/ui/shared/button";
-import { Card } from "@/shared/ui/shared/card";
-import { Badge } from "@/shared/ui/shared/badge";
-import { Input } from "@/shared/ui/shared/input";
-import { Textarea } from "@/shared/ui/shared/textarea";
-import { Separator } from "@/shared/ui/shared/separator";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Card } from "@/shared/ui/shadcn/card";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Textarea } from "@/shared/ui/shadcn/textarea";
+import { Separator } from "@/shared/ui/shadcn/separator";
 
 function safeEncode(str) {
   return encodeURIComponent(String(str || "").trim());

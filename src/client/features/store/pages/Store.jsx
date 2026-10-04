@@ -11,7 +11,7 @@ import StoreSidebar from "../components/StoreSidebar";
 import { getProducts, getCategories, getTags } from "../services/storeService";
 
 // UI Components
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 
 // Images
 import storeHeroBgDark from "../images/apexpro_store_interior.png"; 

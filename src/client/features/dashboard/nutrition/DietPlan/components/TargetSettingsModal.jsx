@@ -3,10 +3,10 @@ import { Settings, Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 
 // --- SHADCN IMPORTS ---
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/shared/dialog";
-import { Input } from "@/shared/ui/shared/input";
-import { Button } from "@/shared/ui/shared/button";
-import { Label } from "@/shared/ui/shared/label"; 
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/shadcn/dialog";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Label } from "@/shared/ui/shadcn/label"; 
 
 const TargetSettingsModal = ({ isOpen, onClose, currentGoals, onSave }) => {
   const { t } = useTranslation();

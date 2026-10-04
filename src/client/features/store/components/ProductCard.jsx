@@ -7,7 +7,7 @@ import { useCart } from "../model/CartContext";
 import { useWishlist } from "../model/WishlistContext";
 import { cx, formatPrice, normalizeImageUrl } from "../lib/helpers";
 
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 
 const ProductCard = ({ product, basePath = "/store" }) => {
   const { t } = useTranslation(); // ✅ Tərcümə Hook-u

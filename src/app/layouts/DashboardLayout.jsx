@@ -1,9 +1,9 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { SidebarProvider, SidebarTrigger } from "@/shared/ui/shared/sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/shared/ui/shadcn/sidebar";
 import { AppSidebar } from "@/client/components/app-sidebar";
-import { Separator } from "@/shared/ui/shared/separator";
+import { Separator } from "@/shared/ui/shadcn/separator";
 
 // ✅ CART
 import CartSidebar from "@/client/features/store/components/CartSidebar";

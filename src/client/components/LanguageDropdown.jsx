@@ -2,13 +2,13 @@ import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Globe, Check } from "lucide-react";
 
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from "@/shared/ui/shared/dropdown-menu";
+} from "@/shared/ui/shadcn/dropdown-menu";
 
 const LANGS = [
   { code: "en", label: "English" },

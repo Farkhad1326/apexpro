@@ -12,9 +12,9 @@ import { useCart } from "../model/CartContext";
 import { cx } from "../lib/helpers";
 
 // shadcn/ui
-import { Button } from "@/shared/ui/shared/button";
-import { Separator } from "@/shared/ui/shared/separator";
-import { Badge } from "@/shared/ui/shared/badge";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Separator } from "@/shared/ui/shadcn/separator";
+import { Badge } from "@/shared/ui/shadcn/badge";
 
 const ProductDetail = () => {
   const { t } = useTranslation(); // ✅ Tərcümə Hook-u

@@ -1,9 +1,9 @@
 import React from 'react';
 import { X, Play, Activity, Dumbbell, Target } from 'lucide-react';
-import { Dialog, DialogContent } from "@/shared/ui/shared/dialog";
-import { Button } from "@/shared/ui/shared/button";
-import { Badge } from "@/shared/ui/shared/badge";
-import { ScrollArea } from "@/shared/ui/shared/scroll-area";
+import { Dialog, DialogContent } from "@/shared/ui/shadcn/dialog";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { ScrollArea } from "@/shared/ui/shadcn/scroll-area";
 
 const ExerciseDetailModal = ({ isOpen, onClose, exercise }) => {
   if (!exercise) return null;

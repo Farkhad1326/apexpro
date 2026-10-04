@@ -5,12 +5,12 @@ import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import { cx, getStarsArray } from "../lib/helpers";
 
 // shadcn/ui
-import { Badge } from "@/shared/ui/shared/badge";
+import { Badge } from "@/shared/ui/shadcn/badge";
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@/shared/ui/shared/avatar";
+} from "@/shared/ui/shadcn/avatar";
 
 // Tarixi cari dilə uyğun formatlamaq üçün köməkçi funksiya
 const formatReviewDate = (iso, locale = "en-US") => {

@@ -20,9 +20,9 @@ import DayContainer from "../components/DayContainer";
 import { cx } from "@/client/features/store/lib/helpers";
 
 // shadcn/ui
-import { Input } from "@/shared/ui/shared/input";
-import { Button } from "@/shared/ui/shared/button";
-import { Badge } from "@/shared/ui/shared/badge";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Badge } from "@/shared/ui/shadcn/badge";
 
 const uid = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 

@@ -16,13 +16,13 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/shared/ui/shared/accordion";
+} from "@/shared/ui/shadcn/accordion";
 
-import { Button } from "@/shared/ui/shared/button";
-import { Input } from "@/shared/ui/shared/input";
-import { Card } from "@/shared/ui/shared/card";
-import { Badge } from "@/shared/ui/shared/badge";
-import { Separator } from "@/shared/ui/shared/separator";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Card } from "@/shared/ui/shadcn/card";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { Separator } from "@/shared/ui/shadcn/separator";
 import { Link } from "react-router-dom";
 
 // Local Backgrounds

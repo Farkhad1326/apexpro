@@ -3,8 +3,8 @@ import { Plus, Droplets } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 
 // --- SHADCN COMPONENTS ---
-import { Card, CardContent } from "@/shared/ui/shared/card";
-import { Button } from "@/shared/ui/shared/button";
+import { Card, CardContent } from "@/shared/ui/shadcn/card";
+import { Button } from "@/shared/ui/shadcn/button";
 
 const Hydration = ({ current, target, addWater }) => {
   const { t } = useTranslation();

@@ -8,11 +8,11 @@ import { addReviewToProduct } from "../model/storeSelectors";
 import { cx, clamp } from "../lib/helpers";
 
 // shadcn/ui
-import { Button } from "@/shared/ui/shared/button";
-import { Input } from "@/shared/ui/shared/input";
-import { Textarea } from "@/shared/ui/shared/textarea";
-import { Separator } from "@/shared/ui/shared/separator";
-import { Badge } from "@/shared/ui/shared/badge";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Textarea } from "@/shared/ui/shadcn/textarea";
+import { Separator } from "@/shared/ui/shadcn/separator";
+import { Badge } from "@/shared/ui/shadcn/badge";
 
 const ReviewForm = ({ productId, onReviewAdded }) => {
   // -----------------------------

@@ -20,11 +20,11 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/shared/ui/shared/sheet";
-import { ScrollArea } from "@/shared/ui/shared/scroll-area";
-import { Separator } from "@/shared/ui/shared/separator";
-import { Badge } from "@/shared/ui/shared/badge";
-import { Button } from "@/shared/ui/shared/button";
+} from "@/shared/ui/shadcn/sheet";
+import { ScrollArea } from "@/shared/ui/shadcn/scroll-area";
+import { Separator } from "@/shared/ui/shadcn/separator";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { Button } from "@/shared/ui/shadcn/button";
 
 const CartSidebar = ({ open = false, onOpenChange = () => {} }) => {
   const { t } = useTranslation(); // ✅ Tərcümə Hook-u

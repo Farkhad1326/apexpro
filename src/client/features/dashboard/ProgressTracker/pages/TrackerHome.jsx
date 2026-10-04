@@ -18,7 +18,7 @@ import {
     Ruler,
     Plus
 } from 'lucide-react';
-import { Button } from '@/shared/ui/shared/button';
+import { Button } from '@/shared/ui/shadcn/button';
 
 const TrackerHome = () => {
     const { t } = useTranslation();

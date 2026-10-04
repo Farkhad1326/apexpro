@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 import { useAuth } from '@/client/features/auth/model/AuthContext'; 
 import { useNavigate, useLocation } from 'react-router-dom';
 import { User, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
-import { Button } from '@/shared/ui/shared/button';
-import { Input } from '@/shared/ui/shared/input';
+import { Button } from '@/shared/ui/shadcn/button';
+import { Input } from '@/shared/ui/shadcn/input';
 
 const heroBg = "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1470&auto=format&fit=crop";
 

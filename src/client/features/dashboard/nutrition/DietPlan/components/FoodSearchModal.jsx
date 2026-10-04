@@ -8,11 +8,11 @@ import {
   DialogContent, 
   DialogHeader, 
   DialogTitle 
-} from "@/shared/ui/shared/dialog";
-import { Input } from "@/shared/ui/shared/input";
-import { Button } from "@/shared/ui/shared/button";
-import { Badge } from "@/shared/ui/shared/badge"; 
-import { Separator } from "@/shared/ui/shared/separator";
+} from "@/shared/ui/shadcn/dialog";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Badge } from "@/shared/ui/shadcn/badge"; 
+import { Separator } from "@/shared/ui/shadcn/separator";
 
 // --- DATA ---
 import { foodDatabase } from "../data/foodDatabase";

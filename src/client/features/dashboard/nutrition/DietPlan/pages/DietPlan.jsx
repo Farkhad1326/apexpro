@@ -15,8 +15,8 @@ import TargetSettingsModal from '../components/TargetSettingsModal';
 import DietHistory from '../components/DietHistory';
 
 // --- SHADCN UI ---
-import { Button } from "@/shared/ui/shared/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/shared/tabs"; 
+import { Button } from "@/shared/ui/shadcn/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/shadcn/tabs"; 
 
 const DietPlan = () => {
   const { t, i18n } = useTranslation();

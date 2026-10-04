@@ -5,23 +5,23 @@ import { PanelLeft } from "lucide-react"
 
 import { useIsMobile } from "@/shared/hooks/use-mobile"
 import { cn } from "@/shared/lib/utils"
-import { Button } from "@/shared/ui/shared/button"
-import { Input } from "@/shared/ui/shared/input"
-import { Separator } from "@/shared/ui/shared/separator"
+import { Button } from "@/shared/ui/shadcn/button"
+import { Input } from "@/shared/ui/shadcn/input"
+import { Separator } from "@/shared/ui/shadcn/separator"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/shared/ui/shared/sheet"
-import { Skeleton } from "@/shared/ui/shared/skeleton"
+} from "@/shared/ui/shadcn/sheet"
+import { Skeleton } from "@/shared/ui/shadcn/skeleton"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/shared/ui/shared/tooltip"
+} from "@/shared/ui/shadcn/tooltip"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7

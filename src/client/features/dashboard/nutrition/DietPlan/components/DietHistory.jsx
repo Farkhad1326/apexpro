@@ -8,10 +8,10 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/shared/ui/shared/accordion";
-import { Badge } from "@/shared/ui/shared/badge";
-import { ScrollArea } from "@/shared/ui/shared/scroll-area";
-import { Card } from "@/shared/ui/shared/card";
+} from "@/shared/ui/shadcn/accordion";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { ScrollArea } from "@/shared/ui/shadcn/scroll-area";
+import { Card } from "@/shared/ui/shadcn/card";
 
 const DietHistory = () => {
   const { t, i18n } = useTranslation();

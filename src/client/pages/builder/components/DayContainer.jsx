@@ -3,8 +3,8 @@ import { ChevronDown, Trash2, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { cx } from "@/client/features/store/lib/helpers";
 
-import { Input } from '@/shared/ui/shared/input';
-import { Button } from '@/shared/ui/shared/button';
+import { Input } from '@/shared/ui/shadcn/input';
+import { Button } from '@/shared/ui/shadcn/button';
 import ExerciseCard from './ExerciseCard';
 
 const DayContainer = ({ 

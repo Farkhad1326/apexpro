@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 import { cx } from "@/client/features/store/lib/helpers";
 import { useAssessment } from "../model/AssessmentContext";
 

@@ -11,8 +11,8 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import { Button } from "@/shared/ui/shared/button";
-import { Input } from "@/shared/ui/shared/input";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Input } from "@/shared/ui/shadcn/input";
 
 const FooterLink = ({ to, label }) => (
   <Link

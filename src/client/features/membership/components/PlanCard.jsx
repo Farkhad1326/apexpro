@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkles, Crown, ArrowRight } from "lucide-react";
 
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 
 function formatPrice(plan) {
   const dollars = (Number(plan?.priceCents || 0) / 100) || 0;

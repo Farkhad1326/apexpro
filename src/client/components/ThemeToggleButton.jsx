@@ -1,6 +1,6 @@
 import React from "react";
 import { Sun, Moon } from "lucide-react";
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { cx } from "@/client/features/store/lib/helpers";
 

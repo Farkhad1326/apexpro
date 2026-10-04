@@ -5,7 +5,7 @@ import { ShoppingCart } from "lucide-react";
 import { useCart } from "../model/CartContext";
 
 // UI components
-import { Button } from "@/shared/ui/shared/button";
+import { Button } from "@/shared/ui/shadcn/button";
 import { cx } from "../lib/helpers";
 
 const CartIconButton = ({ onClick, className = "" }) => {

@@ -8,14 +8,14 @@ import { cx } from "../lib/helpers";
 import { getReviewsForProduct } from "../services/storeService";
 
 // shadcn/ui
-import { Separator } from "@/shared/ui/shared/separator";
+import { Separator } from "@/shared/ui/shadcn/separator";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui/shared/select";
+} from "@/shared/ui/shadcn/select";
 
 const ReviewsList = ({ productId }) => {
   const { t } = useTranslation(); // ✅ Tərcümə Hook-u

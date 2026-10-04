@@ -3,10 +3,10 @@ import { Plus, Trash2, Flame } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 
 // --- SHADCN UI COMPONENTS ---
-import { Card, CardHeader, CardContent, CardTitle } from "@/shared/ui/shared/card";
-import { Button } from "@/shared/ui/shared/button";
-import { Badge } from "@/shared/ui/shared/badge";
-import { Separator } from "@/shared/ui/shared/separator";
+import { Card, CardHeader, CardContent, CardTitle } from "@/shared/ui/shadcn/card";
+import { Button } from "@/shared/ui/shadcn/button";
+import { Badge } from "@/shared/ui/shadcn/badge";
+import { Separator } from "@/shared/ui/shadcn/separator";
 
 const MealSection = ({ title, icon, items, onAdd, onRemove }) => {
   const { t } = useTranslation();

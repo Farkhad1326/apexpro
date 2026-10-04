@@ -1,8 +1,8 @@
 import React from "react";
 import { Search, SlidersHorizontal, Check, Flame, X } from "lucide-react";
 import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
-import { Input } from "@/shared/ui/shared/input";
-import { Separator } from "@/shared/ui/shared/separator";
+import { Input } from "@/shared/ui/shadcn/input";
+import { Separator } from "@/shared/ui/shadcn/separator";
 import { cn } from "@/shared/lib/utils";
 
 const normalizeText = (v) =>

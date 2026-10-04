@@ -3,8 +3,8 @@ import { Flame } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 
 // --- SHADCN COMPONENTS ---
-import { Card, CardContent } from "@/shared/ui/shared/card";
-import { Badge } from "@/shared/ui/shared/badge";
+import { Card, CardContent } from "@/shared/ui/shadcn/card";
+import { Badge } from "@/shared/ui/shadcn/badge";
 
 const CaloriesDisplay = ({ consumed, target }) => {
   const { t } = useTranslation();
