@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom"; // ✅ Sidebar altında qalmamaq üçün portal
 import { X, AlertTriangle, Send } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 import { ORDER_STATUSES, setOrderStatus, addOrderNote } from "@/admin/features/store/orders/services/ordersService";
 
 export default function OrdersDrawer({ open, order, onClose, onUpdated, onError }) {

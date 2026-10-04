@@ -1,7 +1,7 @@
 import React from 'react';
 import { Target, Dumbbell, Settings2, Shield, X } from 'lucide-react';
 import { useTranslation } from "react-i18next";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const FilterGroup = ({ label, icon: Icon, options, selectedValue, onSelect, i18nPath, action }) => {
   const { t } = useTranslation();

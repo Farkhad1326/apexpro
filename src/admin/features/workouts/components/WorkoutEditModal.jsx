@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, AlertTriangle, Save, Database, Braces, Code2 } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 function makeEmpty() {
   return {

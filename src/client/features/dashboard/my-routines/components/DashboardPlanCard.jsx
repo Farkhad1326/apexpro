@@ -40,7 +40,7 @@ import {
 } from "@/shared/ui/shadcn/accordion";
 
 import { useRoutine } from "@/app/providers/RoutineContext";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const DashboardPlanCard = ({ routine, isCustom }) => {
   const { t } = useTranslation();

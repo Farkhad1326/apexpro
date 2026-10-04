@@ -5,7 +5,7 @@ import { pathToFileURL } from "url";
 /**
  * ✅ CONFIG (öz yolunla uyğun olmalıdır)
  */
-const PRODUCTS_JS_PATH = path.resolve("src/client/features/store/data/products.js");
+const PRODUCTS_JS_PATH = path.resolve("src/shared/data/store/products.js");
 const ASSETS_DIR = path.resolve("public/assets/store/products");
 
 /**

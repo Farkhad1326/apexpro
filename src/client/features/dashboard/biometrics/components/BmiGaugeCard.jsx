@@ -1,6 +1,6 @@
 import React from "react";
 import { Activity, HeartPulse } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 export const BmiGaugeCard = ({ analysis }) => {
   // BMI şkalası üçün faiz hesablama (15-dən 40-a qədər bir limit götürürük)

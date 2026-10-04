@@ -6,7 +6,7 @@ import { ArrowRight, Crown, ShieldCheck, Sparkles } from "lucide-react";
 import { Card } from "@/shared/ui/shadcn/card";
 import { Button } from "@/shared/ui/shadcn/button";
 
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 import useMembership from "@/client/features/membership/hooks/useMembership";
 
 export default function UpgradeCTA({ className = "" }) {

@@ -2,7 +2,7 @@ import React from "react";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "@/shared/ui/shadcn/button";
 import { usePreferences } from "@/app/providers/PreferencesProvider";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 export default function ThemeToggleButton({ className = "" }) {
   const { theme, toggleTheme } = usePreferences();

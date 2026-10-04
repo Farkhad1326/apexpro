@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom"; // ✅ Portal importu
 import { X, AlertTriangle, Star, Save } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 // --------- TINY TACTICAL ATOMS (HYBRID DESIGN) ----------
 const Label = ({ children }) => (

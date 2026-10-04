@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next'; // ✅ i18n
 import { Clock, ChevronRight, User } from 'lucide-react';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const BlogCard = ({ data }) => {
   const { t } = useTranslation();

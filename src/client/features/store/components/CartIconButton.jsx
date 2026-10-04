@@ -6,7 +6,7 @@ import { useCart } from "@/client/features/store/model/CartContext";
 
 // UI components
 import { Button } from "@/shared/ui/shadcn/button";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const CartIconButton = ({ onClick, className = "" }) => {
   const { totalQty, openCart } = useCart();

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { Database, Activity, Cpu, Layers } from 'lucide-react';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const StatLine = ({ label, value, subValue, colorClass }) => (
   <div className="flex justify-between items-end mb-4 group">

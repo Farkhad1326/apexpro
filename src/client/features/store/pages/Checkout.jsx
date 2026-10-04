@@ -4,7 +4,7 @@ import { ShieldCheck, Truck, CreditCard, ChevronLeft, Sparkles, CheckCircle2 } f
 import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
 import { useCart } from "@/client/features/store/model/CartContext";
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 
 import {
   cx,
@@ -14,7 +14,7 @@ import {
   readStorage,
   writeStorage,
   clamp,
-} from "@/client/features/store/lib/helpers";
+} from "@/shared/lib/helpers";
 
 // shadcn/ui
 import { Button } from "@/shared/ui/shadcn/button";

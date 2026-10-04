@@ -15,7 +15,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 
 const SecuritySection = () => {
   const { t } = useTranslation();

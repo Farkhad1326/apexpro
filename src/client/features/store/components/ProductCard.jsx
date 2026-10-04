@@ -5,7 +5,7 @@ import { Heart, ShoppingBag, Star } from "lucide-react";
 
 import { useCart } from "@/client/features/store/model/CartContext";
 import { useWishlist } from "@/client/features/store/model/WishlistContext";
-import { cx, formatPrice, normalizeImageUrl } from "@/client/features/store/lib/helpers";
+import { cx, formatPrice, normalizeImageUrl } from "@/shared/lib/helpers";
 
 import { Button } from "@/shared/ui/shadcn/button";
 

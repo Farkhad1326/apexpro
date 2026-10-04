@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom"; // ✅ Portal üçün
 import { X, Pencil, Archive, RefreshCw, Activity, Layers, Dumbbell } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers"; // cx utiliti
+import { cx } from "@/shared/lib/helpers"; // cx utiliti
 
 // --- HELPERS ---
 function stripHtml(html) {

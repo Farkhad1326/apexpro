@@ -1,7 +1,7 @@
 import React from "react";
 import { BrowserRouter } from "react-router-dom";
 
-import { AuthProvider } from "@/client/features/auth/model/AuthContext";
+import { AuthProvider } from "@/app/providers/AuthContext";
 
 import { PreferencesProvider } from "@/app/providers/PreferencesProvider";
 

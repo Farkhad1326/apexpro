@@ -9,7 +9,7 @@ import ReviewsList from "@/client/features/store/components/ReviewsList";
 
 import { getProductBySlug } from "@/client/features/store/services/storeService";
 import { useCart } from "@/client/features/store/model/CartContext";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 // shadcn/ui
 import { Button } from "@/shared/ui/shadcn/button";

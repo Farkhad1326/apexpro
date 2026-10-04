@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom"; // ✅ Portal üçün import
 import { X, AlertTriangle, Save, Plus } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 import TacInput from "@/admin/components/tactical/TacInput";
 import TacTextarea from "@/admin/components/tactical/TacTextarea";

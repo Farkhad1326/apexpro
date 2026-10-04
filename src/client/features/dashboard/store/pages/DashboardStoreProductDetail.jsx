@@ -8,7 +8,7 @@ import { getProductBySlug } from "@/client/features/store/services/storeService"
 import ProductGallery from "@/client/features/store/components/ProductGallery";
 import ProductInfo from "@/client/features/store/components/ProductInfo";
 import { Button } from "@/shared/ui/shadcn/button";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 export default function DashboardStoreProductDetail() {
   const { t } = useTranslation();

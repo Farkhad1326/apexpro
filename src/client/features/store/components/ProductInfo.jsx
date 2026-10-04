@@ -13,7 +13,7 @@ import {
   formatPrice,
   getStarsArray,
   clamp,
-} from "@/client/features/store/lib/helpers";
+} from "@/shared/lib/helpers";
 
 // shadcn/ui
 import { Badge } from "@/shared/ui/shadcn/badge";

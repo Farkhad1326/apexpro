@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from "react";
 import { Search, Shield, User as UserIcon } from "lucide-react";
 
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 import { getAllUsers, updateUserRole, ROLES } from "@/admin/features/users/services/usersService";
 
 const cx = (...cls) => cls.filter(Boolean).join(" ");

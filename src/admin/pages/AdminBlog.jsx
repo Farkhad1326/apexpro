@@ -10,7 +10,7 @@ import {
 } from "@/admin/features/blog/services/blogService";
 
 import { PERMS, can } from "@/app/guards/permissions";
-import { blogData } from "@/client/pages/blog/data/blogPosts";
+import { blogData } from "@/shared/data/blog/blogPosts";
 
 import BlogHeader from "@/admin/features/blog/components/BlogHeader";
 import BlogToolbar from "@/admin/features/blog/components/BlogToolbar";

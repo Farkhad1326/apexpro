@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { workouts } from '@/client/features/workouts/data/workouts.js';
+import { workouts } from '@/shared/data/workouts/workouts.js';
 import {
   ArrowLeft, Clock, Dumbbell, ShieldCheck,
   ChevronDown, ChevronUp, Flame, CheckCircle2,
   Target, Zap, Activity, Info
 } from 'lucide-react';
 
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 // Shadcn UI
 import { Button } from "@/shared/ui/shadcn/button";

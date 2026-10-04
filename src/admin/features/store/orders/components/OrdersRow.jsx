@@ -1,7 +1,7 @@
 // src/admin/features/orders/components/OrdersRow.jsx
 import React from "react";
 import { Eye } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers"; // cx utiliti
+import { cx } from "@/shared/lib/helpers"; // cx utiliti
 
 // Taktiki Status Nişanları (Badges) üçün xüsusi dizayn funksiyası
 const getStatusStyle = (s) => {

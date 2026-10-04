@@ -1,7 +1,7 @@
 // src/admin/features/store/reviews/components/ReviewsGrid.jsx
 import React from "react";
 import { Eye, Pencil, Star, MessageSquareOff } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers"; // cx utiliti
+import { cx } from "@/shared/lib/helpers"; // cx utiliti
 
 // --- HELPERS ---
 const safeStr = (v) => String(v ?? "").trim();

@@ -12,7 +12,7 @@ import {
   Activity,
   Database
 } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 // --- STORAGE KEYS ---
 const LS_PRODUCTS = "apexpro.store.products.v1";

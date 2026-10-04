@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Dumbbell, Bookmark, Check, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { useRoutine } from "@/app/providers/RoutineContext";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const WorkoutCard = ({ data }) => {
   const { t } = useTranslation();

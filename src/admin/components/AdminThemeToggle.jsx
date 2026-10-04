@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 // Sənin PreferencesProvider-dən gələn hook-u import edirik
 import { usePreferences } from '@/app/providers/PreferencesProvider'; 

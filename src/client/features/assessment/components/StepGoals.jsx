@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Target, Dumbbell, ArrowRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/shared/ui/shadcn/button";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 import { useAssessment } from "@/client/features/assessment/model/AssessmentContext"; // ✅ Context importu
 
 export const StepGoals = () => {

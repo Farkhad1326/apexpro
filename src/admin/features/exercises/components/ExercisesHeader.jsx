@@ -1,6 +1,6 @@
 // src/admin/features/exercises/components/ExercisesHeader.jsx
 import React from "react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 export default function ExercisesHeader({ total = 0, seedCount = 0, canWrite = false }) {
   return (

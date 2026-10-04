@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 // Yolu öz layihənə uyğun yoxla (məs: @/context/AuthContext)
-import { useAuth } from '@/client/features/auth/model/AuthContext'; 
+import { useAuth } from '@/app/providers/AuthContext'; 
 import { useNavigate, useLocation } from 'react-router-dom';
 import { User, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/ui/shadcn/button';

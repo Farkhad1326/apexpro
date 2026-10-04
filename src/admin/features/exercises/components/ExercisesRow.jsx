@@ -1,7 +1,7 @@
 // src/admin/features/exercises/components/ExercisesRow.jsx
 import React from "react";
 import { Eye, Image as ImageIcon } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 function fmtDateShort(iso) {
   if (!iso) return "—";

@@ -1,6 +1,6 @@
 // src/client/features/membership/model/useMembership.js
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 
 import {
   getMembership,

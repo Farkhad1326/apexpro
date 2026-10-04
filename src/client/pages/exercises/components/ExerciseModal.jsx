@@ -9,7 +9,7 @@ import {
   Info, ListChecks, Lightbulb, Target, 
   Activity, X, ChevronRight, ShieldCheck 
 } from 'lucide-react';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const ExerciseModal = ({ exercise, isOpen, onClose }) => {
   const { t } = useTranslation();

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "@/client/features/store/model/CartContext";
-import { cx, formatPrice, normalizeImageUrl } from "@/client/features/store/lib/helpers";
+import { cx, formatPrice, normalizeImageUrl } from "@/shared/lib/helpers";
 
 // shadcn/ui
 import {

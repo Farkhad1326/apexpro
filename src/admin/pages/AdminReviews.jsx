@@ -13,7 +13,7 @@ import {
   AlertTriangle,
   Send,
 } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 import {
   listReviews,

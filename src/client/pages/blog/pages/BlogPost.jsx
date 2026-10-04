@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next'; // ✅ i18n
-import { blogData } from '@/client/pages/blog/data/blogPosts';
+import { blogData } from '@/shared/data/blog/blogPosts';
 import { 
   ArrowLeft, 
   Clock, 
@@ -11,7 +11,7 @@ import {
   Download, 
   Calendar
 } from 'lucide-react';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const BlogPost = () => {
   const { id } = useParams();

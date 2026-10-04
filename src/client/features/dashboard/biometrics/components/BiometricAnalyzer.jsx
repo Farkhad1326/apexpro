@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Activity, Settings, Zap, ShieldCheck, Target } from "lucide-react";
 import { useBiometrics } from "@/client/features/dashboard/biometrics/model/BiometricsContext";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 // Alt komponentlərin importu
 import { BmiGaugeCard } from "./BmiGaugeCard";

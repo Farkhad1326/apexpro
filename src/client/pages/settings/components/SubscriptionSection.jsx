@@ -12,7 +12,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 import useMembership from "@/client/features/membership/hooks/useMembership";
 
 const SubscriptionSection = () => {

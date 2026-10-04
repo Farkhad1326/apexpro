@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Activity, ArrowRight, Scale, Ruler, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 

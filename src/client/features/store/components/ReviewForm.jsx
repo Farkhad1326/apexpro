@@ -5,7 +5,7 @@ import { Star, Send } from "lucide-react";
 
 // ✅ Use selectors writer (UI schema) so ReviewCard renders correctly
 import { addReviewToProduct } from "@/client/features/store/model/storeSelectors";
-import { cx, clamp } from "@/client/features/store/lib/helpers";
+import { cx, clamp } from "@/shared/lib/helpers";
 
 // shadcn/ui
 import { Button } from "@/shared/ui/shadcn/button";

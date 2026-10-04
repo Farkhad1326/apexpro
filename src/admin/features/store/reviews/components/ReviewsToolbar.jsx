@@ -1,7 +1,7 @@
 // src/admin/features/store/reviews/components/ReviewsToolbar.jsx
 import React from "react";
 import { Search, RefreshCcw, Star, ShieldCheck, SortDesc } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const RATINGS = ["all", "5", "4", "3", "2", "1"];
 const VERIFIED = ["all", "verified", "unverified"];

@@ -1,7 +1,7 @@
 // src/admin/features/store/reviews/components/ReviewsRow.jsx
 import React from "react";
 import { Eye, Trash2, CheckCircle2, XCircle, BadgeCheck } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const safeStr = (v) => String(v ?? "").trim();
 

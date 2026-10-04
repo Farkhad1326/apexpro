@@ -6,7 +6,7 @@ import {
 } from "@/admin/features/store/products/services/productsService";
 
 // ✅ client seed faylında export adı RAW_REVIEWS yox, "reviews"-dur
-import { reviews as RAW_REVIEWS } from "@/client/features/store/data/reviews.js";
+import { reviews as RAW_REVIEWS } from "@/shared/data/store/reviews.js";
 
 const LS_REVIEWS_KEY = "apexpro.store.reviews.v1";
 const LEGACY_REVIEWS_KEY = "apex_store_extra_reviews_v1";

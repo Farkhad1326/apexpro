@@ -1,11 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n
-import { exercises } from '@/client/pages/exercises/data/exercises';
+import { exercises } from '@/shared/data/exercises/exercises';
 import ExerciseCard from '@/client/pages/exercises/components/ExerciseCard';
 import ExerciseFilters from '@/client/pages/exercises/components/ExerciseFilters';
 import ExerciseModal from '@/client/pages/exercises/components/ExerciseModal';
 import { Search, LayoutGrid, Info, ChevronDown, Activity } from 'lucide-react';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 import { Input } from "@/shared/ui/shadcn/input";
 import { Button } from "@/shared/ui/shadcn/button";
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Settings, Palette, Globe, Sun, Moon, Check } from 'lucide-react';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 // Sənin Theme Hook-un
 import { usePreferences } from '@/app/providers/PreferencesProvider'; 

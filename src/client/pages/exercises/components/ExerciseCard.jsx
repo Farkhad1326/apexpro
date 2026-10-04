@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { Activity, Target, Zap, Plus } from 'lucide-react';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const ExerciseCard = ({ data, onClick }) => {
   const { t } = useTranslation();

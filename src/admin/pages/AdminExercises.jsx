@@ -13,7 +13,7 @@ import {
 import { PERMS, can } from "@/app/guards/permissions";
 
 // Client seed dataset
-import * as ExercisesData from "@/client/pages/exercises/data/exercises";
+import * as ExercisesData from "@/shared/data/exercises/exercises";
 
 import ExercisesHeader from "@/admin/features/exercises/components/ExercisesHeader";
 import ExercisesToolbar from "@/admin/features/exercises/components/ExercisesToolbar";

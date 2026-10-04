@@ -1,6 +1,6 @@
 // src/admin/features/store/products/productsService.js
 
-import productsSeed from "@/client/features/store/data/products.js";
+import productsSeed from "@/shared/data/store/products.js";
 
 const LS_PRODUCTS_KEY = "apexpro.store.products.v1";
 

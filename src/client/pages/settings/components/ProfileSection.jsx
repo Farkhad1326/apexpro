@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Camera, User, Mail, Save, Zap, Check } from "lucide-react";
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 
 const ProfileSection = () => {
   const { t } = useTranslation();

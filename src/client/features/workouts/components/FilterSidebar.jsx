@@ -10,7 +10,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { useTranslation } from "react-i18next";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 import { Button } from "@/shared/ui/shadcn/button";
 
 const FilterSidebar = ({ selectedGoal, setSelectedGoal, isFilterActive, resetFilters }) => {

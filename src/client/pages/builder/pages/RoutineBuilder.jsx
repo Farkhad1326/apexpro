@@ -11,13 +11,13 @@ import {
   LayoutTemplate,
 } from "lucide-react";
 
-import { exercises } from "@/client/pages/exercises/data/exercises";
+import { exercises } from "@/shared/data/exercises/exercises";
 import { useRoutine } from "@/app/providers/RoutineContext";
 
 import DraggableExercise from "@/client/pages/builder/components/DraggableExercise";
 import DayContainer from "@/client/pages/builder/components/DayContainer";
 
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 // shadcn/ui
 import { Input } from "@/shared/ui/shadcn/input";

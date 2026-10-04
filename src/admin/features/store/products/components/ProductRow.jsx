@@ -1,6 +1,6 @@
 import React from "react";
 import { Pencil, Archive, RotateCcw } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers"; // cx utiliti-ni import edirik
+import { cx } from "@/shared/lib/helpers"; // cx utiliti-ni import edirik
 
 export default function ProductRow({ p, onEdit, onArchiveToggle }) {
   return (

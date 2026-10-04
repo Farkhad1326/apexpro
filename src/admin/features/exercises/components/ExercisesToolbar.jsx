@@ -1,7 +1,7 @@
 // src/admin/features/exercises/components/ExercisesToolbar.jsx
 import React from "react";
 import { Search, DatabaseBackup, Plus, Archive } from "lucide-react";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 export default function ExercisesToolbar({
   q,

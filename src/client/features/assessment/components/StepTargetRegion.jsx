@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Button } from "@/shared/ui/shadcn/button";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 import { useAssessment } from "@/client/features/assessment/model/AssessmentContext";
 
 import AthleteFront from "@/shared/assets/images/target-athletes/athlete-anterior.png";

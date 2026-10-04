@@ -1,7 +1,7 @@
 // src/admin/guards/RequirePerm.jsx
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 import { can } from "./permissions";
 
 /**

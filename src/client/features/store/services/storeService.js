@@ -8,8 +8,8 @@
  *   - Fixes boolean strings: "false"/"true" for isHidden/verified
  */
 
-import productsDefault, { products as productsNamed } from "@/client/features/store/data/products";
-import reviewsDefault, { reviews as reviewsNamed } from "@/client/features/store/data/reviews";
+import productsDefault, { products as productsNamed } from "@/shared/data/store/products";
+import reviewsDefault, { reviews as reviewsNamed } from "@/shared/data/store/reviews";
 
 // -----------------------------
 // Safe sources (supports default or named export)

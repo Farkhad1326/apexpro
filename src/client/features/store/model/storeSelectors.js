@@ -1,5 +1,5 @@
-import productsData from "@/client/features/store/data/products.js";
-import reviewsData from "@/client/features/store/data/reviews.js";
+import productsData from "@/shared/data/store/products.js";
+import reviewsData from "@/shared/data/store/reviews.js";
 
 /**
  * ==========================================

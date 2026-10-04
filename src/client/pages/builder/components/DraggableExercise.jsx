@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
 import { Button } from '@/shared/ui/shadcn/button';
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 const DraggableExercise = ({ exercise, onAdd }) => {
   const { t } = useTranslation(); // ✅ Hook

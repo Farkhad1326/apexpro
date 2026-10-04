@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
-import { blogData } from '@/client/pages/blog/data/blogPosts';
+import { blogData } from '@/shared/data/blog/blogPosts';
 import BlogCard from '@/client/pages/blog/components/BlogCard';
 import { Terminal, Search, Activity, LayoutGrid } from 'lucide-react';
 import { Input } from "@/shared/ui/shadcn/input";
-import { cx } from "@/client/features/store/lib/helpers";
+import { cx } from "@/shared/lib/helpers";
 
 
 // Local Backgrounds

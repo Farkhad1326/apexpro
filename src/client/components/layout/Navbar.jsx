@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import LanguageDropdown from "@/client/components/LanguageDropdown";
 import ThemeToggleButton from "@/client/components/ThemeToggleButton";
-import { useAuth } from "@/client/features/auth/model/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 import { Button } from "@/shared/ui/shadcn/button";
 
 const NAV_ITEMS = [
