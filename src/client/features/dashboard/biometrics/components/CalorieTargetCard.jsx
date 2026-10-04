@@ -1,7 +1,7 @@
 import React from "react";
 import { Flame, Target, TrendingDown, TrendingUp, Activity } from "lucide-react";
 import { cx } from "@/client/features/store/lib/helpers";
-import { useBiometrics } from "../model/BiometricsContext";
+import { useBiometrics } from "@/client/features/dashboard/biometrics/model/BiometricsContext";
 
 export const CalorieTargetCard = () => {
   const { analysis, metrics } = useBiometrics();

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next'; // ✅ i18n
-import { blogData } from '../data/blogPosts';
+import { blogData } from '@/client/pages/blog/data/blogPosts';
 import { 
   ArrowLeft, 
   Clock, 

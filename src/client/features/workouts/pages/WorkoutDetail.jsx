@@ -24,7 +24,7 @@ import {
 } from "@/shared/ui/shadcn/dialog";
 
 // Custom Components
-import ProtocolRules from '../../../components/ProtocolRules.jsx';
+import ProtocolRules from '@/client/components/ProtocolRules.jsx';
 
 const WorkoutDetail = () => {
   const { t } = useTranslation();

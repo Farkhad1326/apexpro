@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { X, Save, RefreshCw, ChevronRight } from "lucide-react";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Input } from "@/shared/ui/shadcn/input";
-import { useBiometrics } from "../model/BiometricsContext";
+import { useBiometrics } from "@/client/features/dashboard/biometrics/model/BiometricsContext";
 import { cx } from "@/client/features/store/lib/helpers";
 
 export const UpdateMetricsModal = ({ isOpen, onClose }) => {

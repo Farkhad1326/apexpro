@@ -1,17 +1,17 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n
-import { exercises } from '../data/exercises';
-import ExerciseCard from '../components/ExerciseCard';
-import ExerciseFilters from '../components/ExerciseFilters';
-import ExerciseModal from '../components/ExerciseModal';
+import { exercises } from '@/client/pages/exercises/data/exercises';
+import ExerciseCard from '@/client/pages/exercises/components/ExerciseCard';
+import ExerciseFilters from '@/client/pages/exercises/components/ExerciseFilters';
+import ExerciseModal from '@/client/pages/exercises/components/ExerciseModal';
 import { Search, LayoutGrid, Info, ChevronDown, Activity } from 'lucide-react';
 import { cx } from "@/client/features/store/lib/helpers";
 import { Input } from "@/shared/ui/shadcn/input";
 import { Button } from "@/shared/ui/shadcn/button";
 
 // Local Background Images
-import HeaderLightBg from "../images/gym_apex-light.png";
-import HeaderDarkBg from "../images/gym_apex-dark.png";
+import HeaderLightBg from "@/client/pages/exercises/images/gym_apex-light.png";
+import HeaderDarkBg from "@/client/pages/exercises/images/gym_apex-dark.png";
 
 const INITIAL_VISIBLE_COUNT = 12;
 

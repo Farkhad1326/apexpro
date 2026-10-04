@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import { Heart, ShoppingBag, Star } from "lucide-react";
 
-import { useCart } from "../model/CartContext";
-import { useWishlist } from "../model/WishlistContext";
-import { cx, formatPrice, normalizeImageUrl } from "../lib/helpers";
+import { useCart } from "@/client/features/store/model/CartContext";
+import { useWishlist } from "@/client/features/store/model/WishlistContext";
+import { cx, formatPrice, normalizeImageUrl } from "@/client/features/store/lib/helpers";
 
 import { Button } from "@/shared/ui/shadcn/button";
 

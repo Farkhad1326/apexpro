@@ -3,13 +3,13 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Home, Store as StoreIcon } from "lucide-react";
 import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
-import ProductGallery from "../components/ProductGallery";
-import ProductInfo from "../components/ProductInfo";
-import ReviewsList from "../components/ReviewsList";
+import ProductGallery from "@/client/features/store/components/ProductGallery";
+import ProductInfo from "@/client/features/store/components/ProductInfo";
+import ReviewsList from "@/client/features/store/components/ReviewsList";
 
-import { getProductBySlug } from "../services/storeService";
-import { useCart } from "../model/CartContext";
-import { cx } from "../lib/helpers";
+import { getProductBySlug } from "@/client/features/store/services/storeService";
+import { useCart } from "@/client/features/store/model/CartContext";
+import { cx } from "@/client/features/store/lib/helpers";
 
 // shadcn/ui
 import { Button } from "@/shared/ui/shadcn/button";

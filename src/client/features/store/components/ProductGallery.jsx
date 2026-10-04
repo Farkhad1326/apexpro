@@ -2,7 +2,7 @@ import React, { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import { ChevronLeft, ChevronRight, Maximize2, ImageOff } from "lucide-react";
 
-import { cx, normalizeImageUrl } from "../lib/helpers";
+import { cx, normalizeImageUrl } from "@/client/features/store/lib/helpers";
 
 // shadcn/ui
 import { Button } from "@/shared/ui/shadcn/button";

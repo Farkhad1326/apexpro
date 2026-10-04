@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 
 // Components
-import ExercisesHeader from '../components/ExercisesHeader';
-import ExercisesTabs from '../components/ExercisesTabs';
-import CustomExercisesList from '../components/CustomExercisesList';
-import CreateExerciseModal from '../components/CreateExerciseModal';
-import DatabaseExercisesList from '../components/DatabaseExercisesList'; // <--- YENİ IMPORT
+import ExercisesHeader from '@/client/features/dashboard/my-exercises/components/ExercisesHeader';
+import ExercisesTabs from '@/client/features/dashboard/my-exercises/components/ExercisesTabs';
+import CustomExercisesList from '@/client/features/dashboard/my-exercises/components/CustomExercisesList';
+import CreateExerciseModal from '@/client/features/dashboard/my-exercises/components/CreateExerciseModal';
+import DatabaseExercisesList from '@/client/features/dashboard/my-exercises/components/DatabaseExercisesList'; // <--- YENİ IMPORT
 
 const MyExercises = () => {
     const [activeTab, setActiveTab] = useState('custom');

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useTracker } from '../model/TrackerContext';
+import { useTracker } from '@/client/features/dashboard/progress-tracker/model/TrackerContext';
 import { Ruler, TrendingDown, TrendingUp, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 

@@ -1,12 +1,12 @@
 import React, { useEffect } from "react";
-import { AssessmentProvider, useAssessment } from "../model/AssessmentContext";
+import { AssessmentProvider, useAssessment } from "@/client/features/assessment/model/AssessmentContext";
 
 // Componentlərin importu
-import { StepMetrics } from "../components/StepMetrics";
-import { StepGoals } from "../components/StepGoals";
-import { StepTargetRegion } from "../components/StepTargetRegion"; 
-import { StepLoader } from "../components/StepLoader";
-import { TeaserResult } from "../components/TeaserResult";
+import { StepMetrics } from "@/client/features/assessment/components/StepMetrics";
+import { StepGoals } from "@/client/features/assessment/components/StepGoals";
+import { StepTargetRegion } from "@/client/features/assessment/components/StepTargetRegion"; 
+import { StepLoader } from "@/client/features/assessment/components/StepLoader";
+import { TeaserResult } from "@/client/features/assessment/components/TeaserResult";
 
 /**
  * FlowContent - Addımların render olunmasını idarə edən daxili komponent.

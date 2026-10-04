@@ -1,13 +1,13 @@
 import React from 'react';
 import { Bell, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import StatsGrid from '../components/StatsGrid';
-import ActivityChart from '../components/ActivityChart';
-import NextMission from '../components/NextMission';
+import StatsGrid from '@/client/features/dashboard/components/StatsGrid';
+import ActivityChart from '@/client/features/dashboard/components/ActivityChart';
+import NextMission from '@/client/features/dashboard/components/NextMission';
 import BlurIn from "@/shared/ui/magicui/blur-in";
 
 // ✅ YENİ: Biometrik Beyin Komponenti import edildi
-import { BiometricAnalyzer } from "../biometrics/components/BiometricAnalyzer";
+import { BiometricAnalyzer } from "@/client/features/dashboard/biometrics/components/BiometricAnalyzer";
 
 const DashboardHome = () => {
   const { t, i18n } = useTranslation();

@@ -4,8 +4,8 @@ import React, { memo, useMemo, useState } from "react";
 import { Star, Send } from "lucide-react";
 
 // ✅ Use selectors writer (UI schema) so ReviewCard renders correctly
-import { addReviewToProduct } from "../model/storeSelectors";
-import { cx, clamp } from "../lib/helpers";
+import { addReviewToProduct } from "@/client/features/store/model/storeSelectors";
+import { cx, clamp } from "@/client/features/store/lib/helpers";
 
 // shadcn/ui
 import { Button } from "@/shared/ui/shadcn/button";

@@ -3,8 +3,8 @@
 import React, { memo, useMemo } from "react";
 import { Heart } from "lucide-react";
 
-import { useWishlist } from "../model/WishlistContext";
-import { cx } from "../lib/helpers";
+import { useWishlist } from "@/client/features/store/model/WishlistContext";
+import { cx } from "@/client/features/store/lib/helpers";
 
 import { Button } from "@/shared/ui/shadcn/button";
 

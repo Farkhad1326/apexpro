@@ -2,7 +2,7 @@ import React from 'react';
 import { X, Play, Target, Dumbbell, Activity, Info, Plus } from 'lucide-react';
 // MuscleMap-in yerini dəqiq yoxla. Əgər MyExercises içindədirsə, yolunu düzəltməli ola bilərik.
 // Mən fərz edirəm ki, sən onu hələ MyExercises içində saxlamısan:
-import MuscleMap from '../my-exercises/components/MuscleMap'; 
+import MuscleMap from '@/client/features/dashboard/my-exercises/components/MuscleMap'; 
 
 const ExerciseDetailModal = ({ exercise, onClose, onAddToRoutine }) => {
     if (!exercise) return null;

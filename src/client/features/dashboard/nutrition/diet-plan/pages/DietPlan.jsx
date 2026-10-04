@@ -3,16 +3,16 @@ import { Plus, Settings, Activity, History, Zap, CheckCircle2, Save } from 'luci
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 
 // --- HOOK ---
-import { useNutrition } from '../hooks/useNutrition';
+import { useNutrition } from '@/client/features/dashboard/nutrition/diet-plan/hooks/useNutrition';
 
 // --- COMPONENTS ---
-import CaloriesDisplay from '../components/CaloriesDisplay'; 
-import MacroRing from '../components/MacroRing';
-import MealSection from '../components/MealSection';
-import Hydration from '../components/Hydration';
-import FoodSearchModal from '../components/FoodSearchModal';
-import TargetSettingsModal from '../components/TargetSettingsModal';
-import DietHistory from '../components/DietHistory';
+import CaloriesDisplay from '@/client/features/dashboard/nutrition/diet-plan/components/CaloriesDisplay'; 
+import MacroRing from '@/client/features/dashboard/nutrition/diet-plan/components/MacroRing';
+import MealSection from '@/client/features/dashboard/nutrition/diet-plan/components/MealSection';
+import Hydration from '@/client/features/dashboard/nutrition/diet-plan/components/Hydration';
+import FoodSearchModal from '@/client/features/dashboard/nutrition/diet-plan/components/FoodSearchModal';
+import TargetSettingsModal from '@/client/features/dashboard/nutrition/diet-plan/components/TargetSettingsModal';
+import DietHistory from '@/client/features/dashboard/nutrition/diet-plan/components/DietHistory';
 
 // --- SHADCN UI ---
 import { Button } from "@/shared/ui/shadcn/button";

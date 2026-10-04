@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { useTracker } from '../model/TrackerContext';
+import { useTracker } from '@/client/features/dashboard/progress-tracker/model/TrackerContext';
 import { useTranslation } from 'react-i18next';
 
 // COMPONENTS
-import StatsOverview from '../components/StatsOverview';
-import ProgressChart from '../components/ProgressChart';
-import BodyHeatmap from '../components/BodyHeatmap';
-import LogEntryModal from '../components/LogEntryModal';
-import PhotoGallery from '../components/PhotoGallery';        
-import MeasurementsModule from '../components/MeasurementsModule'; 
-import PerformanceModule from '../components/PerformanceModule';   
+import StatsOverview from '@/client/features/dashboard/progress-tracker/components/StatsOverview';
+import ProgressChart from '@/client/features/dashboard/progress-tracker/components/ProgressChart';
+import BodyHeatmap from '@/client/features/dashboard/progress-tracker/components/BodyHeatmap';
+import LogEntryModal from '@/client/features/dashboard/progress-tracker/components/LogEntryModal';
+import PhotoGallery from '@/client/features/dashboard/progress-tracker/components/PhotoGallery';        
+import MeasurementsModule from '@/client/features/dashboard/progress-tracker/components/MeasurementsModule'; 
+import PerformanceModule from '@/client/features/dashboard/progress-tracker/components/PerformanceModule';   
 
 import {
     Activity,

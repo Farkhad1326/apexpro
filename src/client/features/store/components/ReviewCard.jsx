@@ -2,7 +2,7 @@ import React, { memo, useMemo } from "react";
 import { Star, StarHalf, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
-import { cx, getStarsArray } from "../lib/helpers";
+import { cx, getStarsArray } from "@/client/features/store/lib/helpers";
 
 // shadcn/ui
 import { Badge } from "@/shared/ui/shadcn/badge";

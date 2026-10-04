@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Input } from "@/shared/ui/shadcn/input";
 import { cx } from "@/client/features/store/lib/helpers";
-import { useAssessment } from "../model/AssessmentContext"; // ✅ Context importu
+import { useAssessment } from "@/client/features/assessment/model/AssessmentContext"; // ✅ Context importu
 
 export const StepMetrics = () => {
   const { t } = useTranslation();

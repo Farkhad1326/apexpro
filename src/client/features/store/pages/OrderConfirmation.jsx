@@ -15,7 +15,7 @@ import {
   formatPrice,
   normalizeImageUrl,
   readStorage,
-} from "../lib/helpers";
+} from "@/client/features/store/lib/helpers";
 
 import { Button } from "@/shared/ui/shadcn/button";
 import { Badge } from "@/shared/ui/shadcn/badge";

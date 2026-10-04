@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Cpu } from "lucide-react";
-import { useAssessment } from "../model/AssessmentContext";
+import { useAssessment } from "@/client/features/assessment/model/AssessmentContext";
 
 export const StepLoader = () => {
   const [progress, setProgress] = useState(0);

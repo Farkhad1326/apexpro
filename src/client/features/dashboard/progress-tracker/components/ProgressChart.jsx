@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line
 } from 'recharts';
-import { useTracker } from '../model/TrackerContext';
+import { useTracker } from '@/client/features/dashboard/progress-tracker/model/TrackerContext';
 import { Dumbbell, Scale } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 import { Button } from '@/shared/ui/shadcn/button';

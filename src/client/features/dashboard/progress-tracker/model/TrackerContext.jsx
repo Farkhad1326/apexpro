@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useMemo } from 'react';
-import { mockProgress } from '../data/mockProgress';
+import { mockProgress } from '@/client/features/dashboard/progress-tracker/data/mockProgress';
 import { toast } from 'react-hot-toast'; // Toast bildiriş üçün
 
 const TrackerContext = createContext();

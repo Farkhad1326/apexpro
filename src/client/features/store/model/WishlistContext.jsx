@@ -7,8 +7,8 @@ import React, {
   useState,
 } from "react";
 
-import { readStorage, writeStorage } from "../lib/helpers";
-import { getProductById } from "../services/storeService";
+import { readStorage, writeStorage } from "@/client/features/store/lib/helpers";
+import { getProductById } from "@/client/features/store/services/storeService";
 
 const WishlistContext = createContext(null);
 

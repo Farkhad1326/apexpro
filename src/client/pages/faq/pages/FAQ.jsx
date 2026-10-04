@@ -26,8 +26,8 @@ import { Separator } from "@/shared/ui/shadcn/separator";
 import { Link } from "react-router-dom";
 
 // Local Backgrounds
-import FAQLightBg from "../images/faq_light.png";
-import FAQDarkBg from "../images/faq_dark.png";
+import FAQLightBg from "@/client/pages/faq/images/faq_light.png";
+import FAQDarkBg from "@/client/pages/faq/images/faq_dark.png";
 
 const FAQ = () => {
   const { t } = useTranslation();

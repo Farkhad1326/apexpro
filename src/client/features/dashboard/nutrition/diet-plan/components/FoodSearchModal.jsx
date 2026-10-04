@@ -15,7 +15,7 @@ import { Badge } from "@/shared/ui/shadcn/badge";
 import { Separator } from "@/shared/ui/shadcn/separator";
 
 // --- DATA ---
-import { foodDatabase } from "../data/foodDatabase";
+import { foodDatabase } from "@/client/features/dashboard/nutrition/diet-plan/data/foodDatabase";
 
 const FoodSearchModal = ({ isOpen, onClose, onAdd }) => {
   const { t } = useTranslation();

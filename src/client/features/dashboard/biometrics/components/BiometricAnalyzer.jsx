@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Activity, Settings, Zap, ShieldCheck, Target } from "lucide-react";
-import { useBiometrics } from "../model/BiometricsContext";
+import { useBiometrics } from "@/client/features/dashboard/biometrics/model/BiometricsContext";
 import { cx } from "@/client/features/store/lib/helpers";
 
 // Alt komponentlərin importu

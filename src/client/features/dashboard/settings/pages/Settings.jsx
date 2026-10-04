@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import LanguageSettingCard from "../components/LanguageSettingCard";
-import ThemeSettingCard from "../components/ThemeSettingCard";
+import LanguageSettingCard from "@/client/features/dashboard/settings/components/LanguageSettingCard";
+import ThemeSettingCard from "@/client/features/dashboard/settings/components/ThemeSettingCard";
 import MembershipManager from "@/client/features/membership/components/MembershipManager"; // ✅ Yeni inteqrasiya
 
 export default function Settings() {

@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
 import WishlistButton from "./WishlistButton";
 
-import { useCart } from "../model/CartContext";
-import { getRatingSummary } from "../services/storeService";
+import { useCart } from "@/client/features/store/model/CartContext";
+import { getRatingSummary } from "@/client/features/store/services/storeService";
 
 import {
   cx,
@@ -13,7 +13,7 @@ import {
   formatPrice,
   getStarsArray,
   clamp,
-} from "../lib/helpers";
+} from "@/client/features/store/lib/helpers";
 
 // shadcn/ui
 import { Badge } from "@/shared/ui/shadcn/badge";

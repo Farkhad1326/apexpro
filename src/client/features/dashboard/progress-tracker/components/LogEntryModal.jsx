@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Scale, Camera, Ruler, Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 import { Button } from '@/shared/ui/shadcn/button';
-import { useTracker } from '../model/TrackerContext';
+import { useTracker } from '@/client/features/dashboard/progress-tracker/model/TrackerContext';
 
 const LogEntryModal = ({ isOpen, onClose }) => {
     const { t } = useTranslation();

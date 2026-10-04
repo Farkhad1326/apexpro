@@ -4,18 +4,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
 // Components
-import ProductCard from "../components/ProductCard";
-import StoreSidebar from "../components/StoreSidebar";
+import ProductCard from "@/client/features/store/components/ProductCard";
+import StoreSidebar from "@/client/features/store/components/StoreSidebar";
 
 // Data
-import { getProducts, getCategories, getTags } from "../services/storeService";
+import { getProducts, getCategories, getTags } from "@/client/features/store/services/storeService";
 
 // UI Components
 import { Button } from "@/shared/ui/shadcn/button";
 
 // Images
-import storeHeroBgDark from "../images/apexpro_store_interior.png"; 
-import storeHeroBgLight from "../images/apexpro_store_bright.png"; 
+import storeHeroBgDark from "@/client/features/store/images/apexpro_store_interior.png"; 
+import storeHeroBgLight from "@/client/features/store/images/apexpro_store_bright.png"; 
 
 // Constants
 const INITIAL_ITEMS = 9; 

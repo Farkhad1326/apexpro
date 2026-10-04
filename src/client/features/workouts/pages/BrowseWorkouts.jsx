@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import { workouts } from '@/client/features/workouts/data/workouts';
 import WorkoutCard from "@/client/features/workouts/components/WorkoutCard";
 import FilterSidebar from '@/client/features/workouts/components/FilterSidebar';
-import ProtocolRules from '../../../components/ProtocolRules';
+import ProtocolRules from '@/client/components/ProtocolRules';
 import { Search, ArrowUpDown, X, ChevronDown, Activity } from 'lucide-react';
 import { cx } from "@/client/features/store/lib/helpers";
 

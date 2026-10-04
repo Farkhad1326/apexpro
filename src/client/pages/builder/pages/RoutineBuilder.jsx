@@ -14,8 +14,8 @@ import {
 import { exercises } from "@/client/pages/exercises/data/exercises";
 import { useRoutine } from "@/app/providers/RoutineContext";
 
-import DraggableExercise from "../components/DraggableExercise";
-import DayContainer from "../components/DayContainer";
+import DraggableExercise from "@/client/pages/builder/components/DraggableExercise";
+import DayContainer from "@/client/pages/builder/components/DayContainer";
 
 import { cx } from "@/client/features/store/lib/helpers";
 

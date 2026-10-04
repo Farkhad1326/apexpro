@@ -1,7 +1,7 @@
 import React from "react";
 import { Beef, Wheat, Droplets, PieChart } from "lucide-react";
 import { cx } from "@/client/features/store/lib/helpers";
-import { useBiometrics } from "../model/BiometricsContext";
+import { useBiometrics } from "@/client/features/dashboard/biometrics/model/BiometricsContext";
 
 export const MacroSplitCard = () => {
   const { analysis } = useBiometrics();

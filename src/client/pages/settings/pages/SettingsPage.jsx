@@ -5,11 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 
 // Components
-import SettingsSidebar from "../components/SettingsSidebar";
-import ProfileSection from "../components/ProfileSection";
-import PreferenceSection from "../components/PreferenceSection";
-import SubscriptionSection from "../components/SubscriptionSection";
-import SecuritySection from "../components/SecuritySection";
+import SettingsSidebar from "@/client/pages/settings/components/SettingsSidebar";
+import ProfileSection from "@/client/pages/settings/components/ProfileSection";
+import PreferenceSection from "@/client/pages/settings/components/PreferenceSection";
+import SubscriptionSection from "@/client/pages/settings/components/SubscriptionSection";
+import SecuritySection from "@/client/pages/settings/components/SecuritySection";
 
 const SettingsPage = () => {
   const { t } = useTranslation();

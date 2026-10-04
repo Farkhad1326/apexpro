@@ -1,5 +1,5 @@
 import React from 'react';
-import { useTracker } from '../model/TrackerContext';
+import { useTracker } from '@/client/features/dashboard/progress-tracker/model/TrackerContext';
 import { 
   Scale, 
   TrendingDown, 

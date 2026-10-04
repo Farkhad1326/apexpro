@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
 import ReviewCard from "./ReviewCard";
 import ReviewForm from "./ReviewForm";
-import { cx } from "../lib/helpers";
-import { getReviewsForProduct } from "../services/storeService";
+import { cx } from "@/client/features/store/lib/helpers";
+import { getReviewsForProduct } from "@/client/features/store/services/storeService";
 
 // shadcn/ui
 import { Separator } from "@/shared/ui/shadcn/separator";

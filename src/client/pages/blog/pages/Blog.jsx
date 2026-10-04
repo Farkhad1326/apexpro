@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next'; // ✅ i18n inteqrasiyası
-import { blogData } from '../data/blogPosts';
-import BlogCard from '../components/BlogCard';
+import { blogData } from '@/client/pages/blog/data/blogPosts';
+import BlogCard from '@/client/pages/blog/components/BlogCard';
 import { Terminal, Search, Activity, LayoutGrid } from 'lucide-react';
 import { Input } from "@/shared/ui/shadcn/input";
 import { cx } from "@/client/features/store/lib/helpers";
 
 
 // Local Backgrounds
-import BlogLightBg from "../images/blog_light.png";
-import BlogDarkBg from "../images/blog_dark.png";
+import BlogLightBg from "@/client/pages/blog/images/blog_light.png";
+import BlogDarkBg from "@/client/pages/blog/images/blog_dark.png";
 
 const Blog = () => {
   const { t } = useTranslation(); // ✅ Hook

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ShieldCheck, Truck, CreditCard, ChevronLeft, Sparkles, CheckCircle2 } from "lucide-react";
 import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 
-import { useCart } from "../model/CartContext";
+import { useCart } from "@/client/features/store/model/CartContext";
 import { useAuth } from "@/client/features/auth/model/AuthContext";
 
 import {
@@ -14,7 +14,7 @@ import {
   readStorage,
   writeStorage,
   clamp,
-} from "../lib/helpers";
+} from "@/client/features/store/lib/helpers";
 
 // shadcn/ui
 import { Button } from "@/shared/ui/shadcn/button";

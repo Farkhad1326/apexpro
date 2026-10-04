@@ -2,11 +2,11 @@
 
 import React, { memo, useMemo, useCallback } from "react";
 import { ShoppingCart } from "lucide-react";
-import { useCart } from "../model/CartContext";
+import { useCart } from "@/client/features/store/model/CartContext";
 
 // UI components
 import { Button } from "@/shared/ui/shadcn/button";
-import { cx } from "../lib/helpers";
+import { cx } from "@/client/features/store/lib/helpers";
 
 const CartIconButton = ({ onClick, className = "" }) => {
   const { totalQty, openCart } = useCart();

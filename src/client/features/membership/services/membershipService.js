@@ -11,7 +11,7 @@ import {
   nowISO,
   addMonthsISO,
   addYearsISO,
-} from "../model/membership.constants";
+} from "@/client/features/membership/model/membership.constants";
 
 // -----------------------------
 // Safe storage helpers

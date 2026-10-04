@@ -9,8 +9,8 @@ import React, {
   useState,
 } from "react";
 
-import { readStorage, writeStorage, clamp } from "../lib/helpers";
-import { getProductById } from "../services/storeService";
+import { readStorage, writeStorage, clamp } from "@/client/features/store/lib/helpers";
+import { getProductById } from "@/client/features/store/services/storeService";
 
 const CartContext = createContext(null);
 
