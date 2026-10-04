@@ -7,9 +7,9 @@ import {
   isElite as svcIsElite,
   upgrade as svcUpgrade,
   cancel as svcCancel,
-} from "./membershipService";
+} from "../services/membershipService";
 
-import { normalizeEmail } from "./membership.constants";
+import { normalizeEmail } from "../model/membership.constants";
 
 function getEmailFromUser(user) {
   // AuthContext-də email fərqli field-lərdə ola bilər

@@ -7,7 +7,7 @@ import { Card } from "@/shared/ui/shared/card";
 import { Button } from "@/shared/ui/shared/button";
 
 import { useAuth } from "@/client/features/auth/model/AuthContext";
-import useMembership from "@/client/features/membership/model/useMembership";
+import useMembership from "@/client/features/membership/hooks/useMembership";
 
 export default function UpgradeCTA({ className = "" }) {
   const { t } = useTranslation();

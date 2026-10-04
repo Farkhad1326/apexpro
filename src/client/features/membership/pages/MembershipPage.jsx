@@ -5,7 +5,7 @@ import { Check, X, Zap, Shield, Crown, ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/shared/button";
 import { cx } from "@/client/features/store/lib/helpers";
 import { useAuth } from "@/client/features/auth/model/AuthContext";
-import useMembership from "@/client/features/membership/model/useMembership";
+import useMembership from "@/client/features/membership/hooks/useMembership";
 
 const pricingPlans = [
   {

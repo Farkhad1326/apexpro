@@ -3,7 +3,7 @@ import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/client/features/auth/model/AuthContext";
-import useMembership from "@/client/features/membership/model/useMembership";
+import useMembership from "@/client/features/membership/hooks/useMembership";
 
 export default function ProRoute({ children }) {
   const { user } = useAuth();

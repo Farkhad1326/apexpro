@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"; // ✅ i18n inteqrasiyası
 import WishlistButton from "./WishlistButton";
 
 import { useCart } from "../model/CartContext";
-import { getRatingSummary } from "../model/storeService";
+import { getRatingSummary } from "../services/storeService";
 
 import {
   cx,

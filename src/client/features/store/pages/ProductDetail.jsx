@@ -7,7 +7,7 @@ import ProductGallery from "../components/ProductGallery";
 import ProductInfo from "../components/ProductInfo";
 import ReviewsList from "../components/ReviewsList";
 
-import { getProductBySlug } from "../model/storeService";
+import { getProductBySlug } from "../services/storeService";
 import { useCart } from "../model/CartContext";
 import { cx } from "../lib/helpers";
 

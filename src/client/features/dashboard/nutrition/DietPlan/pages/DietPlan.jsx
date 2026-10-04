@@ -3,16 +3,16 @@ import { Plus, Settings, Activity, History, Zap, CheckCircle2, Save } from 'luci
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
 
 // --- HOOK ---
-import { useNutrition } from './hooks/useNutrition';
+import { useNutrition } from '../hooks/useNutrition';
 
 // --- COMPONENTS ---
-import CaloriesDisplay from './components/CaloriesDisplay'; 
-import MacroRing from './components/MacroRing';
-import MealSection from './components/MealSection';
-import Hydration from './components/Hydration';
-import FoodSearchModal from './components/FoodSearchModal';
-import TargetSettingsModal from './components/TargetSettingsModal';
-import DietHistory from './components/DietHistory';
+import CaloriesDisplay from '../components/CaloriesDisplay'; 
+import MacroRing from '../components/MacroRing';
+import MealSection from '../components/MealSection';
+import Hydration from '../components/Hydration';
+import FoodSearchModal from '../components/FoodSearchModal';
+import TargetSettingsModal from '../components/TargetSettingsModal';
+import DietHistory from '../components/DietHistory';
 
 // --- SHADCN UI ---
 import { Button } from "@/shared/ui/shared/button";

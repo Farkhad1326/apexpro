@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/client/features/auth/model/AuthContext";
-import useMembership from "@/client/features/membership/model/useMembership";
+import useMembership from "@/client/features/membership/hooks/useMembership";
 
 const SubscriptionSection = () => {
   const { t } = useTranslation();

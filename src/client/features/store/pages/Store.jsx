@@ -8,7 +8,7 @@ import ProductCard from "../components/ProductCard";
 import StoreSidebar from "../components/StoreSidebar";
 
 // Data
-import { getProducts, getCategories, getTags } from "../model/storeService";
+import { getProducts, getCategories, getTags } from "../services/storeService";
 
 // UI Components
 import { Button } from "@/shared/ui/shared/button";

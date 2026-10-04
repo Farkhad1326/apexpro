@@ -10,7 +10,7 @@ import React, {
 } from "react";
 
 import { readStorage, writeStorage, clamp } from "../lib/helpers";
-import { getProductById } from "./storeService";
+import { getProductById } from "../services/storeService";
 
 const CartContext = createContext(null);
 

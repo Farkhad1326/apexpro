@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next"; // ✅ Tərcümə Hook-u
 
-import { getProductBySlug } from "@/client/features/store/model/storeService";
+import { getProductBySlug } from "@/client/features/store/services/storeService";
 
 import ProductGallery from "@/client/features/store/components/ProductGallery";
 import ProductInfo from "@/client/features/store/components/ProductInfo";

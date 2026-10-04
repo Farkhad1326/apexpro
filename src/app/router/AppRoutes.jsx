@@ -13,10 +13,10 @@ import Layout from "@/app/layouts/Layout";
 import DashboardLayout from "@/app/layouts/DashboardLayout";
 
 // Public Pages
-import Home from "@/client/pages/home/Home";
+import Home from "@/client/pages/home/pages/Home";
 import ExerciseLibrary from "@/client/pages/exercises/pages/ExerciseLibrary";
-import RoutineBuilder from "@/client/pages/builder/RoutineBuilder";
-import FAQ from "@/client/pages/FAQsec/FAQ";
+import RoutineBuilder from "@/client/pages/builder/pages/RoutineBuilder";
+import FAQ from "@/client/pages/FAQsec/pages/FAQ";
 import NotFound from "@/client/pages/NotFound";
 
 // BLOG
@@ -34,16 +34,16 @@ import Checkout from "@/client/features/store/pages/Checkout";
 import OrderConfirmation from "@/client/features/store/pages/OrderConfirmation";
 
 // Auth
-import AuthPage from "@/client/features/auth/AuthPage";
+import AuthPage from "@/client/features/auth/pages/AuthPage";
 
 // ASSESSMENT (The Hook)
 import AssessmentFlow from "@/client/features/assessment/pages/AssessmentFlow";
 
 // Dashboard
-import DashboardHome from "@/client/features/dashboard/Home";
-import MyRoutines from "@/client/features/dashboard/MyRoutines";
-import MyExercises from "@/client/features/dashboard/MyExercises";
-import DietPlan from "@/client/features/dashboard/nutrition/DietPlan/index";
+import DashboardHome from "@/client/features/dashboard/pages/Home";
+import MyRoutines from "@/client/features/dashboard/MyRoutines/pages/MyRoutines";
+import MyExercises from "@/client/features/dashboard/MyExercises/pages/MyExercises";
+import DietPlan from "@/client/features/dashboard/nutrition/DietPlan/pages/DietPlan";
 import ProgressTracker from "@/client/features/dashboard/ProgressTracker/pages/TrackerHome";
 
 // Dashboard Store
@@ -52,7 +52,7 @@ import DashboardStoreProductDetail from "@/client/features/dashboard/store/pages
 
 // ✅ YENİ: Bizim hazırladığımız Modular Settings Page
 // (Fayl yolunu öz strukturuna görə yoxla, mən təklif etdiyim strukturla yazıram)
-import SettingsPage from "@/client/pages/settings/SettingsPage"; 
+import SettingsPage from "@/client/pages/settings/pages/SettingsPage"; 
 
 // Membership (Pricing)
 import MembershipPage from "@/client/features/membership/pages/MembershipPage";

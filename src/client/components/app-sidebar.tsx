@@ -41,7 +41,7 @@ import {
 
 import { useLocation, Link, useNavigate } from "react-router-dom"; // ✅ useNavigate əlavə olundu
 import { useAuth } from "@/client/features/auth/model/AuthContext";
-import useMembership from "@/client/features/membership/model/useMembership"; // ✅ Sənin Membership Hook-un
+import useMembership from "@/client/features/membership/hooks/useMembership"; // ✅ Sənin Membership Hook-un
 
 // Menu item type
 type NavItem = {

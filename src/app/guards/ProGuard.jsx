@@ -1,6 +1,6 @@
 import React from 'react';
 import LockedModule from '@/client/features/dashboard/components/LockedModule';
-import useMembership from '@/client/features/membership/model/useMembership'; // ✅ Sənin mükəmməl Hook-un!
+import useMembership from '@/client/features/membership/hooks/useMembership'; // ✅ Sənin mükəmməl Hook-un!
 
 const ProGuard = ({ children, featureName, featureDesc }) => {
   // ✅ Sənin yazdığın məntiqdən isElite dəyərini çəkirik
