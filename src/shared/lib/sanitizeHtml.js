@@ -17,6 +17,9 @@ const SANITIZE_CONFIG = {
     "i",
     "u",
     "s",
+    "sub",
+    "sup",
+    "mark",
     "ul",
     "ol",
     "li",
@@ -25,11 +28,15 @@ const SANITIZE_CONFIG = {
     "pre",
     "span",
     "div",
+    "figure",
+    "figcaption",
     "a",
     "img",
     "table",
+    "caption",
     "thead",
     "tbody",
+    "tfoot",
     "tr",
     "th",
     "td",
@@ -41,7 +48,13 @@ const SANITIZE_CONFIG = {
     "src",
     "alt",
     "title",
-    "class",
+    "width",
+    "height",
+    "loading",
+    "colspan",
+    "rowspan",
+    "scope",
+    "start",
   ],
   ALLOW_DATA_ATTR: false,
   FORBID_TAGS: [
@@ -55,6 +68,24 @@ const SANITIZE_CONFIG = {
     "button",
   ],
 };
+
+if (typeof DOMPurify.addHook === "function") {
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.tagName === "A") {
+      const target = node.getAttribute("target");
+      if (target === "_blank") {
+        node.setAttribute("rel", "noopener noreferrer");
+      } else if (target !== null && target !== "_self") {
+        node.removeAttribute("target");
+      }
+    } else if (node.tagName === "IMG") {
+      const src = node.getAttribute("src");
+      if (src !== null && src.trim().toLowerCase().startsWith("data:")) {
+        node.removeAttribute("src");
+      }
+    }
+  });
+}
 
 export function sanitizeHtml(html) {
   return DOMPurify.sanitize(String(html ?? ""), SANITIZE_CONFIG);
