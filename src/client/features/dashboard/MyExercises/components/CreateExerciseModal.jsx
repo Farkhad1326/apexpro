@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Save, Dumbbell } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
-import { useExercise } from "@/client/model/ExerciseContext";
+import { useExercise } from "@/app/providers/ExerciseContext";
 import MuscleMap from './MuscleMap'; 
 
 const EQUIPMENTS = ["Barbell", "Dumbbell", "Machine", "Cable", "Bodyweight", "Kettlebell", "Band"];

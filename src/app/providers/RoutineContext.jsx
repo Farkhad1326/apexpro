@@ -7,7 +7,7 @@ import React, {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../features/auth/model/AuthContext";
+import { useAuth } from "@/client/features/auth/model/AuthContext";
 
 const RoutineContext = createContext(null);
 

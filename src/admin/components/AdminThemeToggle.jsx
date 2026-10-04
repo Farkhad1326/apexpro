@@ -3,7 +3,7 @@ import { Sun, Moon } from 'lucide-react';
 import { cx } from "@/client/features/store/lib/helpers";
 
 // Sənin PreferencesProvider-dən gələn hook-u import edirik
-import { usePreferences } from '@/client/providers/PreferencesProvider'; 
+import { usePreferences } from '@/app/providers/PreferencesProvider'; 
 
 const AdminThemeToggle = () => {
   // Provider-dən tema məlumatlarını çəkirik (adların uyğunluğuna diqqət et)

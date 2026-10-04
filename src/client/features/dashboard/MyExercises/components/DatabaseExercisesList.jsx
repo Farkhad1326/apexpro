@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Search, Database, Activity, Tag, ChevronDown, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
-import { useExercise } from "@/client/model/ExerciseContext";
+import { useExercise } from "@/app/providers/ExerciseContext";
 
 // Modalın import edilməsi (Yolu yoxla, əgər dashboard/components içindədirsə bu yol düzdür)
 import ExerciseDetailModal from "@/client/components/ExerciseDetailModal";

@@ -3,7 +3,7 @@ import { Settings, Palette, Globe, Sun, Moon, Check } from 'lucide-react';
 import { cx } from "@/client/features/store/lib/helpers";
 
 // Sənin Theme Hook-un
-import { usePreferences } from '@/client/providers/PreferencesProvider'; 
+import { usePreferences } from '@/app/providers/PreferencesProvider'; 
 
 const AdminSettings = () => {
   const { theme, toggleTheme } = usePreferences();

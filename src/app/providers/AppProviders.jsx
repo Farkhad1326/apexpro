@@ -3,12 +3,12 @@ import { BrowserRouter } from "react-router-dom";
 
 import { AuthProvider } from "@/client/features/auth/model/AuthContext";
 
-import { PreferencesProvider } from "@/client/providers/PreferencesProvider";
+import { PreferencesProvider } from "@/app/providers/PreferencesProvider";
 
 
-import { RoutineProvider } from "@/client/model/RoutineContext";
-import { ExerciseProvider } from "@/client/model/ExerciseContext";
-import { PlanProvider } from "@/client/model/PlanContext";
+import { RoutineProvider } from "@/app/providers/RoutineContext";
+import { ExerciseProvider } from "@/app/providers/ExerciseContext";
+import { PlanProvider } from "@/app/providers/PlanContext";
 
 import { TrackerProvider } from "@/client/features/dashboard/ProgressTracker/model/TrackerContext";
 import { CartProvider } from "@/client/features/store/model/CartContext";

@@ -2,7 +2,7 @@
 import React from 'react';
 import { Dumbbell, Trash2, Tag, Activity } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; // ✅ Tərcümə Hook-u
-import { useExercise } from "@/client/model/ExerciseContext"; // Path-ə diqqət et
+import { useExercise } from "@/app/providers/ExerciseContext"; // Path-ə diqqət et
 
 const CustomExercisesList = () => {
     const { t } = useTranslation();

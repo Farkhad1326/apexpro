@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/client/features/auth/model/AuthContext";
-import { can, PERMS } from "@/admin/guards/permissions";
+import { can, PERMS } from "@/app/guards/permissions";
 import { cx } from "@/client/features/store/lib/helpers";
 
 // ✅ Orders count (real)

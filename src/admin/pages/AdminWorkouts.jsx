@@ -10,7 +10,7 @@ import {
   resetWorkouts,
 } from "@/admin/features/workouts/workoutsService";
 
-import { PERMS, can } from "@/admin/guards/permissions";
+import { PERMS, can } from "@/app/guards/permissions";
 
 // client seed dataset
 import * as WorkoutsData from "@/client/features/workouts/data/workouts";

@@ -39,7 +39,7 @@ import {
   AccordionContent,
 } from "@/shared/ui/shared/accordion";
 
-import { useRoutine } from "@/client/model/RoutineContext";
+import { useRoutine } from "@/app/providers/RoutineContext";
 import { cx } from "@/client/features/store/lib/helpers";
 
 const DashboardPlanCard = ({ routine, isCustom }) => {

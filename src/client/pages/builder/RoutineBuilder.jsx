@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { exercises } from "@/client/pages/exercises/data/exercises";
-import { useRoutine } from "@/client/model/RoutineContext";
+import { useRoutine } from "@/app/providers/RoutineContext";
 
 import DraggableExercise from "./components/DraggableExercise";
 import DayContainer from "./components/DayContainer";

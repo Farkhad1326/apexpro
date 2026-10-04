@@ -1,7 +1,7 @@
 import React from "react";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "@/shared/ui/shared/button";
-import { usePreferences } from "@/client/providers/PreferencesProvider";
+import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { cx } from "@/client/features/store/lib/helpers";
 
 export default function ThemeToggleButton({ className = "" }) {

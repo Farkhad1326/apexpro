@@ -60,10 +60,10 @@ import UpgradeSuccess from "@/client/features/membership/pages/UpgradeSuccess";
 
 // Admin
 import AdminRoute from "@/app/guards/AdminRoute";
-import AdminLayout from "@/admin/layouts/AdminLayout";
+import AdminLayout from "@/app/layouts/AdminLayout";
 import AdminHome from "@/admin/pages/AdminHome";
-import RequirePerm from "@/admin/guards/RequirePerm";
-import { PERMS } from "@/admin/guards/permissions";
+import RequirePerm from "@/app/guards/RequirePerm";
+import { PERMS } from "@/app/guards/permissions";
 import AdminUsers from "@/admin/pages/AdminUsers";
 import AdminProducts from "@/admin/pages/AdminProducts";
 import AdminOrders from "@/admin/pages/AdminOrders";

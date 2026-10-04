@@ -9,7 +9,7 @@ import {
   resetBlogPosts,
 } from "@/admin/features/blog/blogService";
 
-import { PERMS, can } from "@/admin/guards/permissions";
+import { PERMS, can } from "@/app/guards/permissions";
 import { blogData } from "@/client/pages/blog/data/blogPosts";
 
 import BlogHeader from "@/admin/features/blog/components/BlogHeader";
