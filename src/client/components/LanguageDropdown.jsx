@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Globe, Check } from "lucide-react";
 
+import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { Button } from "@/shared/ui/shadcn/button";
 import {
   DropdownMenu,
@@ -15,31 +16,16 @@ const LANGS = [
   { code: "az", label: "Azərbaycanca" },
 ];
 
-const LS_LANG_KEY = "apexpro.lang";
-
 export default function LanguageDropdown({ align = "end" }) {
-  const { i18n, t } = useTranslation();
-
-  const current = (i18n.resolvedLanguage || i18n.language || "en").split("-")[0];
+  const { t } = useTranslation();
+  const { language: current, setLanguage } = usePreferences();
 
   const langs = useMemo(() => LANGS, []);
 
-  const changeLanguage = async (code) => {
+  const changeLanguage = (code) => {
     const next = String(code || "").trim();
     if (!next || next === current) return;
-
-    // Persist first (fast + reliable)
-    try {
-      localStorage.setItem(LS_LANG_KEY, next);
-    } catch {}
-
-    // Update html lang attribute
-    try {
-      document.documentElement.setAttribute("lang", next);
-    } catch {}
-
-    // Then switch i18n
-    await i18n.changeLanguage(next);
+    setLanguage(next);
   };
 
   return (

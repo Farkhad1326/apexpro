@@ -5,23 +5,48 @@ import { initReactI18next } from "react-i18next";
 import az from "./locales/az.json";
 import en from "./locales/en.json";
 
-// ✅ Xətanın həlli: PreferencesProvider-ın gözlədiyi adla eyniləşdirildi
-export const LS_LANG_KEY = "apexpro.lang.v1"; 
+const LS_LANG_KEY = "apexpro.lang.v1";
+const LEGACY_LS_LANG_KEY = "apexpro.lang";
 export const SUPPORTED_LANGS = ["az", "en"];
 
+export function normalizeLang(value) {
+  if (typeof value !== "string") return null;
+  const base = value.trim().toLowerCase().split(/[-_]/)[0];
+  return SUPPORTED_LANGS.includes(base) ? base : null;
+}
+
+function applyDocumentLang(lng) {
+  const valid = normalizeLang(lng) || "en";
+  if (typeof document !== "undefined" && document.documentElement) {
+    document.documentElement.lang = valid;
+    document.documentElement.dir = "ltr";
+  }
+}
+
 function detectInitialLang() {
-  // 1) localStorage yoxlanışı
+  // 1) localStorage yoxlanışı (+ legacy miqrasiya)
   try {
-    const saved = localStorage.getItem(LS_LANG_KEY);
-    if (SUPPORTED_LANGS.includes(saved)) return saved;
+    const saved = normalizeLang(localStorage.getItem(LS_LANG_KEY));
+    if (saved) return saved;
+
+    const legacyRaw = localStorage.getItem(LEGACY_LS_LANG_KEY);
+    if (legacyRaw !== null) {
+      const migrated = normalizeLang(legacyRaw);
+      localStorage.removeItem(LEGACY_LS_LANG_KEY);
+      if (migrated) {
+        localStorage.setItem(LS_LANG_KEY, migrated);
+        return migrated;
+      }
+    }
   } catch (e) {
     console.warn("LocalStorage-a giriş mümkün olmadı:", e);
   }
 
   // 2) Brauzer dili yoxlanışı
-  const nav = (navigator.language || "en").toLowerCase();
-  if (nav.startsWith("az")) return "az";
-  if (nav.startsWith("en")) return "en";
+  if (typeof navigator !== "undefined") {
+    const nav = normalizeLang(navigator.language);
+    if (nav) return nav;
+  }
 
   // 3) Heç biri yoxdursa, default olaraq "en"
   return "en";
@@ -39,14 +64,17 @@ i18n.use(initReactI18next).init({
   react: { useSuspense: false },
 });
 
+applyDocumentLang(i18n.resolvedLanguage || i18n.language);
+
 // Dil dəyişəndə həm LocalStorage-ı, həm də HTML-in lang atributunu yeniləyirik
 i18n.on("languageChanged", (lng) => {
+  const valid = normalizeLang(lng) || "en";
   try {
-    localStorage.setItem(LS_LANG_KEY, lng);
+    localStorage.setItem(LS_LANG_KEY, valid);
   } catch (e) {
     console.error("Dili yadda saxlamaq mümkün olmadı:", e);
   }
-  document.documentElement.lang = lng;
+  applyDocumentLang(valid);
 });
 
 export default i18n;

@@ -4,17 +4,19 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Moon, Sun, Globe, Check } from "lucide-react";
 import { useTheme } from "next-themes";
+import { usePreferences } from "@/app/providers/PreferencesProvider";
 
 const PreferenceSection = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
+  const { language, setLanguage } = usePreferences();
 
   const languages = [
     { code: "az", label: "Azərbaycan" },
     { code: "en", label: "English" },
   ];
 
-  const isLangActive = (code) => (i18n.language || "").toLowerCase().startsWith(code);
+  const isLangActive = (code) => language === code;
 
   const tileBase =
     "group relative w-full text-left overflow-hidden rounded-3xl border transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4F458]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black";
@@ -172,7 +174,7 @@ const PreferenceSection = () => {
                 <motion.button
                   key={lang.code}
                   type="button"
-                  onClick={() => i18n.changeLanguage(lang.code)}
+                  onClick={() => setLanguage(lang.code)}
                   aria-pressed={active}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}

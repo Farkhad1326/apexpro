@@ -1,11 +1,12 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
 } from "react";
-import i18n, { LS_LANG_KEY } from "@/i18n";
+import i18n, { normalizeLang } from "@/i18n";
 
 const PreferencesContext = createContext(null);
 
@@ -48,8 +49,7 @@ function getInitialTheme() {
 
 /** ✅ initial language */
 function getInitialLanguage() {
-  const saved = lsGet(LS_LANG_KEY);
-  return saved || "en";
+  return normalizeLang(i18n.resolvedLanguage || i18n.language) || "en";
 }
 
 /** ✅ apply theme to html root */
@@ -68,7 +68,7 @@ function applyTheme(theme) {
 
 export function PreferencesProvider({ children }) {
   const [theme, setTheme] = useState(() => getInitialTheme());
-  const [language, setLanguage] = useState(() => getInitialLanguage());
+  const [language, setLanguageState] = useState(() => getInitialLanguage());
 
   // ✅ İlk mount zamanı da tətbiq elə (flash azaltmaq üçün)
   useEffect(() => {
@@ -84,13 +84,23 @@ export function PreferencesProvider({ children }) {
     applyTheme(theme);
   }, [theme]);
 
-  // ✅ language apply + persist
+  // ✅ language sync with i18n
   useEffect(() => {
-    lsSet(LS_LANG_KEY, language);
+    const handleLanguageChanged = (lng) => {
+      setLanguageState(normalizeLang(lng) || "en");
+    };
 
-    // i18n async ola bilər, safe yazırıq
-    Promise.resolve(i18n.changeLanguage(language)).catch(() => {});
-  }, [language]);
+    i18n.on("languageChanged", handleLanguageChanged);
+    return () => {
+      i18n.off("languageChanged", handleLanguageChanged);
+    };
+  }, []);
+
+  const setLanguage = useCallback((nextLang) => {
+    const valid = normalizeLang(nextLang);
+    if (!valid) return;
+    Promise.resolve(i18n.changeLanguage(valid)).catch(() => {});
+  }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
@@ -106,7 +116,7 @@ export function PreferencesProvider({ children }) {
       language,
       setLanguage,
     }),
-    [theme, language]
+    [theme, language, setLanguage]
   );
 
   return (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Settings, Palette, Globe, Sun, Moon, Check } from 'lucide-react';
 import { cx } from "@/shared/lib/helpers";
 
@@ -6,9 +6,8 @@ import { cx } from "@/shared/lib/helpers";
 import { usePreferences } from '@/app/providers/PreferencesProvider'; 
 
 const AdminSettings = () => {
-  const { theme, toggleTheme } = usePreferences();
-  // Gələcək dil funksionallığı üçün müvəqqəti state (Sonra bunu da context-ə bağlayarsan)
-  const [language, setLanguage] = useState('EN'); 
+  const { theme, toggleTheme, language: activeLang, setLanguage } = usePreferences();
+  const language = (activeLang || 'en').toUpperCase();
 
   return (
     <div className="space-y-10 pb-20">
