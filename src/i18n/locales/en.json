@@ -11,7 +11,10 @@
     "faq": "FAQ",
     "my_profile": "My Profile",
     "login": "Login",
-    "cart": "Cart"
+    "cart": "Cart",
+    "language": "Language",
+    "logout": "Logout",
+    "signup": "Join Now"
   },
   "footer": {
     "brand_mission": "Pushing the boundaries of human performance through science-based training and elite technology. Join the evolution.",
@@ -310,6 +313,7 @@
         "total_sets": "Sets",
         "total_days": "Days",
         "sets_label": "sets",
+        "sets": "sets",
         "set": "Set",
         "reps": "reps",
         "reps_na": "no reps",
@@ -360,7 +364,8 @@
       "settings": "Settings",
       "back_to_website": "Back to Website",
       "account": "Account",
-      "logout": "Log out"
+      "logout": "Log out",
+      "join_elite": "Join Elite"
     },
     "exercises": {
       "new_custom_exercise": "New Custom Exercise",
@@ -496,7 +501,7 @@
       "cancel": "Cancel",
       "save_entry": "Save Entry",
       "alert_required": "Please enter at least Weight and Body Fat!",
-      "anthropometric_title": "ANTHROPOMETRİK DATA",
+      "anthropometric_title": "ANTHROPOMETRIC DATA",
       "anthropometric_subtitle": "Detailed circumference tracking to monitor recomposition.",
       "last_updated": "Last updated",
       "prev": "Previous",
@@ -583,6 +588,9 @@
       "back_to_store": "Back to Dashboard Store",
       "back": "Back",
       "checkout": "Checkout"
+    },
+    "lock": {
+      "upgrade_btn": "Unlock Elite Access"
     }
   },
   "store": {
@@ -997,7 +1005,11 @@
   },
   "builder": {
     "day": {
-      "default_name": "Day {{num}}"
+      "default_name": "Day {{num}}",
+      "name_placeholder": "Day name (e.g. Push Day)",
+      "exercise_count": "Exercises",
+      "drop_here": "Select or drop exercises here",
+      "activate_hint": "Click to activate this day and add exercises"
     },
     "exercise": {
       "targets": {
@@ -1165,10 +1177,13 @@
       "title_p2": "Questions?",
       "description": "Our tactical support unit is available 24/7 for operational queries.",
       "button": "Contact_Support",
-      "secure_status": "Encrypted Communication Secure"
+      "secure_status": "Encrypted Communication Secure",
+      "note": "Average response time is under 24 hours for active operatives."
     },
     "grid": {
-      "title": "System_Briefings"
+      "badge": "KNOWLEDGE BASE",
+      "title": "System_Briefings",
+      "subtitle": "Direct answers to common operational, training, and membership questions."
     },
     "questions": {
       "q1": {
@@ -1187,6 +1202,12 @@
         "title": "Is a refund possible?",
         "answer": "We stand by our protocols. If you do not see performance shifts within the first 14 days, we provide a 100% refund of your investment."
       }
+    },
+    "search": {
+      "placeholder": "Search questions or keywords...",
+      "hint": "Type a keyword to filter briefings instantly.",
+      "no_results": "No matching questions found for your search.",
+      "clear": "Clear search"
     }
   },
   "company": {
@@ -1380,10 +1401,11 @@
     "title": "Membership",
     "subtitle": "Elite unlocks Nutrition and Progress Tracker.",
     "badge": {
-      "elite": "ELITE"
+      "elite": "ELITE ACTIVE"
     },
     "status": {
-      "free": "FREE"
+      "free": "FREE",
+      "elite": "ELITE"
     },
     "actions": {
       "join_elite": "Join Elite",
@@ -1396,31 +1418,61 @@
       "continue": "Continue"
     },
     "paywall": {
-      "title": "Elite required",
-      "desc": "This section is available to Elite members only."
+      "title": "This section is Elite-only",
+      "desc": "Nutrition and Progress Tracker are available to Elite members only. Upgrade to unlock instantly.",
+      "badge": "Elite required",
+      "cta_primary": "Go Elite",
+      "cta_secondary": "Go back",
+      "hint": "Subscription persists per account (email)."
     },
     "plans": {
       "recommended": "Recommended",
       "interval": {
         "month": "month",
         "year": "year"
-      }
+      },
+      "title": "Choose your plan",
+      "subtitle": "Monthly or yearly — pick what fits you."
     },
     "benefits": {
-      "title": "Elite benefits",
+      "title": "Elite Benefits",
       "items": {
         "1": "Full access to Nutrition (Diet Plan)",
         "2": "Full access to Progress Tracker",
-        "3": "Elite status persists per account (email-based)"
-      }
+        "3": "Elite status persists per account (email-based)",
+        "nutrition": {
+          "title": "Nutrition unlocked",
+          "desc": "Diet plan and nutrition guidance — unlocked with Elite."
+        },
+        "progress": {
+          "title": "Progress Tracker unlocked",
+          "desc": "Weight, measurements and tracking — available for Elite."
+        },
+        "insights": {
+          "title": "Training insights",
+          "desc": "A more structured planning feel powered by your data."
+        },
+        "account": {
+          "title": "Account-based access",
+          "desc": "Subscription persists per email account (no backend)."
+        }
+      },
+      "subtitle": "Key unlocks for performance.",
+      "tag": "ELITE PERKS"
     },
     "account": {
       "title": "Account",
       "status": "Status"
     },
     "success": {
-      "title": "Upgrade completed",
-      "desc": "Elite is active. You can return to your target section."
+      "title": "Elite is active",
+      "desc": "Nutrition and Progress Tracker are now unlocked. Jump in right away.",
+      "kicker": "Upgrade successful",
+      "quick": {
+        "nutrition": "Nutrition (Diet Plan)",
+        "progress": "Progress Tracker",
+        "open": "Open"
+      }
     },
     "login": {
       "title": "Sign in to continue",
@@ -1441,89 +1493,9 @@
       "subtitle": "Nutrition and Progress Tracker are available to Elite members only. Your subscription persists per account (email).",
       "trust_line": "Cancel anytime • Email-based access"
     },
-    "status": {
-      "free": "FREE",
-      "elite": "ELITE"
-    },
-    "plans": {
-      "title": "Choose your plan",
-      "subtitle": "Monthly or yearly — pick what fits you.",
-      "recommended": "Recommended",
-      "interval": {
-        "month": "month",
-        "year": "year"
-      }
-    },
     "perks": {
       "title": "What you get with Elite",
       "desc": "Real subscription feel + stable local (no-backend) persistence."
-    },
-    "account": {
-      "title": "Account",
-      "status": "Status"
-    },
-    "actions": {
-      "upgrade": "Upgrade",
-      "cancel": "Cancel",
-      "loading": "Loading…",
-      "back": "Back",
-      "continue": "Continue",
-      "go_dashboard": "Dashboard",
-      "join_elite": "Join Elite",
-      "go_membership": "Go to Membership"
-    },
-    "success": {
-      "kicker": "Upgrade successful",
-      "title": "Elite is active",
-      "desc": "Nutrition and Progress Tracker are now unlocked. Jump in right away.",
-      "quick": {
-        "nutrition": "Nutrition (Diet Plan)",
-        "progress": "Progress Tracker",
-        "open": "Open"
-      }
-    },
-    "login": {
-      "title": "Sign in to continue",
-      "desc": "Membership changes are tied to your account.",
-      "cta": "Login"
-    },
-    "errors": {
-      "upgrade_failed": "Upgrade did not complete. Please try again.",
-      "cancel_failed": "Cancel failed. Please try again."
-    },
-    "paywall": {
-      "badge": "Elite required",
-      "title": "This section is Elite-only",
-      "desc": "Nutrition and Progress Tracker are available to Elite members only. Upgrade to unlock instantly.",
-      "cta_primary": "Go Elite",
-      "cta_secondary": "Go back",
-      "hint": "Subscription persists per account (email)."
-    },
-    "badge": {
-      "elite": "ELITE ACTIVE"
-    },
-    "benefits": {
-      "title": "Elite Benefits",
-      "subtitle": "Key unlocks for performance.",
-      "tag": "ELITE PERKS",
-      "items": {
-        "nutrition": {
-          "title": "Nutrition unlocked",
-          "desc": "Diet plan and nutrition guidance — unlocked with Elite."
-        },
-        "progress": {
-          "title": "Progress Tracker unlocked",
-          "desc": "Weight, measurements and tracking — available for Elite."
-        },
-        "insights": {
-          "title": "Training insights",
-          "desc": "A more structured planning feel powered by your data."
-        },
-        "account": {
-          "title": "Account-based access",
-          "desc": "Subscription persists per email account (no backend)."
-        }
-      }
     },
     "cta": {
       "badge": "JOIN ELITE",
@@ -1670,7 +1642,8 @@
       "2fa_title": "Two-Factor Authentication (2FA)",
       "2fa_desc": "Activate an extra security layer by requiring a code sent to your mobile device when signing in.",
       "off_status": "DISABLED",
-      "setup_btn": "START SETUP"
+      "setup_btn": "START SETUP",
+      "last_login_info": "Last login: Today, 14:20 - Baku, Azerbaijan (MacBook Pro)"
     }
   },
   "days": {
@@ -1690,5 +1663,12 @@
   "theme": {
     "dark": "Dark",
     "light": "Light"
+  },
+  "routines": {
+    "alerts": {
+      "login_required": "Please log in to save routines to your profile.",
+      "already_added": "This routine is already in your list.",
+      "added": "Routine successfully added to your profile!"
+    }
   }
 }

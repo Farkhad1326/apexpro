@@ -11,7 +11,10 @@
     "faq": "Tez-tez Verilən Suallar",
     "my_profile": "Profilim",
     "login": "Daxil ol",
-    "cart": "Səbət"
+    "cart": "Səbət",
+    "language": "Dil",
+    "logout": "Çıxış",
+    "signup": "İndi Qoşul"
   },
   "footer": {
     "brand_mission": "Elmə əsaslanan məşq və elit texnologiya vasitəsilə insan performansının sərhədlərini aşmaq. Təkamülə qoşul.",
@@ -157,7 +160,13 @@
         "label": "Atlet",
         "hint": "Elit icma"
       }
-    }
+    },
+    "quick_chips": {
+      "workout_builder": "Məşq Qurucu",
+      "store_plans": "Mağaza və Planlar",
+      "progress_tracker": "Proqres İzləyici"
+    },
+    "scroll": "Sürüşdür"
   },
   "pricing": {
     "badge": "Qiymət Planları",
@@ -291,7 +300,27 @@
       "freq_short": "Tezlik",
       "time_short": "Vaxt",
       "level_short": "Səviyyə",
-      "m_short": "d"
+      "m_short": "d",
+      "details": {
+        "title": "Plan Detalları",
+        "close": "Bağla",
+        "day_name": "Gün {{num}}",
+        "exercises": "hərəkət",
+        "no_days": "Bu planda gün əlavə edilməyib.",
+        "no_exercises": "Bu gün üçün hərəkət yoxdur.",
+        "exercise_untitled": "Adsız hərəkət",
+        "total_exercises": "Hərəkətlər",
+        "total_sets": "Setlər",
+        "total_days": "Günlər",
+        "sets_label": "set",
+        "sets": "set",
+        "set": "Set",
+        "reps": "təkrar",
+        "reps_na": "təkrar yoxdur",
+        "rest": "istirahət",
+        "rest_na": "istirahət yoxdur",
+        "no_sets": "Set yoxdur"
+      }
     },
     "next_mission": {
       "next_protocol": "Növbəti Protokol",
@@ -335,7 +364,8 @@
       "settings": "Tənzimləmələr",
       "back_to_website": "Ana səhifəyə Qayıt",
       "account": "Hesab",
-      "logout": "Çıxış"
+      "logout": "Çıxış",
+      "join_elite": "Elite-ə Qoşul"
     },
     "exercises": {
       "new_custom_exercise": "Yeni Fərdi Hərəkət",
@@ -485,7 +515,7 @@
         "arms": "Qol (Gərgin)",
         "waist": "Bel (Ən incə)",
         "thighs": "Bud (Orta)",
-        "calves": "Baldir"
+        "calves": "Baldır"
       },
       "performance": {
         "pr_suffix": "SR",
@@ -558,6 +588,9 @@
       "back_to_store": "Mağazaya Qayıt",
       "back": "Geri",
       "checkout": "Ödənişə Keç"
+    },
+    "lock": {
+      "upgrade_btn": "Elite Girişi Aktivləşdir"
     }
   },
   "store": {
@@ -849,7 +882,7 @@
       "reset": "SIFIRLA",
       "all": "Hamısı",
       "muscle": "Əzələ Yığımı",
-      "fat_loss": "Piq Yandırma",
+      "fat_loss": "Piy Yandırma",
       "strength": "Güc",
       "endurance": "Dözümlülük",
       "flexibility": "Çeviklik",
@@ -972,7 +1005,11 @@
   },
   "builder": {
     "day": {
-      "default_name": "Gün {{num}}"
+      "default_name": "Gün {{num}}",
+      "name_placeholder": "Gün adı (məs. Sinə və Qol)",
+      "exercise_count": "Hərəkət",
+      "drop_here": "Hərəkətləri seçin və ya bura əlavə edin",
+      "activate_hint": "Hərəkət əlavə etmək üçün bu günü aktivləşdirin"
     },
     "exercise": {
       "targets": {
@@ -1140,10 +1177,13 @@
       "title_p2": "Sualın Var?",
       "description": "Taktiki dəstək bölməmiz əməliyyat sualları üçün 24/7 xidmətinizdədir.",
       "button": "Dəstəklə_Əlaqə",
-      "secure_status": "Şifrəli Rabitə Təhlükəsizdir"
+      "secure_status": "Şifrəli Rabitə Təhlükəsizdir",
+      "note": "Aktiv istifadəçilər üçün orta cavab müddəti 24 saatdan azdır."
     },
     "grid": {
-      "title": "Sistem_Brifinqləri"
+      "badge": "BİLİK BAZASI",
+      "title": "Sistem_Brifinqləri",
+      "subtitle": "Əməliyyat, məşq və üzvlüklə bağlı ən çox verilən suallara dəqiq cavablar."
     },
     "questions": {
       "q1": {
@@ -1162,6 +1202,12 @@
         "title": "Geri ödəniş mümkündür?",
         "answer": "Biz protokollarımıza güvənirik. İlk 14 gün ərzində performans dəyişikliyi görməsəniz, investisiyanızın 100% geri ödənilməsini təmin edirik."
       }
+    },
+    "search": {
+      "placeholder": "Sualları və ya açar sözləri axtar...",
+      "hint": "Brifinqləri dərhal filtrləmək üçün açar söz daxil edin.",
+      "no_results": "Axtarışınıza uyğun sual tapılmadı.",
+      "clear": "Axtarışı təmizlə"
     }
   },
   "company": {
@@ -1355,10 +1401,11 @@
     "title": "Membership",
     "subtitle": "Elite planı ilə Nutrition və Progress Tracker açılır.",
     "badge": {
-      "elite": "ELITE"
+      "elite": "ELITE ACTIVE"
     },
     "status": {
-      "free": "FREE"
+      "free": "FREE",
+      "elite": "ELITE"
     },
     "actions": {
       "join_elite": "Join Elite",
@@ -1371,31 +1418,61 @@
       "continue": "Davam et"
     },
     "paywall": {
-      "title": "Elite tələb olunur",
-      "desc": "Bu bölmə yalnız Elite üzvlərə açıqdır."
+      "title": "Bu bölmə Elite üçün açıqdır",
+      "desc": "Nutrition və Progress Tracker yalnız Elite üzvlərə aktivdir. Upgrade etdikdən sonra dərhal istifadə edə bilərsən.",
+      "badge": "Elite required",
+      "cta_primary": "Elite-ə keç",
+      "cta_secondary": "Geri qayıt",
+      "hint": "Abunəlik hesab (email) üzrə yadda qalır."
     },
     "plans": {
       "recommended": "Tövsiyə",
       "interval": {
         "month": "ay",
         "year": "il"
-      }
+      },
+      "title": "Planı seç",
+      "subtitle": "Aylıq və ya illik — istədiyin kimi."
     },
     "benefits": {
-      "title": "Elite üstünlükləri",
+      "title": "Elite Benefits",
       "items": {
         "1": "Nutrition (Diet Plan) tam açıq",
         "2": "Progress Tracker tam açıq",
-        "3": "Hesab üzrə Elite statusu (email-ə bağlı)"
-      }
+        "3": "Hesab üzrə Elite statusu (email-ə bağlı)",
+        "nutrition": {
+          "title": "Nutrition unlocked",
+          "desc": "Diet plan və qida istiqaməti — Elite ilə açılır."
+        },
+        "progress": {
+          "title": "Progress Tracker unlocked",
+          "desc": "Çəki, ölçü və irəliləyiş izləmə — Elite üçün aktivdir."
+        },
+        "insights": {
+          "title": "Training insights",
+          "desc": "Rutinlər və data ilə daha düzgün planlama hissi."
+        },
+        "account": {
+          "title": "Account-based access",
+          "desc": "Abunəlik email hesabına görə yadda qalır (backend olmadan)."
+        }
+      },
+      "subtitle": "Performans üçün əsas unlock-lar.",
+      "tag": "ELITE PERKS"
     },
     "account": {
       "title": "Hesab",
       "status": "Status"
     },
     "success": {
-      "title": "Upgrade uğurla tamamlandı",
-      "desc": "Elite aktivdir. İstədiyin bölməyə geri qayıda bilərsən."
+      "title": "Elite aktiv oldu",
+      "desc": "İndi Nutrition və Progress Tracker açıqdır. İstəsən dərhal bölmələrə keçə bilərsən.",
+      "kicker": "Upgrade successful",
+      "quick": {
+        "nutrition": "Nutrition (Diet Plan)",
+        "progress": "Progress Tracker",
+        "open": "Aç"
+      }
     },
     "login": {
       "title": "Davam etmək üçün giriş et",
@@ -1416,89 +1493,9 @@
       "subtitle": "Nutrition və Progress Tracker yalnız Elite üzvlərə açıqdır. Abunəlik hesab (email) üzrə yadda qalır.",
       "trust_line": "Cancel anytime • Email-based access"
     },
-    "status": {
-      "free": "FREE",
-      "elite": "ELITE"
-    },
-    "plans": {
-      "title": "Planı seç",
-      "subtitle": "Aylıq və ya illik — istədiyin kimi.",
-      "recommended": "Tövsiyə",
-      "interval": {
-        "month": "ay",
-        "year": "il"
-      }
-    },
     "perks": {
       "title": "Elite nə verir?",
       "desc": "Əsas məqsəd: real subscription hissi + lokal (backend olmadan) stabil işləsin."
-    },
-    "account": {
-      "title": "Hesab",
-      "status": "Status"
-    },
-    "actions": {
-      "upgrade": "Upgrade",
-      "cancel": "Cancel",
-      "loading": "Loading…",
-      "back": "Geri",
-      "continue": "Davam et",
-      "go_dashboard": "Dashboard",
-      "join_elite": "Join Elite",
-      "go_membership": "Membership-ə keç"
-    },
-    "success": {
-      "kicker": "Upgrade successful",
-      "title": "Elite aktiv oldu",
-      "desc": "İndi Nutrition və Progress Tracker açıqdır. İstəsən dərhal bölmələrə keçə bilərsən.",
-      "quick": {
-        "nutrition": "Nutrition (Diet Plan)",
-        "progress": "Progress Tracker",
-        "open": "Aç"
-      }
-    },
-    "login": {
-      "title": "Davam etmək üçün giriş et",
-      "desc": "Membership dəyişiklikləri hesabla bağlıdır.",
-      "cta": "Login"
-    },
-    "errors": {
-      "upgrade_failed": "Upgrade tamamlanmadı. Yenidən cəhd et.",
-      "cancel_failed": "Cancel alınmadı. Yenidən cəhd et."
-    },
-    "paywall": {
-      "badge": "Elite required",
-      "title": "Bu bölmə Elite üçün açıqdır",
-      "desc": "Nutrition və Progress Tracker yalnız Elite üzvlərə aktivdir. Upgrade etdikdən sonra dərhal istifadə edə bilərsən.",
-      "cta_primary": "Elite-ə keç",
-      "cta_secondary": "Geri qayıt",
-      "hint": "Abunəlik hesab (email) üzrə yadda qalır."
-    },
-    "badge": {
-      "elite": "ELITE ACTIVE"
-    },
-    "benefits": {
-      "title": "Elite Benefits",
-      "subtitle": "Performans üçün əsas unlock-lar.",
-      "tag": "ELITE PERKS",
-      "items": {
-        "nutrition": {
-          "title": "Nutrition unlocked",
-          "desc": "Diet plan və qida istiqaməti — Elite ilə açılır."
-        },
-        "progress": {
-          "title": "Progress Tracker unlocked",
-          "desc": "Çəki, ölçü və irəliləyiş izləmə — Elite üçün aktivdir."
-        },
-        "insights": {
-          "title": "Training insights",
-          "desc": "Rutinlər və data ilə daha düzgün planlama hissi."
-        },
-        "account": {
-          "title": "Account-based access",
-          "desc": "Abunəlik email hesabına görə yadda qalır (backend olmadan)."
-        }
-      }
     },
     "cta": {
       "badge": "JOIN ELITE",
@@ -1581,67 +1578,74 @@
     "support_footer_right": "24–48 SAAT",
     "ghost_text": "ŞƏFFAFLIQ. ETİMAD. PERFORMANS."
   },
-  "settings": {
-  "menu": {
-    "profile": "Profil",
-    "preferences": "Üstünlüklər",
-    "subscription": "Abunəlik",
-    "security": "Təhlükəsizlik"
+  "main_settings": {
+    "menu": {
+      "profile": "Profil",
+      "preferences": "Üstünlüklər",
+      "subscription": "Abunəlik",
+      "security": "Təhlükəsizlik"
+    },
+    "layout": {
+      "system_panel": "SİSTEM PANELİ",
+      "need_help": "Dəstək lazımdır?",
+      "help_desc": "Tənzimləmələr və ya hesab təhlükəsizliyi ilə bağlı sualın var?",
+      "contact_support": "DƏSTƏK İLƏ ƏLAQƏ"
+    },
+    "profile": {
+      "title": "Profil Tənzimləmələri",
+      "subtitle": "Fərdi məlumatlarını və biometrik kimliyini idarə et.",
+      "change_avatar": "Şəkli yenilə",
+      "full_name": "Tam Adınız",
+      "email_address": "E-poçt ünvanı",
+      "bio": "Bioqrafiya / Status",
+      "bio_placeholder": "Öz hədəflərin haqqında qısa məlumat yaz...",
+      "save_changes": "Dəyişiklikləri yadda saxla",
+      "confirm_update": "Yeniləməni təsdiqlə"
+    },
+    "preferences": {
+      "title": "Üstünlüklər",
+      "subtitle": "Sistem interfeysini və lokalizasiyanı fərdiləşdir.",
+      "display_mode": "Görünüş Rejimi",
+      "light_mode": "Açıq Rejim",
+      "dark_mode": "Tünd Rejim",
+      "language": "Sistem Dili",
+      "confirm_selection": "Seçimi Təsdiqlə"
+    },
+    "subscription": {
+      "title": "Abunəlik Planı",
+      "subtitle": "Üzvlük statusunu və ödəniş dövrünü idarə et.",
+      "active_status": "AKTİV",
+      "current_plan": "HAZIRKI PLAN",
+      "plan_operative": "OPERATİV (PULSUZ)",
+      "upgrade_btn": "ELITE-Ə KEÇİD ET",
+      "manage_billing": "ÖDƏNİŞİ İDARƏ ET",
+      "cancel_sub": "ABUNƏLİYİ DAYANDIR",
+      "billing_period": "ÖDƏNİŞ DÖVRÜ",
+      "next_payment": "NÖVBƏTİ ÖDƏNİŞ",
+      "features": {
+        "exclusive_workouts": "Eksklüziv Məşqlər",
+        "ai_tracking": "AI Performans Analizi",
+        "priority_support": "Prioritet Dəstək",
+        "no_ads": "Reklamsız İnterfeys"
+      }
+    },
+    "security": {
+      "title": "Təhlükəsizlik Protokolu",
+      "subtitle": "Hesabının giriş icazələrini və müdafiə qatlarını idarə et.",
+      "change_password": "Şifrəni Yenilə",
+      "current_pass": "Hazırki Şifrə",
+      "new_pass": "Yeni Şifrə",
+      "confirm_pass": "Şifrəni Təsdiqlə",
+      "update_password_btn": "Şifrəni Dəyiş",
+      "confirm_security_update": "TƏHLÜKƏSİZLİYİ YENİLƏ",
+      "extra_protection": "Əlavə Müdafiə",
+      "2fa_title": "İki Faktorlu Doğrulama (2FA)",
+      "2fa_desc": "Hesabına giriş edərkən mobil cihazına göndərilən kodla əlavə təhlükəsizlik qatını aktivləşdir.",
+      "off_status": "DEAKTİV",
+      "setup_btn": "QURULUMU BAŞLAT",
+      "last_login_info": "Son giriş: Bugün, 14:20 - Bakı, Azərbaycan (MacBook Pro)"
+    }
   },
-  "status": {
-    "normal_status": "Normal Vəziyyət",
-    "underweight": "Çəki Çatışmazlığı",
-    "overweight": "Artıq Çəki",
-    "obese": "Piylənmə (Obez)"
-  },
-  "profile_title": "Profil Tənzimləmələri",
-  "profile_subtitle": "Fərdi məlumatlarını və biometrik kimliyini idarə et.",
-  "change_avatar": "Şəkli yenilə",
-  "full_name": "Tam Adınız",
-  "email_address": "E-poçt ünvanı",
-  "bio": "Bioqrafiya / Status",
-  "bio_placeholder": "Öz hədəflərin haqqında qısa məlumat yaz...",
-  "save_changes": "Dəyişiklikləri yadda saxla",
-  "confirm_update": "Yeniləməni təsdiqlə",
-  "preferences_title": "Üstünlüklər",
-  "preferences_subtitle": "Sistem interfeysini və lokalizasiyanı fərdiləşdir.",
-  "display_mode": "Görünüş Rejimi",
-  "light_mode": "Açıq Rejim",
-  "dark_mode": "Tünd Rejim",
-  "language": "Sistem Dili",
-  "confirm_selection": "Seçimi Təsdiqlə",
-  "subscription_title": "Abunəlik Planı",
-  "subscription_subtitle": "Üzvlük statusunu və ödəniş dövrünü idarə et.",
-  "active_status": "AKTİV",
-  "current_plan": "HAZIRKI PLAN",
-  "plan_operative": "OPERATİV (PULSUZ)",
-  "upgrade_btn": "ELITE-Ə KEÇİD ET",
-  "manage_billing": "ÖDƏNİŞİ İDARƏ ET",
-  "cancel_sub": "ABUNƏLİYİ DAYANDIR",
-  "billing_period": "ÖDƏNİŞ DÖVRÜ",
-  "next_payment": "NÖVBƏTİ ÖDƏNİŞ",
-  "feat_exclusive_workouts": "Eksklüziv Məşqlər",
-  "feat_ai_tracking": "AI Performans Analizi",
-  "feat_priority_support": "Prioritet Dəstək",
-  "feat_no_ads": "Reklamsız İnterfeys",
-  "security_title": "Təhlükəsizlik Protokolu",
-  "security_subtitle": "Hesabının giriş icazələrini və müdafiə qatlarını idarə et.",
-  "change_password": "Şifrəni Yenilə",
-  "current_pass": "Hazırki Şifrə",
-  "new_pass": "Yeni Şifrə",
-  "confirm_pass": "Şifrəni Təsdiqlə",
-  "update_password_btn": "Şifrəni Dəyiş",
-  "confirm_security_update": "TƏHLÜKƏSİZLİYİ YENİLƏ",
-  "extra_protection": "Əlavə Müdafiə",
-  "2fa_title": "İki Faktorlu Doğrulama (2FA)",
-  "2fa_desc": "Hesabına giriş edərkən mobil cihazına göndərilən kodla əlavə təhlükəsizlik qatını aktivləşdir.",
-  "off_status": "DEAKTİV",
-  "setup_btn": "QURULUMU BAŞLAT",
-  "system_panel": "SİSTEM PANELİ",
-  "need_help": "Dəstək lazımdır?",
-  "help_desc": "Tənzimləmələr və ya hesab təhlükəsizliyi ilə bağlı sualın var?",
-  "contact_support": "DƏSTƏK İLƏ ƏLAQƏ"
-},
   "days": {
     "mon": "B.e",
     "tue": "Ç.A",
@@ -1659,5 +1663,12 @@
   "theme": {
     "dark": "Qaranlıq",
     "light": "Aydın"
+  },
+  "routines": {
+    "alerts": {
+      "login_required": "Məşq proqramlarını yadda saxlamaq üçün hesabınıza daxil olun.",
+      "already_added": "Bu məşq proqramı artıq siyahınızda mövcuddur.",
+      "added": "Məşq proqramı profilinizə uğurla əlavə edildi!"
+    }
   }
 }
