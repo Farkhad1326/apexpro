@@ -12,7 +12,7 @@ const Layout = () => {
         
         <Navbar />
         
-        <main className="flex-grow">
+        <main id="apex-main" tabIndex={-1} className="flex-grow">
           <Outlet />
         </main>
         

@@ -1,165 +1,53 @@
-import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Dumbbell, LogOut, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Dumbbell, Menu, Plus, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { useNavbar } from "@/client/components/layout/hooks/useNavbar";
+import NavbarPanel from "@/client/components/layout/NavbarPanel";
+import NavbarPreferences from "@/client/components/layout/NavbarPreferences";
+import NavbarAccount from "@/client/components/layout/NavbarAccount";
+import "@/client/components/layout/navbar.css";
 
-import LanguageDropdown from "@/client/components/LanguageDropdown";
-import ThemeToggleButton from "@/client/components/ThemeToggleButton";
-import { useAuth } from "@/app/providers/AuthContext";
-import { Button } from "@/shared/ui/shadcn/button";
-
-const NAV_ITEMS = [
-  { key: "home", label: "Home", to: "/" },
-  { key: "workouts", label: "Workouts", to: "/workouts" },
-  { key: "exercises", label: "Exercises", to: "/exercises" },
-  { key: "builder", label: "Builder", to: "/builder" },
-  { key: "store", label: "Store", to: "/store" },
-  { key: "blog", label: "Blog", to: "/blog" },
-];
-
-const navLinkClassName = ({ isActive }) =>
-  [
-    "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
-    isActive
-      ? "bg-foreground text-background"
-      : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-  ].join(" ");
-
-function Navbar() {
+export default function Navbar() {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
-  const location = useLocation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setIsMenuOpen(false);
-  }, [location.pathname]);
-
-  const authLabel = user?.fullName || user?.name || user?.email || "Dashboard";
+  const { pathname } = useLocation();
+  const { headerRef, panel, scrolled, togglePanel, reflectPointer, closePanel } = useNavbar();
+  const reducedMotion = useReducedMotion();
+  const trainingActive = /^\/(workouts|exercises)(\/|$)/.test(pathname);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div className="container mx-auto px-4 pt-4 sm:px-6 lg:px-8 xl:max-w-[1400px]">
-        <div className="rounded-[28px] border border-border/70 dark:border-[rgba(255,255,255,0.06)] bg-background/80 dark:bg-gradient-to-br dark:from-white/[0.04] dark:to-white/[0.01] shadow-[0_18px_60px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl dark:backdrop-blur-[24px] dark:backdrop-saturate-[1.8] transition-colors duration-300">
-          <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
-            <Link to="/" className="flex items-center gap-3">
-              <div className="rounded-2xl bg-emerald-600 p-2 text-white shadow-sm dark:bg-accent dark:text-accent-foreground">
-                <Dumbbell size={18} />
-              </div>
-              <div className="leading-none">
-                <div className="text-lg font-black uppercase tracking-tight text-foreground">
-                  ApexPro
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-                  Fitness System
-                </div>
-              </div>
-            </Link>
-
-            <nav className="hidden items-center gap-1 lg:flex">
-              {NAV_ITEMS.map((item) => (
-                <NavLink key={item.key} to={item.to} end={item.to === "/"} className={navLinkClassName}>
-                  {t(`navbar.${item.key}`, item.label)}
-                </NavLink>
-              ))}
-            </nav>
-
-            <div className="hidden items-center gap-2 lg:flex">
-              <ThemeToggleButton />
-              <LanguageDropdown />
-
-              {user ? (
-                <>
-                  <Button asChild variant="outline" className="rounded-full">
-                    <Link to="/dashboard">{authLabel}</Link>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="rounded-full"
-                    onClick={logout}
-                  >
-                    <LogOut size={16} />
-                    {t("navbar.logout", "Logout")}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button asChild variant="ghost" className="rounded-full">
-                    <Link to="/auth?mode=login">{t("navbar.login", "Log In")}</Link>
-                  </Button>
-                  <Button asChild className="rounded-full bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-accent dark:text-accent-foreground dark:hover:bg-accent/90">
-                    <Link to="/auth?mode=signup">{t("navbar.signup", "Join Now")}</Link>
-                  </Button>
-                </>
-              )}
+    <header ref={headerRef} className="apex-header" data-scrolled={scrolled} data-expanded={!!panel}>
+      <a href="#apex-main" className="apex-skip">{t("navbar.skip")}</a>
+      <div className="apex-header__material" onPointerMove={reflectPointer}>
+        <div className="apex-header__bar">
+          <Link to="/" className="apex-brand" aria-label={t("navbar.brand_home")} onClick={closePanel}>
+            <span className="apex-brand__mark"><Dumbbell size={21} strokeWidth={2.3} aria-hidden="true" /></span>
+            <span className="apex-brand__name">{t("navbar.brand")}<span>{t("navbar.brand_suffix")}</span></span>
+          </Link>
+          <nav className="apex-desktop-nav" aria-label={t("navbar.primary_navigation")}>
+            <button type="button" className="apex-nav-link" data-active={trainingActive} aria-expanded={panel === "training"} aria-controls="apex-navigation-panel" onClick={(event) => togglePanel("training", event)}>
+              {t("navbar.training")}<ChevronDown size={14} className="apex-chevron" aria-hidden="true" />
+            </button>
+            <NavLink to="/store" className="apex-nav-link" onClick={closePanel}>{t("navbar.store")}</NavLink>
+            <NavLink to="/blog" className="apex-nav-link" onClick={closePanel}>{t("navbar.blog")}</NavLink>
+          </nav>
+          <div className="apex-header__actions">
+            <NavLink to="/builder" className="apex-builder" onClick={closePanel} aria-label={t("navbar.build_routine")}>
+              <Plus size={17} aria-hidden="true" /><span>{t("navbar.builder")}</span><ArrowUpRight size={14} className="apex-builder__arrow" aria-hidden="true" />
+            </NavLink>
+            <div className="apex-desktop-utilities">
+              <NavbarPreferences onOpen={closePanel} />
+              <NavbarAccount onOpen={closePanel} />
             </div>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="rounded-full lg:hidden"
-              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setIsMenuOpen((open) => !open)}
-            >
-              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </Button>
+            <button type="button" className="apex-mobile-trigger apex-nav-link" aria-expanded={panel === "mobile"} aria-controls="apex-navigation-panel" aria-label={t(panel === "mobile" ? "navbar.close_menu" : "navbar.open_menu")} onClick={(event) => togglePanel("mobile", event)}>
+              <span>{t("navbar.menu")}</span>{panel === "mobile" ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
           </div>
-
-          {isMenuOpen ? (
-            <div className="border-t border-border/70 px-4 py-4 lg:hidden">
-              <nav className="flex flex-col gap-2">
-                {NAV_ITEMS.map((item) => (
-                  <NavLink
-                    key={item.key}
-                    to={item.to}
-                    end={item.to === "/"}
-                    className={navLinkClassName}
-                  >
-                    {t(`navbar.${item.key}`, item.label)}
-                  </NavLink>
-                ))}
-              </nav>
-
-              <div className="mt-4 flex items-center gap-2">
-                <ThemeToggleButton />
-                <LanguageDropdown align="start" />
-              </div>
-
-              <div className="mt-4 grid grid-cols-1 gap-2">
-                {user ? (
-                  <>
-                    <Button asChild variant="outline" className="justify-center rounded-full">
-                      <Link to="/dashboard">{authLabel}</Link>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      className="justify-center rounded-full"
-                      onClick={logout}
-                    >
-                      <LogOut size={16} />
-                      {t("navbar.logout", "Logout")}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button asChild variant="outline" className="justify-center rounded-full">
-                      <Link to="/auth?mode=login">{t("navbar.login", "Log In")}</Link>
-                    </Button>
-                    <Button asChild className="justify-center rounded-full bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-accent dark:text-accent-foreground dark:hover:bg-accent/90">
-                      <Link to="/auth?mode=signup">{t("navbar.signup", "Join Now")}</Link>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-          ) : null}
         </div>
+        <motion.div id="apex-navigation-panel" className="apex-panel-clip" initial={false} animate={{ height: panel ? "auto" : 0, opacity: panel ? 1 : 0 }} transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 39 }} inert={!panel} aria-hidden={!panel}>
+          <NavbarPanel mobile={panel === "mobile"} onNavigate={closePanel} />
+        </motion.div>
       </div>
     </header>
   );
 }
-
-export default Navbar;;
