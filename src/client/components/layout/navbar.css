@@ -6,8 +6,8 @@
   --nav-on-brand: var(--color-white);
   --nav-ink: rgb(var(--foreground));
   --nav-secondary: color-mix(in srgb, var(--nav-ink) 85%, rgb(var(--background)));
-  --nav-tint: .68;
-  --nav-rim: .85;
+  --nav-tint: .30;
+  --nav-rim: .72;
   position: fixed;
   z-index: 80;
   inset: max(.875rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) auto max(1rem, env(safe-area-inset-left));
@@ -19,23 +19,23 @@
 .dark .apex-header {
   --nav-brand: var(--color-accent);
   --nav-on-brand: var(--color-accent-foreground);
-  --nav-tint: .68;
+  --nav-tint: .48;
   --nav-rim: .32;
 }
-.apex-header[data-scrolled="true"] { --nav-tint: .9; }
-.apex-header[data-expanded="true"] { --nav-tint: .96; }
+.apex-header[data-scrolled="true"] { --nav-tint: .48; }
+.apex-header[data-expanded="true"] { --nav-tint: .62; }
 .apex-header__material {
   position: relative;
   isolation: isolate;
   border-radius: 1.25rem;
   background: rgb(var(--background));
-  box-shadow: 0 2px 3px rgb(0 0 0 / .035), 0 12px 30px -15px rgb(0 0 0 / .28), inset 0 2px 3px rgb(255 255 255 / .3), inset 0 -2px 3px rgb(0 0 0 / .1);
+  box-shadow: 0 2px 3px rgb(13 35 30 / .07), 0 10px 24px -12px rgb(13 35 30 / .18), inset 0 1px 1px rgb(255 255 255 / .48), inset 0 -1px 2px rgb(12 38 32 / .12);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .apex-header__material {
-    background: linear-gradient(115deg, rgb(255 255 255 / .09), transparent 38%, rgb(255 255 255 / .025) 72%), rgb(var(--background) / var(--nav-tint));
-    -webkit-backdrop-filter: blur(12px) saturate(1.35);
-    backdrop-filter: blur(12px) saturate(1.35);
+    background: linear-gradient(175deg, rgb(255 255 255 / .12), transparent 32%, transparent 74%, rgb(255 255 255 / .045)), rgb(var(--background) / var(--nav-tint));
+    -webkit-backdrop-filter: blur(22px) saturate(1.55) contrast(1.02);
+    backdrop-filter: blur(22px) saturate(1.55) contrast(1.02);
   }
 }
 /* A variable-width specular rim, rather than a uniform translucent border. */
@@ -47,7 +47,7 @@
   pointer-events: none;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(125deg, rgb(255 255 255 / var(--nav-rim)), rgb(255 255 255 / .05) 26%, rgb(var(--foreground) / .1) 52%, rgb(255 255 255 / .36) 78%, transparent);
+  background: linear-gradient(155deg, rgb(255 255 255 / var(--nav-rim)), rgb(255 255 255 / .26) 23%, rgb(255 255 255 / .04) 45%, rgb(17 49 41 / .14) 68%, rgb(255 255 255 / .28) 88%, transparent);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -60,7 +60,7 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(ellipse 26rem 5rem at var(--nav-light-x, 18%) 0%, rgb(255 255 255 / .14), transparent 80%);
+  background: radial-gradient(ellipse 18rem 2.5rem at var(--nav-light-x, 18%) 0%, rgb(255 255 255 / .24), transparent 75%), radial-gradient(ellipse 3rem 70% at 0% 28%, rgb(255 255 255 / .18), transparent), radial-gradient(ellipse 4rem 60% at 100% 85%, rgb(255 255 255 / .09), transparent);
   opacity: .5;
   transition: opacity 160ms ease;
 }
@@ -86,22 +86,24 @@
   color: var(--nav-secondary);
   cursor: pointer;
   white-space: nowrap;
-  transition: color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  transition: color 200ms ease, background-color 200ms ease, box-shadow 200ms ease, transform 200ms cubic-bezier(.2, .8, .2, 1);
   touch-action: manipulation;
 }
-.apex-nav-link:hover, .apex-icon-button:hover, .apex-nav-link[aria-expanded="true"], .apex-icon-button[data-state="open"] { background: rgb(var(--foreground) / .055); color: var(--nav-ink); }
+.apex-nav-link:hover, .apex-icon-button:hover, .apex-nav-link[aria-expanded="true"], .apex-icon-button[data-state="open"] { background: rgb(var(--background) / .22); color: var(--nav-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .42), inset 0 -1px 1px rgb(var(--foreground) / .08), 0 2px 4px rgb(0 0 0 / .035); }
 .apex-nav-link[aria-current="page"], .apex-nav-link[data-active="true"] { color: var(--nav-ink); }
 .apex-desktop-nav .apex-nav-link[aria-current="page"]::after, .apex-desktop-nav .apex-nav-link[data-active="true"]::after {
   content: ""; position: absolute; bottom: 3px; left: .875rem; right: .875rem; height: 2px; background: var(--nav-brand); border-radius: 2px;
 }
 .apex-chevron { transition: transform 220ms ease; }
 [aria-expanded="true"] > .apex-chevron { transform: rotate(180deg); }
-.apex-builder { color: var(--nav-brand); background: color-mix(in srgb, var(--nav-brand) 8%, rgb(var(--background))); }
-.apex-builder:hover, .apex-builder[aria-current="page"] { background: color-mix(in srgb, var(--nav-brand) 16%, rgb(var(--background))); }
+.apex-builder { color: var(--nav-brand); background: linear-gradient(165deg, rgb(255 255 255 / .20), transparent 55%), color-mix(in srgb, var(--nav-brand) 12%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 1px color-mix(in srgb, var(--nav-brand) 20%, transparent), 0 2px 4px rgb(0 40 25 / .04); }
+.apex-builder:hover, .apex-builder[aria-current="page"] { background-color: color-mix(in srgb, var(--nav-brand) 20%, transparent); }
 .apex-builder[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--nav-brand); }
 .apex-join { background: var(--nav-brand); color: var(--nav-on-brand); padding-inline: 1rem; }
 .apex-join:hover { background: color-mix(in srgb, var(--nav-brand) 88%, var(--nav-ink)); }
-.apex-nav-link:active, .apex-icon-button:active, .apex-builder:active, .apex-join:active { transform: scale(.97); transition-duration: 70ms; }
+.apex-nav-link:active, .apex-icon-button:active, .apex-builder:active, .apex-join:active { transform: scale(.988); transition-duration: 70ms; }
+.apex-builder:active { background-color: color-mix(in srgb, var(--nav-brand) 25%, transparent); box-shadow: inset 0 1px 3px rgb(0 40 25 / .14), inset 0 -1px 0 rgb(255 255 255 / .3); }
+.apex-nav-link:focus-visible, .apex-icon-button:focus-visible { background: rgb(var(--background) / .24); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4); }
 .apex-icon-button { width: 2.75rem; padding: 0; }
 .apex-desktop-utilities { padding-left: .75rem; border-left: 1px solid rgb(var(--foreground) / .12); }
 .apex-account > span { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; }

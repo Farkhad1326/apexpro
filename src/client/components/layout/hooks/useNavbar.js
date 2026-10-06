@@ -5,6 +5,9 @@ export function useNavbar() {
   const location = useLocation();
   const headerRef = useRef(null);
   const triggerRef = useRef(null);
+  const reflectionFrame = useRef(null);
+  const reflectionTarget = useRef(null);
+  useEffect(() => () => cancelAnimationFrame(reflectionFrame.current), []);
   const [panel, setPanel] = useState(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -59,8 +62,16 @@ export function useNavbar() {
   // Reflect the pointer on the small header surface without React renders.
   const reflectPointer = (event) => {
     if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--nav-light-x", `${event.clientX - bounds.left}px`);
+    reflectionTarget.current = { element: event.currentTarget, clientX: event.clientX };
+    if (reflectionFrame.current !== null) return;
+    reflectionFrame.current = requestAnimationFrame(() => {
+      reflectionFrame.current = null;
+      const { element, clientX } = reflectionTarget.current;
+      const bounds = element.getBoundingClientRect();
+      // Only a small drift: the light stays anchored to the upper glass edge.
+      const position = 18 + Math.max(0, Math.min(1, (clientX - bounds.left) / bounds.width)) * 14;
+      element.style.setProperty("--nav-light-x", `${position}%`);
+    });
   };
 
   return { headerRef, panel, scrolled, togglePanel, reflectPointer, closePanel: () => setPanel(null) };
