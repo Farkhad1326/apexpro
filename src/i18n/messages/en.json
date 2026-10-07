@@ -1,0 +1,22 @@
+{
+  "Foundation": {
+    "brand": "APEXPRO",
+    "title": "Production foundation",
+    "description": "The technical foundation for the APEXPRO production rebuild."
+  },
+  "Shell": {
+    "skip": "Skip to main content",
+    "language": "Language",
+    "az": "Azərbaycan dili",
+    "en": "English"
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "description": "Try loading the page again.",
+    "retry": "Try again"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "home": "Return home"
+  }
+}

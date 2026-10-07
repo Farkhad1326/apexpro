@@ -1,0 +1,11 @@
+.next/
+node_modules/
+out/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+next-env.d.ts
+docs/audit/
+SHOP_DESIGN.md
+SHOP_README.md
