@@ -41,6 +41,7 @@ export default defineConfig([
     },
   },
   globalIgnores([
+    ".stage2-local/**",
     ".next/**",
     "out/**",
     "coverage/**",

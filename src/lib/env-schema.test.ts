@@ -13,6 +13,20 @@ describe("environment validation", () => {
         .PUBLIC_SITE_URL,
     ).toBe("https://example.com");
   });
+  it("validates backend configuration without exposing secret values", () => {
+    expect(() => parseEnvironment({ AUTH_SECRET: "private" })).toThrow(
+      "AUTH_SECRET: invalid value",
+    );
+    expect(() =>
+      parseEnvironment({
+        NODE_ENV: "production",
+        PUBLIC_SITE_URL: "http://apex.example",
+      }),
+    ).toThrow("HTTPS");
+    expect(() =>
+      parseEnvironment({ DATABASE_URL: "https://private.example" }),
+    ).toThrow("DATABASE_URL: invalid value");
+  });
   it.each([
     "",
     "not-a-url",

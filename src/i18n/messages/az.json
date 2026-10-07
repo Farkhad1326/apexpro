@@ -18,5 +18,9 @@
   "NotFound": {
     "title": "Səhifə tapılmadı",
     "home": "Ana səhifəyə qayıt"
+  },
+  "SecurityEmail": {
+    "verification": "E-poçt ünvanınızı təsdiqləyin",
+    "reset": "Şifrənizi yeniləyin"
   }
 }

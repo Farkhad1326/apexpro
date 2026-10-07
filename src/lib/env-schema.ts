@@ -1,6 +1,23 @@
 import { z } from "zod";
 
 export const environmentSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).optional(),
+  DATABASE_URL: z
+    .url()
+    .regex(/^postgres(?:ql)?:/)
+    .optional(),
+  DATABASE_DIRECT_URL: z
+    .url()
+    .regex(/^postgres(?:ql)?:/)
+    .optional(),
+  DATABASE_TEST_URL: z
+    .url()
+    .regex(/^postgres(?:ql)?:/)
+    .optional(),
+  AUTH_SECRET: z.string().min(32).optional(),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.email().optional(),
+  AUTH_IP_HEADER: z.enum(["x-vercel-forwarded-for", "x-real-ip"]).optional(),
   PUBLIC_SITE_URL: z
     .url()
     .superRefine((value, context) => {
@@ -30,8 +47,17 @@ export function parseEnvironment(input: Record<string, unknown>) {
   if (!result.success) {
     // Do not print supplied environment values: they may contain secrets.
     throw new Error(
-      `Invalid environment configuration: ${result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")}`,
+      `Invalid environment configuration: ${result.error.issues.map((issue) => `${issue.path.join(".")}: invalid value`).join("; ")}`,
     );
+  }
+  if (
+    result.data.NODE_ENV === "production" &&
+    !result.data.PUBLIC_SITE_URL.startsWith("https://") &&
+    !["localhost", "127.0.0.1"].includes(
+      new URL(result.data.PUBLIC_SITE_URL).hostname,
+    )
+  ) {
+    throw new Error("Production PUBLIC_SITE_URL must use HTTPS.");
   }
   return result.data;
 }

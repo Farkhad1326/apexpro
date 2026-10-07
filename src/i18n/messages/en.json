@@ -18,5 +18,9 @@
   "NotFound": {
     "title": "Page not found",
     "home": "Return home"
+  },
+  "SecurityEmail": {
+    "verification": "Verify your email address",
+    "reset": "Reset your password"
   }
 }
