@@ -1,0 +1,22 @@
+{
+  "Foundation": {
+    "brand": "APEXPRO",
+    "title": "İstehsal təməli",
+    "description": "APEXPRO istehsal yenidənqurmasının texniki təməli."
+  },
+  "Shell": {
+    "skip": "Əsas məzmuna keç",
+    "language": "Dil",
+    "az": "Azərbaycan dili",
+    "en": "English"
+  },
+  "Error": {
+    "title": "Xəta baş verdi",
+    "description": "Səhifəni yenidən yükləməyə cəhd edin.",
+    "retry": "Yenidən cəhd et"
+  },
+  "NotFound": {
+    "title": "Səhifə tapılmadı",
+    "home": "Ana səhifəyə qayıt"
+  }
+}
