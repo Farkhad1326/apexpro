@@ -1,4 +1,6 @@
 .next/
+.stage2-local/
+drizzle/meta/
 node_modules/
 out/
 coverage/
