@@ -2,6 +2,8 @@
 
 > Historical implementation report. The subsequent independent audit blocked account-transition behavior. See [Stage 4 privacy remediation](stage-4-privacy-remediation.md) for the reproduced findings, corrective architecture, additive migration 0010 and current verification verdict. The original results below describe the pre-remediation implementation.
 
+Subsequent human-operated local acceptance results are recorded in [Stage 4 manual QA closure](stage-4-manual-qa.md), including operator-reported application of migrations 0009 and 0010, evidence limits and open follow-ups. That documentation does not change the historical results below or close Stage 3's remaining manual checks.
+
 Review date: 2026-10-08 (Asia/Baku). Changes remain uncommitted for architecture/security review.
 
 ## Repository and scope
