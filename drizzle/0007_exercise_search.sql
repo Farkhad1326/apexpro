@@ -1,0 +1,3 @@
+DROP INDEX "exercise_name_search_idx";--> statement-breakpoint
+ALTER TABLE "exercise_translation" ADD COLUMN "search_name" text GENERATED ALWAYS AS (lower((CASE WHEN locale = 'az' THEN translate(name, 'Iİ', 'ıi') ELSE name END) COLLATE "pg_c_utf8")) STORED;--> statement-breakpoint
+CREATE INDEX "exercise_name_search_idx" ON "exercise_translation" USING btree ("locale","search_name" text_pattern_ops);

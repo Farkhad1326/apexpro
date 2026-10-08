@@ -36,6 +36,34 @@
       "when": 1791407647358,
       "tag": "0004_authority_serialization",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791446653075,
+      "tag": "0005_mushy_marvel_zombies",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791446764424,
+      "tag": "0006_exercise_invariants",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791447744782,
+      "tag": "0007_exercise_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791450448666,
+      "tag": "0008_exercise_integrity",
+      "breakpoints": true
     }
   ]
 }

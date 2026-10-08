@@ -27,6 +27,7 @@ export default async function FoundationPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("Foundation");
   const shell = await getTranslations("Shell");
+  const catalog = await getTranslations("Catalog");
   return (
     <main
       id="main-content"
@@ -64,6 +65,12 @@ export default async function FoundationPage({ params }: Props) {
           {shell("en")}
         </Link>
       </nav>
+      <Link
+        href="/exercises"
+        className="mt-8 inline-flex font-semibold underline underline-offset-4"
+      >
+        {catalog("title")}
+      </Link>
     </main>
   );
 }

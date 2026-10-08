@@ -16,11 +16,14 @@ describe("locale selection", () => {
     },
   );
   it("keeps launch message keys consistent", () => {
-    const keys = (messages: Record<string, Record<string, string>>) =>
+    const keys = (messages: object, prefix = ""): string[] =>
       Object.entries(messages)
-        .flatMap(([namespace, values]) =>
-          Object.keys(values).map((key) => `${namespace}.${key}`),
-        )
+        .flatMap(([key, value]: [string, unknown]) => {
+          const path = `${prefix}${key}`;
+          return value && typeof value === "object"
+            ? keys(value, `${path}.`)
+            : [path];
+        })
         .sort();
     expect(keys(az)).toEqual(keys(en));
   });
