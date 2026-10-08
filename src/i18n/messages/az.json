@@ -161,6 +161,36 @@
       "assisted_reps": "Kömək vasitəsinin göstəricisini və təkrar sayını qeyd edin. Lentin növü və trenajorun sazlaması quruluşdan asılıdır; onları eyni kiloqram göstəricisi hesab etməyin və birbaşa müqayisə etməyin.",
       "duration": "Saxlama və ya hərəkət müddətini saniyə ilə qeyd edin. Müddət səy səviyyəsini göstərmir və hədəf təyin etmir.",
       "distance_duration": "Məsafəni metrlə, keçən vaxtı saniyə ilə qeyd edin. Bu üsul sürət və ya intensivlik təyin etmir."
-    }
+    },
+    "emptyCatalog": "Hələ dərc edilmiş hərəkət yoxdur",
+    "emptyCatalogHint": "Hərəkətlər redaksiya yoxlamasından və dərc edildikdən sonra burada görünəcək."
+  },
+  "ManualQa": {
+    "title": "Yerli əl ilə QA girişi",
+    "intro": "Yalnız inkişaf verilənlər bazası. Buradakı dərc redaksiya iş axınının sınağıdır, peşəkar elmi təsdiq deyil. İşçi girişi üçün təsdiqlənmiş e-poçt və son 15 dəqiqə ərzində TOTP təsdiqi tələb olunur.",
+    "admin": "Hərəkətlərin idarə edilməsini aç",
+    "email": "E-poçt",
+    "password": "Şifrə",
+    "name": "Ad",
+    "code": "Autentifikator kodu",
+    "register": "Qeydiyyat",
+    "resend": "Təsdiq e-poçtunu yenidən göndər",
+    "login": "Daxil ol",
+    "enroll": "TOTP qur",
+    "verifyTotp": "TOTP təsdiqlə",
+    "logout": "Çıxış",
+    "mailHelp": ".stage2-local/manual-qa/mail qovluğundakı ən yeni təsdiq JSON faylını yerli mətn redaktorunda açın. URL-ni bu brauzerdə açın, sonra daxil olun. Məktubu paylaşmayın və Git-ə əlavə etməyin.",
+    "sent": "Sorğu qəbul edildi. Yerli məktub qovluğunu yoxlayın.",
+    "success": "Sorğu tamamlandı.",
+    "challenge": "Girişi tamamlamaq üçün TOTP təsdiqlə bölməsində autentifikator kodunu daxil edin.",
+    "failed": "Sorğu uğursuz oldu. Təsdiqi, giriş məlumatlarını və cari sessiyanı yoxlayıb yenidən cəhd edin.",
+    "rateLimited": "Çox sayda cəhd. Yenidən cəhd etməzdən əvvəl gözləyin.",
+    "enrollment": "Autentifikatorun qurulması",
+    "enrollmentHelp": "Autentifikatorla bu cihazda yaradılmış QR kodunu skan edin və ya əl ilə quraşdırma açarını vaxt əsaslı TOTP kimi daxil edin. Yeni bərpa kodlarını məxfi saxlayın, sonra TOTP təsdiqlə bölməsində altırəqəmli kodu göndərin. Bu bölmənin ekran görüntüsünü çəkməyin və paylaşmayın. TOTP qur təsdiqlənməmiş quraşdırmanı və bərpa kodlarını əvəz edir. Səhifə yenilənəndə bu məlumat itir.",
+    "uri": "Məxfi otpauth URI",
+    "recovery": "Məxfi bərpa kodları",
+    "hide": "Quraşdırma məlumatlarını gizlət",
+    "qr": "Məxfi autentifikator quraşdırma QR kodu",
+    "manualKey": "Məxfi əl ilə quraşdırma açarı"
   }
 }

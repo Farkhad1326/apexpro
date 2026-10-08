@@ -1,7 +1,10 @@
 import "server-only";
+import { mkdir, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
 import az from "@/i18n/messages/az.json";
 import en from "@/i18n/messages/en.json";
-import { backendEnvironment } from "@/server/config/env";
+import { backendEnvironment, manualQaEnabled } from "@/server/config/env";
 
 export type IdentityEmail = Readonly<{
   to: string;
@@ -9,6 +12,20 @@ export type IdentityEmail = Readonly<{
   kind: "verification" | "reset";
 }>;
 export type EmailDelivery = { send(message: IdentityEmail): Promise<void> };
+
+/** Private ignored files, never console output or a public HTTP mailbox. */
+export const localEmail: EmailDelivery = {
+  async send(message) {
+    if (!manualQaEnabled()) throw new Error("Local email capture is disabled.");
+    const directory = join(process.cwd(), ".stage2-local/manual-qa/mail");
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    await writeFile(
+      join(directory, `${Date.now()}-${randomUUID()}.json`),
+      JSON.stringify(message, null, 2),
+      { flag: "wx", mode: 0o600 },
+    );
+  },
+};
 /** Plain bilingual text avoids interpolating untrusted display names into HTML. */
 export const productionEmail: EmailDelivery = {
   async send(message) {

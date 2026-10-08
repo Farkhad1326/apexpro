@@ -4,6 +4,11 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Verification and reset URLs contain credentials. Never log those requests.
+  logging: {
+    incomingRequests: { ignore: [/\/api\/auth\//] },
+    serverFunctions: false,
+  },
   async headers() {
     return [
       {

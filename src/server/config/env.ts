@@ -10,8 +10,24 @@ export const env = parseEnvironment({
   AUTH_SECRET: process.env.AUTH_SECRET,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
+  LOCAL_EMAIL_CAPTURE: process.env.LOCAL_EMAIL_CAPTURE,
   AUTH_IP_HEADER: process.env.AUTH_IP_HEADER,
 });
+
+/** Explicit opt-in, fixed local origin and verified persistent development target. */
+export function manualQaEnabled() {
+  if (env.NODE_ENV !== "development" || env.LOCAL_EMAIL_CAPTURE !== "file")
+    return false;
+  if (!env.DATABASE_URL) return false;
+  const target = new URL(env.DATABASE_URL);
+  return (
+    env.PUBLIC_SITE_URL === "http://localhost:3000" &&
+    target.hostname === "127.0.0.1" &&
+    target.port === "55433" &&
+    target.pathname === "/apexpro_dev" &&
+    target.searchParams.get("sslmode") === "verify-full"
+  );
+}
 
 /** Called lazily, so public builds do not require database/email credentials. */
 export function backendEnvironment() {

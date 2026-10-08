@@ -17,6 +17,7 @@ export const environmentSchema = z.object({
   AUTH_SECRET: z.string().min(32).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.email().optional(),
+  LOCAL_EMAIL_CAPTURE: z.literal("file").optional(),
   AUTH_IP_HEADER: z.enum(["x-vercel-forwarded-for", "x-real-ip"]).optional(),
   PUBLIC_SITE_URL: z
     .url()

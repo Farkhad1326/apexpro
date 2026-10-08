@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+test("local QA access is unavailable in the production server", async ({
+  request,
+}) => {
+  for (const locale of ["az", "en"]) {
+    const response = await request.get(`/${locale}/qa`);
+    expect(response.status()).toBe(404);
+  }
+});
+
 test("root defaults to AZ, even with an English Accept-Language", async ({
   page,
 }) => {
