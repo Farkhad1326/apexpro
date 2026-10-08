@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { database } from "@/db/client";
 import { currentActor } from "@/server/auth/runtime";
+import { matchesRenderContext } from "@/server/auth/render-context";
 import { isLocale } from "@/i18n/locales";
 import {
   createDraft,
@@ -14,6 +15,7 @@ import type { EditorState } from "@/features/exercises/ui/editor";
 
 export async function submitExercise(
   locale: string,
+  context: string,
   id: string | null,
   version: number,
   _previous: EditorState,
@@ -23,6 +25,8 @@ export async function submitExercise(
   let destination: string | undefined;
   try {
     const actor = await currentActor(await headers());
+    if (!actor || !matchesRenderContext(context, actor))
+      return { error: "STALE_SESSION" };
     const intent = form.get("intent");
     if (intent === "validate" || intent === "publish" || intent === "archive") {
       if (!id) return { error: "VALIDATION_FAILED" };

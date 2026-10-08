@@ -1,0 +1,146 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { authEpoch, transitionChannel } from "@/lib/auth-transition";
+
+/** Private content starts concealed, including cached RSC/history restorations.
+ * A full document reload discards the router and drafts when context changes. */
+export function PrivateBoundary({
+  context,
+  children,
+}: {
+  context: string;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  useEffect(() => {
+    const node = ref.current!;
+    let disposed = false;
+    let sequence = 0;
+    let pending = false;
+    let epoch = authEpoch();
+    const resource = window.location.pathname + window.location.search;
+    const conceal = () => {
+      node.hidden = true;
+      node.inert = true;
+    };
+    const reload = () => {
+      conceal();
+      window.location.reload();
+    };
+    const validate = async () => {
+      conceal();
+      if (pending || disposed) return;
+      pending = true;
+      const request = ++sequence;
+      const started = authEpoch();
+      try {
+        const response = await fetch("/api/private-context", {
+          method: "POST",
+          body: context,
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+        if (disposed || request !== sequence) return;
+        if (response.status === 409) {
+          reload();
+          return;
+        }
+        if (
+          response.status !== 204 ||
+          started !== authEpoch() ||
+          document.visibilityState === "hidden"
+        )
+          return;
+        epoch = started;
+        node.inert = false;
+        node.hidden = false;
+      } catch {
+        /* Fail closed; a focus/reload can retry. */
+      } finally {
+        pending = false;
+        if (
+          !disposed &&
+          request !== sequence &&
+          document.visibilityState !== "hidden"
+        )
+          void validate();
+      }
+    };
+    const suspend = () => {
+      ++sequence;
+      conceal();
+    };
+    const visibility = () => {
+      if (document.visibilityState === "hidden") suspend();
+      else void validate();
+    };
+    const interact = (event: Event) => {
+      if (node.hidden || epoch !== authEpoch()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        void validate();
+      }
+    };
+    const signal = () => {
+      void validate();
+    };
+    const restored = () => {
+      void validate();
+    };
+    const history = () => {
+      // Hash-only navigation includes validation/skip links. Keep their focus
+      // behavior; different private routes or auth epochs need a document reset.
+      if (
+        resource !== window.location.pathname + window.location.search ||
+        epoch !== authEpoch()
+      )
+        reload();
+    };
+    const channel =
+      typeof BroadcastChannel === "undefined"
+        ? null
+        : new BroadcastChannel(transitionChannel);
+    if (channel) channel.onmessage = signal;
+    window.addEventListener(transitionChannel, signal);
+    window.addEventListener("focus", signal);
+    window.addEventListener("pageshow", restored);
+    window.addEventListener("pagehide", suspend);
+    window.addEventListener("popstate", history);
+    document.addEventListener("visibilitychange", visibility);
+    document.addEventListener("freeze", suspend);
+    document.addEventListener("resume", signal);
+    node.addEventListener("click", interact, true);
+    node.addEventListener("submit", interact, true);
+    node.addEventListener("keydown", interact, true);
+    const interval = window.setInterval(() => {
+      if (epoch !== authEpoch()) void validate();
+    }, 250);
+    void validate();
+    return () => {
+      disposed = true;
+      suspend();
+      channel?.close();
+      clearInterval(interval);
+      window.removeEventListener(transitionChannel, signal);
+      window.removeEventListener("focus", signal);
+      window.removeEventListener("pageshow", restored);
+      window.removeEventListener("pagehide", suspend);
+      window.removeEventListener("popstate", history);
+      document.removeEventListener("visibilitychange", visibility);
+      document.removeEventListener("freeze", suspend);
+      document.removeEventListener("resume", signal);
+      node.removeEventListener("click", interact, true);
+      node.removeEventListener("submit", interact, true);
+      node.removeEventListener("keydown", interact, true);
+    };
+  }, [context, pathname, search]);
+  return (
+    <div ref={ref} hidden inert data-private-content>
+      {children}
+    </div>
+  );
+}

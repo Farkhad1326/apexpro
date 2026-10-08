@@ -1,39 +1,51 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { PrivateLink } from "@/components/private-link";
+import { PrivateBoundary } from "@/components/private-boundary";
 
 export async function CatalogShell({
   children,
+  context,
   path = "/exercises",
 }: {
   children: React.ReactNode;
+  context?: string;
   path?: string;
 }) {
   const t = await getTranslations("Catalog");
-  return (
+  const NavigationLink = context ? PrivateLink : Link;
+  const content = (
     <main
       id="main-content"
       tabIndex={-1}
       className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12"
     >
       <header className="mb-12 flex flex-wrap items-center justify-between gap-5 border-b pb-6">
-        <Link href="/" className="text-lg font-bold tracking-tight">
+        <NavigationLink href="/" className="text-lg font-bold tracking-tight">
           {t("brand")}
-        </Link>
+        </NavigationLink>
         <nav
           aria-label={t("navigation")}
           className="flex flex-wrap items-center gap-5 text-sm font-semibold"
         >
-          <Link href="/exercises">{t("title")}</Link>
-          <Link href={path} locale="az" lang="az" hrefLang="az">
+          <NavigationLink href="/exercises">{t("title")}</NavigationLink>
+          <NavigationLink href={path} locale="az" lang="az" hrefLang="az">
             {t("az")}
-          </Link>
-          <Link href={path} locale="en" lang="en" hrefLang="en">
+          </NavigationLink>
+          <NavigationLink href={path} locale="en" lang="en" hrefLang="en">
             {t("en")}
-          </Link>
+          </NavigationLink>
         </nav>
       </header>
       {children}
     </main>
+  );
+  return context ? (
+    <PrivateBoundary key={context} context={context}>
+      {content}
+    </PrivateBoundary>
+  ) : (
+    content
   );
 }
 export const controlClass =

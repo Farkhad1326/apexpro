@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { authFetch } from "@/lib/auth-transition";
 import { buttonVariants } from "@/components/ui/button";
 import type en from "@/i18n/messages/en.json";
 
@@ -34,7 +35,7 @@ export function QaAccess({
     if (path === "two-factor/enable" || path === "sign-out")
       setEnrollment(undefined);
     try {
-      const response = await fetch(`/api/auth/${path}`, {
+      const response = await authFetch(`/api/auth/${path}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(values),

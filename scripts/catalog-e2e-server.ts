@@ -126,7 +126,8 @@ try {
   const password = `Test-only-${randomUUID()}!`;
   const staffEmail = `staff-${randomUUID()}@example.com`;
   const memberEmail = `member-${randomUUID()}@example.com`;
-  for (const email of [staffEmail, memberEmail]) {
+  const secondMemberEmail = `second-member-${randomUUID()}@example.com`;
+  for (const email of [staffEmail, memberEmail, secondMemberEmail]) {
     await authRequest("/sign-up/email", {
       email,
       password,
@@ -255,7 +256,13 @@ try {
   mkdirSync("test-results", { recursive: true });
   writeFileSync(
     "test-results/catalog-fixture.json",
-    JSON.stringify({ staffEmail, memberEmail, password, totpSecret }),
+    JSON.stringify({
+      staffEmail,
+      memberEmail,
+      secondMemberEmail,
+      password,
+      totpSecret,
+    }),
   );
   const runtimeUrl = new URL(url);
   runtimeUrl.searchParams.set("sslmode", "verify-full");

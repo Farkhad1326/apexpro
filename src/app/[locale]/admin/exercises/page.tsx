@@ -5,11 +5,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { database } from "@/db/client";
 import { currentActor } from "@/server/auth/runtime";
 import { isLocale } from "@/i18n/locales";
-import { Link } from "@/i18n/navigation";
+import { PrivateLink as Link } from "@/components/private-link";
 import { buttonVariants } from "@/components/ui/button";
 import { adminExercises } from "@/features/exercises/server/service";
 import { pageSize, searchSchema } from "@/features/exercises/domain/catalog";
 import { CatalogShell } from "@/features/exercises/ui/shell";
+import { renderContext } from "@/server/auth/render-context";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -26,13 +27,10 @@ export default async function AdminExercises({
   const t = await getTranslations("Catalog");
   const query = searchSchema.safeParse(await searchParams);
   const page = query.success ? query.data.page : 1;
-  const result = await adminExercises(
-    database(),
-    await currentActor(await headers()),
-    page,
-  );
+  const actor = await currentActor(await headers());
+  const result = await adminExercises(database(), actor, page);
   return (
-    <CatalogShell path="/admin/exercises">
+    <CatalogShell context={renderContext(actor)} path="/admin/exercises">
       <h1 className="text-3xl font-bold">{t("adminTitle")}</h1>
       {!result.ok ? (
         <p role="alert" className="mt-6">

@@ -153,7 +153,8 @@
       "CONFLICT": "Məlumat dəyişib və ya kod/URL identifikatoru artıq istifadə olunur. Səhifəni yeniləyib məlumatı yoxlayın.",
       "RATE_LIMITED": "Sorğu sayı çoxdur. Bir qədər sonra yenidən cəhd edin.",
       "DEPENDENCY_UNAVAILABLE": "Xidmət əlçatan deyil. Bir qədər sonra yenidən cəhd edin.",
-      "INTERNAL_ERROR": "Dəyişiklik tamamlanmadı."
+      "INTERNAL_ERROR": "Dəyişiklik tamamlanmadı.",
+      "STALE_SESSION": "Hesabınız və ya sessiyanız dəyişib. Dəyişiklik etməzdən əvvəl səhifəni yeniləyin."
     },
     "trackingNotes": {
       "reps": "Tamamlanmış təkrarları sayın. Bu üsula əlavə yük göstəricisi daxil deyil.",
@@ -192,5 +193,101 @@
     "hide": "Quraşdırma məlumatlarını gizlət",
     "qr": "Məxfi autentifikator quraşdırma QR kodu",
     "manualKey": "Məxfi əl ilə quraşdırma açarı"
+  },
+  "Profile": {
+    "inputRange": "Əsas vahidlə icazə verilən aralıq: {min}–{max} {unit}. İmperial dəyər çevrildikdə bu aralıqda olmalıdır.",
+    "brand": "APEXPRO",
+    "navigation": "Profil naviqasiyası",
+    "az": "AZ",
+    "en": "EN",
+    "title": "Fitnes profili",
+    "history": "Ölçmə tarixçəsi",
+    "intro": "Seçimləriniz və ölçmələriniz yalnız hesabınıza məxsusdur. Bütün sahələr könüllüdür. Quraşdırmanı ötürüb sonra redaktə edə bilərsiniz. İnzibatçı rolları məlumatlarınıza giriş vermir.",
+    "incomplete": "Profil hələ yaradılmayıb. İstədiyiniz seçimləri saxlayın və ya ölçmələrə keçin.",
+    "savedState": "Saxlanmış seçimləriniz aşağıda göstərilir. Boş sahələr müəyyən edilməyib.",
+    "saved": "Dəyişikliklər saxlanıldı.",
+    "skip": "Ölçmələrə keç / quraşdırmanı ötür",
+    "optional": "Müəyyən edilməyib",
+    "objective": "Əsas məşq məqsədi",
+    "experience": "Özünüzün bildirdiyi məşq təcrübəsi",
+    "weeklyFrequency": "Həftəlik üstün tutulan məşq sayı (1–7)",
+    "sessionMinutes": "Bir məşq üçün ayrılan dəqiqə (10–240)",
+    "environment": "Üstün tutulan məşq mühiti",
+    "units": "Göstərilən ölçü vahidləri",
+    "metric": "Metrik (kg / cm)",
+    "imperial": "İmperial (lb / in)",
+    "equipment": "Əlçatan avadanlıq",
+    "equipmentHelp": "Yalnız istifadə edə bildiyiniz avadanlığı seçin. Zal seçimi avadanlığı avtomatik seçmir və hərəkətin uyğunluğunu müəyyən etmir.",
+    "semantics": "Təcrübə öz bəyanınıza əsaslanır. Tezlik və müddət bərpa qabiliyyətini deyil, ayıra bildiyiniz vaxtı göstərir. Məqsədlər seçimdir və məşq proqramı yaratmır.",
+    "saveProfile": "Seçimləri saxla",
+    "pending": "Saxlanılır…",
+    "type": "Ölçmə növü",
+    "value": "Dəyər",
+    "unit": "Ölçü vahidi",
+    "observedAt": "Ölçmə vaxtı (UTC)",
+    "enteredAt": "Qeydiyyat vaxtı",
+    "correctedAt": "Düzəliş vaxtı",
+    "method": "Bədən yağının qiymətləndirilməsi üsulu",
+    "timeHelp": "Ölçmə vaxtını cihazınızın saat qurşağında deyil, UTC ilə daxil edin. 1900-cü ildən etibarən keçmiş tarixlər qəbul edilir; gələcək vaxt qəbul edilmir. Hər ölçmə ayrıca qeyddir.",
+    "measurementHelp": "Onluq nöqtə və altıya qədər onluq rəqəm istifadə edin. Dəyərlər kg, cm və ya % ilə saxlanılır. Hədlər məlumat keyfiyyəti üçündür, diaqnoz deyil. Bədən yağı təxmini dəyərdir; çəki dəyişməsi təkbaşına əzələ və ya yağ dəyişməsini göstərmir.",
+    "correctionHelp": "Düzəliş zamanı saxlanmış tam dəqiqliklə əsas kg, cm və ya % vahidi göstərilir. Dəyəri dəyişməmək onu dəqiq saxlayır. Saxlama yalnız bu qeydi yeniləyir.",
+    "historyHelp": "Ən yeni ölçmələr əvvəl göstərilir. Vaxtlar UTC ilədir. Göstərilən dəyərlər üç onluq rəqəmə yuvarlaqlaşdırılır; vahid seçimi qeydləri dəyişmir. Bədən yağı təxmini istifadə olunan üsuldan asılıdır.",
+    "displayUnits": "Profil üzrə göstərilən vahidləri dəyiş",
+    "empty": "Hələ ölçmə yoxdur. Yalnız saxlamaq istədiyiniz ölçmələri əlavə edin.",
+    "add": "Ölçmə əlavə et",
+    "edit": "Düzəlt və ya sil",
+    "saveCorrection": "Düzəlişi saxla",
+    "deleteTitle": "Bu ölçməni sil",
+    "deleteHelp": "Silmə bu ayrıca qeydi tətbiqdən həmişəlik silir. Burada geri qaytarıla bilməz. Ehtiyat nüsxələrin saxlanması operator tərəfindən ayrıca idarə olunur.",
+    "confirm": "Bu ölçməni silmək istəyirəm",
+    "delete": "Ölçməni sil",
+    "invalid": "Bu sahəni və icazə verilən dəyərləri yoxlayın.",
+    "pagination": "Ölçmə tarixçəsinin səhifələri",
+    "previous": "Əvvəlki",
+    "next": "Növbəti",
+    "objectives": {
+      "strength": "Güc",
+      "hypertrophy": "Hipertrofiya",
+      "general_fitness": "Ümumi fiziki hazırlıq",
+      "endurance": "Dözümlülük"
+    },
+    "experiences": {
+      "beginner": "Başlanğıc",
+      "intermediate": "Orta",
+      "advanced": "İrəliləmiş"
+    },
+    "environments": {
+      "home": "Ev",
+      "gym": "Zal",
+      "outdoors": "Açıq hava",
+      "mixed": "Qarışıq"
+    },
+    "types": {
+      "weight": "Bədən çəkisi",
+      "height": "Boy",
+      "waist": "Bel çevrəsi",
+      "chest": "Sinə çevrəsi",
+      "hip": "Omba çevrəsi",
+      "upper_arm": "Yuxarı qol çevrəsi",
+      "thigh": "Bud çevrəsi",
+      "body_fat": "Bədən yağının təxmini faizi"
+    },
+    "methods": {
+      "unspecified": "Müəyyən edilməyib / şəxsi təxmin",
+      "bia": "Bioelektrik impedans (BIA)",
+      "skinfold": "Dəri büküşü üzrə təxmin",
+      "dexa": "DEXA üzrə təxmin"
+    },
+    "errors": {
+      "VALIDATION_FAILED": "İşarələnmiş sahələri yoxlayın. Düzgün vahidlər, hədlər və keçmiş ölçmə vaxtı istifadə edin.",
+      "UNAUTHENTICATED": "Şəxsi profilinizə giriş üçün təsdiqlənmiş, aktiv hesabla daxil olun.",
+      "FORBIDDEN": "Girişə icazə verilmir.",
+      "NOT_FOUND": "Bu ölçmə əlçatan deyil.",
+      "CONFLICT": "Bu qeyd başqa pəncərədə dəyişib. Yenidən cəhd etməzdən əvvəl səhifəni yeniləyib cari məlumatları yoxlayın.",
+      "RATE_LIMITED": "Yenidən cəhd etməzdən əvvəl gözləyin.",
+      "DEPENDENCY_UNAVAILABLE": "Xidmət əlçatan deyil. Yenidən cəhd edin.",
+      "INTERNAL_ERROR": "Sorğu tamamlana bilmədi.",
+      "STALE_SESSION": "Hesabınız və ya sessiyanız dəyişib. Dəyişiklik etməzdən əvvəl səhifəni yeniləyin."
+    }
   }
 }

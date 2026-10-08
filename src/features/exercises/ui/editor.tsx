@@ -13,7 +13,10 @@ import {
 import type en from "@/i18n/messages/en.json";
 import type { ErrorCode } from "@/lib/result";
 
-export type EditorState = { error?: ErrorCode; issues?: string[] };
+export type EditorState = {
+  error?: ErrorCode | "STALE_SESSION";
+  issues?: string[];
+};
 type Props = {
   input: ExerciseInput;
   version: number;
