@@ -153,7 +153,8 @@
       "CONFLICT": "The record changed or the code/slug is already in use. Reload and review before trying again.",
       "RATE_LIMITED": "Too many requests. Try again shortly.",
       "DEPENDENCY_UNAVAILABLE": "The service is unavailable. Try again shortly.",
-      "INTERNAL_ERROR": "The change could not be completed."
+      "INTERNAL_ERROR": "The change could not be completed.",
+      "STALE_SESSION": "Your account or session changed. Reload this page before making changes."
     },
     "trackingNotes": {
       "reps": "Count completed repetitions. This convention does not include an added-load value.",
@@ -192,5 +193,101 @@
     "hide": "Hide enrollment details",
     "qr": "Private authenticator setup QR code",
     "manualKey": "Private manual setup key"
+  },
+  "Profile": {
+    "inputRange": "Allowed canonical range: {min}–{max} {unit}. Imperial input must convert into this range.",
+    "brand": "APEXPRO",
+    "navigation": "Profile navigation",
+    "az": "AZ",
+    "en": "EN",
+    "title": "Fitness profile",
+    "history": "Measurement history",
+    "intro": "Your preferences and measurements are private to your account. Every field is optional. You can skip setup and edit it later. Staff roles do not grant access to your information.",
+    "incomplete": "Profile not started. Save any preferences you choose, or continue to measurements.",
+    "savedState": "Your saved preferences are shown below. Blank fields remain unspecified.",
+    "saved": "Changes saved.",
+    "skip": "Continue to measurements / skip setup",
+    "optional": "Not specified",
+    "objective": "Primary training objective",
+    "experience": "Self-reported training experience",
+    "weeklyFrequency": "Preferred sessions per week (1–7)",
+    "sessionMinutes": "Available minutes per session (10–240)",
+    "environment": "Preferred training environment",
+    "units": "Preferred display units",
+    "metric": "Metric (kg / cm)",
+    "imperial": "Imperial (lb / in)",
+    "equipment": "Available equipment",
+    "equipmentHelp": "Select only equipment you can access. A gym preference does not select equipment or establish exercise suitability.",
+    "semantics": "Experience is self-reported. Frequency and duration describe availability, not recovery capacity. Goals are preferences and do not generate training prescriptions.",
+    "saveProfile": "Save preferences",
+    "pending": "Saving…",
+    "type": "Measurement type",
+    "value": "Value",
+    "unit": "Unit",
+    "observedAt": "Observed at (UTC)",
+    "enteredAt": "Entered at",
+    "correctedAt": "Corrected at",
+    "method": "Body-fat estimation method",
+    "timeHelp": "Enter the observation time in UTC, not your device timezone. Backdated entries are allowed from 1900 onward; future times are rejected. Each observation is a separate record.",
+    "measurementHelp": "Use a decimal point and up to six decimal places. Values are stored in kg, cm or %. Bounds are data-quality safeguards, not diagnoses. Body-fat values are estimates; weight changes alone do not identify muscle or fat changes.",
+    "correctionHelp": "Corrections open in canonical kg, cm or % with the full stored precision. Keeping the value unchanged preserves it exactly. Saving explicitly updates this record, not other observations.",
+    "historyHelp": "Newest observations appear first. Times are UTC. Display values are rounded to three decimals; changing display units never rewrites observations. Body-fat estimates depend on the method used.",
+    "displayUnits": "Change display units in profile",
+    "empty": "No measurements yet. Add only observations you want to keep.",
+    "add": "Add measurement",
+    "edit": "Correct or delete",
+    "saveCorrection": "Save correction",
+    "deleteTitle": "Delete this observation",
+    "deleteHelp": "Deletion permanently removes this individual record from the application. It cannot be undone here. Backup retention is controlled separately by the operator.",
+    "confirm": "I intend to delete this observation",
+    "delete": "Delete observation",
+    "invalid": "Check this field and its allowed values.",
+    "pagination": "Measurement history pages",
+    "previous": "Previous",
+    "next": "Next",
+    "objectives": {
+      "strength": "Strength",
+      "hypertrophy": "Hypertrophy",
+      "general_fitness": "General fitness",
+      "endurance": "Endurance"
+    },
+    "experiences": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "environments": {
+      "home": "Home",
+      "gym": "Gym",
+      "outdoors": "Outdoors",
+      "mixed": "Mixed"
+    },
+    "types": {
+      "weight": "Body weight",
+      "height": "Height",
+      "waist": "Waist circumference",
+      "chest": "Chest circumference",
+      "hip": "Hip circumference",
+      "upper_arm": "Upper-arm circumference",
+      "thigh": "Thigh circumference",
+      "body_fat": "Body-fat estimate"
+    },
+    "methods": {
+      "unspecified": "Unspecified / user estimate",
+      "bia": "Bioelectrical impedance (BIA)",
+      "skinfold": "Skinfold estimate",
+      "dexa": "DEXA estimate"
+    },
+    "errors": {
+      "VALIDATION_FAILED": "Check the highlighted fields. Use valid units, bounds and an observation time in the past.",
+      "UNAUTHENTICATED": "Sign in with a verified, active account to access your private profile.",
+      "FORBIDDEN": "Access is not permitted.",
+      "NOT_FOUND": "This observation is unavailable.",
+      "CONFLICT": "This record changed in another tab. Reload and review the current data before trying again.",
+      "RATE_LIMITED": "Please wait before trying again.",
+      "DEPENDENCY_UNAVAILABLE": "The service is unavailable. Please try again.",
+      "INTERNAL_ERROR": "The request could not be completed.",
+      "STALE_SESSION": "Your account or session changed. Reload this page before making changes."
+    }
   }
 }

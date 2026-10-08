@@ -4,12 +4,16 @@ import pg from "pg";
 import { randomUUID } from "node:crypto";
 import * as schema from "@/db/schema/identity";
 import * as catalogSchema from "@/db/schema/exercises";
+import * as profileSchema from "@/db/schema/profile";
 import { backendEnvironment } from "@/server/config/env";
 import { logSecurity } from "@/server/logging/security";
 
 export function createDatabase(connectionString: string) {
   const pool = new pg.Pool({
     connectionString,
+    // Stable ISO-compatible timestamp decoding, including pre-1970 backdates
+    // whose historical local UTC offsets may contain seconds.
+    options: "-c timezone=UTC",
     max: 5,
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 20_000,
@@ -23,7 +27,9 @@ export function createDatabase(connectionString: string) {
     }),
   );
   return {
-    db: drizzle(pool, { schema: { ...schema, ...catalogSchema } }),
+    db: drizzle(pool, {
+      schema: { ...schema, ...catalogSchema, ...profileSchema },
+    }),
     pool,
   };
 }

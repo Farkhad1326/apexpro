@@ -2,6 +2,7 @@ import { database } from "@/db/client";
 import { handleIdentityRequest } from "@/server/auth/http";
 import { identityAuth } from "@/server/auth/runtime";
 import { backendEnvironment, manualQaEnabled } from "@/server/config/env";
+import { randomUUID } from "node:crypto";
 
 export const runtime = "nodejs";
 const handler = async (request: Request) => {
@@ -19,11 +20,22 @@ const handler = async (request: Request) => {
       body: request.method === "POST" ? await request.text() : null,
     });
   }
-  return handleIdentityRequest(request, () => ({
+  const response = await handleIdentityRequest(request, () => ({
     auth: identityAuth(),
     db: database(),
     ipHeader: backendEnvironment().AUTH_IP_HEADER ?? "x-real-ip",
   }));
+  // Non-sensitive invalidation only. Never consulted for authentication.
+  if (
+    response.status < 400 &&
+    (request.method === "POST" || response.headers.has("set-cookie"))
+  ) {
+    response.headers.append(
+      "set-cookie",
+      `apexpro-auth-change=${randomUUID()}; Path=/; SameSite=Lax${new URL(request.url).protocol === "https:" ? "; Secure" : ""}`,
+    );
+  }
+  return response;
 };
 export const GET = handler;
 export const POST = handler;

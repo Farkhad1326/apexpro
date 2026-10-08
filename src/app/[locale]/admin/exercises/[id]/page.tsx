@@ -9,7 +9,7 @@ import {
 import { database } from "@/db/client";
 import { currentActor } from "@/server/auth/runtime";
 import { isLocale } from "@/i18n/locales";
-import { Link } from "@/i18n/navigation";
+import { PrivateLink as Link } from "@/components/private-link";
 import {
   adminExercise,
   adminExercises,
@@ -19,6 +19,7 @@ import { taxonomy } from "@/features/exercises/server/repository";
 import { submitExercise } from "@/features/exercises/server/actions";
 import { ExerciseEditor } from "@/features/exercises/ui/editor";
 import { CatalogShell } from "@/features/exercises/ui/shell";
+import { renderContext } from "@/server/auth/render-context";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -58,7 +59,10 @@ export default async function AdminEditor({
     searchParams,
   ]);
   return (
-    <CatalogShell path={`/admin/exercises/${id}`}>
+    <CatalogShell
+      context={renderContext(actor)}
+      path={`/admin/exercises/${id}`}
+    >
       <Link href="/admin/exercises" className="underline underline-offset-4">
         {t("adminBack")}
       </Link>
@@ -81,6 +85,7 @@ export default async function AdminEditor({
         action={submitExercise.bind(
           null,
           locale,
+          renderContext(actor),
           row?.id ?? null,
           row?.version ?? 0,
         )}

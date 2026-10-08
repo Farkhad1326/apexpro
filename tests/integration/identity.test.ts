@@ -1191,6 +1191,7 @@ describe("real PostgreSQL identity foundation", () => {
     expect(
       tables.rows.map((row: { tablename: string }) => row.tablename).sort(),
     ).toEqual([
+      "anthropometric_observation",
       "auth_account",
       "auth_rate_limit",
       "auth_session",
@@ -1203,8 +1204,10 @@ describe("real PostgreSQL identity foundation", () => {
       "exercise_equipment",
       "exercise_muscle",
       "exercise_translation",
+      "fitness_profile",
       "muscle",
       "muscle_translation",
+      "profile_equipment",
       "security_audit",
       "user_role",
     ]);

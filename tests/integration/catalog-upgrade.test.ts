@@ -130,7 +130,15 @@ it("upgrades an applied 0007 chain and rolls back rather than accepting legacy i
           "SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations",
         )
       ).rows,
-    ).toEqual([{ n: 9 }]);
+    ).toEqual([
+      {
+        n: (
+          JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")) as {
+            entries: unknown[];
+          }
+        ).entries.length,
+      },
+    ]);
     expect(
       (
         await fixture.pool.query(

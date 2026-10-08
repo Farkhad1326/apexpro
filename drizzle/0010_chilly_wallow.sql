@@ -1,0 +1,1 @@
+ALTER TABLE "anthropometric_observation" ADD CONSTRAINT "observation_metadata" CHECK (isfinite("anthropometric_observation"."created_at") AND isfinite("anthropometric_observation"."updated_at") AND "anthropometric_observation"."created_at" <= "anthropometric_observation"."updated_at");

@@ -64,6 +64,20 @@
       "when": 1791450448666,
       "tag": "0008_exercise_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791465694145,
+      "tag": "0009_fitness_profile_biometrics",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791468127824,
+      "tag": "0010_chilly_wallow",
+      "breakpoints": true
     }
   ]
 }
