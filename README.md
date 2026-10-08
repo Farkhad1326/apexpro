@@ -8,11 +8,11 @@ Use Node.js **24.12.0** (24 LTS) and npm **11.6.2**, as recorded in .nvmrc and p
 
 ```sh
 npm ci
-# Optional: copy .env.example to .env.local
+# Backend routes also require local PostgreSQL and .env.local; see guide below.
 npm run dev
 ```
 
-Open http://localhost:3000. PUBLIC_SITE_URL defaults to that origin; set it to the actual HTTPS origin before a production build. It is server-only despite its name and is deliberately not prefixed NEXT_PUBLIC_. Public foundation pages and builds require no database/auth credentials. Authentication requires the server configuration described below.
+Open http://localhost:3000. PUBLIC_SITE_URL defaults to that origin; set it to the actual HTTPS origin before a production build. It is server-only despite its name and is deliberately not prefixed NEXT_PUBLIC_. Public foundation pages and builds require no database/auth credentials. The Exercise Library requires database/auth configuration even for anonymous reading. See the [local development guide](docs/engineering/local-development.md) for persistent Windows PostgreSQL, startup, migrations and test isolation. Authentication requires the server configuration described below.
 
 ## Quality commands
 

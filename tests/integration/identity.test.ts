@@ -296,6 +296,84 @@ describe("security remediation against real PostgreSQL", () => {
     ).toBe(200);
   });
 
+  it("replaces exposed pending TOTP and recovery codes before legitimate confirmation", async () => {
+    const member = await register();
+    const signed = await login(member.email);
+    const parseEnrollment = (data: unknown) =>
+      z
+        .object({
+          totpURI: z.string(),
+          backupCodes: z.array(z.string()).min(1),
+        })
+        .parse(data);
+    const previous = parseEnrollment(
+      (await request("/two-factor/enable", { password }, signed.cookie)).data,
+    );
+    const replacement = parseEnrollment(
+      (await request("/two-factor/enable", { password }, signed.cookie)).data,
+    );
+    const otp = (uri: string) =>
+      createOTP(
+        new TextDecoder().decode(
+          base32.decode(new URL(uri).searchParams.get("secret")!),
+        ),
+      );
+    // Boolean assertions never include enrollment material in failed diagnostics.
+    expect(previous.totpURI !== replacement.totpURI).toBe(true);
+    expect(
+      previous.backupCodes.every(
+        (code) => !replacement.backupCodes.includes(code),
+      ),
+    ).toBe(true);
+    const [pending] = await db
+      .select({ verified: schema.twoFactor.verified })
+      .from(schema.twoFactor)
+      .where(eq(schema.twoFactor.userId, member.user.id));
+    expect(pending?.verified).toBe(false);
+    const code = await otp(replacement.totpURI).totp();
+    const oldCode = await otp(previous.totpURI).totp();
+    // TOTP collisions are possible; a distinct code from the exposed seed must fail.
+    if (oldCode !== code)
+      expect(
+        (
+          await request(
+            "/two-factor/verify-totp",
+            { code: oldCode },
+            signed.cookie,
+          )
+        ).response.status,
+      ).toBeGreaterThanOrEqual(400);
+    expect(
+      (
+        await request(
+          "/two-factor/verify-backup-code",
+          { code: previous.backupCodes[0] },
+          signed.cookie,
+        )
+      ).response.status,
+    ).toBeGreaterThanOrEqual(400);
+    const verification = await request(
+      "/two-factor/verify-totp",
+      { code },
+      signed.cookie,
+    );
+    expect(verification.response.status).toBe(200);
+    const [confirmed] = await db
+      .select({ enabled: schema.user.twoFactorEnabled })
+      .from(schema.user)
+      .where(eq(schema.user.id, member.user.id));
+    expect(confirmed?.enabled).toBe(true);
+    expect(
+      (
+        await request(
+          "/two-factor/enable",
+          { password },
+          verification.cookie || signed.cookie,
+        )
+      ).response.status,
+    ).toBe(400);
+  });
+
   it.each(["login", "disable"] as const)(
     "rejects stale MFA state during enrollment versus %s",
     async (kind) => {

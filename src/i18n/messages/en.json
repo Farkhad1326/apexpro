@@ -161,6 +161,36 @@
       "assisted_reps": "Record the assistance reference and repetitions. Band type and machine settings are setup-specific; do not treat them as equivalent kilograms or compare them directly.",
       "duration": "Record hold or movement duration in seconds. Duration does not describe effort or prescribe a target.",
       "distance_duration": "Record distance in metres and elapsed time in seconds. This convention does not prescribe speed or intensity."
-    }
+    },
+    "emptyCatalog": "No published exercises yet",
+    "emptyCatalogHint": "Exercises will appear here after editorial review and publication."
+  },
+  "ManualQa": {
+    "title": "Local manual QA access",
+    "intro": "Development database only. Publication here tests the editorial workflow; it is not professional scientific sign-off. Staff access requires a verified email and TOTP verification within the last 15 minutes.",
+    "admin": "Open Exercise Management",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "code": "Authenticator code",
+    "register": "Register",
+    "resend": "Resend verification email",
+    "login": "Sign in",
+    "enroll": "Enroll TOTP",
+    "verifyTotp": "Verify TOTP",
+    "logout": "Sign out",
+    "mailHelp": "Open the newest verification JSON file in .stage2-local/manual-qa/mail using a local text editor. Open its URL in this browser, then sign in. Never share or commit captured mail.",
+    "sent": "Request accepted. Check the local email outbox.",
+    "success": "Request completed.",
+    "challenge": "Enter your authenticator code using Verify TOTP to finish signing in.",
+    "failed": "Request failed. Check verification, credentials and current session, then try again.",
+    "rateLimited": "Too many attempts. Wait before trying again.",
+    "enrollment": "Authenticator enrollment",
+    "enrollmentHelp": "Scan this locally generated QR code with your authenticator, or enter the manual setup key as time-based TOTP. Save the new recovery codes privately, then submit the six-digit code using Verify TOTP. Never screenshot or share this section. Enroll TOTP replaces any unconfirmed setup and recovery codes. Reloading loses this display.",
+    "uri": "Private otpauth URI",
+    "recovery": "Private recovery codes",
+    "hide": "Hide enrollment details",
+    "qr": "Private authenticator setup QR code",
+    "manualKey": "Private manual setup key"
   }
 }

@@ -58,6 +58,12 @@ export default async function ExerciseLibrary({ params, searchParams }: Props) {
   ]);
   if (!result.ok) throw new Error("Catalog unavailable");
   const { items, total } = result.data;
+  const emptyCatalog =
+    total === 0 &&
+    !search.q &&
+    !search.muscle &&
+    !search.equipment &&
+    !search.tracking;
   const pageHref = (page: number) =>
     `/exercises?${new URLSearchParams({ q: search.q, muscle: search.muscle, equipment: search.equipment, tracking: search.tracking, page: String(page) })}`;
   return (
@@ -171,8 +177,12 @@ export default async function ExerciseLibrary({ params, searchParams }: Props) {
         </ul>
       ) : (
         <section className="rounded-lg border px-6 py-14 text-center">
-          <h2 className="text-xl font-bold">{t("empty")}</h2>
-          <p className="mt-3 text-muted-foreground">{t("emptyHint")}</p>
+          <h2 className="text-xl font-bold">
+            {t(emptyCatalog ? "emptyCatalog" : "empty")}
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            {t(emptyCatalog ? "emptyCatalogHint" : "emptyHint")}
+          </p>
         </section>
       )}
       <nav
