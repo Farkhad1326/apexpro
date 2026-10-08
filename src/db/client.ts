@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { randomUUID } from "node:crypto";
 import * as schema from "@/db/schema/identity";
+import * as catalogSchema from "@/db/schema/exercises";
 import { backendEnvironment } from "@/server/config/env";
 import { logSecurity } from "@/server/logging/security";
 
@@ -21,7 +22,10 @@ export function createDatabase(connectionString: string) {
       category: "dependency",
     }),
   );
-  return { db: drizzle(pool, { schema }), pool };
+  return {
+    db: drizzle(pool, { schema: { ...schema, ...catalogSchema } }),
+    pool,
+  };
 }
 export type Database = ReturnType<typeof createDatabase>["db"];
 export type IdentityTransaction = Parameters<

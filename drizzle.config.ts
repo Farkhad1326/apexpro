@@ -3,7 +3,7 @@ import { migrationDatabaseUrl } from "@/server/config/env";
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/db/schema/identity.ts",
+  schema: "./src/db/schema/*.ts",
   out: "./drizzle",
   // Generation/check need no connection. Migration commands validate separately.
   ...(process.argv.includes("migrate")

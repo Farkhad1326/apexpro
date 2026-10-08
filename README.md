@@ -1,6 +1,6 @@
-# APEXPRO v2 — persistence and identity foundation
+# APEXPRO v2 — exercise catalog
 
-APEXPRO is undergoing a production rebuild as a modular monolith. This branch adds the Stage 2 persistence and identity foundation to Stage 1. The tiny homepage verifies routing, localization, server rendering and semantic styling; it is not the production homepage.
+APEXPRO is undergoing a production rebuild as a modular monolith. Stage 3 adds a PostgreSQL-backed AZ/EN Exercise Catalog and protected management workflows to the Stage 1/2 foundations. The tiny homepage verifies infrastructure and links to the library; it is not the production homepage.
 
 ## Runtime and setup
 
@@ -29,7 +29,7 @@ Open http://localhost:3000. PUBLIC_SITE_URL defaults to that origin; set it to t
 | npm run test:run     | Run pure foundation and identity tests              |
 | npm run test:e2e     | Playwright Chromium smoke tests against production  |
 
-Before E2E testing, run npm run build and npx playwright install chromium. On Linux use npx playwright install --with-deps chromium. Playwright starts and stops its own production server on 127.0.0.1:3000; keep that port free. Its canonical metadata assertions use the documented local PUBLIC_SITE_URL (http://localhost:3000). CI supplies it explicitly.
+Before E2E testing, run npm run build and npx playwright install chromium. On Linux use npx playwright install --with-deps chromium. The foundation suite uses 127.0.0.1:3000 and canonical PUBLIC_SITE_URL http://localhost:3000. The catalog suite starts a separate production server behind a localhost HTTPS test proxy on ports 3001/3443, with isolated PostgreSQL and TLS fixtures described in the Stage 3 guide. Keep all three ports free. CI configures the disposable test TLS setup explicitly.
 
 CI on Linux runs npm ci, typecheck, lint, formatting, unit tests, PostgreSQL migrations/integration tests, production dependency audit, production build and Playwright. Failure traces are retained as artifacts. There is no deployment job.
 
@@ -50,12 +50,14 @@ src/
   app/                  App Router layouts, minimal page, errors, SEO endpoints
   components/ui/        CLI-generated shadcn Button
   db/                   Server-only PostgreSQL client and identity schema
+  features/exercises/   Catalog domain, server workflows/repository and localized UI
   i18n/                 Typed locale config, navigation and tiny AZ/EN messages
   lib/                  Pure identity/policies, results, environment schema, utilities
   server/               Auth adapter, identity services/repository, email, logs, config
   styles/               Semantic tokens and Tailwind v4 mapping
   proxy.ts              Locale routing and safe root redirect
  tests/e2e/             Production smoke suite
+ tests/catalog-e2e/     Real PostgreSQL and staff-MFA catalog browser workflows
  tests/integration/     Real PostgreSQL identity/security flows
  drizzle/               Committed SQL and schema snapshots
 ```
@@ -68,7 +70,7 @@ The Result<T> convention discriminates ok:true/data from ok:false/error. Public 
 
 styles/tokens.css owns semantic values, including one brand color, surfaces, borders, status, focus, radii and motion duration. globals.css exposes Tailwind utilities. Light and .dark scopes exist without a theme provider or switching UI. Values are temporary foundation choices, not final visual approval. Native landmarks, a keyboard skip link, visible focus, correct language and reduced-motion overrides establish the accessibility baseline.
 
-Only the two public foundation URLs appear in the sitemap. robots allows those exact paths and otherwise disallows crawling; future public pages must deliberately extend this policy. Authenticated/admin pages must never be added to the public sitemap and will require server authorization and noindex metadata when implemented. Robots is not access control.
+The sitemap includes public foundation and AZ/EN library entry pages. robots additionally allows library detail paths; dynamic exercise details are not enumerated in the static sitemap. Management pages enforce server authorization, use noindex metadata and stay out of public discovery. Robots is not access control.
 
 See [engineering decisions](docs/engineering/foundation.md). Historical SHOP_DESIGN.md, SHOP_README.md and docs/audit remain reference documents describing the former Vite app. That app and its media are recoverable at Git commit 65be4880b38083d14085e7d283f609950625b4f1. They are not compiled or shipped by the new runtime. Vitest may use Vite internally as a development-only test dependency; application execution uses Next exclusively.
 
@@ -87,4 +89,6 @@ Additional commands:
 
 Start the pinned local PostgreSQL service with `docker compose -f compose.test.yml up -d --wait`. Set DATABASE_TEST_URL as shown in the engineering guide, then run the integration suite. Shell commands require explicit environment variables; Next application commands load .env.local. No migration runs at startup or build. CI includes migrations and PostgreSQL integration tests.
 
-Fitness product domains, real auth/settings UI, role-administration UI, production homepage, payments, media, legacy import and Stage 3 remain deferred. No cloud resources or production admin credentials are created.
+Stage 3 implements the localized Exercise Catalog at `/az/exercises` and `/en/exercises`, with protected management at `/{locale}/admin/exercises`. See the [Stage 3 implementation report and operational guide](docs/engineering/stage-3-completion.md) for schema, source review, safe draft import, the legacy/media assessment and exact verification results. The complete `npm run test:e2e` gate now also requires an isolated TLS-enabled test database and localhost certificates; its setup is documented there. `npm run exercises:import -- USER_UUID SESSION_UUID --dry-run` previews the six editorial candidates using a real staff MFA session; `--apply` inserts drafts without publishing them.
+
+Other fitness product domains, polished auth/settings UI, role-administration UI, production homepage, payments and media infrastructure remain deferred. No cloud resources or production admin credentials are created.

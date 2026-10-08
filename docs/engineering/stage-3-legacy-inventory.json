@@ -1,0 +1,365 @@
+{
+  "reference": "65be4880b38083d14085e7d283f609950625b4f1",
+  "recordCount": 250,
+  "duplicateIds": [],
+  "duplicateNames": [],
+  "missingAZ": 250,
+  "equipmentValues": [
+    "Barbell, Bench",
+    "Barbell, Incline Bench",
+    "Barbell, Decline Bench",
+    "Dumbbells, Bench",
+    "Dumbbells, Incline Bench",
+    "Dumbbells, Decline Bench",
+    "Dip Station, Weight Belt/Dumbbell",
+    "Dip Station",
+    "None",
+    "Bench/Elevated Surface",
+    "Dumbbells, Floor",
+    "Smith Machine, Bench",
+    "Smith Machine, Incline Bench",
+    "Chest Press Machine",
+    "Hammer Strength Chest Press Machine",
+    "Cable Machine",
+    "Pec Deck Machine",
+    "Fly Machine",
+    "Barbell",
+    "Dumbbells, Bench (with back support)",
+    "Dumbbells, Bench (optional)",
+    "Barbell, Bench (with back support)",
+    "Shoulder Press Machine",
+    "Smith Machine, Bench (optional)",
+    "Dumbbells",
+    "Lateral Raise Machine",
+    "Kettlebells",
+    "Weight Plates",
+    "Barbell, Landmine Attachment",
+    "Barbell, Landmine Attachment, Pad (optional)",
+    "Chest Press Machine (with neutral grip handles)",
+    "Pull-up Bar",
+    "Neutral Grip Pull-up Bar",
+    "Lat Pulldown Machine",
+    "Lat Pulldown Machine, V-Bar/Close Grip Handle",
+    "Lat Pulldown Machine, D-Handle",
+    "Lat Pulldown Machine, V-Bar",
+    "Cable Machine, Straight Bar/Rope",
+    "Assisted Pull-up Machine",
+    "Hammer Strength Lat Pulldown Machine",
+    "Cable Machine, D-Handle",
+    "Pull-up Bar, Weight Belt/Dumbbell",
+    "Pull-up Bar, Box/Bench (optional)",
+    "Dumbbell, Bench",
+    "Cable Row Machine, V-Bar",
+    "Cable Row Machine, Wide Bar",
+    "T-Bar Row Machine (Chest Supported)",
+    "Heavy Dumbbell",
+    "Smith Machine/Barbell in Rack",
+    "Hammer Strength Seated Row Machine",
+    "Smith Machine",
+    "Cable Machine, Rope Attachment",
+    "Cable Machine, D-Handles",
+    "Reverse Pec Deck Machine",
+    "Resistance Band",
+    "Wall",
+    "Barbell, Power Rack",
+    "Barbell, Squat Rack",
+    "Dumbbell or Kettlebell",
+    "Leg Press Machine",
+    "Hack Squat Machine",
+    "Barbell, Squat Rack, Box/Bench",
+    "None or Sissy Squat Bench",
+    "Pendulum Squat Machine",
+    "Belt Squat Machine or Dip Belt with Plates",
+    "V-Squat Machine",
+    "Dumbbells or Barbell, Bench",
+    "Dumbbells, Box/Bench",
+    "None or Dumbbell/Kettlebell",
+    "Hyperextension Bench",
+    "Kettlebell",
+    "Trap Bar, Weight Plates",
+    "Glute Ham Developer (GHD) Machine",
+    "Barbell, Bench, Pad",
+    "Dumbbell",
+    "Cable Machine, Ankle Strap",
+    "Hip Thrust Machine",
+    "None or Resistance Band",
+    "Bench",
+    "Standing Calf Raise Machine",
+    "Seated Calf Raise Machine",
+    "None or Partner/Machine",
+    "Smith Machine, Step/Block",
+    "Dumbbell, Step/Block",
+    "Adduction Machine",
+    "Abduction Machine",
+    "EZ Bar, Flat Bench",
+    "EZ Bar, Incline Bench",
+    "Cable Machine, Straight Bar Attachment",
+    "Smith Machine, Flat Bench",
+    "EZ Bar, Decline Bench",
+    "Triceps Extension Machine",
+    "Dumbbells, Flat Bench",
+    "Cable Machine, V-Bar Attachment",
+    "Triceps Pushdown Machine",
+    "Bench or Chair",
+    "Cable Machine, D-Handles, Incline Bench",
+    "Dumbbell, Incline Bench",
+    "Cable Machine, Straight Bar, Flat Bench",
+    "Preacher Curl Bench, EZ Bar",
+    "Preacher Curl Bench, Dumbbell",
+    "EZ Bar, Preacher Curl Bench (reverse side)",
+    "Preacher Curl Machine",
+    "Cable Machine, EZ Bar, Preacher Curl Bench",
+    "Barbell or EZ Bar",
+    "Cable Machine, Straight Bar or EZ Bar Attachment",
+    "Dumbbells, Kettlebells, or Farmer's Walk Handles",
+    "Ab Crunch Machine",
+    "Pull-up Bar or Captain's Chair",
+    "Flat Bench",
+    "Decline Bench",
+    "Captain's Chair",
+    "Ab Wheel",
+    "None (or light dumbbells for stability)",
+    "Stability Ball",
+    "Heavy Dumbbells, Kettlebells, or Farmer's Walk Handles",
+    "Battle Ropes",
+    "Plyometric Box",
+    "Assault Bike",
+    "Rowing Machine",
+    "Treadmill",
+    "Elliptical Trainer",
+    "Stairmaster",
+    "Stationary Bike",
+    "Swimming Pool"
+  ],
+  "mediaCount": 203,
+  "mediaBytes": 1137730877,
+  "formats": {
+    "png": {
+      "files": 202,
+      "bytes": 1131963757
+    },
+    "jpg": {
+      "files": 1,
+      "bytes": 5767120
+    }
+  },
+  "duplicateBlobs": [],
+  "missingMappings": [
+    {
+      "id": "ab_crunch_machine",
+      "image": "/assets/exercises/ab_crunch_machine.png"
+    },
+    {
+      "id": "hanging_leg_raise",
+      "image": "/assets/exercises/hanging_leg_raise.png"
+    },
+    {
+      "id": "reverse_crunch_flat_bench",
+      "image": "/assets/exercises/reverse_crunch_flat_bench.png"
+    },
+    {
+      "id": "decline_sit_up",
+      "image": "/assets/exercises/decline_sit_up.png"
+    },
+    {
+      "id": "bicycle_crunch",
+      "image": "/assets/exercises/bicycle_crunch.png"
+    },
+    {
+      "id": "cable_crunch_kneeling",
+      "image": "/assets/exercises/cable_crunch_kneeling.png"
+    },
+    {
+      "id": "captain_chair_leg_raise",
+      "image": "/assets/exercises/captain_chair_leg_raise.png"
+    },
+    {
+      "id": "lying_leg_raise",
+      "image": "/assets/exercises/lying_leg_raise.png"
+    },
+    {
+      "id": "v_up",
+      "image": "/assets/exercises/v_up.png"
+    },
+    {
+      "id": "toe_touch_crunch",
+      "image": "/assets/exercises/toe_touch_crunch.png"
+    },
+    {
+      "id": "flutter_kick",
+      "image": "/assets/exercises/flutter_kick.png"
+    },
+    {
+      "id": "scissor_kick",
+      "image": "/assets/exercises/scissor_kick.png"
+    },
+    {
+      "id": "weighted_crunch_dumbbell",
+      "image": "/assets/exercises/weighted_crunch_dumbbell.png"
+    },
+    {
+      "id": "jackknife_sit_up",
+      "image": "/assets/exercises/jackknife_sit_up.png"
+    },
+    {
+      "id": "pallof_press_cable",
+      "image": "/assets/exercises/pallof_press_cable.png"
+    },
+    {
+      "id": "forearm_plank",
+      "image": "/assets/exercises/forearm_plank.png"
+    },
+    {
+      "id": "side_plank_static",
+      "image": "/assets/exercises/side_plank_static.png"
+    },
+    {
+      "id": "dead_bug_alternating",
+      "image": "/assets/exercises/dead_bug_alternating.png"
+    },
+    {
+      "id": "bird_dog_alternating",
+      "image": "/assets/exercises/bird_dog_alternating.png"
+    },
+    {
+      "id": "hollow_body_hold",
+      "image": "/assets/exercises/hollow_body_hold.png"
+    },
+    {
+      "id": "ab_wheel_rollout",
+      "image": "/assets/exercises/ab_wheel_rollout.png"
+    },
+    {
+      "id": "renegade_row_no_weight",
+      "image": "/assets/exercises/renegade_row_no_weight.png"
+    },
+    {
+      "id": "cable_anti_rotation_hold",
+      "image": "/assets/exercises/cable_anti_rotation_hold.png"
+    },
+    {
+      "id": "plank_with_shoulder_tap",
+      "image": "/assets/exercises/plank_with_shoulder_tap.png"
+    },
+    {
+      "id": "side_plank_with_rotation",
+      "image": "/assets/exercises/side_plank_with_rotation.png"
+    },
+    {
+      "id": "bear_crawl_static_hold",
+      "image": "/assets/exercises/bear_crawl_static_hold.png"
+    },
+    {
+      "id": "stir_the_pot_stability_ball",
+      "image": "/assets/exercises/stir_the_pot_stability_ball.png"
+    },
+    {
+      "id": "single_leg_deadlift_bodyweight_balance",
+      "image": "/assets/exercises/single_leg_deadlift_bodyweight_balance.png"
+    },
+    {
+      "id": "suitcase_carry_dumbbell",
+      "image": "/assets/exercises/suitcase_carry_dumbbell.png"
+    },
+    {
+      "id": "overhead_carry_dumbbell_single_arm",
+      "image": "/assets/exercises/overhead_carry_dumbbell_single_arm.png"
+    },
+    {
+      "id": "farmers_walk_heavy",
+      "image": "/assets/exercises/farmers_walk_heavy.png"
+    },
+    {
+      "id": "rack_carry_kettlebell_double",
+      "image": "/assets/exercises/rack_carry_kettlebell_double.png"
+    },
+    {
+      "id": "zercher_carry_barbell",
+      "image": "/assets/exercises/zercher_carry_barbell.png"
+    },
+    {
+      "id": "wait_carry_kettlebell_single_arm",
+      "image": "/assets/exercises/wait_carry_kettlebell_single_arm.png"
+    },
+    {
+      "id": "burpee_standard",
+      "image": "/assets/exercises/burpee_standard.png"
+    },
+    {
+      "id": "mountain_climber_fast",
+      "image": "/assets/exercises/mountain_climber_fast.png"
+    },
+    {
+      "id": "battle_rope_alternating_wave",
+      "image": "/assets/exercises/battle_rope_alternating_wave.png"
+    },
+    {
+      "id": "box_jump",
+      "image": "/assets/exercises/box_jump.png"
+    },
+    {
+      "id": "kettlebell_swing_high_rep",
+      "image": "/assets/exercises/kettlebell_swing_high_rep.png"
+    },
+    {
+      "id": "assault_bike_sprint",
+      "image": "/assets/exercises/assault_bike_sprint.png"
+    },
+    {
+      "id": "rowing_machine_sprint",
+      "image": "/assets/exercises/rowing_machine_sprint.png"
+    },
+    {
+      "id": "jump_squat_bodyweight",
+      "image": "/assets/exercises/jump_squat_bodyweight.png"
+    },
+    {
+      "id": "speed_skater_jump",
+      "image": "/assets/exercises/speed_skater_jump.png"
+    },
+    {
+      "id": "high_knee_run_in_place",
+      "image": "/assets/exercises/high_knee_run_in_place.png"
+    },
+    {
+      "id": "treadmill_walking_incline",
+      "image": "/assets/exercises/treadmill_walking_incline.png"
+    },
+    {
+      "id": "elliptical_trainer_steady_state",
+      "image": "/assets/exercises/elliptical_trainer_steady_state.png"
+    },
+    {
+      "id": "stairmaster_climb_steady",
+      "image": "/assets/exercises/stairmaster_climb_steady.png"
+    },
+    {
+      "id": "stationary_bike_moderate_pace",
+      "image": "/assets/exercises/stationary_bike_moderate_pace.png"
+    },
+    {
+      "id": "brisk_walking_outdoors",
+      "image": "/assets/exercises/brisk_walking_outdoors.png"
+    },
+    {
+      "id": "swimming_laps_moderate",
+      "image": "/assets/exercises/swimming_laps_moderate.png"
+    }
+  ],
+  "sharedMappings": [],
+  "unreferencedExerciseAssets": [],
+  "fieldNames": [
+    "id",
+    "name",
+    "bodyPart",
+    "equipment",
+    "target",
+    "secondaryMuscles",
+    "difficulty",
+    "mechanics",
+    "force",
+    "instructions",
+    "tips",
+    "image"
+  ]
+}

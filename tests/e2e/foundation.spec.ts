@@ -173,7 +173,9 @@ test("localized content remains available without JavaScript", async ({
   await context.close();
 });
 
-test("SEO endpoints list only public foundation pages", async ({ request }) => {
+test("SEO endpoints list public launch pages and exclude management", async ({
+  request,
+}) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   expect(sitemap.headers()["location"]).toBeUndefined();
@@ -181,6 +183,8 @@ test("SEO endpoints list only public foundation pages", async ({ request }) => {
   const xml = await sitemap.text();
   expect(xml).toContain("http://localhost:3000/az");
   expect(xml).toContain("http://localhost:3000/en");
+  expect(xml).toContain("http://localhost:3000/az/exercises");
+  expect(xml).toContain("http://localhost:3000/en/exercises");
   expect(xml).not.toContain("admin");
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
