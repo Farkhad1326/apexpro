@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import * as schema from "@/db/schema/identity";
 import * as catalogSchema from "@/db/schema/exercises";
 import * as profileSchema from "@/db/schema/profile";
+import * as programSchema from "@/db/schema/programs";
 import { backendEnvironment } from "@/server/config/env";
 import { logSecurity } from "@/server/logging/security";
 
@@ -28,7 +29,12 @@ export function createDatabase(connectionString: string) {
   );
   return {
     db: drizzle(pool, {
-      schema: { ...schema, ...catalogSchema, ...profileSchema },
+      schema: {
+        ...schema,
+        ...catalogSchema,
+        ...profileSchema,
+        ...programSchema,
+      },
     }),
     pool,
   };

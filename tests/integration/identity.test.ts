@@ -1207,8 +1207,13 @@ describe("real PostgreSQL identity foundation", () => {
       "fitness_profile",
       "muscle",
       "muscle_translation",
+      "planned_exercise",
       "profile_equipment",
+      "program_day",
+      "program_revision",
       "security_audit",
+      "template_publication",
+      "training_program",
       "user_role",
     ]);
     const { user } = await register(false);

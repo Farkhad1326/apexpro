@@ -21,6 +21,14 @@ import {
 } from "@/features/exercises/server/service";
 import { initialExercises } from "@/features/exercises/domain/initial-content";
 import type { IdentityEmail } from "@/server/email/delivery";
+import {
+  emptyPlan,
+  emptyPrescription,
+} from "@/features/programs/domain/contracts";
+import {
+  saveProgram,
+  transitionProgram,
+} from "@/features/programs/server/service";
 
 // Test-only process: real production build, real TLS, fresh local PostgreSQL DB,
 // and real Better Auth verification/MFA. No runtime auth bypass is installed.
@@ -254,6 +262,64 @@ try {
       throw new Error("Pagination fixture failed");
   }
   mkdirSync("test-results", { recursive: true });
+  const [programExercise] = await db
+    .select()
+    .from(exercise)
+    .where(eq(exercise.code, initialExercises[0]!.code));
+  if (!programExercise) throw new Error("Missing program fixture exercise");
+  const programInput = {
+    ...emptyPlan(),
+    title: "Isolated program fixture",
+    objective: "general_fitness" as const,
+    provenance:
+      "ISOLATED AUTOMATED TEST FIXTURE; not a real scientific or linguistic editorial approval.",
+    days: [
+      {
+        id: randomUUID(),
+        name: "Full body",
+        nameAz: "Bütün bədən",
+        exercises: [
+          {
+            id: randomUUID(),
+            exerciseId: programExercise.id,
+            prescription: {
+              ...emptyPrescription(),
+              sets: 3,
+              repsMin: 6,
+              repsMax: 10,
+            },
+          },
+        ],
+      },
+    ],
+  };
+  for (const locale of ["az", "en"] as const)
+    programInput.translations[locale] = {
+      name:
+        locale === "en"
+          ? "Isolated routine template"
+          : "Təcrid edilmiş rutin şablonu",
+      description:
+        "Isolated browser fixture describing a general routine for automated persistence testing only.",
+      audience: "Disposable automated browser test accounts only.",
+      limitations:
+        "No real scientific approval, medical assessment or exercise suitability review is represented.",
+      reviewNotes:
+        "AUTOMATED FIXTURE ONLY: both language fields, canonical references and tracking contracts are validated for testing; this does not represent real editorial approval.",
+    };
+  const template = await saveProgram(
+    db,
+    actor,
+    null,
+    programInput,
+    true,
+    "isolated-routine-template",
+  );
+  if (
+    !template.ok ||
+    !(await transitionProgram(db, actor, template.data, "publish", true)).ok
+  )
+    throw new Error("Program template fixture failed");
   writeFileSync(
     "test-results/catalog-fixture.json",
     JSON.stringify({

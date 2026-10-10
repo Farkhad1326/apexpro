@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/catalog-e2e",
+  testIgnore: "**/programs.spec.ts",
   globalTeardown: "./scripts/catalog-e2e-teardown.ts",
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
