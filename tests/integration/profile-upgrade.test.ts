@@ -67,7 +67,10 @@ it("preserves applied 0009 and fails 0010 safely on invalid existing metadata", 
           "SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations",
         )
       ).rows[0].n,
-    ).toBe(11);
+    ).toBe(
+      JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")).entries
+        .length,
+    );
     await expect(
       fixture.pool.query(
         "UPDATE anthropometric_observation SET updated_at='infinity' WHERE id=$1",

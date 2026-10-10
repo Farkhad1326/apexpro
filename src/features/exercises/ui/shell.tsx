@@ -29,6 +29,7 @@ export async function CatalogShell({
           className="flex flex-wrap items-center gap-5 text-sm font-semibold"
         >
           <NavigationLink href="/exercises">{t("title")}</NavigationLink>
+          <NavigationLink href="/programs">{t("programs")}</NavigationLink>
           <NavigationLink href={path} locale="az" lang="az" hrefLang="az">
             {t("az")}
           </NavigationLink>

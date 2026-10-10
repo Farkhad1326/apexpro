@@ -1,6 +1,8 @@
 export const roles = ["USER", "ADMIN", "SUPERADMIN"] as const;
 export type Role = (typeof roles)[number];
 export const staffPermissions = [
+  "programs.read",
+  "programs.write",
   "exercises.read",
   "exercises.write",
   "workouts.read",

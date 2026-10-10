@@ -18,7 +18,7 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:e2e": "playwright test && playwright test --config playwright.catalog.config.ts",
+    "test:e2e": "playwright test && playwright test --config playwright.catalog.config.ts && playwright test --config playwright.programs.config.ts",
     "db:generate": "node --conditions=react-server ./node_modules/drizzle-kit/bin.cjs generate",
     "db:check": "node --conditions=react-server ./node_modules/drizzle-kit/bin.cjs check",
     "db:migrate": "node --conditions=react-server --import=tsx scripts/migrate.ts",
