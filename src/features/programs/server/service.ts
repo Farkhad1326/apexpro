@@ -13,6 +13,7 @@ import { lockIdentity } from "@/server/identity/repository";
 import { codeSchema } from "@/features/exercises/domain/catalog";
 import {
   complete,
+  compatible,
   independentCopy,
   planInput,
   planSchema,
@@ -199,6 +200,20 @@ export async function transitionProgram(
       if (row.version !== ref.data.version) return failure("CONFLICT");
       const revision = await currentRevision(tx, row);
       if (!revision?.plan) return failure("NOT_FOUND");
+      if (
+        operation === "activate" &&
+        revision.plan.days.some((day) =>
+          day.exercises.some((entry) => {
+            const snapshot = revision.plan!.snapshots[entry.id];
+            return (
+              !snapshot || !compatible(entry.prescription, snapshot.tracking)
+            );
+          }),
+        )
+      )
+        return failure("VALIDATION_FAILED", {
+          fieldErrors: { incompatible: ["invalid"] },
+        });
       const plan = await hydrate(
         tx,
         planSchema.parse(planInput(revision.plan)),
@@ -234,21 +249,36 @@ export async function transitionProgram(
         return failure("VALIDATION_FAILED", {
           fieldErrors: Object.fromEntries(issues.map((i) => [i, ["invalid"]])),
         });
-      if (
-        operation === "activate" &&
-        (row.status !== "draft" ||
-          !plan.days.length ||
-          plan.days.some(
-            (d) =>
-              !d.exercises.length ||
-              d.exercises.some(
-                (e) =>
-                  !plan.availability[e.id] ||
-                  !complete(e.prescription, plan.snapshots[e.id]!.tracking),
-              ),
-          ))
-      )
-        return failure("VALIDATION_FAILED");
+      if (operation === "activate") {
+        const reason =
+          row.status !== "draft"
+            ? "invalidState"
+            : !plan.days.length
+              ? "noDays"
+              : plan.days.some((day) => !day.exercises.length)
+                ? "emptyDay"
+                : plan.days.some((day) =>
+                      day.exercises.some(
+                        (entry) => !plan.availability[entry.id],
+                      ),
+                    )
+                  ? "unavailable"
+                  : plan.days.some((day) =>
+                        day.exercises.some(
+                          (entry) =>
+                            !complete(
+                              entry.prescription,
+                              plan.snapshots[entry.id]!.tracking,
+                            ),
+                        ),
+                      )
+                    ? "incompleteTargets"
+                    : null;
+        if (reason)
+          return failure("VALIDATION_FAILED", {
+            fieldErrors: { [reason]: ["invalid"] },
+          });
+      }
       if (row.status === "archived") return failure("CONFLICT");
       const version = row.version + 1;
       const newRevision = await writeRevision(

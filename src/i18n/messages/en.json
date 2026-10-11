@@ -401,7 +401,7 @@
       "catalogChanged": "A referenced exercise changed since selection. Remove and re-add it, then review its current contract."
     },
     "errors": {
-      "VALIDATION_FAILED": "Check titles, duplicate entries, target ranges, units and tracking compatibility. Publication needs complete bilingual review content and published exercises.",
+      "VALIDATION_FAILED": "Check the saved program’s titles, target ranges, units and exercise tracking parameters.",
       "UNAUTHENTICATED": "Sign in with a verified, active account to access your programs.",
       "FORBIDDEN": "Editorial access requires an authorized staff account and recent MFA.",
       "NOT_FOUND": "This program is unavailable.",
@@ -410,6 +410,21 @@
       "DEPENDENCY_UNAVAILABLE": "The service is unavailable. Please try again.",
       "INTERNAL_ERROR": "The request could not be completed.",
       "STALE_SESSION": "Your account or session changed. Reload before making changes."
+    },
+    "personalValidation": "Check the saved program’s titles, target ranges, units and exercise tracking parameters.",
+    "personalReasons": {
+      "confirmation": "Confirm that you intend to archive this program before choosing Archive.",
+      "noDays": "Add and save at least one training day before activation.",
+      "emptyDay": "Add and save at least one exercise in every training day.",
+      "incompleteTargets": "Complete and save the required planned targets for each exercise.",
+      "unavailable": "An exercise is unavailable. Choose and save a published replacement.",
+      "incompatible": "The planned parameters do not match the exercise’s tracking type. Correct and save them.",
+      "invalidState": "Only a saved draft can be activated. Reload and review the program’s current state."
+    },
+    "savedProgramReady": "Saved program ready to edit.",
+    "personalSuccess": {
+      "activate": "Program activated successfully.",
+      "archive": "Program archived successfully."
     }
   }
 }

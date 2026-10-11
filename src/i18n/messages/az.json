@@ -401,7 +401,7 @@
       "catalogChanged": "İstinad edilən hərəkət seçimdən sonra dəyişib. Silib yenidən əlavə edin və cari müqaviləni yoxlayın."
     },
     "errors": {
-      "VALIDATION_FAILED": "Adları, təkrarlanan qeydləri, hədəf aralıqlarını, vahidləri və izləmə uyğunluğunu yoxlayın. Dərc üçün tam ikidilli yoxlama məzmunu və dərc edilmiş hərəkətlər tələb olunur.",
+      "VALIDATION_FAILED": "Saxlanmış proqramın adlarını, hədəf aralıqlarını, vahidlərini və hərəkətlərin izləmə parametrlərini yoxlayın.",
       "UNAUTHENTICATED": "Proqramlarınıza daxil olmaq üçün təsdiqlənmiş aktiv hesabla giriş edin.",
       "FORBIDDEN": "Redaksiya girişinə səlahiyyətli əməkdaş hesabı və yaxın zamanda MFA tələb olunur.",
       "NOT_FOUND": "Bu proqram əlçatan deyil.",
@@ -410,6 +410,21 @@
       "DEPENDENCY_UNAVAILABLE": "Xidmət əlçatan deyil. Yenidən cəhd edin.",
       "INTERNAL_ERROR": "Sorğu tamamlana bilmədi.",
       "STALE_SESSION": "Hesabınız və ya sessiyanız dəyişib. Dəyişiklikdən əvvəl səhifəni yeniləyin."
+    },
+    "personalValidation": "Saxlanmış proqramın adlarını, hədəf aralıqlarını, vahidlərini və hərəkətlərin izləmə parametrlərini yoxlayın.",
+    "personalReasons": {
+      "confirmation": "Arxivləşdir düyməsini seçməzdən əvvəl bu proqramı arxivləşdirmək istədiyinizi təsdiqləyin.",
+      "noDays": "Aktivləşdirmədən əvvəl ən azı bir məşq günü əlavə edib saxlayın.",
+      "emptyDay": "Hər məşq gününə ən azı bir hərəkət əlavə edib saxlayın.",
+      "incompleteTargets": "Hər hərəkət üçün tələb olunan planlaşdırılmış hədəfləri tamamlayıb saxlayın.",
+      "unavailable": "Hərəkət əlçatan deyil. Dərc edilmiş əvəzləyici hərəkət seçib saxlayın.",
+      "incompatible": "Planlaşdırılmış parametrlər hərəkətin izləmə növünə uyğun deyil. Onları düzəldib saxlayın.",
+      "invalidState": "Yalnız saxlanmış qaralama aktivləşdirilə bilər. Səhifəni yeniləyib proqramın cari vəziyyətini yoxlayın."
+    },
+    "savedProgramReady": "Saxlanmış proqram redaktə üçün hazırdır.",
+    "personalSuccess": {
+      "activate": "Proqram uğurla aktivləşdirildi.",
+      "archive": "Proqram uğurla arxivləşdirildi."
     }
   }
 }

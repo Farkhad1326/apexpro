@@ -1,8 +1,53 @@
+import pg from "pg";
+import { assertSafeTestDatabase } from "@/lib/database-safety";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { createOTP } from "@better-auth/utils/otp";
 import { base32 } from "@better-auth/utils/base32";
+async function sql<T extends pg.QueryResultRow>(
+  query: string,
+  values: unknown[] = [],
+) {
+  const { name } = JSON.parse(
+    readFileSync("test-results/catalog-database.json", "utf8"),
+  ) as { name: string };
+  if (!/^apexpro_test_[a-f0-9]{32}$/.test(name))
+    throw new Error("Not a disposable child database");
+  const url = new URL(assertSafeTestDatabase(process.env.DATABASE_TEST_URL));
+  url.pathname = `/${name}`;
+  const pool = new pg.Pool({
+    connectionString: assertSafeTestDatabase(url.href),
+    max: 1,
+  });
+  try {
+    return (await pool.query<T>(query, values)).rows;
+  } finally {
+    await pool.end();
+  }
+}
+
+async function observeSubmission(page: Page) {
+  await page.evaluate(() => {
+    document.addEventListener(
+      "submit",
+      (event) => {
+        const button = (event as SubmitEvent)
+          .submitter as HTMLButtonElement | null;
+        const form = event.target as HTMLFormElement;
+        document.documentElement.dataset.submission = JSON.stringify({
+          text: button?.textContent?.trim(),
+          value: button?.value,
+          owner: button?.form === form,
+          operation: form.dataset.programOperation,
+          buttons: form.querySelectorAll('button[type="submit"]').length,
+        });
+      },
+      true,
+    );
+  });
+}
+
 async function login(page: Page, second = false) {
   test.setTimeout(120000);
   const f = JSON.parse(
@@ -47,8 +92,462 @@ async function create(page: Page, title: string, locale = "en") {
   await expect(page).toHaveURL(
     new RegExp(`/${locale}/my-programs/[a-f0-9-]+\\?saved=1`),
   );
+  await expect(page.locator('input[name="title"]')).toHaveCount(1);
+  await expect(page.locator('input[name="title"]')).toBeEnabled();
   return page.url();
 }
+for (const locale of ["az", "en"] as const)
+  test(`${locale} forged duplication marker gives only neutral saved-program feedback`, async ({
+    page,
+  }) => {
+    await login(page, locale === "az");
+    const url = await create(page, `Forged marker ${randomUUID()}`, locale);
+    const before = await sql(
+      "SELECT id, status, version FROM training_program ORDER BY id",
+    );
+    await page.goto(url + "&completed=duplicate");
+    await expect(
+      page.getByRole("status").filter({
+        hasText:
+          locale === "en"
+            ? "Saved program ready to edit."
+            : "Saxlanmış proqram redaktə üçün hazırdır.",
+      }),
+    ).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(
+      locale === "en"
+        ? "Independent program copy created."
+        : "Proqramın müstəqil surəti yaradıldı.",
+    );
+    expect(
+      await sql("SELECT id, status, version FROM training_program ORDER BY id"),
+    ).toEqual(before);
+  });
+for (const locale of ["az", "en"] as const)
+  test(`${locale} visible personal action buttons submit their own intent`, async ({
+    page,
+  }) => {
+    await login(page, locale === "az");
+    const labels =
+      locale === "az"
+        ? {
+            activate: "Aktivləşdir",
+            duplicate: "Surət yarat",
+            archive: "Arxivləşdir",
+          }
+        : { activate: "Activate", duplicate: "Duplicate", archive: "Archive" };
+    for (const intent of ["activate", "duplicate", "archive"] as const) {
+      await create(page, `Intent routing fixture ${intent}`, locale);
+      await page.reload();
+      const button = page.getByRole("button", {
+        name: labels[intent],
+        exact: true,
+      });
+      const form = button.locator("xpath=ancestor::form");
+      await expect(form).toHaveCount(1);
+      await expect(form.locator("form")).toHaveCount(0);
+      if (intent === "archive")
+        await expect(
+          form.locator('input[name="confirmArchive"]'),
+        ).not.toBeChecked();
+      else
+        await expect(form.locator('input[name="confirmArchive"]')).toHaveCount(
+          0,
+        );
+      await expect(form.locator('button[type="submit"]')).toHaveCount(1);
+      await observeSubmission(page);
+      await expect(button).toHaveAttribute("type", "submit");
+      await expect(button).toHaveAttribute("name", "intent");
+      await expect(button).toHaveAttribute("value", intent);
+      const ownership = await button.evaluate((element) => {
+        const control = element as HTMLButtonElement;
+        return {
+          ownForm: control.form === control.closest("form"),
+          formActionOverride: control.hasAttribute("formaction"),
+        };
+      });
+      expect(ownership).toEqual({ ownForm: true, formActionOverride: false });
+
+      let safeError: string | null = null;
+      let safeReason: string | null = null;
+      // Buffer only the disposable action response before browser navigation can
+      // discard it. Forward the request unchanged and return the same response.
+      await page.route("**/my-programs/**", async (route) => {
+        if (!route.request().headers()["next-action"]) {
+          await route.continue();
+          return;
+        }
+        const upstream = await route.fetch();
+        const payload = await upstream.text();
+        safeError = /"error":"([A-Z_]+)"/.exec(payload)?.[1] ?? null;
+        safeReason = /"reason":"([a-zA-Z]+)"/.exec(payload)?.[1] ?? null;
+        await route.fulfill({ response: upstream });
+      });
+      const responsePromise = page.waitForResponse((response) => {
+        const request = response.request();
+        return (
+          request.method() === "POST" &&
+          !!request.headers()["next-action"] &&
+          new URL(request.url()).pathname.includes("/my-programs/")
+        );
+      });
+      await button.click();
+      const native = JSON.parse(
+        (await page.locator("html").getAttribute("data-submission")) ?? "{}",
+      );
+      expect(native).toEqual({
+        text: labels[intent],
+        value: intent,
+        owner: true,
+        operation: intent,
+        buttons: 1,
+      });
+      const response = await responsePromise;
+      await page.unrouteAll({ behavior: "wait" });
+      const request = response.request();
+      const body = request.postDataBuffer();
+      if (!body) throw new Error("Missing action request body");
+      const submitted = await new Response(new Uint8Array(body), {
+        headers: { "content-type": request.headers()["content-type"] ?? "" },
+      }).formData();
+      const intents = [...submitted.entries()]
+        .filter(([key]) => /(?:^|_)intent$/.test(key))
+        .map(([, value]) =>
+          typeof value === "string" &&
+          ["activate", "duplicate", "archive"].includes(value)
+            ? value
+            : "unexpected",
+        );
+      expect(intents).toEqual([intent]);
+      expect(
+        submitted.has("1_confirmArchive") || submitted.has("_1_confirmArchive"),
+      ).toBe(false);
+      expect(response.status()).toBe(200);
+      expect(safeReason).toBe(
+        intent === "archive"
+          ? "confirmation"
+          : intent === "activate"
+            ? "emptyDay"
+            : null,
+      );
+      // The empty fixture cannot activate; unconfirmed archive is rejected by the action.
+      expect(safeError).toBe(
+        intent === "duplicate" ? null : "VALIDATION_FAILED",
+      );
+      if (intent === "activate") {
+        await form.evaluate((element) => {
+          const field = document.createElement("input");
+          field.type = "hidden";
+          field.name = "intent";
+          field.value = "archive";
+          element.append(field);
+          const consent = document.createElement("input");
+          consent.type = "hidden";
+          consent.name = "confirmArchive";
+          consent.value = "on";
+          element.append(consent);
+        });
+        let tamperedReason: string | null = null;
+        await page.route("**/my-programs/**", async (route) => {
+          if (!route.request().headers()["next-action"])
+            return route.continue();
+          const response = await route.fetch();
+          tamperedReason =
+            /"reason":"([a-zA-Z]+)"/.exec(await response.text())?.[1] ?? null;
+          await route.fulfill({ response });
+        });
+        const tamperedResult = page.waitForResponse(
+          (response) => !!response.request().headers()["next-action"],
+        );
+        await button.click();
+        await tamperedResult;
+        await page.unrouteAll({ behavior: "wait" });
+        expect(tamperedReason).toBe("emptyDay");
+        await expect(form.getByRole("alert")).toContainText(
+          locale === "en" ? "every training day" : "Hər məşq gününə",
+        );
+        const id = new URL(page.url()).pathname.split("/").at(-1)!;
+        expect(
+          await sql(
+            "SELECT status, version FROM training_program WHERE id=$1",
+            [id],
+          ),
+        ).toEqual([{ status: "draft", version: 1 }]);
+      }
+    }
+  });
+for (const locale of ["az", "en"] as const)
+  test(`${locale} activates an ordinary personal Goblet Squat program after three saves`, async ({
+    page,
+  }) => {
+    await login(page, locale === "az");
+    const url = await create(page, "APEXPRO PPL — Manual QA", locale);
+    await page
+      .getByRole("button", {
+        name: locale === "en" ? "Activate" : "Aktivləşdir",
+        exact: true,
+      })
+      .click();
+    await expect(page.locator("main [role=alert]")).toContainText(
+      locale === "en" ? "every training day" : "Hər məşq gününə",
+    );
+    await page.locator("[data-program-day] input").first().fill("Legs A");
+    await page.locator('button[value="save"]').click();
+    await expect(page.locator("main")).toContainText(
+      locale === "en" ? "Revision 2" : "Versiya 2",
+    );
+    // Wait for React to retire the pending editor, not merely stream the new header.
+    await expect(page.locator('input[name="title"]')).toHaveCount(1);
+    await expect(page.locator('input[name="title"]')).toBeEnabled();
+    await page
+      .locator("select")
+      .filter({ has: page.locator('option[value="hypertrophy"]') })
+      .selectOption("hypertrophy");
+    await page
+      .getByLabel(locale === "en" ? "Search" : "Axtar", { exact: true })
+      .fill(locale === "en" ? "Goblet" : "Sinə önündə yüklə çömbəlmə");
+    await page
+      .getByRole("button", {
+        name: locale === "en" ? "Search" : "Axtar",
+        exact: true,
+      })
+      .click();
+    await page
+      .getByRole("button", {
+        name: locale === "en" ? "Add exercise" : "Hərəkət əlavə et",
+        exact: true,
+      })
+      .first()
+      .click();
+    const entry = page.locator("[data-planned-exercise]");
+    const inputs = entry.locator('input[type="number"]');
+    for (const [index, value] of ["3", "8", "12", "16", "120", "2"].entries())
+      await inputs.nth(index).fill(value);
+    await entry.locator("select").selectOption("kg");
+    await page.locator('button[value="save"]').click();
+    await expect(page.locator("main")).toContainText(
+      locale === "en" ? "Revision 3" : "Versiya 3",
+    );
+    await page.reload();
+    const id = new URL(url).pathname.split("/").at(-1)!;
+    const before = await sql(
+      "SELECT p.status, p.version, e.exercise_version, e.tracking, e.sets, e.reps_min, e.reps_max, e.load, e.load_unit, e.rest_seconds, e.target_rir, e.duration_seconds, e.distance_meters, e.assistance FROM training_program p JOIN program_revision r ON r.program_id=p.id AND r.version=p.version JOIN planned_exercise e ON e.revision_id=r.id WHERE p.id=$1",
+      [id],
+    );
+    expect(before).toMatchObject([
+      {
+        status: "draft",
+        version: 3,
+        exercise_version: 4,
+        tracking: "load_reps",
+        duration_seconds: null,
+        distance_meters: null,
+        assistance: null,
+      },
+    ]);
+    // Native Enter in the editor cannot invoke a lifecycle form.
+    await page.locator('input[name="title"]').press("Enter");
+    await expect(page.locator("main")).toContainText(
+      locale === "en" ? "Draft" : "Qaralama",
+    );
+    await page.reload();
+    await page.locator('button[value="archive"]').click();
+    await expect(page.locator("main [role=alert]")).toContainText(
+      locale === "en" ? "Confirm that" : "təsdiqləyin",
+    );
+    await page
+      .locator('input[name="title"]')
+      .fill("Unsaved title retained across activation");
+    await observeSubmission(page);
+    const activate = page.getByRole("button", {
+      name: locale === "en" ? "Activate" : "Aktivləşdir",
+      exact: true,
+    });
+    const requestPromise = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" && !!request.headers()["next-action"],
+    );
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let actionResult = "";
+    let lifecycleRequests = 0;
+    await page.route("**/my-programs/**", async (route) => {
+      if (!route.request().headers()["next-action"]) return route.continue();
+      lifecycleRequests++;
+      await held;
+      const response = await route.fetch();
+      actionResult = response.headers()["x-action-redirect"] ?? "";
+      await route.fulfill({ response });
+    });
+    if (locale === "en") {
+      await activate.focus();
+      await activate.press("Space");
+    } else await activate.click();
+    const activationRequest = await requestPromise;
+    for (const operation of ["activate", "duplicate", "archive"])
+      await expect(page.locator(`button[value="${operation}"]`)).toBeDisabled();
+    // Repeated clicks and keyboard activation during the held request must not
+    // queue a second mutation or dispatch a different lifecycle operation.
+    await page.locator("[data-program-operation]").evaluateAll((forms) => {
+      for (let repeat = 0; repeat < 3; repeat++)
+        for (const form of forms)
+          form
+            .querySelector<HTMLButtonElement>('button[type="submit"]')!
+            .click();
+    });
+    await activate.press("Enter");
+    release();
+    expect(activationRequest.postData()).toContain("activate");
+    expect(activationRequest.postData()).not.toContain("archive");
+    const native = JSON.parse(
+      (await page.locator("html").getAttribute("data-submission")) ?? "{}",
+    );
+    expect(native).toMatchObject({
+      value: "activate",
+      owner: true,
+      operation: "activate",
+      buttons: 1,
+    });
+    await expect(page.locator("main [role=alert]")).toHaveCount(0);
+    await expect(
+      page.getByRole("status").filter({
+        hasText:
+          locale === "en"
+            ? "Program activated successfully."
+            : "Proqram uğurla aktivləşdirildi.",
+      }),
+    ).toBeVisible();
+    await page.unrouteAll({ behavior: "wait" });
+    expect(lifecycleRequests).toBe(1);
+    expect(actionResult).toContain("completed=activate");
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Unsaved title retained across activation",
+    );
+    await expect(page.locator("main")).toContainText(
+      locale === "en" ? "Active" : "Aktiv",
+    );
+    await page.reload();
+    await expect(page.locator("main")).toContainText(
+      locale === "en" ? "Revision 4" : "Versiya 4",
+    );
+    for (const [index, value] of ["3", "8", "12", "16", "120", "2"].entries())
+      await expect(inputs.nth(index)).toHaveValue(value);
+    expect(page.url()).toBe(url + "&completed=activate");
+    const after = await sql(
+      "SELECT p.status, p.version, e.exercise_version, e.tracking, e.sets, e.reps_min, e.reps_max, e.load, e.load_unit, e.rest_seconds, e.target_rir, e.duration_seconds, e.distance_meters, e.assistance FROM training_program p JOIN program_revision r ON r.program_id=p.id AND r.version=p.version JOIN planned_exercise e ON e.revision_id=r.id WHERE p.id=$1",
+      [id],
+    );
+    expect(after).toEqual(
+      before.map((row) => ({ ...row, status: "active", version: 4 })),
+    );
+    await test.info().attach("persisted-activation", {
+      body: JSON.stringify({
+        locale,
+        native,
+        actionResult,
+        lifecycleRequests,
+        before,
+        after,
+      }),
+      contentType: "application/json",
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const duplicate = page.getByRole("button", {
+      name: locale === "en" ? "Duplicate" : "Surət yarat",
+      exact: true,
+    });
+    await duplicate.focus();
+    await duplicate.press("Enter");
+    await expect(page).not.toHaveURL(url + "&completed=activate");
+    await expect(
+      page.getByRole("status").filter({
+        hasText:
+          locale === "en"
+            ? "Saved program ready to edit."
+            : "Saxlanmış proqram redaktə üçün hazırdır.",
+      }),
+    ).toBeVisible();
+    const copyId = new URL(page.url()).pathname.split("/").at(-1)!;
+    expect(
+      await sql("SELECT status, version FROM training_program WHERE id=$1", [
+        copyId,
+      ]),
+    ).toEqual([{ status: "draft", version: 1 }]);
+    const consent = page.locator('input[name="confirmArchive"]');
+    await consent.focus();
+    await consent.press("Enter");
+    await expect(page.locator("main [role=alert]")).toHaveCount(0);
+    await consent.check();
+    await page
+      .getByRole("button", {
+        name: locale === "en" ? "Archive" : "Arxivləşdir",
+        exact: true,
+      })
+      .click();
+    await expect(
+      page.getByRole("status").filter({
+        hasText:
+          locale === "en"
+            ? "Program archived successfully."
+            : "Proqram uğurla arxivləşdirildi.",
+      }),
+    ).toBeVisible();
+    expect(
+      await sql("SELECT status, version FROM training_program WHERE id=$1", [
+        copyId,
+      ]),
+    ).toEqual([{ status: "archived", version: 2 }]);
+    expect(
+      await sql("SELECT status, version FROM training_program WHERE id=$1", [
+        id,
+      ]),
+    ).toEqual([{ status: "active", version: 4 }]);
+    // Prepare another activation, then save local edits without reloading.
+    await page.goto(url);
+    await page
+      .locator('input[name="title"]')
+      .fill("Before immediate-save activation");
+    await page.locator('button[value="save"]').click();
+    await expect(page.locator("main")).toContainText(
+      locale === "en" ? "Revision 5" : "Versiya 5",
+    );
+    await expect(page.locator('input[name="title"]')).toHaveCount(1);
+    await expect(page.locator('input[name="title"]')).toBeEnabled();
+    await page
+      .locator('input[name="title"]')
+      .fill("Saved without reload after activation");
+    await page.locator('button[value="activate"]').click();
+    await expect(page.locator("main")).toContainText(
+      locale === "en" ? "Revision 6" : "Versiya 6",
+    );
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Saved without reload after activation",
+    );
+    await page.locator('button[value="save"]').click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Saved without reload after activation",
+    );
+    await expect(page.locator('input[name="title"]')).toHaveCount(1);
+    await expect(page.locator('input[name="title"]')).toBeEnabled();
+    expect(
+      await sql(
+        "SELECT p.status, p.version, r.title FROM training_program p JOIN program_revision r ON r.program_id=p.id AND r.version=p.version WHERE p.id=$1",
+        [id],
+      ),
+    ).toEqual([
+      {
+        status: "draft",
+        version: 7,
+        title: "Saved without reload after activation",
+      },
+    ]);
+    await page.reload();
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Saved without reload after activation",
+    );
+  });
 test("anonymous program library is public, empty search is honest, private routes deny access", async ({
   page,
 }) => {
@@ -294,6 +793,10 @@ test("concurrent stale saves preserve winning changes", async ({
   await expect(stale.locator("main [role=alert]")).toContainText(
     "changed or is archived",
   );
+  await stale.getByRole("button", { name: "Activate", exact: true }).click();
+  await expect(
+    stale.locator('form[data-program-operation="activate"] [role=alert]'),
+  ).toContainText("changed or is archived");
   await stale.reload();
   await expect(stale.locator('input[name="title"]')).toHaveValue(
     "Winning title",
@@ -315,6 +818,82 @@ test("foreign program URLs cannot be read by another authenticated user", async 
   await expect(other.locator('input[name="title"]')).toHaveCount(0);
   await c.close();
 });
+test("personal activation authority rejects expired and switched sessions; staff cannot view another owner's draft", async ({
+  page,
+}) => {
+  await login(page);
+  const url = await create(page, "Lifecycle authority fixture");
+  const id = new URL(url).pathname.split("/").at(-1)!;
+  const requestPromise = page.waitForRequest(
+    (request) => !!request.headers()["next-action"],
+  );
+  await page.getByRole("button", { name: "Activate", exact: true }).click();
+  const request = await requestPromise;
+  await expect(page.locator("main [role=alert]")).toContainText(
+    "every training day",
+  );
+  const submission = {
+    url: request.url(),
+    body: request.postData()!,
+    headers: {
+      "next-action": request.headers()["next-action"]!,
+      "content-type": request.headers()["content-type"]!,
+      origin: "https://localhost:3443",
+    },
+  };
+  const f = JSON.parse(
+    readFileSync("test-results/catalog-fixture.json", "utf8"),
+  ) as {
+    memberEmail: string;
+    staffEmail: string;
+    password: string;
+    totpSecret: string;
+  };
+  await page.goto("/en");
+  await sql(
+    "UPDATE auth_session SET expires_at=now()-interval '1 minute' WHERE user_id=(SELECT id FROM auth_user WHERE email=$1)",
+    [f.memberEmail],
+  );
+  const replay = async () =>
+    (
+      await page.request.post(submission.url, {
+        data: submission.body,
+        headers: submission.headers,
+      })
+    ).text();
+  expect(await replay()).toContain('"error":"STALE_SESSION"');
+  await login(page, true);
+  expect(await replay()).toContain('"error":"STALE_SESSION"');
+  await page.goto(url);
+  await expect(page.locator("main [role=alert]")).toHaveText(
+    "This program is unavailable.",
+  );
+  await page.goto("/en");
+  const signed = await page.request.post("/api/auth/sign-in/email", {
+    data: { email: f.staffEmail, password: f.password },
+    headers: { origin: "https://localhost:3443" },
+  });
+  expect(signed.status()).toBe(200);
+  const code = await createOTP(
+    new TextDecoder().decode(base32.decode(f.totpSecret)),
+  ).totp();
+  expect(
+    (
+      await page.request.post("/api/auth/two-factor/verify-totp", {
+        data: { code },
+        headers: { origin: "https://localhost:3443" },
+      })
+    ).status(),
+  ).toBe(200);
+  await page.goto(url);
+  await expect(page.locator("main [role=alert]")).toHaveText(
+    "This program is unavailable.",
+  );
+  expect(
+    await sql("SELECT status, version FROM training_program WHERE id=$1", [id]),
+  ).toEqual([{ status: "draft", version: 1 }]);
+});
+
 test("account switching conceals a stale private editor and rejects its form authority", async ({
   page,
 }) => {
@@ -372,6 +951,9 @@ test("account switching conceals a stale private editor and rejects its form aut
   expect(result).toContain('"error":"STALE_SESSION"');
   await page.goto(url);
   await expect(page.locator('input[name="title"]')).toHaveCount(0);
+  // Reauthenticate from a public document so PrivateBoundary's intentional
+  // account-change reload cannot race the next private navigation.
+  await page.goto("/en");
   await login(page);
   await page.goto(url);
   await expect(page.locator('input[name="title"]')).toHaveValue(

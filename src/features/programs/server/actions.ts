@@ -16,6 +16,15 @@ import { publicExercises } from "@/features/exercises/server/service";
 export type ProgramFormState = FormState & {
   issues?: string[];
   valid?: boolean;
+  reason?:
+    | "confirmation"
+    | "noDays"
+    | "emptyDay"
+    | "incompleteTargets"
+    | "unavailable"
+    | "incompatible"
+    | "invalidState"
+    | undefined;
 };
 
 export async function submitProgram(
@@ -26,15 +35,32 @@ export async function submitProgram(
   _state: ProgramFormState,
   form: FormData,
 ): Promise<ProgramFormState> {
+  // Personal lifecycle operations are available only through their fixed entry points.
+  if (
+    !editorial &&
+    ["activate", "duplicate", "archive"].includes(String(form.get("intent")))
+  )
+    return { error: "VALIDATION_FAILED" };
+  return executeProgram(locale, context, target, editorial, form);
+}
+
+async function executeProgram(
+  locale: string,
+  context: string,
+  target: { id: string; version: number } | null,
+  editorial: boolean,
+  form: FormData,
+): Promise<ProgramFormState> {
   if (!isLocale(locale)) return { error: "VALIDATION_FAILED" };
   let id: string;
+  const operation = form.get("intent");
   try {
     const actor = await currentActor(await headers());
     if (!actor || !matchesRenderContext(context, actor))
       return { error: "STALE_SESSION" };
     const intent = form.get("intent");
     if (intent === "archive" && form.get("confirmArchive") !== "on")
-      return { error: "VALIDATION_FAILED" };
+      return { error: "VALIDATION_FAILED", reason: "confirmation" };
     if (intent === "publish" && form.get("confirmReview") !== "on")
       return { error: "VALIDATION_FAILED" };
     if (intent === "adopt" && form.get("confirmAdopt") !== "on")
@@ -78,7 +104,27 @@ export async function submitProgram(
     if (!result.ok)
       return {
         error: result.error.code,
-        fields: Object.keys(result.error.fieldErrors ?? {}),
+        fields: Object.keys(result.error.fieldErrors ?? {}).filter((field) =>
+          [
+            "metadata",
+            "translations",
+            "days",
+            "exercises",
+            "catalogChanged",
+          ].includes(field),
+        ),
+        reason: (
+          [
+            "noDays",
+            "emptyDay",
+            "incompleteTargets",
+            "unavailable",
+            "incompatible",
+            "invalidState",
+          ] as const
+        ).find((reason) =>
+          Object.hasOwn(result.error.fieldErrors ?? {}, reason),
+        ),
         ...(intent === "publish"
           ? {
               issues: Object.keys(result.error.fieldErrors ?? {}).filter(
@@ -112,7 +158,9 @@ export async function submitProgram(
   const path = `/${locale}/${editorial ? "admin/programs" : "my-programs"}`;
   revalidatePath(path);
   revalidatePath(`/${locale}/programs`);
-  redirect(`${path}/${id}?saved=1`);
+  redirect(
+    `${path}/${id}?saved=1${!editorial && ["activate", "duplicate", "archive"].includes(String(operation)) ? `&completed=${operation}` : ""}`,
+  );
 }
 export async function searchExercises(
   locale: string,
@@ -129,4 +177,37 @@ export async function searchExercises(
   } catch {
     return { error: "DEPENDENCY_UNAVAILABLE" as const };
   }
+}
+
+// Each exported endpoint fixes its own operation; submitted intent fields are ignored.
+// Binding is transport, never authorization: executeProgram and services recheck authority.
+export async function activatePersonalProgram(
+  locale: string,
+  context: string,
+  target: { id: string; version: number },
+  _state: ProgramFormState,
+  form: FormData,
+) {
+  form.set("intent", "activate");
+  return executeProgram(locale, context, target, false, form);
+}
+export async function duplicatePersonalProgram(
+  locale: string,
+  context: string,
+  target: { id: string; version: number },
+  _state: ProgramFormState,
+  form: FormData,
+) {
+  form.set("intent", "duplicate");
+  return executeProgram(locale, context, target, false, form);
+}
+export async function archivePersonalProgram(
+  locale: string,
+  context: string,
+  target: { id: string; version: number },
+  _state: ProgramFormState,
+  form: FormData,
+) {
+  form.set("intent", "archive");
+  return executeProgram(locale, context, target, false, form);
 }

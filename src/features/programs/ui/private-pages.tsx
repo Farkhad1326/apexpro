@@ -84,11 +84,13 @@ export async function PrivateProgramPage({
   id,
   editorial = false,
   saved = false,
+  completed,
 }: {
   locale: string;
   id: string;
   editorial?: boolean;
   saved?: boolean;
+  completed?: string | undefined;
 }) {
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
@@ -115,7 +117,13 @@ export async function PrivateProgramPage({
         <>
           {saved && (
             <p role="status" className="mt-4">
-              {t("saved")}
+              {completed === "activate" && record?.status === "active"
+                ? t("personalSuccess.activate")
+                : completed === "archive" && record?.status === "archived"
+                  ? t("personalSuccess.archive")
+                  : completed === "duplicate" && record
+                    ? t("savedProgramReady")
+                    : t("saved")}
             </p>
           )}
           {record && (
@@ -134,7 +142,9 @@ export async function PrivateProgramPage({
               <PlanDetail plan={record.plan} locale={locale} />
             ) : (
               <ProgramEditor
-                key={record?.version ?? 0}
+                // Activation adds one lifecycle revision without changing the plan.
+                // Keep local edits across that transition; saves and different copies reset them.
+                key={`editor:${record?.id ?? "new"}:${record ? record.version - (!editorial && record.status === "active" ? 1 : 0) : 0}`}
                 locale={locale}
                 context={context}
                 {...(record ? { initial: record.plan } : {})}
@@ -147,6 +157,7 @@ export async function PrivateProgramPage({
             )}
             {record && (
               <ProgramActions
+                key={`actions:${record.id}:${record.version}`}
                 locale={locale}
                 context={context}
                 target={{ id: record.id, version: record.version }}
