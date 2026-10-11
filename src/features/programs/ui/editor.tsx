@@ -15,6 +15,9 @@ import {
 import {
   searchExercises,
   submitProgram,
+  activatePersonalProgram,
+  duplicatePersonalProgram,
+  archivePersonalProgram,
   type ProgramFormState,
 } from "@/features/programs/server/actions";
 
@@ -55,6 +58,134 @@ export function ProgramActions({
   adopt?: boolean;
   archived?: boolean;
 }) {
+  if (!editorial && !adopt)
+    return (
+      <PersonalProgramActions
+        locale={locale}
+        context={context}
+        target={target}
+        archived={archived}
+      />
+    );
+  return (
+    <SharedProgramActions
+      locale={locale}
+      context={context}
+      target={target}
+      editorial={editorial}
+      adopt={adopt}
+      archived={archived}
+    />
+  );
+}
+
+type ActionProps = {
+  locale: string;
+  context: string;
+  target: { id: string; version: number };
+  archived: boolean;
+};
+
+function PersonalProgramActions({
+  locale,
+  context,
+  target,
+  archived,
+}: ActionProps) {
+  const t = useTranslations("Programs");
+  const [activateState, activate, activating] = useActionState(
+    activatePersonalProgram.bind(null, locale, context, target),
+    {} as ProgramFormState,
+  );
+  const [duplicateState, duplicate, duplicating] = useActionState(
+    duplicatePersonalProgram.bind(null, locale, context, target),
+    {} as ProgramFormState,
+  );
+  const [archiveState, archive, archiving] = useActionState(
+    archivePersonalProgram.bind(null, locale, context, target),
+    {} as ProgramFormState,
+  );
+  const [selected, setSelected] = useState<string | null>(null);
+  const pending = activating || duplicating || archiving;
+  const operations = [
+    { operation: "activate", action: activate, state: activateState },
+    { operation: "duplicate", action: duplicate, state: duplicateState },
+    { operation: "archive", action: archive, state: archiveState },
+  ] as const;
+  return (
+    <fieldset
+      disabled={pending}
+      aria-busy={pending}
+      className="mt-8 space-y-4 border-t pt-6"
+    >
+      <legend className="sr-only">{t("savedPlan")}</legend>
+      <p className="text-muted-foreground">{t("savedActionsHelp")}</p>
+      {operations
+        .filter(({ operation }) => !archived || operation === "duplicate")
+        .map(({ operation, action, state }) => (
+          <form
+            key={operation}
+            action={action}
+            aria-label={t(operation)}
+            data-program-operation={operation}
+            onSubmit={(event) => {
+              if (pending) {
+                event.preventDefault();
+                return;
+              }
+              setSelected(operation);
+            }}
+            onKeyDown={(event) => {
+              // Enter in confirmation inputs must not implicitly perform a lifecycle mutation.
+              if (
+                event.key === "Enter" &&
+                !(event.target instanceof HTMLButtonElement)
+              )
+                event.preventDefault();
+            }}
+            className="space-y-3"
+          >
+            {operation === "archive" && (
+              <label className="flex gap-3">
+                <input type="checkbox" name="confirmArchive" />
+                {t("confirmArchive")}
+              </label>
+            )}
+            <Button
+              type="submit"
+              name="intent"
+              value={operation}
+              disabled={pending}
+            >
+              {t(operation)}
+            </Button>
+            {selected === operation && !pending && state.error && (
+              <p role="alert">
+                {t(operation)}:{" "}
+                {state.reason
+                  ? t(
+                      `personalReasons.${state.reason as "confirmation" | "noDays" | "emptyDay" | "incompleteTargets" | "unavailable" | "incompatible" | "invalidState"}`,
+                    )
+                  : state.error === "VALIDATION_FAILED"
+                    ? t("personalValidation")
+                    : t(`errors.${state.error}`)}
+              </p>
+            )}
+          </form>
+        ))}
+      {pending && <p role="status">{t("pending")}</p>}
+    </fieldset>
+  );
+}
+
+function SharedProgramActions({
+  locale,
+  context,
+  target,
+  editorial,
+  adopt,
+  archived,
+}: ActionProps & { editorial: boolean; adopt: boolean }) {
   const t = useTranslations("Programs");
   const [state, action, pending] = useActionState(
     submitProgram.bind(null, locale, context, target, editorial),
@@ -222,7 +353,15 @@ export function ProgramEditor({
   return (
     <div className="mt-6 space-y-8">
       <p className="max-w-3xl text-muted-foreground">{t("planningHelp")}</p>
-      <form action={action} className="space-y-6" aria-busy={pending}>
+      <form
+        action={action}
+        className="space-y-6"
+        aria-busy={pending}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && event.target instanceof HTMLInputElement)
+            event.preventDefault();
+        }}
+      >
         <fieldset disabled={pending} className="space-y-6">
           <input type="hidden" name="plan" value={JSON.stringify(plan)} />
           {state.error && (

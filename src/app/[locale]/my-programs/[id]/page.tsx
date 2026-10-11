@@ -6,12 +6,13 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; completed?: string }>;
 }) {
   return (
     <PrivateProgramPage
       {...await params}
       saved={(await searchParams).saved === "1"}
+      completed={(await searchParams).completed}
     />
   );
 }

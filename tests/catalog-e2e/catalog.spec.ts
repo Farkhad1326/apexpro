@@ -110,6 +110,9 @@ test("anonymous and ordinary users cannot access management content", async ({
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Sign in",
   );
+  // Leave the private document before login so its account-change reload
+  // cannot race the following navigation to the permission-denied page.
+  await page.goto("/en");
   await login(page, false);
   await page.goto("/en/admin/exercises/new");
   await expect(page.getByRole("main").getByRole("alert")).toContainText(

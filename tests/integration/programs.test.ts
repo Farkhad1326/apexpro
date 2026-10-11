@@ -13,6 +13,7 @@ import { resolveActor } from "@/server/auth/actor";
 import { initialExercises } from "@/features/exercises/domain/initial-content";
 import {
   createDraft,
+  editExercise,
   transitionExercise,
 } from "@/features/exercises/server/service";
 import {
@@ -159,6 +160,163 @@ it("commits a complete sealed revision through the raw repository boundary", asy
     await writeRevision(tx, id, 1, owner.userId, p);
   });
 });
+it("reproduces the version-three personal Goblet Squat activation after reload", async () => {
+  const fixture = structuredClone(
+    initialExercises.find((e) => e.slug === "goblet-squat")!,
+  );
+  fixture.editorialApproved =
+    fixture.translations.az.approved =
+    fixture.translations.en.approved =
+      true;
+  const draft = await createDraft(f.db, staff, fixture);
+  if (!draft.ok) throw new Error("Goblet fixture");
+  for (const version of [1, 2]) {
+    const edited = await editExercise(
+      f.db,
+      staff,
+      { id: draft.data.id, version },
+      fixture,
+    );
+    if (!edited.ok) throw new Error("Goblet fixture edit");
+  }
+  const published = await transitionExercise(
+    f.db,
+    staff,
+    { id: draft.data.id, version: 3 },
+    "publish",
+  );
+  if (!published.ok) throw new Error("Goblet publication");
+  const p: Plan = {
+    ...emptyPlan(),
+    title: "APEXPRO PPL — Manual QA",
+    objective: "hypertrophy",
+  };
+  let ref = await create(false, p);
+  p.days = [{ id: randomUUID(), name: "Legs A", nameAz: "", exercises: [] }];
+  const day = await saveProgram(f.db, owner, ref, p);
+  if (!day.ok) throw new Error("day save");
+  ref = day.data;
+  const prescription = {
+    ...emptyPrescription(),
+    sets: 3,
+    repsMin: 8,
+    repsMax: 12,
+    load: 16,
+    loadUnit: "kg" as const,
+    restSeconds: 120,
+    targetRir: 2,
+  };
+  p.days[0]!.exercises.push({
+    id: randomUUID(),
+    exerciseId: draft.data.id,
+    prescription,
+  });
+  const saved = await saveProgram(f.db, owner, ref, p);
+  if (!saved.ok) throw new Error("prescription save");
+  expect(saved.data.version).toBe(3);
+  const reloaded = await program(f.db, owner, saved.data.id);
+  if (!reloaded.ok) throw new Error("reload");
+  expect(Object.values(reloaded.data.plan.snapshots)).toMatchObject([
+    { version: 4, tracking: "load_reps" },
+  ]);
+  expect(reloaded.data.publishedRevisionId).toBeNull();
+  expect(reloaded.data.sourceRevisionId).toBeNull();
+  expect(
+    await transitionProgram(
+      f.db,
+      owner,
+      { ...saved.data, version: 2 },
+      "activate",
+    ),
+  ).toMatchObject({ ok: false, error: { code: "CONFLICT" } });
+  expect(
+    await transitionProgram(f.db, other, saved.data, "activate"),
+  ).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
+  const result = await transitionProgram(
+    f.db,
+    owner,
+    { id: reloaded.data.id, version: reloaded.data.version },
+    "activate",
+  );
+  expect(result).toMatchObject({ ok: true });
+  const persisted = await program(f.db, owner, saved.data.id);
+  if (!persisted.ok) throw new Error("persisted read");
+  expect(persisted.data.status).toBe("active");
+  expect(persisted.data.plan.days[0]!.exercises[0]!.prescription).toEqual(
+    prescription,
+  );
+  const revisions = await f.db
+    .select()
+    .from(programRevision)
+    .where(eq(programRevision.programId, saved.data.id));
+  expect(revisions).toHaveLength(4);
+  expect(
+    revisions.every(
+      (r) => r.sealed && r.reviewedBy === null && r.reviewedAt === null,
+    ),
+  ).toBe(true);
+  // Vary one dimension at a time from the reloaded QA prescription.
+  for (const variation of [
+    "no-load",
+    "lb",
+    "bilingual-day",
+    "initial-draft",
+  ] as const) {
+    const variant = structuredClone(p);
+    const entry = variant.days[0]!.exercises[0]!;
+    if (variation === "no-load") {
+      entry.prescription.load = null;
+      entry.prescription.loadUnit = null;
+    }
+    if (variation === "lb") entry.prescription.loadUnit = "lb";
+    if (variation === "bilingual-day") variant.days[0]!.nameAz = "Ayaqlar A";
+    let target = await create(false, variant);
+    if (variation !== "initial-draft") {
+      for (const version of [1, 2]) {
+        const savedVariant = await saveProgram(
+          f.db,
+          owner,
+          { ...target, version },
+          variant,
+        );
+        if (!savedVariant.ok) throw new Error("variation save");
+        target = savedVariant.data;
+      }
+    }
+    const active = await transitionProgram(f.db, owner, target, "activate");
+    expect(active, variation).toMatchObject({ ok: true });
+    const stored = await program(f.db, owner, target.id);
+    if (!stored.ok) throw new Error("variation read");
+    expect(stored.data.status, variation).toBe("active");
+    expect(stored.data.plan.days[0]!.exercises[0]!.prescription).toEqual(
+      entry.prescription,
+    );
+  }
+});
+it("returns precise personal activation reasons without editorial requirements", async () => {
+  for (const reason of ["noDays", "emptyDay", "incompleteTargets"] as const) {
+    const plan = input();
+    if (reason === "noDays") plan.days = [];
+    if (reason === "emptyDay") plan.days[0]!.exercises = [];
+    if (reason === "incompleteTargets")
+      plan.days[0]!.exercises[0]!.prescription.sets = null;
+    const ref = await create(false, plan);
+    expect(await transitionProgram(f.db, owner, ref, "activate")).toMatchObject(
+      {
+        ok: false,
+        error: {
+          code: "VALIDATION_FAILED",
+          fieldErrors: { [reason]: ["invalid"] },
+        },
+      },
+    );
+    const stored = await program(f.db, owner, ref.id);
+    expect(stored).toMatchObject({
+      ok: true,
+      data: { status: "draft", version: 1 },
+    });
+  }
+});
 it("persists a nested plan and denies anonymous, foreign owner and staff private reads", async () => {
   const ref = await create();
   const r = await program(f.db, owner, ref.id);
@@ -169,7 +327,22 @@ it("persists a nested plan and denies anonymous, foreign owner and staff private
     expect((await program(f.db, a, ref.id)).ok).toBe(false);
     expect((await saveProgram(f.db, a, ref, input())).ok).toBe(false);
     expect((await copyProgram(f.db, a, ref)).ok).toBe(false);
+    for (const operation of ["activate", "archive"] as const)
+      expect(await transitionProgram(f.db, a, ref, operation)).toMatchObject({
+        ok: false,
+        error: { code: a ? "NOT_FOUND" : "UNAUTHENTICATED" },
+      });
   }
+  expect(await program(f.db, owner, ref.id)).toMatchObject({
+    ok: true,
+    data: { status: "draft", version: 1 },
+  });
+  expect(
+    await f.db
+      .select()
+      .from(programRevision)
+      .where(eq(programRevision.programId, ref.id)),
+  ).toHaveLength(1);
 });
 it("allows incomplete drafts, requires complete activation and returns edited active plans to draft", async () => {
   const p = { ...emptyPlan(), title: "Empty" };
@@ -389,8 +562,14 @@ it("retains archived exercise references but denies new selection and activation
   expect(Object.values(retained.data.plan.availability)).toEqual([false]);
   if (saved.ok)
     expect(
-      (await transitionProgram(f.db, owner, saved.data, "activate")).ok,
-    ).toBe(false);
+      await transitionProgram(f.db, owner, saved.data, "activate"),
+    ).toMatchObject({
+      ok: false,
+      error: {
+        code: "VALIDATION_FAILED",
+        fieldErrors: { unavailable: ["invalid"] },
+      },
+    });
 });
 it("denies revoked sessions even with stale trusted Actor references", async () => {
   const a = await identity();

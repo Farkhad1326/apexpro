@@ -17,6 +17,7 @@ import { createIdentityAuth } from "@/server/auth/create-auth";
 import { resolveActor } from "@/server/auth/actor";
 import {
   createDraft,
+  editExercise,
   transitionExercise,
 } from "@/features/exercises/server/service";
 import { initialExercises } from "@/features/exercises/domain/initial-content";
@@ -193,13 +194,27 @@ try {
     reviewed.provenance +=
       " ISOLATED AUTOMATED TEST APPROVAL; not a production editorial review.";
     const created = await createDraft(db, actor, reviewed);
+    if (created.ok && reviewed.slug === "goblet-squat") {
+      for (const version of [1, 2]) {
+        const edited = await editExercise(
+          db,
+          actor,
+          { id: created.data.id, version },
+          reviewed,
+        );
+        if (!edited.ok) throw new Error("Goblet version-four fixture failed");
+      }
+    }
     if (
       !created.ok ||
       !(
         await transitionExercise(
           db,
           actor,
-          { id: created.data.id, version: 1 },
+          {
+            id: created.data.id,
+            version: reviewed.slug === "goblet-squat" ? 3 : 1,
+          },
           "publish",
         )
       ).ok
