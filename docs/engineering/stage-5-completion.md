@@ -1,5 +1,7 @@
 # Stage 5: training programs and curated templates
 
+This is the original implementation snapshot. Formal Stage 5 engineering closure, final integration state, completed post-merge gates, independent reviews and operator-reported manual QA are recorded separately in [Stage 5 integration and closure assessment](stage-5-integration-closure.md); historical counts and pending handoffs below are preserved and superseded by that report.
+
 Date: 2026-10-09 (Asia/Baku). Changes are intentionally uncommitted for independent review.
 
 The SQL-integrity verdict in this original completion report was superseded by the

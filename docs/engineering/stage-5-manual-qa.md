@@ -1,5 +1,7 @@
 # Stage 5 manual acceptance procedure
 
+This is the original acceptance procedure. Formal Stage 5 engineering closure, final integration evidence, independent reviews and the precise subset of operator-reported completed real-browser manual checks are recorded in [Stage 5 integration and closure assessment](stage-5-integration-closure.md). The original pre-integration status and pending-review restriction below are historical and superseded by that report; the procedure remains a reference for broader QA and content review.
+
 Changes are uncommitted on `feature/training-programs`. Automated fixtures are not
 scientific or linguistic approval. Manual acceptance and independent review are pending.
 
