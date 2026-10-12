@@ -6,6 +6,7 @@ import { database } from "@/db/client";
 import { currentActor } from "@/server/auth/runtime";
 import { matchesRenderContext } from "@/server/auth/render-context";
 import { isLocale } from "@/i18n/locales";
+import { requireStaffMfa } from "@/lib/authorization";
 import type { FormState } from "@/features/profile/domain/form-state";
 import {
   copyProgram,
@@ -17,6 +18,8 @@ export type ProgramFormState = FormState & {
   issues?: string[];
   valid?: boolean;
   reason?:
+    | "mfaRequired"
+    | "slugTaken"
     | "confirmation"
     | "noDays"
     | "emptyDay"
@@ -58,6 +61,12 @@ async function executeProgram(
     const actor = await currentActor(await headers());
     if (!actor || !matchesRenderContext(context, actor))
       return { error: "STALE_SESSION" };
+    if (
+      editorial &&
+      actor.permissions.includes("programs.write") &&
+      !requireStaffMfa(actor).ok
+    )
+      return { error: "FORBIDDEN", reason: "mfaRequired" };
     const intent = form.get("intent");
     if (intent === "archive" && form.get("confirmArchive") !== "on")
       return { error: "VALIDATION_FAILED", reason: "confirmation" };
@@ -115,6 +124,7 @@ async function executeProgram(
         ),
         reason: (
           [
+            "slugTaken",
             "noDays",
             "emptyDay",
             "incompleteTargets",

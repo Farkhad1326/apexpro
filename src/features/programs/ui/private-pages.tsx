@@ -14,6 +14,7 @@ import { isLocale } from "@/i18n/locales";
 import { PrivateLink as Link } from "@/components/private-link";
 import { program, programs } from "@/features/programs/server/service";
 import { ProgramEditor, ProgramActions } from "@/features/programs/ui/editor";
+import { EditorialMfa } from "@/features/programs/ui/editorial-mfa";
 import { ProgramShell } from "@/features/programs/ui/shell";
 import { PlanDetail } from "@/features/programs/ui/plan-detail";
 
@@ -29,6 +30,7 @@ export async function PrivateProgramsPage({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("Programs");
+  const messages = await getMessages();
   const actor = await currentActor(await headers());
   const context = renderContext(actor);
   const result = await programs(database(), actor, editorial, page);
@@ -39,9 +41,20 @@ export async function PrivateProgramsPage({
         {t(editorial ? "editorial" : "personal")}
       </h1>
       {!result.ok ? (
-        <p role="alert" className="mt-6">
-          {t(`errors.${result.error.code}`)}
-        </p>
+        <>
+          <p role="alert" className="mt-6">
+            {t(`errors.${result.error.code}`)}
+          </p>
+          {editorial &&
+            result.error.code === "FORBIDDEN" &&
+            actor?.permissions.includes("programs.write") && (
+              <NextIntlClientProvider
+                messages={{ Programs: messages.Programs }}
+              >
+                <EditorialMfa context={context} reload />
+              </NextIntlClientProvider>
+            )}
+        </>
       ) : (
         <>
           <Link className="mt-6 inline-block underline" href={`${path}/new`}>
@@ -107,12 +120,24 @@ export async function PrivateProgramPage({
   return (
     <ProgramShell context={context} path={path}>
       <h1 className="text-3xl font-bold">
-        {record?.plan.title ?? t("create")}
+        {record?.plan.title ??
+          t(id === "new" ? "create" : editorial ? "editorial" : "personal")}
       </h1>
       {!result.ok ? (
-        <p role="alert" className="mt-6">
-          {t(`errors.${result.error.code}`)}
-        </p>
+        <>
+          <p role="alert" className="mt-6">
+            {t(`errors.${result.error.code}`)}
+          </p>
+          {editorial &&
+            result.error.code === "FORBIDDEN" &&
+            actor?.permissions.includes("programs.write") && (
+              <NextIntlClientProvider
+                messages={{ Programs: messages.Programs }}
+              >
+                <EditorialMfa context={context} reload />
+              </NextIntlClientProvider>
+            )}
+        </>
       ) : (
         <>
           {saved && (

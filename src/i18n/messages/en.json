@@ -425,6 +425,12 @@
     "personalSuccess": {
       "activate": "Program activated successfully.",
       "archive": "Program archived successfully."
-    }
+    },
+    "slugTaken": "This public slug already belongs to a saved program. Open the existing record from Editorial programs to continue editing. Your entered fields remain here.",
+    "mfaRequired": "Recent MFA is required. Verify your authenticator code here, then explicitly retry the intended action. Keep this editor open to retain unsaved changes.",
+    "mfaCode": "Authenticator code",
+    "mfaRenew": "Verify MFA in this editor",
+    "mfaSuccess": "MFA verified for this session. Your entered fields are retained. Explicitly retry the intended action; nothing has been saved, published or archived automatically.",
+    "mfaFailed": "MFA verification failed. Check the code and try again."
   }
 }

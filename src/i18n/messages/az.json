@@ -425,6 +425,12 @@
     "personalSuccess": {
       "activate": "Proqram uğurla aktivləşdirildi.",
       "archive": "Proqram uğurla arxivləşdirildi."
-    }
+    },
+    "slugTaken": "Bu ictimai ünvan artıq saxlanılmış proqrama aiddir. Redaksiya proqramları siyahısından mövcud qeydi açaraq redaktəyə davam edin. Daxil etdiyiniz sahələr burada qalır.",
+    "mfaRequired": "Yeni MFA təsdiqi tələb olunur. Autentifikator kodunu burada təsdiqləyin, sonra nəzərdə tutduğunuz əməliyyatı yenidən seçin. Saxlanılmamış dəyişiklikləri qorumaq üçün bu redaktoru açıq saxlayın.",
+    "mfaCode": "Autentifikator kodu",
+    "mfaRenew": "Bu redaktorda MFA-nı təsdiqlə",
+    "mfaSuccess": "Bu sessiya üçün MFA təsdiqləndi. Daxil etdiyiniz sahələr qorunur. Nəzərdə tutduğunuz əməliyyatı yenidən seçin; heç nə avtomatik saxlanılmayıb, yayımlanmayıb və ya arxivləşdirilməyib.",
+    "mfaFailed": "MFA təsdiqi alınmadı. Kodu yoxlayıb yenidən cəhd edin."
   }
 }

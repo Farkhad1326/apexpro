@@ -1133,3 +1133,731 @@ test("program details and editor fit phone layouts, and public content works wit
   );
   await context.close();
 });
+
+async function waitForAuthLimit(
+  response:
+    | import("@playwright/test").APIResponse
+    | import("@playwright/test").Response,
+) {
+  const seconds = Number(response.headers()["x-retry-after"] ?? 10);
+  await new Promise((resolve) =>
+    setTimeout(resolve, Math.min(60000, Math.max(1000, seconds * 1000))),
+  );
+}
+
+async function staffLogin(page: Page) {
+  test.setTimeout(120000);
+  const fixture = JSON.parse(
+    readFileSync("test-results/catalog-fixture.json", "utf8"),
+  ) as { staffEmail: string; password: string; totpSecret: string };
+  for (const path of ["sign-in/email", "two-factor/verify-totp"]) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const code = await createOTP(
+        new TextDecoder().decode(base32.decode(fixture.totpSecret)),
+      ).totp();
+      const response = await page.request.post("/api/auth/" + path, {
+        data:
+          path === "sign-in/email"
+            ? { email: fixture.staffEmail, password: fixture.password }
+            : { code },
+        headers: { origin: "https://localhost:3443" },
+      });
+      if (response.status() === 429 && attempt < 2) {
+        await waitForAuthLimit(response);
+        continue;
+      }
+      expect(response.status()).toBe(200);
+      break;
+    }
+  }
+  return fixture;
+}
+
+async function verifyThroughEditor(
+  page: Page,
+  secret: string,
+  invalid = false,
+  keyboard = false,
+) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const code = await createOTP(
+      new TextDecoder().decode(base32.decode(secret)),
+    ).totp();
+    await page
+      .locator('input[name="code"]')
+      .fill(invalid ? (code === "000000" ? "000001" : "000000") : code);
+    const responsePromise = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/auth/two-factor/verify-totp") &&
+        response.request().method() === "POST",
+    );
+    if (keyboard) await page.locator('input[name="code"]').press("Enter");
+    else await page.locator('form:has(input[name="code"]) button').click();
+    const response = await responsePromise;
+    if (response.status() === 429 && attempt < 2) {
+      await waitForAuthLimit(response);
+      continue;
+    }
+    expect(response.status()).toBe(invalid ? 401 : 200);
+    return;
+  }
+}
+
+async function expireEditorialMfa(email: string) {
+  await sql(
+    "UPDATE auth_session SET mfa_verified_at=now()-interval '16 minutes' WHERE user_id=(SELECT id FROM auth_user WHERE email=$1)",
+    [email],
+  );
+}
+
+async function createEditorialRecoveryDraft(
+  page: Page,
+  locale: "az" | "en",
+  ready = false,
+) {
+  await page.goto(`/${locale}/admin/programs/new`);
+  const slug = `editorial-recovery-${randomUUID()}`;
+  await page
+    .locator('input[name="title"]')
+    .fill("Saved editorial recovery draft");
+  await page.locator('input[name="slug"]').fill(slug);
+  if (ready) {
+    await page.locator("select").first().selectOption("hypertrophy");
+    await page
+      .locator("form textarea")
+      .nth(1)
+      .fill(
+        "ISOLATED RECOVERY TEST ONLY; not a scientific or linguistic editorial approval.",
+      );
+    for (const language of ["AZ", "EN"]) {
+      const fields = page
+        .getByRole("group", { name: language, exact: true })
+        .locator("textarea");
+      const content = [
+        `Recovery test template ${language}`,
+        "Isolated automated test description for editorial recovery and transactional persistence only.",
+        "Disposable automated test accounts only.",
+        "No genuine scientific, clinical or linguistic review is represented by this fixture.",
+        "ISOLATED TEST ONLY: both languages, exercise references and prescribed targets are reviewed solely for testing the real publication workflow, not real programming suitability.",
+      ];
+      for (const [index, value] of content.entries())
+        await fields.nth(index).fill(value);
+    }
+    await page
+      .locator("button")
+      .filter({ hasText: locale === "en" ? /^Add day$/ : /^Gün əlavə et$/ })
+      .click();
+    await page.locator("[data-program-day] input").nth(0).fill("Legs A");
+    await page.locator("[data-program-day] input").nth(1).fill("Ayaqlar A");
+    await page
+      .locator("section input")
+      .fill(locale === "en" ? "Goblet" : "Sinə önündə");
+    await page.locator("section button").first().click();
+    await page.locator("section li button").first().click();
+    const prescription = page.locator("[data-planned-exercise] input");
+    await prescription.nth(0).fill("3");
+    await prescription.nth(1).fill("6");
+    await prescription.nth(2).fill("10");
+  }
+  await page.locator('button[value="save"]').click();
+  await expect(page).toHaveURL(
+    new RegExp(`/${locale}/admin/programs/[a-f0-9-]+\\?saved=1`),
+  );
+  await expect(page.locator('input[name="title"]')).toHaveValue(
+    "Saved editorial recovery draft",
+  );
+  return {
+    id: new URL(page.url()).pathname.split("/").at(-1)!,
+    slug,
+    url: page.url(),
+  };
+}
+
+async function dismissDirtyUnload(
+  page: Page,
+  navigate: () => Promise<unknown>,
+) {
+  const dialogPromise = page.waitForEvent("dialog", { timeout: 5000 });
+  const navigation = navigate().catch(() => null);
+  const dialog = await dialogPromise;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.dismiss();
+  await navigation;
+}
+
+for (const locale of ["az", "en"] as const) {
+  test(`editorial recovery ${locale}: dirty warnings survive pending real context validation and history`, async ({
+    page,
+    context,
+  }) => {
+    await staffLogin(page);
+    await page.goto(`/${locale}/admin/programs`);
+    await page.goto(`/${locale}/admin/programs/new`);
+    await expect(page.locator('input[name="title"]')).toBeVisible();
+    let cleanDialogs = 0;
+    const cleanDialog = async (dialog: import("@playwright/test").Dialog) => {
+      cleanDialogs++;
+      await dialog.dismiss();
+    };
+    page.on("dialog", cleanDialog);
+    await page.reload();
+    await expect(page.locator('input[name="title"]')).toBeVisible();
+    expect(cleanDialogs).toBe(0);
+    page.off("dialog", cleanDialog);
+    const url = page.url();
+    await page
+      .locator('input[name="title"]')
+      .fill("Dirty bilingual recovery edits");
+    await page
+      .locator('input[name="slug"]')
+      .fill(`dirty-recovery-${randomUUID()}`);
+    await page
+      .getByRole("group", { name: "AZ", exact: true })
+      .locator("textarea")
+      .first()
+      .fill("Qorunan redaksiya dəyişiklikləri");
+    await dismissDirtyUnload(page, () =>
+      page.evaluate(() => window.location.reload()),
+    );
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Dirty bilingual recovery edits",
+    );
+
+    const other = await context.newPage();
+    await other.goto(`/${locale}`);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let requested!: () => void;
+    const request = new Promise<void>((resolve) => {
+      requested = resolve;
+    });
+    await page.route("**/api/private-context", async (route) => {
+      requested();
+      await gate;
+      await route.continue();
+    });
+    try {
+      await page.bringToFront();
+      // Headless Chromium does not always emit OS focus on bringToFront.
+      // Dispatch its DOM event; hold a real server request, not a mocked result.
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await request;
+      await expect(page.locator("[data-private-content]")).toBeHidden();
+      await expect(page.locator("[data-private-content]")).not.toHaveAttribute(
+        "data-private-invalidated",
+        "true",
+      );
+      await dismissDirtyUnload(page, () =>
+        page.evaluate(() => window.location.reload()),
+      );
+      await dismissDirtyUnload(page, () =>
+        page.evaluate(() => window.history.back()),
+      );
+      await expect(page).toHaveURL(url);
+    } finally {
+      release();
+    }
+    await expect(page.locator('input[name="title"]')).toBeVisible();
+    await page.unroute("**/api/private-context");
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Dirty bilingual recovery edits",
+    );
+    await expect(
+      page
+        .getByRole("group", { name: "AZ", exact: true })
+        .locator("textarea")
+        .first(),
+    ).toHaveValue("Qorunan redaksiya dəyişiklikləri");
+    await dismissDirtyUnload(page, () =>
+      page.evaluate(() => window.location.reload()),
+    );
+    await other.close();
+  });
+
+  test(`editorial recovery ${locale}: validate publish and archive renew MFA without replay`, async ({
+    page,
+  }) => {
+    const fixture = await staffLogin(page);
+    const { id, slug, url } = await createEditorialRecoveryDraft(
+      page,
+      locale,
+      true,
+    );
+    const lifecycle = page.locator('form:has(button[value="validate"])');
+    const snapshot = () =>
+      sql(
+        "SELECT version,status,(SELECT count(*)::int FROM template_publication WHERE program_id=$1) AS publications FROM training_program WHERE id=$1",
+        [id],
+      );
+    let posts = 0;
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.headers()["next-action"])
+        posts++;
+    });
+    const blocked = async (intent: "validate" | "publish" | "archive") => {
+      await expireEditorialMfa(fixture.staffEmail);
+      if (intent !== "validate")
+        await lifecycle
+          .locator(
+            `input[name="${intent === "publish" ? "confirmReview" : "confirmArchive"}"]`,
+          )
+          .check();
+      await lifecycle.locator(`button[value="${intent}"]`).click();
+      await expect(lifecycle.getByRole("alert")).toContainText(
+        locale === "en" ? "Recent MFA" : "Yeni MFA",
+      );
+      await expect(page.locator('input[name="code"]')).toBeVisible();
+    };
+    const renewWithoutReplay = async () => {
+      const before = await snapshot();
+      const beforePosts = posts;
+      await verifyThroughEditor(page, fixture.totpSecret, false, true);
+      await expect(
+        page.locator('form:has(input[name="code"]) [role=status]'),
+      ).toBeVisible();
+      expect(posts).toBe(beforePosts);
+      expect(await snapshot()).toEqual(before);
+      await expect(page).toHaveURL(url);
+    };
+
+    await page
+      .locator('input[name="title"]')
+      .fill("Unsaved lifecycle title retained");
+    await page
+      .getByRole("group", { name: "EN", exact: true })
+      .locator("textarea")
+      .first()
+      .fill("Unsaved English lifecycle name retained");
+    await blocked("validate");
+    await verifyThroughEditor(page, fixture.totpSecret, true);
+    await expect(
+      page.locator('form:has(input[name="code"]) [role=alert]'),
+    ).toBeVisible();
+    await lifecycle.locator('button[value="validate"]').click();
+    await expect(lifecycle.getByRole("alert")).toContainText(
+      locale === "en" ? "Recent MFA" : "Yeni MFA",
+    );
+    // Real rapid failures still encounter the durable production limiter.
+    const rapid = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        page.request.post("/api/auth/two-factor/verify-totp", {
+          data: { code: "invalid" },
+          headers: { origin: "https://localhost:3443" },
+        }),
+      ),
+    );
+    expect(rapid.some((response) => response.status() === 429)).toBe(true);
+    expect(await snapshot()).toEqual([
+      { version: 1, status: "draft", publications: 0 },
+    ]);
+    await renewWithoutReplay();
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Unsaved lifecycle title retained",
+    );
+    await expect(
+      page
+        .getByRole("group", { name: "EN", exact: true })
+        .locator("textarea")
+        .first(),
+    ).toHaveValue("Unsaved English lifecycle name retained");
+    await expect(page.locator('input[name="slug"]')).toHaveValue(slug);
+    await lifecycle.locator('button[value="validate"]').click();
+    await expect(lifecycle.getByRole("status")).toHaveText(
+      locale === "en"
+        ? "The saved revision meets publication requirements. Editorial review is still required before publication."
+        : "Saxlanmış versiya dərc tələblərinə uyğundur. Dərcdən əvvəl redaksiya yoxlaması yenə tələb olunur.",
+    );
+    expect(await snapshot()).toEqual([
+      { version: 1, status: "draft", publications: 0 },
+    ]);
+
+    await blocked("publish");
+    expect(await snapshot()).toEqual([
+      { version: 1, status: "draft", publications: 0 },
+    ]);
+    await renewWithoutReplay();
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Unsaved lifecycle title retained",
+    );
+    await lifecycle.locator('input[name="confirmReview"]').uncheck();
+    await lifecycle.locator('button[value="publish"]').click();
+    await expect(lifecycle.getByRole("alert")).toBeVisible();
+    expect(await snapshot()).toEqual([
+      { version: 1, status: "draft", publications: 0 },
+    ]);
+    await lifecycle.locator('input[name="confirmReview"]').check();
+    await lifecycle.locator('button[value="publish"]').click();
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Saved editorial recovery draft",
+    );
+    expect(await snapshot()).toEqual([
+      { version: 2, status: "published", publications: 1 },
+    ]);
+    await blocked("archive");
+    await renewWithoutReplay();
+    await lifecycle.locator('input[name="confirmArchive"]').uncheck();
+    await lifecycle.locator('button[value="archive"]').click();
+    await expect(lifecycle.getByRole("alert")).toBeVisible();
+    expect(await snapshot()).toEqual([
+      { version: 2, status: "published", publications: 1 },
+    ]);
+    await lifecycle.locator('input[name="confirmArchive"]').check();
+    await lifecycle.locator('button[value="archive"]').click();
+    await expect(page.locator('input[name="title"]')).toHaveCount(0);
+    expect(await snapshot()).toEqual([
+      { version: 3, status: "archived", publications: 1 },
+    ]);
+    expect(
+      await sql(
+        "SELECT version,sealed FROM program_revision WHERE program_id=$1 ORDER BY version",
+        [id],
+      ),
+    ).toEqual([
+      { version: 1, sealed: true },
+      { version: 2, sealed: true },
+      { version: 3, sealed: true },
+    ]);
+  });
+
+  test(`editorial recovery ${locale}: renewed lifecycle authority still rejects a stale saved version`, async ({
+    page,
+    context,
+  }) => {
+    const fixture = await staffLogin(page);
+    const { id, url, slug } = await createEditorialRecoveryDraft(page, locale);
+    await page
+      .locator('input[name="title"]')
+      .fill("Retained stale lifecycle edits");
+    await expireEditorialMfa(fixture.staffEmail);
+    await page.locator('button[value="validate"]').click();
+    await verifyThroughEditor(page, fixture.totpSecret);
+    await expect(
+      page.locator('form:has(input[name="code"]) [role=status]'),
+    ).toBeVisible();
+    const winner = await context.newPage();
+    await winner.goto(url);
+    await winner
+      .locator('input[name="title"]')
+      .fill("Winning concurrent editorial save");
+    await winner.locator('button[value="save"]').click();
+    await expect(winner.getByRole("heading", { level: 1 })).toHaveText(
+      "Winning concurrent editorial save",
+    );
+    await page.bringToFront();
+    await expect(page.locator('input[name="title"]')).toBeVisible();
+    await page.locator('button[value="validate"]').click();
+    await expect(
+      page.locator('form:has(button[value="validate"]) [role=alert]'),
+    ).toContainText(locale === "en" ? "changed" : "dəyiş");
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Retained stale lifecycle edits",
+    );
+    await expect(page.locator('input[name="slug"]')).toHaveValue(slug);
+    expect(
+      await sql("SELECT version,status FROM training_program WHERE id=$1", [
+        id,
+      ]),
+    ).toEqual([{ version: 2, status: "draft" }]);
+    await winner.close();
+  });
+
+  for (const change of ["expired", "revoked", "identity"] as const) {
+    test(`editorial recovery ${locale}: ${change} session discards dirty content and rejects stale actions`, async ({
+      page,
+    }) => {
+      const fixture = await staffLogin(page);
+      const { id, url } = await createEditorialRecoveryDraft(page, locale);
+      await page
+        .locator('input[name="title"]')
+        .fill("Private edits must be discarded");
+      await expireEditorialMfa(fixture.staffEmail);
+      const requestPromise = page.waitForRequest(
+        (request) =>
+          request.method() === "POST" && !!request.headers()["next-action"],
+      );
+      await page.locator('button[value="validate"]').click();
+      const request = await requestPromise;
+      await expect(page.locator('input[name="code"]')).toBeVisible();
+      const captured = {
+        url: request.url(),
+        headers: {
+          "next-action": request.headers()["next-action"]!,
+          "content-type": request.headers()["content-type"]!,
+        },
+        body: request.postData()!,
+      };
+      let dialogs = 0;
+      page.on("dialog", async (dialog) => {
+        dialogs++;
+        await dialog.dismiss();
+      });
+      if (change === "identity") {
+        await page.request.post("/api/auth/sign-out", {
+          data: {},
+          headers: { origin: "https://localhost:3443" },
+        });
+        await login(page, true);
+      } else {
+        await sql(
+          change === "revoked"
+            ? "DELETE FROM auth_session WHERE user_id=(SELECT id FROM auth_user WHERE email=$1)"
+            : "UPDATE auth_session SET expires_at=now()-interval '1 minute' WHERE user_id=(SELECT id FROM auth_user WHERE email=$1)",
+          [fixture.staffEmail],
+        );
+        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      }
+      await expect(page.locator('input[name="title"]')).toHaveCount(0);
+      await expect(page.locator("[data-private-content]")).toBeVisible();
+      await expect(page).toHaveURL(url);
+      expect(dialogs).toBe(0);
+      const replay = await page.request.post(captured.url, {
+        headers: captured.headers,
+        data: captured.body,
+      });
+      expect(await replay.text()).toContain('"error":"STALE_SESSION"');
+      expect(
+        await sql("SELECT version,status FROM training_program WHERE id=$1", [
+          id,
+        ]),
+      ).toEqual([{ version: 1, status: "draft" }]);
+    });
+  }
+}
+
+for (const locale of ["az", "en"] as const) {
+  test(`editorial ${locale}: repeated saves, duplicate slug and stale versions retain fields`, async ({
+    page,
+    context,
+  }) => {
+    await staffLogin(page);
+    await page.goto(`/${locale}/admin/programs/new`);
+    const slug = `editorial-regression-${randomUUID()}`;
+    const save = () => page.locator('button[value="save"]').click();
+    await page
+      .locator('input[name="title"]')
+      .fill("Bilingual editorial regression");
+    await page.locator('input[name="slug"]').fill(slug);
+    await page
+      .locator("form textarea")
+      .first()
+      .fill("Retained plan description");
+    await page
+      .locator("form textarea")
+      .nth(1)
+      .fill("Retained editorial provenance");
+    await page.locator("select").first().selectOption("hypertrophy");
+    const languages = page.getByRole("group", { name: /^(AZ|EN)$/ });
+    for (const index of [0, 1]) {
+      const inputs = languages.nth(index).locator("textarea");
+      for (const field of [0, 1, 2, 3, 4])
+        await inputs
+          .nth(field)
+          .fill(`Retained bilingual content ${index} ${field}`);
+    }
+    await page
+      .locator("button")
+      .filter({ hasText: locale === "en" ? /^Add day$/ : /^Gün əlavə et$/ })
+      .click();
+    await save();
+    await expect(page).toHaveURL(
+      new RegExp(`/${locale}/admin/programs/[a-f0-9-]+\\?saved=1`),
+    );
+    const url = page.url();
+    const id = new URL(url).pathname.split("/").at(-1)!;
+    await expect(page.locator('input[name="slug"]')).toHaveValue(slug);
+    await page.locator("[data-program-day] input").nth(0).fill("Legs A");
+    await page.locator("[data-program-day] input").nth(1).fill("Ayaqlar A");
+    // Use the section's controls independently of translated search labels.
+    await page
+      .locator("section input")
+      .fill(locale === "en" ? "Goblet" : "Sinə önündə");
+    await page.locator("section button").first().click();
+    await page.locator("section li button").first().click();
+    await page.locator("[data-planned-exercise] input").first().fill("3");
+    await save();
+    await expect(page.locator("main")).toContainText(
+      locale === "en" ? "Revision 2" : "Versiya 2",
+    );
+    await page.reload();
+    await expect(page.locator("[data-program-day] input").nth(0)).toHaveValue(
+      "Legs A",
+    );
+    await expect(page.locator("[data-program-day] input").nth(1)).toHaveValue(
+      "Ayaqlar A",
+    );
+    await expect(page.locator("[data-planned-exercise]")).toHaveCount(1);
+    await expect(
+      page.locator("[data-planned-exercise] input").first(),
+    ).toHaveValue("3");
+    expect(
+      await sql("SELECT version,slug FROM training_program WHERE id=$1", [id]),
+    ).toEqual([{ version: 2, slug }]);
+    expect(
+      await sql(
+        "SELECT count(*)::int AS count FROM program_revision WHERE program_id=$1",
+        [id],
+      ),
+    ).toEqual([{ count: 2 }]);
+    const stale = await context.newPage();
+    await stale.goto(url);
+    await expect(stale.locator('input[name="title"]')).toBeVisible();
+    await page.locator('input[name="title"]').fill("Winning saved revision");
+    await save();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Winning saved revision",
+    );
+    await stale.locator('input[name="title"]').fill("Retained stale title");
+    await stale
+      .locator("[data-program-day] input")
+      .first()
+      .fill("Retained stale day");
+    await stale.locator('button[value="save"]').click();
+    await expect(stale.locator("main [role=alert]")).toBeVisible();
+    await expect(stale.locator('input[name="title"]')).toHaveValue(
+      "Retained stale title",
+    );
+    await expect(stale.locator('input[name="slug"]')).toHaveValue(slug);
+    await expect(stale.locator("[data-program-day] input").first()).toHaveValue(
+      "Retained stale day",
+    );
+    await expect(
+      stale.locator("[data-planned-exercise] input").first(),
+    ).toHaveValue("3");
+    await expect(
+      stale
+        .getByRole("group", { name: "AZ", exact: true })
+        .locator("textarea")
+        .first(),
+    ).toHaveValue("Retained bilingual content 0 0");
+    for (const [index, language] of ["AZ", "EN"].entries()) {
+      const inputs = stale
+        .getByRole("group", { name: language, exact: true })
+        .locator("textarea");
+      for (const field of [0, 1, 2, 3, 4])
+        await expect(inputs.nth(field)).toHaveValue(
+          `Retained bilingual content ${index} ${field}`,
+        );
+    }
+    await expect(stale.locator("form textarea").first()).toHaveValue(
+      "Retained plan description",
+    );
+    await expect(stale.locator("form textarea").nth(1)).toHaveValue(
+      "Retained editorial provenance",
+    );
+    // A rejected save remains dirty. Reload must prompt before discarding it.
+    const leaving = stale.waitForEvent("dialog");
+    const reload = stale.evaluate(() => window.location.reload());
+    const dialog = await leaving;
+    expect(dialog.type()).toBe("beforeunload");
+    await dialog.dismiss();
+    await reload;
+    await expect(stale.locator('input[name="title"]')).toHaveValue(
+      "Retained stale title",
+    );
+    await stale.close();
+    await page.goto(`/${locale}/admin/programs/new`);
+    await page
+      .locator('input[name="title"]')
+      .fill("Rejected duplicate creation");
+    await page.locator('input[name="slug"]').fill(slug);
+    await save();
+    await expect(page.locator("main [role=alert]")).toContainText(
+      locale === "en" ? "already belongs" : "artıq saxlanılmış",
+    );
+    await expect(page.locator('input[name="slug"]')).toHaveValue(slug);
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Rejected duplicate creation",
+    );
+    expect(
+      await sql(
+        "SELECT count(*)::int AS count FROM training_program WHERE slug=$1",
+        [slug],
+      ),
+    ).toEqual([{ count: 1 }]);
+    expect(
+      await sql("SELECT version FROM training_program WHERE id=$1", [id]),
+    ).toEqual([{ version: 3 }]);
+  });
+
+  test(`editorial ${locale}: MFA expiry renews in place and reload returns to the exact saved editor`, async ({
+    page,
+  }) => {
+    const fixture = await staffLogin(page);
+    await page.goto(`/${locale}/admin/programs/new`);
+    const slug = `mfa-editorial-${randomUUID()}`;
+    await page.locator('input[name="title"]').fill("Persisted MFA draft");
+    await page.locator('input[name="slug"]').fill(slug);
+    await page.locator('button[value="save"]').click();
+    await expect(page).toHaveURL(/admin\/programs\/[a-f0-9-]+\?saved=1/);
+    const url = page.url();
+    const id = new URL(url).pathname.split("/").at(-1)!;
+    const expire = () =>
+      sql(
+        "UPDATE auth_session SET mfa_verified_at=now()-interval '16 minutes' WHERE user_id=(SELECT id FROM auth_user WHERE email=$1)",
+        [fixture.staffEmail],
+      );
+    const renew = () => verifyThroughEditor(page, fixture.totpSecret);
+    await page
+      .locator('input[name="title"]')
+      .fill("Unsaved MFA edits retained");
+    await page
+      .getByRole("group", { name: "EN", exact: true })
+      .locator("textarea")
+      .first()
+      .fill("English content retained across MFA");
+    await expire();
+    await page.locator('button[value="save"]').click();
+    await expect(page.locator('input[name="code"]')).toBeVisible();
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Unsaved MFA edits retained",
+    );
+    expect(
+      await sql("SELECT version FROM training_program WHERE id=$1", [id]),
+    ).toEqual([{ version: 1 }]);
+    // Invalid codes cannot restore mutation authority and must not reset editor fields.
+    await verifyThroughEditor(page, fixture.totpSecret, true);
+    await expect(
+      page.locator('form:has(input[name="code"]) [role=alert]'),
+    ).toBeVisible();
+    await expect(page.locator('input[name="slug"]')).toHaveValue(slug);
+    await renew();
+    await expect(
+      page.locator('form:has(input[name="code"]) [role=status]'),
+    ).toBeVisible();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Unsaved MFA edits retained",
+    );
+    await expect(
+      page
+        .getByRole("group", { name: "EN", exact: true })
+        .locator("textarea")
+        .first(),
+    ).toHaveValue("English content retained across MFA");
+    expect(
+      await sql("SELECT version FROM training_program WHERE id=$1", [id]),
+    ).toEqual([{ version: 1 }]);
+    await page.locator('button[value="save"]').click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Unsaved MFA edits retained",
+    );
+    expect(
+      await sql("SELECT version FROM training_program WHERE id=$1", [id]),
+    ).toEqual([{ version: 2 }]);
+    await expire();
+    await page.reload();
+    await expect(page.locator('input[name="title"]')).toHaveCount(0);
+    await expect(page.locator('input[name="code"]')).toBeVisible();
+    await renew();
+    await expect(page.locator('input[name="title"]')).toHaveValue(
+      "Unsaved MFA edits retained",
+    );
+    await expect(page.locator('input[name="slug"]')).toHaveValue(slug);
+    await expect(page).toHaveURL(url);
+    expect(
+      await sql("SELECT version FROM training_program WHERE id=$1", [id]),
+    ).toEqual([{ version: 2 }]);
+  });
+}

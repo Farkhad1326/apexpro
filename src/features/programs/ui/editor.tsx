@@ -1,7 +1,8 @@
 "use client";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { EditorialMfa } from "@/features/programs/ui/editorial-mfa";
 import {
   emptyPlan,
   emptyPrescription,
@@ -192,77 +193,88 @@ function SharedProgramActions({
     {} as ProgramFormState,
   );
   return (
-    <form action={action} className="mt-8 space-y-4 border-t pt-6">
-      {!adopt && (
-        <p className="text-muted-foreground">{t("savedActionsHelp")}</p>
-      )}
-      {state.error && <p role="alert">{t(`errors.${state.error}`)}</p>}
-      {state.issues && (
-        <p role="status">
-          {state.valid
-            ? t("ready")
-            : state.issues
-                .map((i) =>
-                  t(
-                    `issues.${i as "metadata" | "translations" | "days" | "exercises" | "catalogChanged"}`,
-                  ),
-                )
-                .join(" ")}
-        </p>
-      )}
-      {adopt ? (
-        <label className="flex gap-3">
-          <input type="checkbox" name="confirmAdopt" required />
-          {t("confirmAdopt")}
-        </label>
-      ) : (
-        !archived && (
-          <>
-            <label className="flex gap-3">
-              <input type="checkbox" name="confirmArchive" />
-              {t("confirmArchive")}
-            </label>
-            {editorial && (
+    <>
+      <form action={action} className="mt-8 space-y-4 border-t pt-6">
+        {!adopt && (
+          <p className="text-muted-foreground">{t("savedActionsHelp")}</p>
+        )}
+        {state.error && (
+          <p role="alert">
+            {state.reason === "mfaRequired"
+              ? t("mfaRequired")
+              : t(`errors.${state.error}`)}
+          </p>
+        )}
+        {state.issues && (
+          <p role="status">
+            {state.valid
+              ? t("ready")
+              : state.issues
+                  .map((i) =>
+                    t(
+                      `issues.${i as "metadata" | "translations" | "days" | "exercises" | "catalogChanged"}`,
+                    ),
+                  )
+                  .join(" ")}
+          </p>
+        )}
+        {adopt ? (
+          <label className="flex gap-3">
+            <input type="checkbox" name="confirmAdopt" required />
+            {t("confirmAdopt")}
+          </label>
+        ) : (
+          !archived && (
+            <>
               <label className="flex gap-3">
-                <input type="checkbox" name="confirmReview" />
-                {t("confirmReview")}
+                <input type="checkbox" name="confirmArchive" />
+                {t("confirmArchive")}
               </label>
-            )}
-          </>
-        )
+              {editorial && (
+                <label className="flex gap-3">
+                  <input type="checkbox" name="confirmReview" />
+                  {t("confirmReview")}
+                </label>
+              )}
+            </>
+          )
+        )}
+        <div className="flex flex-wrap gap-3">
+          {(adopt
+            ? ["adopt"]
+            : editorial
+              ? archived
+                ? []
+                : ["validate", "publish", "archive"]
+              : archived
+                ? ["duplicate"]
+                : ["activate", "duplicate", "archive"]
+          ).map((intent) => (
+            <Button
+              key={intent}
+              type="submit"
+              name="intent"
+              value={intent}
+              disabled={pending}
+            >
+              {t(
+                intent as
+                  | "adopt"
+                  | "activate"
+                  | "duplicate"
+                  | "archive"
+                  | "validate"
+                  | "publish",
+              )}
+            </Button>
+          ))}
+          {pending && <p role="status">{t("pending")}</p>}
+        </div>
+      </form>
+      {editorial && state.reason === "mfaRequired" && (
+        <EditorialMfa context={context} />
       )}
-      <div className="flex flex-wrap gap-3">
-        {(adopt
-          ? ["adopt"]
-          : editorial
-            ? archived
-              ? []
-              : ["validate", "publish", "archive"]
-            : archived
-              ? ["duplicate"]
-              : ["activate", "duplicate", "archive"]
-        ).map((intent) => (
-          <Button
-            key={intent}
-            type="submit"
-            name="intent"
-            value={intent}
-            disabled={pending}
-          >
-            {t(
-              intent as
-                | "adopt"
-                | "activate"
-                | "duplicate"
-                | "archive"
-                | "validate"
-                | "publish",
-            )}
-          </Button>
-        ))}
-        {pending && <p role="status">{t("pending")}</p>}
-      </div>
-    </form>
+    </>
   );
 }
 export function ProgramEditor({
@@ -285,6 +297,7 @@ export function ProgramEditor({
     initial ? planInput(initial) : emptyPlan(),
   );
   const [snapshots, setSnapshots] = useState(initial?.snapshots ?? {});
+  const [publicSlug, setPublicSlug] = useState(slug);
   const [state, action, pending] = useActionState(
     submitProgram.bind(null, locale, context, target, editorial),
     {} as ProgramFormState,
@@ -300,6 +313,22 @@ export function ProgramEditor({
   const [searching, startSearch] = useTransition();
   const [selectedDay, setSelectedDay] = useState(0);
   const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!editorial || !dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      // Only a confirmed server context mismatch must discard private state.
+      if (
+        document.querySelector(
+          '[data-private-content][data-private-invalidated="true"]',
+        )
+      )
+        return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, editorial]);
   const update = (next: Plan) => {
     setPlan(next);
     setDirty(true);
@@ -366,7 +395,11 @@ export function ProgramEditor({
           <input type="hidden" name="plan" value={JSON.stringify(plan)} />
           {state.error && (
             <p role="alert">
-              {t(`errors.${state.error}`)}{" "}
+              {state.reason === "slugTaken"
+                ? t("slugTaken")
+                : state.reason === "mfaRequired"
+                  ? t("mfaRequired")
+                  : t(`errors.${state.error}`)}{" "}
               {state.fields
                 ?.map((f) =>
                   t(
@@ -425,7 +458,11 @@ export function ProgramEditor({
                 <input
                   className={controlClass}
                   name="slug"
-                  defaultValue={slug}
+                  value={publicSlug}
+                  onChange={(event) => {
+                    setPublicSlug(event.target.value);
+                    setDirty(true);
+                  }}
                   required
                   readOnly={!!target}
                   pattern="[a-z][a-z0-9]*(-[a-z0-9]+)*"
@@ -721,6 +758,9 @@ export function ProgramEditor({
           </div>
         </fieldset>
       </form>
+      {editorial && state.reason === "mfaRequired" && (
+        <EditorialMfa context={context} />
+      )}
       {!!plan.days.length && (
         <section
           className="space-y-4 rounded-md border bg-surface p-5"
