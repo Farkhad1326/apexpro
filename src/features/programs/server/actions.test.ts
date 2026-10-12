@@ -138,3 +138,91 @@ it("preserves conflict semantics and conceals unexpected exceptions", async () =
   ).toEqual({ error: "DEPENDENCY_UNAVAILABLE" });
   expect(mocks.redirect).not.toHaveBeenCalled();
 });
+
+it("binds editorial saves to the displayed ID/version and redirects to that editor", async () => {
+  mocks.actor.mockResolvedValue({
+    userId: "staff",
+    sessionId: "session",
+    permissions: ["programs.write"],
+    mfaVerifiedAt: new Date(),
+  });
+  mocks.save.mockResolvedValue({ ok: true, data: { ...target, version: 4 } });
+  const form = new FormData();
+  form.set("intent", "save");
+  form.set("plan", JSON.stringify({ title: "Bilingual edits" }));
+  form.set("slug", "persisted-slug");
+  await expect(
+    submitProgram("az", "proof", target, true, {}, form),
+  ).rejects.toThrow("redirect");
+  expect(mocks.save.mock.calls[0]?.slice(2)).toEqual([
+    target,
+    { title: "Bilingual edits" },
+    true,
+    "persisted-slug",
+  ]);
+  expect(mocks.redirect).toHaveBeenCalledWith(
+    `/az/admin/programs/${target.id}?saved=1`,
+  );
+});
+
+it("reports expired staff MFA without saving or navigating", async () => {
+  mocks.actor.mockResolvedValue({
+    userId: "staff",
+    sessionId: "session",
+    permissions: ["programs.write"],
+    mfaVerifiedAt: new Date(Date.now() - 16 * 60 * 1000),
+  });
+  const form = new FormData();
+  form.set("intent", "save");
+  expect(await submitProgram("en", "proof", target, true, {}, form)).toEqual({
+    error: "FORBIDDEN",
+    reason: "mfaRequired",
+  });
+  expect(mocks.save).not.toHaveBeenCalled();
+  expect(mocks.redirect).not.toHaveBeenCalled();
+});
+
+it("keeps the duplicate-slug conflict distinct from a version conflict", async () => {
+  mocks.actor.mockResolvedValue({
+    userId: "staff",
+    sessionId: "session",
+    permissions: ["programs.write"],
+    mfaVerifiedAt: new Date(),
+  });
+  mocks.save.mockResolvedValue({
+    ok: false,
+    error: { code: "CONFLICT", fieldErrors: { slugTaken: ["duplicate"] } },
+  });
+  const form = new FormData();
+  form.set("intent", "save");
+  form.set("plan", "{}");
+  expect(await submitProgram("en", "proof", null, true, {}, form)).toEqual({
+    error: "CONFLICT",
+    reason: "slugTaken",
+    fields: [],
+  });
+  expect(mocks.redirect).not.toHaveBeenCalled();
+});
+
+it.each(["validate", "publish", "archive"])(
+  "requires renewed MFA before editorial %s and never replays it",
+  async (intent) => {
+    mocks.actor.mockResolvedValue({
+      userId: "staff",
+      sessionId: "session",
+      permissions: ["programs.write"],
+      mfaVerifiedAt: new Date(Date.now() - 16 * 60 * 1000),
+    });
+    const form = new FormData();
+    form.set("intent", intent);
+    form.set("confirmReview", "on");
+    form.set("confirmArchive", "on");
+    expect(await submitProgram("az", "proof", target, true, {}, form)).toEqual({
+      error: "FORBIDDEN",
+      reason: "mfaRequired",
+    });
+    expect(mocks.transition).not.toHaveBeenCalled();
+    expect(mocks.save).not.toHaveBeenCalled();
+    expect(mocks.redirect).not.toHaveBeenCalled();
+  },
+);

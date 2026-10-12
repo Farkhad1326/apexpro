@@ -27,13 +27,20 @@ export function PrivateBoundary({
       node.hidden = true;
       node.inert = true;
     };
-    const reload = () => {
+    const reload = (invalidated = false) => {
+      // Only an authoritative context mismatch permits discarding dirty drafts
+      // without a prompt. Concealment during validation/history is temporary.
+      if (invalidated) node.dataset.privateInvalidated = "true";
       conceal();
       window.location.reload();
+      // A native dirty-editor prompt may cancel an ordinary history reload.
+      // Revalidate before restoring interaction instead of leaving it concealed.
+      if (!invalidated) void validate();
     };
     const validate = async () => {
       conceal();
-      if (pending || disposed) return;
+      if (pending || disposed || node.dataset.privateInvalidated === "true")
+        return;
       pending = true;
       const request = ++sequence;
       const started = authEpoch();
@@ -46,7 +53,7 @@ export function PrivateBoundary({
         });
         if (disposed || request !== sequence) return;
         if (response.status === 409) {
-          reload();
+          reload(true);
           return;
         }
         if (

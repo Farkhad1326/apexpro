@@ -151,6 +151,16 @@ export async function saveProgram(
     if (!existing) {
       if (editorial && !codeSchema.safeParse(slug).success)
         return failure("VALIDATION_FAILED");
+      if (editorial) {
+        const [duplicate] = await tx
+          .select({ id: trainingProgram.id })
+          .from(trainingProgram)
+          .where(eq(trainingProgram.slug, String(slug)));
+        if (duplicate)
+          return failure("CONFLICT", {
+            fieldErrors: { slugTaken: ["duplicate"] },
+          });
+      }
       await tx.insert(trainingProgram).values({
         id,
         kind: editorial ? "template" : "personal",
