@@ -189,13 +189,28 @@ for (const statement of [
   "TRUNCATE training_program CASCADE",
   "TRUNCATE program_day, planned_exercise",
 ] as const)
-  it(`rejects ${statement} with the program guard and preserves all persisted state`, async () => {
+  it(`rejects ${statement} with FK/guard protection and preserves all persisted state`, async () => {
     const { pid } = await committedTemplate(f);
     const before = await persisted(f, pid);
-    await rejected(
-      (c) => c.query(statement),
-      "Protected program structures cannot be truncated",
-    );
+    if (
+      statement === "TRUNCATE planned_exercise" ||
+      statement === "TRUNCATE program_day, planned_exercise"
+    ) {
+      await rejected(
+        (c) => c.query(statement),
+        "cannot truncate a table referenced in a foreign key constraint",
+        "0A000",
+      );
+      // CASCADE reaches the unchanged Stage 5 trigger even with new dependents.
+      await rejected(
+        (c) => c.query(`${statement} CASCADE`),
+        "Protected program structures cannot be truncated",
+      );
+    } else
+      await rejected(
+        (c) => c.query(statement),
+        "Protected program structures cannot be truncated",
+      );
     expect(await persisted(f, pid)).toEqual(before);
   });
 

@@ -4,6 +4,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { createDatabase } from "@/db/client";
 import { assertSafeTestDatabase } from "@/lib/database-safety";
 import { env } from "@/server/config/env";
+import { provisionWorkoutOwners } from "./workout-provision";
 
 export async function isolatedCatalogDatabase(migrationsFolder = "./drizzle") {
   const base = assertSafeTestDatabase(
@@ -17,9 +18,11 @@ export async function isolatedCatalogDatabase(migrationsFolder = "./drizzle") {
   const admin = new pg.Pool({ connectionString: base, max: 1 });
   const { db, pool } = createDatabase(assertSafeTestDatabase(url.href));
   await admin.query(`CREATE DATABASE "${name}"`);
+  const dropWorkoutOwners = await provisionWorkoutOwners(admin, name);
   const close = async () => {
     await pool.end();
     await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`);
+    await dropWorkoutOwners();
     await admin.end();
   };
   try {

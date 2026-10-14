@@ -55,6 +55,7 @@ export const trainingProgram = pgTable(
       sql`(${t.kind} = 'personal' AND ${t.ownerId} IS NOT NULL AND ${t.slug} IS NULL AND ${t.status} IN ('draft','active','archived')) OR (${t.kind} = 'template' AND ${t.ownerId} IS NULL AND ${t.sourceRevisionId} IS NULL AND ${t.slug} ~ '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' AND length(${t.slug}) <= 80 AND ${t.status} IN ('draft','published','archived'))`,
     ),
     check("program_version", sql`${t.version} > 0`),
+    unique("program_owner_identity").on(t.ownerId, t.id),
     index("program_owner_idx").on(t.ownerId, t.updatedAt, t.id),
     index("program_library_idx").on(t.kind, t.status, t.slug),
   ],
@@ -151,6 +152,13 @@ export const plannedExercise = pgTable(
       foreignColumns: [programDay.revisionId, programDay.id],
       name: "planned_day_fk",
     }).onDelete("restrict"),
+    unique("planned_workout_identity").on(
+      t.revisionId,
+      t.dayId,
+      t.id,
+      t.tracking,
+      t.sets,
+    ),
     unique("planned_order").on(t.revisionId, t.dayId, t.position),
     check(
       "planned_bounds",

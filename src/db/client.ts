@@ -6,6 +6,7 @@ import * as schema from "@/db/schema/identity";
 import * as catalogSchema from "@/db/schema/exercises";
 import * as profileSchema from "@/db/schema/profile";
 import * as programSchema from "@/db/schema/programs";
+import * as workoutSchema from "@/db/schema/workouts";
 import { backendEnvironment } from "@/server/config/env";
 import { logSecurity } from "@/server/logging/security";
 
@@ -34,6 +35,7 @@ export function createDatabase(connectionString: string) {
         ...catalogSchema,
         ...profileSchema,
         ...programSchema,
+        ...workoutSchema,
       },
     }),
     pool,

@@ -8,8 +8,13 @@ authorized by this record**.
 The operator authorized creation of `stage6/workout-sessions` from clean
 `apexpro-v2` HEAD `5db3884bbb011084f24bdac5b7f1a860620aca69`, canonical Stage 6
 documentation and one scoped documentation commit. No application, schema, migration,
-test, database, authentication/privilege change, merge, push or S6-B work is authorized.
+test, database, authentication/privilege change, merge, push or S6-B work is authorized
+by this S6-A record.
 `main` began at `ced4ff2c0205796906cfd64b537b9d4813b7fdbb` and is not a work target.
+
+Update 2026-10-15: the operator separately authorized S6-B database implementation.
+See the [foundation and proof report](stage-6-postgresql-foundation.md). This does
+not change the approved product decisions or authorize services/UI and later phases.
 
 Stage 5 is formally closed in the [closure record](stage-5-integration-closure.md).
 Its historical counts and manual outcomes are not Stage 6 evidence or S6-A reruns.

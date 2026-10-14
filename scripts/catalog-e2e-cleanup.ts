@@ -29,6 +29,8 @@ if (existsSync(path)) {
   const admin = new pg.Pool({ connectionString: base, max: 1 });
   try {
     await admin.query(`DROP DATABASE IF EXISTS "${data.name}" WITH (FORCE)`);
+    for (const suffix of ["wd", "wc"])
+      await admin.query(`DROP ROLE IF EXISTS "${data.name}_${suffix}"`);
   } finally {
     await admin.end();
   }

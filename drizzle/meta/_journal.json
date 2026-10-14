@@ -113,6 +113,20 @@
       "when": 1791626164348,
       "tag": "0015_catalog_dependency_security",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1792004799363,
+      "tag": "0016_workout_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1792005039833,
+      "tag": "0017_workout_integrity",
+      "breakpoints": true
     }
   ]
 }

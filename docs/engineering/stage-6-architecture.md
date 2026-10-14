@@ -1,15 +1,18 @@
 # APEXPRO v2 — Stage 6 architecture specification v1.1
 
 Date: 2026-10-14 (Asia/Baku). Status: **S6-A approved design lock; feature
-unimplemented**. This is the canonical technical specification for Personal
-Workout Sessions & History. It preserves the complete essential v1.1 Candidate
+unimplemented at design lock**. This is the canonical technical specification for
+Personal Workout Sessions & History. It preserves the complete essential v1.1 Candidate
 contracts from the architecture conversation, incorporates independent re-review
 notes N1/N2, and records the operator-approved 24-hour ticket maximum.
 
 The [decision record](stage-6-design-decisions.md) records approval, scope and audit
 disposition. The [acceptance plan](stage-6-acceptance.md) preserves all 42 criteria
 and 20 adversarial scenarios. Those are requirements, not passing test results.
-S6-B and later implementation require separate authorization.
+S6-B was separately authorized. Its database implementation and execution evidence
+are recorded in the [S6-B foundation report](stage-6-postgresql-foundation.md)
+(2026-10-15). Services and UI remain unimplemented; S6-C and later work require
+separate authorization. The approved technical contracts below are unchanged.
 
 ## 1. Verified baseline and architectural reuse
 

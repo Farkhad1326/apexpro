@@ -1,13 +1,17 @@
 # Stage 6 acceptance and execution-proof plan
 
 Date: 2026-10-14 (Asia/Baku). Status: **approved requirements; unimplemented and
-unexecuted**. This plan preserves the v1.1 Candidate's 42 acceptance criteria and
-20 adversarial scenarios. It incorporates N1/N2 from independent re-review.
+unexecuted at S6-A design lock**. This plan preserves the v1.1 Candidate's 42
+acceptance criteria and 20 adversarial scenarios. It incorporates N1/N2 from
+independent re-review.
 
 The [architecture](stage-6-architecture.md) is authoritative for technical contracts;
 the [decision record](stage-6-design-decisions.md) is authoritative for approval and
 scope. S6-A authorizes documentation and branch/commit operations only. No item below
-is an executed Stage 6 result, migration acceptance or production-release approval.
+was an executed Stage 6 result, migration acceptance or production-release approval
+at S6-A. Separately authorized S6-B database evidence is recorded in the
+[foundation report](stage-6-postgresql-foundation.md), including the distinction
+between database proof and still-unimplemented service/UI and operational criteria.
 
 ## Evidence layers and milestone boundaries
 

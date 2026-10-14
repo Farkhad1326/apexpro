@@ -442,7 +442,7 @@ it("upgrades valid applied-0014 content without drift and preserves invoker func
           "SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations",
         )
       ).rows[0].n,
-    ).toBe(16);
+    ).toBe(18);
     expect(await persisted(f, ref.pid)).toEqual(before);
     expect(await publicProgram(f.db, `integrity-${ref.pid}`)).toMatchObject({
       id: ref.pid,

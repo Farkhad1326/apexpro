@@ -22,6 +22,7 @@ import {
   suspendAccount,
 } from "@/server/identity/security-service";
 import type { IdentityEmail } from "@/server/email/delivery";
+import { provisionWorkoutOwners } from "./workout-provision";
 
 // Never skip when credentials are missing. No fallback to runtime/direct URLs.
 const testUrl = assertSafeTestDatabase(
@@ -40,6 +41,7 @@ const origin = "http://localhost:3000";
 const password = "Test-only-password-192!";
 let auth: IdentityAuth;
 let ipCounter = 1;
+let dropWorkoutOwners: (() => Promise<void>) | undefined;
 
 function makeAuth(
   overrides: Partial<Parameters<typeof createIdentityAuth>[0]> = {},
@@ -138,6 +140,7 @@ beforeAll(async () => {
   vi.spyOn(console, "info").mockImplementation(() => {});
   // Generated name contains only a constant prefix and UUID hex; no user-supplied SQL identifier.
   await admin.query(`CREATE DATABASE "${databaseName}"`);
+  dropWorkoutOwners = await provisionWorkoutOwners(admin, databaseName);
   expect(
     (
       await pool.query(
@@ -1179,6 +1182,7 @@ describe("security remediation against real PostgreSQL", () => {
 afterAll(async () => {
   await pool.end();
   await admin.query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);
+  await dropWorkoutOwners?.();
   await admin.end();
   vi.restoreAllMocks();
 });
@@ -1215,6 +1219,10 @@ describe("real PostgreSQL identity foundation", () => {
       "template_publication",
       "training_program",
       "user_role",
+      "workout_mutation_receipt",
+      "workout_owner_state",
+      "workout_session",
+      "workout_session_set",
     ]);
     const { user } = await register(false);
     expect(

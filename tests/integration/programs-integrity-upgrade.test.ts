@@ -147,7 +147,7 @@ it("upgrades valid applied-0013 data without changing immutable content, publica
           "SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations",
         )
       ).rows[0].n,
-    ).toBe(16);
+    ).toBe(18);
     expect(await persisted(f, ref.pid)).toEqual(before);
     await expect(
       f.pool.query("DELETE FROM template_publication WHERE program_id=$1", [
@@ -155,7 +155,7 @@ it("upgrades valid applied-0013 data without changing immutable content, publica
       ]),
     ).rejects.toMatchObject({ code: "23514", message: "Missing publication" });
     await expect(
-      f.pool.query("TRUNCATE planned_exercise"),
+      f.pool.query("TRUNCATE planned_exercise CASCADE"),
     ).rejects.toMatchObject({
       code: "23514",
       message: "Protected program structures cannot be truncated",

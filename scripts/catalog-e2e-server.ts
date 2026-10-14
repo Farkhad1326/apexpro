@@ -71,6 +71,8 @@ async function close() {
   }
   await pool.end();
   await admin.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+  for (const suffix of ["wd", "wc"])
+    await admin.query(`DROP ROLE IF EXISTS "${name}_${suffix}"`);
   await admin.end();
 }
 process.on("SIGINT", () => {
@@ -80,6 +82,18 @@ process.on("SIGTERM", () => {
   void close().then(() => process.exit());
 });
 try {
+  // Database-only Stage 6 prerequisite; isolated fixture roles, never runtime owners.
+  for (const suffix of ["wd", "wc"]) {
+    await admin.query(
+      `CREATE ROLE "${name}_${suffix}" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS`,
+    );
+  }
+  await admin.query(
+    `ALTER DATABASE "${name}" SET apexpro.workout_owner_role TO '${name}_wd'`,
+  );
+  await admin.query(
+    `ALTER DATABASE "${name}" SET apexpro.workout_cleanup_owner_role TO '${name}_wc'`,
+  );
   await migrate(db, { migrationsFolder: "./drizzle" });
   const mail: IdentityEmail[] = [];
   const tasks: (() => Promise<void>)[] = [];
