@@ -1,0 +1,53 @@
+"use server";
+import { headers } from "next/headers";
+import type { z } from "zod";
+import { database, type Database } from "@/db/client";
+import type { Actor } from "@/lib/identity";
+import { currentActor } from "@/server/auth/runtime";
+import { matchesRenderContext } from "@/server/auth/render-context";
+import { failure, type Result } from "@/lib/result";
+import {
+  resumeInput,
+  startTicketInput,
+  startWorkoutInput,
+} from "@/features/workouts/domain/contracts";
+import {
+  issueWorkoutStart,
+  startWorkout,
+  workoutResume,
+} from "@/features/workouts/server/service";
+
+async function execute<T>(
+  raw: unknown,
+  schema: z.ZodType<{ context: string }>,
+  work: (db: Database, actor: Actor, input: unknown) => Promise<Result<T>>,
+) {
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) return failure("VALIDATION_FAILED");
+  try {
+    const actor = await currentActor(await headers());
+    if (!actor) return failure("UNAUTHENTICATED");
+    if (!matchesRenderContext(parsed.data.context, actor))
+      return { ok: false as const, error: { code: "STALE_SESSION" as const } };
+    const result = await work(database(), actor, parsed.data);
+    if (
+      !result.ok &&
+      Object.hasOwn(result.error.fieldErrors ?? {}, "staleContext")
+    )
+      return { ok: false as const, error: { code: "STALE_SESSION" as const } };
+    return result;
+  } catch {
+    return failure("DEPENDENCY_UNAVAILABLE");
+  }
+}
+
+/** Fixed action endpoints; no browser-supplied Actor, owner or operation dispatch. */
+export async function issueWorkoutStartTicket(raw: unknown) {
+  return execute(raw, startTicketInput, issueWorkoutStart);
+}
+export async function startPersonalWorkout(raw: unknown) {
+  return execute(raw, startWorkoutInput, startWorkout);
+}
+export async function getWorkoutResume(raw: unknown) {
+  return execute(raw, resumeInput, workoutResume);
+}
