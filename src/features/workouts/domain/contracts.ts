@@ -1,4 +1,12 @@
 import { z } from "zod";
+import type {
+  Prescription,
+  Tracking,
+} from "@/features/programs/domain/contracts";
+import {
+  exerciseSetsSchema,
+  type ExerciseSet,
+} from "@/features/workouts/domain/observations";
 
 const context = z.string().regex(/^[a-f0-9]{64}$/);
 export const startTicketInput = z.strictObject({
@@ -12,6 +20,49 @@ export const startWorkoutInput = z.strictObject({
   ticket: z.string().min(1).max(2048),
 });
 export const resumeInput = z.strictObject({ context });
+export const workoutReadInput = z.strictObject({
+  context,
+  sessionId: z.uuid().toLowerCase(),
+});
+export const saveTicketInput = workoutReadInput.extend({
+  plannedEntryId: z.uuid().toLowerCase(),
+  sessionVersion: z.number().int().min(1).max(2147483647),
+});
+export const saveWorkoutInput = z.strictObject({
+  context,
+  ticket: z.string().min(1).max(2048),
+  sets: exerciseSetsSchema,
+});
+
+export type WorkoutDetail = WorkoutTarget &
+  Readonly<{
+    programId: string;
+    revisionId: string;
+    dayId: string;
+    title: string;
+    dayName: string;
+    dayNameAz: string;
+    startedAt: string;
+    updatedAt: string;
+    exercises: ReadonlyArray<
+      Readonly<{
+        plannedEntryId: string;
+        position: number;
+        exerciseId: string;
+        exerciseVersion: number;
+        names: { az: string; en: string };
+        tracking: Tracking;
+        planned: Prescription;
+        sets: ReadonlyArray<ExerciseSet & { updatedAt: string }>;
+      }>
+    >;
+  }>;
+export type SaveWorkoutResult = Readonly<{
+  session: WorkoutTarget;
+  /** Original committed logical outcome, separate from the current session version. */
+  resultVersion: number;
+  replayed: boolean;
+}>;
 
 /** Only persisted, owner-authorized navigation facts cross this boundary. */
 export type WorkoutTarget = Readonly<{
@@ -44,5 +95,8 @@ export const workoutReasons = [
   "incompleteDay",
   "sourceUnavailable",
   "staleContext",
+  "staleVersion",
+  "terminalSession",
+  "versionExhausted",
 ] as const;
 export type WorkoutReason = (typeof workoutReasons)[number];

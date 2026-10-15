@@ -14,11 +14,16 @@ import {
   ticketBindings,
   verifyStartTicket,
   type StartClaims,
+  signSaveTicket,
+  verifySaveTicket,
+  saveRequestDigest,
+  type SaveClaims,
 } from "@/features/workouts/server/tickets";
 import {
   startTicketInput,
   startWorkoutInput,
 } from "@/features/workouts/domain/contracts";
+import { exerciseSetsSchema } from "@/features/workouts/domain/observations";
 
 const actor: Actor = {
   userId: randomUUID(),
@@ -49,12 +54,115 @@ function claims(): StartClaims {
   };
 }
 function rawSigned(value: unknown) {
-  const body = Buffer.from(JSON.stringify(value)).toString("base64url");
+  return signedJson(JSON.stringify(value));
+}
+function signedJson(json: string, purpose = "start-ticket") {
+  const body = Buffer.from(json).toString("base64url");
   const signature = createHmac("sha256", secret)
-    .update(JSON.stringify(["apexpro.workouts.start-ticket.v1", body]))
+    .update(JSON.stringify([`apexpro.workouts.${purpose}.v1`, body]))
     .digest("hex");
   return `${body}.${signature}`;
 }
+it("accepts signer output but rejects signed duplicate keys and noncanonical JSON bytes", () => {
+  const c = claims(),
+    json = JSON.stringify(c);
+  expect(verifyStartTicket(signStartTicket(c), actor)).toEqual(c);
+  for (const altered of [
+    json.replace(
+      '"operation":"START"',
+      '"operation":"DELETE","operation":"START"',
+    ),
+    ` ${json}`,
+    JSON.stringify(c, null, 1),
+    json.replace('"protocol":1', '"protocol":1.0'),
+    JSON.stringify(Object.fromEntries(Object.entries(c).reverse())),
+  ])
+    expect(verifyStartTicket(signedJson(altered), actor)).toBeNull();
+});
+function saveClaims(): SaveClaims {
+  const c = claims();
+  return {
+    protocol: 1,
+    key: "auth-v1",
+    operation: "SAVE",
+    requestId: c.requestId,
+    sessionId: c.sessionId,
+    ...ticketBindings(actor),
+    plannedEntryId: c.dayId,
+    sessionVersion: 1,
+    issuedAt: c.issuedAt,
+    expiresAt: c.expiresAt,
+  };
+}
+it("SAVE tickets bind owner/auth/session/entry/version and cannot authorize START", () => {
+  const c = saveClaims(),
+    ticket = signSaveTicket(c);
+  expect(verifySaveTicket(ticket, actor)).toEqual(c);
+  expect(verifyStartTicket(ticket, actor)).toBeNull();
+  expect(verifySaveTicket(signStartTicket(claims()), actor)).toBeNull();
+  for (const other of [
+    { ...actor, userId: randomUUID() },
+    { ...actor, sessionId: randomUUID() },
+  ])
+    expect(verifySaveTicket(ticket, other)).toBeNull();
+  const replacement = Buffer.from(
+    JSON.stringify({ ...c, plannedEntryId: randomUUID() }),
+  ).toString("base64url");
+  expect(
+    verifySaveTicket(`${replacement}.${ticket.split(".")[1]}`, actor),
+  ).toBeNull();
+});
+it("SAVE uses strict canonical parsing, protocol/lifetime bounds and keyed normalized payload digests", () => {
+  const c = saveClaims();
+  for (const change of [
+    { protocol: 2 },
+    { key: "unknown" },
+    { operation: "START" },
+    { sessionVersion: 0 },
+    { ownerId: actor.userId },
+    { expiresAt: c.issuedAt + maximumTicketMs + 1 },
+    { issuedAt: -1 },
+  ])
+    expect(
+      verifySaveTicket(
+        signedJson(JSON.stringify({ ...c, ...change }), "save-ticket"),
+        actor,
+      ),
+    ).toBeNull();
+  expect(
+    verifySaveTicket(
+      signedJson(
+        JSON.stringify(c).replace(
+          '"operation":"SAVE"',
+          '"operation":"DELETE","operation":"SAVE"',
+        ),
+        "save-ticket",
+      ),
+      actor,
+    ),
+  ).toBeNull();
+  expect(verifySaveTicket("x".repeat(2049), actor)).toBeNull();
+  const set = {
+    setOrdinal: 1,
+    status: "COMPLETED",
+    reps: 1,
+    load: "1,230000",
+    assistance: null,
+    loadUnit: "kg",
+    durationSeconds: null,
+    distanceMeters: null,
+  };
+  const a = exerciseSetsSchema.parse([set]);
+  expect(saveRequestDigest(c, a)).toBe(
+    saveRequestDigest(c, exerciseSetsSchema.parse([{ ...set, load: "01.23" }])),
+  );
+  expect(saveRequestDigest(c, a)).not.toBe(
+    saveRequestDigest(c, exerciseSetsSchema.parse([{ ...set, reps: 2 }])),
+  );
+  expect(saveRequestDigest(c, a)).not.toBe(
+    saveRequestDigest({ ...c, plannedEntryId: randomUUID() }, a),
+  );
+});
 it("roundtrips bound claims, preserves BIGINT and separates all HMAC purposes", () => {
   const c = claims(),
     ticket = signStartTicket(c);

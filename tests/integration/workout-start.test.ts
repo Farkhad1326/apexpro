@@ -772,7 +772,10 @@ for (const stage of ["slot", "seal", "receipt", "commit"] as const)
     await f.pool.query(trigger);
     try {
       const result = await startWorkout(f.db, f.actor, request(t));
-      expect(result).toMatchObject({ ok: false, error: { code: "CONFLICT" } });
+      expect(result).toMatchObject({
+        ok: false,
+        error: { code: "DEPENDENCY_UNAVAILABLE" },
+      });
       expect(JSON.stringify(result)).not.toContain("injected private");
       expect(await counts()).toEqual(before);
     } finally {

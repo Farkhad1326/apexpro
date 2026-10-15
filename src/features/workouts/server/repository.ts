@@ -8,10 +8,223 @@ import {
   plannedExercise,
 } from "@/db/schema/programs";
 import { exercise } from "@/db/schema/exercises";
-import { workoutMutationReceipt, workoutSession } from "@/db/schema/workouts";
+import {
+  workoutMutationReceipt,
+  workoutSession,
+  workoutSessionSet,
+} from "@/db/schema/workouts";
 import { complete } from "@/features/programs/domain/contracts";
 import { failure, success } from "@/lib/result";
-import type { StartClaims } from "@/features/workouts/server/tickets";
+import type {
+  StartClaims,
+  SaveClaims,
+} from "@/features/workouts/server/tickets";
+import type { WorkoutDetail } from "@/features/workouts/domain/contracts";
+import {
+  observationSchema,
+  type ExerciseSet,
+} from "@/features/workouts/domain/observations";
+
+const observationColumns = {
+  setOrdinal: workoutSessionSet.setOrdinal,
+  status: workoutSessionSet.status,
+  reps: workoutSessionSet.reps,
+  load: workoutSessionSet.load,
+  assistance: workoutSessionSet.assistance,
+  loadUnit: workoutSessionSet.loadUnit,
+  durationSeconds: workoutSessionSet.durationSeconds,
+  distanceMeters: workoutSessionSet.distanceMeters,
+};
+const prescriptionColumns = {
+  sets: plannedExercise.sets,
+  repsMin: plannedExercise.repsMin,
+  repsMax: plannedExercise.repsMax,
+  durationSeconds: plannedExercise.durationSeconds,
+  distanceMeters: plannedExercise.distanceMeters,
+  load: plannedExercise.load,
+  assistance: plannedExercise.assistance,
+  loadUnit: plannedExercise.loadUnit,
+  restSeconds: plannedExercise.restSeconds,
+  targetRir: plannedExercise.targetRir,
+};
+
+/** Caller holds the owner-scoped parent lock; no private result is cached across requests. */
+export async function workoutDetail(
+  tx: IdentityTransaction,
+  owner: string,
+  id: string,
+): Promise<WorkoutDetail | null> {
+  const [header] = await tx
+    .select({
+      id: workoutSession.id,
+      version: workoutSession.version,
+      state: workoutSession.state,
+      programId: workoutSession.programId,
+      revisionId: workoutSession.revisionId,
+      dayId: workoutSession.dayId,
+      title: programRevision.title,
+      dayName: programDay.name,
+      dayNameAz: programDay.nameAz,
+      startedAt: workoutSession.startedAt,
+      updatedAt: workoutSession.updatedAt,
+    })
+    .from(workoutSession)
+    .innerJoin(
+      programRevision,
+      and(
+        eq(programRevision.id, workoutSession.revisionId),
+        eq(programRevision.programId, workoutSession.programId),
+      ),
+    )
+    .innerJoin(
+      programDay,
+      and(
+        eq(programDay.revisionId, workoutSession.revisionId),
+        eq(programDay.id, workoutSession.dayId),
+      ),
+    )
+    .where(
+      and(
+        eq(workoutSession.ownerId, owner),
+        eq(workoutSession.id, id),
+        eq(workoutSession.setsInitialized, true),
+      ),
+    );
+  if (!header) return null;
+  const entries = await tx
+    .select({
+      plannedEntryId: plannedExercise.id,
+      position: plannedExercise.position,
+      exerciseId: plannedExercise.exerciseId,
+      exerciseVersion: plannedExercise.exerciseVersion,
+      names: plannedExercise.names,
+      tracking: plannedExercise.tracking,
+      planned: prescriptionColumns,
+    })
+    .from(plannedExercise)
+    .innerJoin(
+      workoutSession,
+      and(
+        eq(workoutSession.revisionId, plannedExercise.revisionId),
+        eq(workoutSession.dayId, plannedExercise.dayId),
+      ),
+    )
+    .where(and(eq(workoutSession.ownerId, owner), eq(workoutSession.id, id)))
+    .orderBy(asc(plannedExercise.position))
+    .limit(50);
+  const slots = await tx
+    .select({
+      ...observationColumns,
+      plannedEntryId: workoutSessionSet.plannedEntryId,
+      updatedAt: workoutSessionSet.updatedAt,
+    })
+    .from(workoutSessionSet)
+    .where(
+      and(
+        eq(workoutSessionSet.ownerId, owner),
+        eq(workoutSessionSet.sessionId, id),
+      ),
+    )
+    .orderBy(
+      asc(workoutSessionSet.plannedEntryId),
+      asc(workoutSessionSet.setOrdinal),
+    )
+    .limit(2500);
+  const grouped = new Map<string, (ExerciseSet & { updatedAt: string })[]>();
+  for (const {
+    plannedEntryId,
+    updatedAt,
+    setOrdinal,
+    ...observation
+  } of slots) {
+    const values = grouped.get(plannedEntryId) ?? [];
+    values.push({
+      setOrdinal,
+      ...observationSchema.parse(observation),
+      updatedAt: updatedAt.toISOString(),
+    });
+    grouped.set(plannedEntryId, values);
+  }
+  return {
+    ...header,
+    startedAt: header.startedAt.toISOString(),
+    updatedAt: header.updatedAt.toISOString(),
+    exercises: entries.map((entry) => ({
+      ...entry,
+      sets: grouped.get(entry.plannedEntryId) ?? [],
+    })),
+  };
+}
+
+export async function exerciseObservations(
+  tx: IdentityTransaction,
+  owner: string,
+  id: string,
+  entry: string,
+) {
+  const rows = await tx
+    .select({ ...observationColumns, tracking: workoutSessionSet.tracking })
+    .from(workoutSessionSet)
+    .where(
+      and(
+        eq(workoutSessionSet.ownerId, owner),
+        eq(workoutSessionSet.sessionId, id),
+        eq(workoutSessionSet.plannedEntryId, entry),
+      ),
+    )
+    .orderBy(asc(workoutSessionSet.setOrdinal))
+    .for("update");
+  return rows.map(({ setOrdinal, tracking, ...observation }) => ({
+    setOrdinal,
+    tracking,
+    ...observationSchema.parse(observation),
+  }));
+}
+
+/** One bounded UPDATE statement => one trigger-owned parent version increment. */
+export async function replaceExerciseObservations(
+  tx: IdentityTransaction,
+  owner: string,
+  c: SaveClaims,
+  sets: readonly ExerciseSet[],
+) {
+  const values = sql.join(
+    sets.map(
+      (s) =>
+        sql`(${s.setOrdinal}::integer,${s.status}::text,${s.reps}::integer,${s.load}::numeric,${s.assistance}::numeric,${s.loadUnit}::text,${s.durationSeconds}::integer,${s.distanceMeters}::numeric)`,
+    ),
+    sql`, `,
+  );
+  const result = await tx.execute(sql`
+    UPDATE public.workout_session_set AS s SET status=v.status,reps=v.reps,load=v.load,assistance=v.assistance,load_unit=v.load_unit,duration_seconds=v.duration_seconds,distance_meters=v.distance_meters
+    FROM (VALUES ${values}) AS v(ordinal,status,reps,load,assistance,load_unit,duration_seconds,distance_meters)
+    WHERE s.owner_id=${owner}::uuid AND s.session_id=${c.sessionId}::uuid AND s.planned_entry_id=${c.plannedEntryId}::uuid AND s.set_ordinal=v.ordinal
+    RETURNING s.set_ordinal
+  `);
+  return result.rows.length;
+}
+export async function insertSaveReceipt(
+  tx: IdentityTransaction,
+  owner: string,
+  c: SaveClaims,
+  digest: string,
+  version: number,
+) {
+  await tx.insert(workoutMutationReceipt).values({
+    ownerId: owner,
+    requestId: c.requestId,
+    operation: "SAVE",
+    targetSessionId: c.sessionId,
+    liveSessionId: c.sessionId,
+    requestDigest: digest,
+    outcome: "APPLIED",
+    resultVersion: version,
+    resultState: "IN_PROGRESS",
+    ticketIssuedAt: new Date(c.issuedAt),
+    ticketExpiresAt: new Date(c.expiresAt),
+    retainUntil: new Date(c.expiresAt),
+  });
+}
 
 export async function databaseNow(tx: IdentityTransaction): Promise<Date> {
   // Raw execute has no timestamp column decoder; use an explicit epoch transport.

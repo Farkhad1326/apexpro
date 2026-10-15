@@ -6,6 +6,10 @@ const mocks = vi.hoisted(() => ({
   issue: vi.fn(),
   start: vi.fn(),
   resume: vi.fn(),
+  active: vi.fn(),
+  read: vi.fn(),
+  saveIssue: vi.fn(),
+  save: vi.fn(),
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/db/client", () => ({ database: () => "database" }));
@@ -17,11 +21,19 @@ vi.mock("@/features/workouts/server/service", () => ({
   issueWorkoutStart: mocks.issue,
   startWorkout: mocks.start,
   workoutResume: mocks.resume,
+  activeWorkout: mocks.active,
+  readWorkout: mocks.read,
+  issueWorkoutSave: mocks.saveIssue,
+  saveWorkoutExercise: mocks.save,
 }));
 import {
   issueWorkoutStartTicket,
   startPersonalWorkout,
   getWorkoutResume,
+  getActiveWorkout,
+  getPersonalWorkout,
+  issueWorkoutSaveTicket,
+  savePersonalWorkoutExercise,
 } from "@/features/workouts/server/actions";
 const context = "a".repeat(64),
   start = { context, ticket: "opaque-ticket" };
@@ -35,8 +47,84 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.actor.mockResolvedValue({ userId: "owner", sessionId: "auth-session" });
   mocks.context.mockReturnValue(true);
-  for (const fn of [mocks.issue, mocks.start, mocks.resume])
+  for (const fn of [
+    mocks.issue,
+    mocks.start,
+    mocks.resume,
+    mocks.active,
+    mocks.read,
+    mocks.saveIssue,
+    mocks.save,
+  ])
     fn.mockResolvedValue({ ok: true, data: null });
+});
+it("routes owner read and SAVE endpoints through fresh server authority and strict inputs", async () => {
+  const sessionId = randomUUID(),
+    plannedEntryId = randomUUID();
+  const cases = [
+    [getActiveWorkout, mocks.active, { context }],
+    [getPersonalWorkout, mocks.read, { context, sessionId }],
+    [
+      issueWorkoutSaveTicket,
+      mocks.saveIssue,
+      { context, sessionId, plannedEntryId, sessionVersion: 1 },
+    ],
+    [
+      savePersonalWorkoutExercise,
+      mocks.save,
+      {
+        context,
+        ticket: "opaque",
+        sets: [
+          {
+            setOrdinal: 1,
+            status: "PENDING",
+            reps: null,
+            load: null,
+            assistance: null,
+            loadUnit: null,
+            durationSeconds: null,
+            distanceMeters: null,
+          },
+        ],
+      },
+    ],
+  ] as const;
+  for (const [action, service, input] of cases) {
+    await action(input);
+    expect(service).toHaveBeenCalledExactlyOnceWith(
+      "database",
+      { userId: "owner", sessionId: "auth-session" },
+      input,
+    );
+    service.mockClear();
+    mocks.actor.mockResolvedValueOnce(null);
+    expect(await action(input)).toEqual({
+      ok: false,
+      error: { code: "UNAUTHENTICATED" },
+    });
+    mocks.context.mockReturnValueOnce(false);
+    expect(await action(input)).toEqual({
+      ok: false,
+      error: { code: "STALE_SESSION" },
+    });
+    for (const extra of [
+      { ownerId: randomUUID() },
+      { actor: {} },
+      { operation: "CANCEL" },
+      { requestId: randomUUID() },
+    ])
+      expect(await action({ ...input, ...extra })).toEqual({
+        ok: false,
+        error: { code: "VALIDATION_FAILED" },
+      });
+    expect(service).not.toHaveBeenCalled();
+    service.mockRejectedValueOnce(new Error("private SQL payload"));
+    expect(await action(input)).toEqual({
+      ok: false,
+      error: { code: "DEPENDENCY_UNAVAILABLE" },
+    });
+  }
 });
 it("dispatches only the three fixed operations with server-resolved authority", async () => {
   await issueWorkoutStartTicket(issue);

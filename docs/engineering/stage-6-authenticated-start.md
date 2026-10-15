@@ -4,6 +4,11 @@ Date: 2026-10-15 (Asia/Baku). Status: **S6-C implementation and all verification
 gates passed; temporary certificate cleanup verified; ready for independent
 security review**.
 
+Follow-up: the operator confirmed independent S6-C acceptance with PASS WITH NOTES
+and no P0/P1/P2 blockers. The two P3 notes (canonical ticket parsing and unexpected
+SQL integrity-error classification) are addressed by the separately authorized
+[S6-D implementation](stage-6-persistent-save.md), with focused regression proof.
+
 ## Authority and baseline
 
 The operator authorized S6-C only on clean `stage6/workout-sessions` at
