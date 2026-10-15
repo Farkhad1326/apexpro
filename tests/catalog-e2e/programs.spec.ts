@@ -808,7 +808,7 @@ test("foreign program URLs cannot be read by another authenticated user", async 
 }) => {
   await login(page);
   const url = await create(page, "Private owner program");
-  const c = await browser.newContext({ ignoreHTTPSErrors: true });
+  const c = await browser.newContext();
   const other = await c.newPage();
   await login(other, true);
   await other.goto(url);
@@ -1122,7 +1122,6 @@ test("program details and editor fit phone layouts, and public content works wit
   expect(errors).toEqual([]);
   const context = await browser.newContext({
     javaScriptEnabled: false,
-    ignoreHTTPSErrors: true,
   });
   const publicPage = await context.newPage();
   await publicPage.goto(

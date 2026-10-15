@@ -139,7 +139,7 @@ test("two ordinary users cannot read another user's valid measurement URL", asyn
     .first()
     .getByRole("link")
     .getAttribute("href");
-  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const context = await browser.newContext();
   const other = await context.newPage();
   await login(other, true);
   await other.goto(`https://localhost:3443${href}`);

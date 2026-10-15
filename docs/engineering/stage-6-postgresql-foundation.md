@@ -3,6 +3,11 @@
 Date: 2026-10-15 (Asia/Baku). Status: **S6-B database implementation verified;
 independent database review pending**.
 
+Audit update: independent review subsequently blocked S6-B on migration preflight
+F1 and an expired local browser-test certificate. The [targeted hotfix report](stage-6-hotfix-f1.md)
+records remediation and current verification status. Results below describe the
+original implementation run, not independent acceptance or the hotfix rerun.
+
 ## Scope and baseline
 
 Implementation is limited to the database foundation authorized for S6-B. The

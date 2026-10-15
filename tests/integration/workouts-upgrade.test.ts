@@ -13,6 +13,210 @@ import {
   persisted,
 } from "./program-integrity-fixture";
 
+it.each([
+  {
+    name: "A: completed with pending slots",
+    state: "COMPLETED",
+    statuses: ["PENDING", "PENDING", "PENDING"],
+    acknowledged: false,
+    valid: false,
+    mode: "reps",
+  },
+  {
+    name: "B: completed with only skipped slots",
+    state: "COMPLETED",
+    statuses: ["SKIPPED", "SKIPPED", "SKIPPED"],
+    acknowledged: true,
+    valid: false,
+    mode: "reps",
+  },
+  {
+    name: "C: completed without skipped acknowledgement",
+    state: "COMPLETED",
+    statuses: ["COMPLETED", "SKIPPED", "COMPLETED"],
+    acknowledged: false,
+    valid: false,
+    mode: "reps",
+  },
+  {
+    name: "D: completed with an explicit zero-repetition attempt",
+    state: "COMPLETED",
+    statuses: ["COMPLETED", "SKIPPED", "SKIPPED"],
+    acknowledged: true,
+    valid: true,
+    mode: "reps",
+  },
+  {
+    name: "D: completed with an explicit zero-distance attempt",
+    state: "COMPLETED",
+    statuses: ["COMPLETED", "SKIPPED", "SKIPPED"],
+    acknowledged: true,
+    valid: true,
+    mode: "distance_duration",
+  },
+  {
+    name: "D: completed without skips needs no acknowledgement",
+    state: "COMPLETED",
+    statuses: ["COMPLETED", "COMPLETED", "COMPLETED"],
+    acknowledged: false,
+    valid: true,
+    mode: "reps",
+  },
+  {
+    name: "E: cancelled retains pending and saved results",
+    state: "CANCELLED",
+    statuses: ["COMPLETED", "PENDING", "SKIPPED"],
+    acknowledged: false,
+    valid: true,
+    mode: "reps",
+  },
+] as const)(
+  "audits applied 0016 terminal readiness — $name",
+  async (testCase) => {
+    const old = historicalMigrations(16),
+      f = await integrityFixture(old.folder);
+    try {
+      const plan = f.plan(testCase.mode),
+        saved = await saveProgram(f.db, f.actor, null, planInput(plan));
+      if (!saved.ok) throw new Error("Fixture save failed");
+      const active = await transitionProgram(
+        f.db,
+        f.actor,
+        saved.data,
+        "activate",
+      );
+      if (!active.ok) throw new Error("Fixture activation failed");
+      const rid = (
+        await f.pool.query(
+          "SELECT id FROM program_revision WHERE program_id=$1 AND version=$2",
+          [active.data.id, active.data.version],
+        )
+      ).rows[0].id;
+      const id = randomUUID(),
+        day = plan.days[0]!,
+        entry = day.exercises[0]!;
+      // Seed historical data before 0017, without disabling or bypassing installed guards.
+      await f.pool.query(
+        "INSERT INTO workout_owner_state(owner_id,start_generation) VALUES($1,1)",
+        [f.uid],
+      );
+      await f.pool.query(
+        "INSERT INTO workout_session(id,owner_id,program_id,revision_id,day_id,start_generation,state,sets_initialized,ended_at,skipped_sets_acknowledged) VALUES($1,$2,$3,$4,$5,0,$6,true,now(),$7)",
+        [
+          id,
+          f.uid,
+          active.data.id,
+          rid,
+          day.id,
+          testCase.state,
+          testCase.acknowledged,
+        ],
+      );
+      for (const [index, status] of testCase.statuses.entries()) {
+        const completed = status === "COMPLETED",
+          distance = testCase.mode === "distance_duration";
+        await f.pool.query(
+          "INSERT INTO workout_session_set(owner_id,session_id,revision_id,day_id,planned_entry_id,set_ordinal,tracking,planned_set_count,status,reps,distance_meters,duration_seconds) VALUES($1,$2,$3,$4,$5,$6,$7,3,$8,$9,$10,$11)",
+          [
+            f.uid,
+            id,
+            rid,
+            day.id,
+            entry.id,
+            index + 1,
+            testCase.mode,
+            status,
+            completed && !distance ? 0 : null,
+            completed && distance ? "0" : null,
+            completed && distance ? 1 : null,
+          ],
+        );
+      }
+      const data = async () =>
+        (
+          await f.pool.query(
+            "SELECT (SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM workout_session p) sessions,(SELECT jsonb_agg(to_jsonb(s) ORDER BY session_id,planned_entry_id,set_ordinal) FROM workout_session_set s) sets,(SELECT jsonb_agg(to_jsonb(o) ORDER BY owner_id) FROM workout_owner_state o) owners,(SELECT jsonb_agg(to_jsonb(r) ORDER BY owner_id,request_id) FROM workout_mutation_receipt r) receipts",
+          )
+        ).rows;
+      const installation = async () =>
+        (
+          await f.pool.query(
+            "SELECT (SELECT jsonb_agg(jsonb_build_array(p.oid,p.proowner,p.proacl,pg_get_functiondef(p.oid)) ORDER BY p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prokind='f') functions,(SELECT jsonb_agg(jsonb_build_array(t.oid,pg_get_triggerdef(t.oid)) ORDER BY t.oid) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE c.relname LIKE 'workout_%') triggers,(SELECT jsonb_agg(jsonb_build_array(c.oid,c.relacl) ORDER BY c.oid) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public') grants,(SELECT jsonb_agg(jsonb_build_array(a.attrelid,a.attnum,a.attacl) ORDER BY a.attrelid,a.attnum) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND a.attnum>0) column_grants",
+          )
+        ).rows;
+      const before = await data(),
+        source = await persisted(f, active.data.id),
+        installed = await installation(),
+        schemaGrants = await f.pool.query(
+          "SELECT nspacl FROM pg_namespace WHERE nspname='public'",
+        );
+      if (!testCase.valid) {
+        await expect(
+          migrate(f.db, { migrationsFolder: "./drizzle" }),
+        ).rejects.toMatchObject({
+          cause: {
+            code: "23514",
+            message: "Invalid preexisting workout completion",
+          },
+        });
+        expect(await installation()).toEqual(installed);
+        expect(
+          (
+            await f.pool.query(
+              "SELECT nspacl FROM pg_namespace WHERE nspname='public'",
+            )
+          ).rows,
+        ).toEqual(schemaGrants.rows);
+      } else {
+        await migrate(f.db, { migrationsFolder: "./drizzle" });
+        const installedOnce = await installation();
+        await migrate(f.db, { migrationsFolder: "./drizzle" });
+        expect(await installation()).toEqual(installedOnce);
+        expect(
+          (
+            await f.pool.query(
+              "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE 'workout_%' ORDER BY tgname",
+            )
+          ).rows.map((r) => r.tgname),
+        ).toEqual([
+          "workout_child_guard",
+          "workout_generation_delete",
+          "workout_generation_insert",
+          "workout_initialized",
+          "workout_owner_no_truncate",
+          "workout_owner_protected",
+          "workout_parent_guard",
+          "workout_parent_no_truncate",
+          "workout_receipt_consistent",
+          "workout_receipt_no_truncate",
+          "workout_receipt_protected",
+          "workout_results_version",
+          "workout_set_no_truncate",
+        ]);
+        expect(
+          (
+            await f.pool.query(
+              "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND proname LIKE 'workout_%'",
+            )
+          ).rows[0].n,
+        ).toBe(11);
+      }
+      expect(
+        (
+          await f.pool.query(
+            "SELECT count(*)::int n FROM drizzle.__drizzle_migrations",
+          )
+        ).rows[0].n,
+      ).toBe(testCase.valid ? 18 : 17);
+      expect(await data()).toEqual(before);
+      expect(await persisted(f, active.data.id)).toEqual(source);
+    } finally {
+      await f.close();
+      old.close();
+    }
+  },
+);
+
 it("upgrades applied 0015 twice preserving sealed Stage 5 records and guards", async () => {
   const old = historicalMigrations(15),
     f = await integrityFixture(old.folder);

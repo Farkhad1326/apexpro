@@ -185,7 +185,7 @@ test("MFA administrator creates, edits, validates, publishes and archives throug
   await expect(
     page.getByRole("button", { name: "Archive exercise" }),
   ).toBeVisible();
-  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const context = await browser.newContext();
   const publicPage = await context.newPage();
   await publicPage.goto(`https://localhost:3443/en/exercises/${code}`);
   await expect(publicPage.getByRole("heading", { level: 1 })).toHaveText(
@@ -211,7 +211,6 @@ test("catalog remains usable at phone width and without browser JavaScript", asy
   browser,
 }) => {
   const context = await browser.newContext({
-    ignoreHTTPSErrors: true,
     javaScriptEnabled: false,
     viewport: { width: 375, height: 812 },
     reducedMotion: "reduce",

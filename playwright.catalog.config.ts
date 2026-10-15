@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: "https://localhost:3443",
-    ignoreHTTPSErrors: true,
+    ignoreHTTPSErrors: false,
     trace: "retain-on-failure",
   },
   projects: [
@@ -21,7 +21,7 @@ export default defineConfig({
     command:
       "node --conditions=react-server --import=tsx scripts/catalog-e2e-server.ts",
     url: "https://localhost:3443/en",
-    ignoreHTTPSErrors: true,
+    ignoreHTTPSErrors: false,
     reuseExistingServer: false,
     stdout: "pipe",
     stderr: "pipe",

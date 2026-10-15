@@ -18,6 +18,11 @@ END $$;
 DO $$
 BEGIN
  IF EXISTS(SELECT 1 FROM public.workout_session p JOIN public.workout_owner_state o ON o.owner_id=p.owner_id WHERE NOT p.sets_initialized OR o.start_generation<=p.start_generation OR NOT EXISTS(SELECT 1 FROM public.planned_exercise pe WHERE pe.revision_id=p.revision_id AND pe.day_id=p.day_id) OR EXISTS(SELECT 1 FROM public.planned_exercise pe WHERE pe.revision_id=p.revision_id AND pe.day_id=p.day_id AND (pe.sets IS NULL OR (SELECT count(*) FROM public.workout_session_set s WHERE s.session_id=p.id AND s.planned_entry_id=pe.id)<>pe.sets))) THEN RAISE EXCEPTION 'Invalid preexisting workout initialization' USING ERRCODE='23514'; END IF;
+ IF EXISTS(SELECT 1 FROM public.workout_session p WHERE p.state='COMPLETED' AND (
+  EXISTS(SELECT 1 FROM public.workout_session_set s WHERE s.session_id=p.id AND s.status='PENDING') OR
+  NOT EXISTS(SELECT 1 FROM public.workout_session_set s WHERE s.session_id=p.id AND s.status='COMPLETED') OR
+  (NOT p.skipped_sets_acknowledged AND EXISTS(SELECT 1 FROM public.workout_session_set s WHERE s.session_id=p.id AND s.status='SKIPPED'))
+ )) THEN RAISE EXCEPTION 'Invalid preexisting workout completion' USING ERRCODE='23514'; END IF;
  IF EXISTS(SELECT 1 FROM public.workout_mutation_receipt d WHERE d.outcome='DELETED' AND (EXISTS(SELECT 1 FROM public.workout_session p WHERE p.id=d.target_session_id) OR NOT EXISTS(SELECT 1 FROM public.workout_owner_state o WHERE o.owner_id=d.owner_id AND o.start_generation>=d.generation_after))) THEN RAISE EXCEPTION 'Invalid preexisting workout deletion evidence' USING ERRCODE='23514'; END IF;
 END $$;
 --> statement-breakpoint

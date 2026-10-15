@@ -77,11 +77,13 @@ $env:DATABASE_TEST_URL = 'postgresql://apexpro_test:local-test-only@127.0.0.1:55
 npm run test:integration
 ```
 
-Skip start if that cluster is already running. Integration tests create and clean up their own disposable child databases. They do not migrate/reset the base or use development data. Full browser tests additionally require the test TLS certificate/key, documented in [Stage 3](stage-3-completion.md); the preexisting test certificate expires on 2026-10-15. For this machine, use the certificate/key currently configured in the test PostgreSQL cluster, which differ from the older files under `.stage2-local/tls`:
+Skip start if that cluster is already running. Integration tests create and clean up their own disposable child databases. They do not migrate/reset the base or use development data. Full browser tests additionally require the test TLS certificate/key. The original certificate expired on 2026-10-15; the [S6-B hotfix recovery record](stage-6-hotfix-f1.md) documents renewal through 2026-10-22 and the explicit browser trust requirement. TLS-error bypasses are no longer enabled. For this machine, use the renewed certificate/key configured in the test PostgreSQL cluster (also copied under `.stage2-local/tls`):
 
 ```powershell
 $env:CATALOG_TEST_CERT = Join-Path (Get-Location) '.stage2-local/data/apexpro-catalog-test.crt'
 $env:CATALOG_TEST_KEY = Join-Path (Get-Location) '.stage2-local/data/apexpro-catalog-test.key'
+$env:NODE_EXTRA_CA_CERTS = $env:CATALOG_TEST_CERT
+# Enroll the reviewed certificate in browser trust as documented in the recovery record.
 # Stop the development server first; keep DATABASE_TEST_URL from above.
 npm run build
 npm run test:e2e
