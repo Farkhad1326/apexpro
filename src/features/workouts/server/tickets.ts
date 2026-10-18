@@ -55,6 +55,83 @@ const saveClaimsSchema = z
   );
 export type SaveClaims = z.infer<typeof saveClaimsSchema>;
 
+const lifecycleFields = {
+  protocol: z.literal(1),
+  key: z.literal("auth-v1"),
+  requestId: uuid,
+  sessionId: uuid,
+  ownerBinding: z.string().regex(/^[a-f0-9]{64}$/),
+  authBinding: z.string().regex(/^[a-f0-9]{64}$/),
+  sessionVersion: z.number().int().min(1).max(2147483647),
+  issuedAt: instant,
+  expiresAt: instant,
+};
+const lifecycleClaimsSchema = z
+  .discriminatedUnion("operation", [
+    z.strictObject({
+      ...lifecycleFields,
+      operation: z.literal("COMPLETE"),
+      skippedSetsAcknowledged: z.boolean(),
+    }),
+    z.strictObject({
+      ...lifecycleFields,
+      operation: z.literal("CANCEL"),
+      confirmed: z.literal(true),
+    }),
+    z.strictObject({
+      ...lifecycleFields,
+      operation: z.literal("DELETE"),
+      confirmed: z.literal(true),
+    }),
+  ])
+  .refine(
+    (c) =>
+      c.expiresAt > c.issuedAt && c.expiresAt - c.issuedAt <= maximumTicketMs,
+  );
+export type LifecycleClaims = z.infer<typeof lifecycleClaimsSchema>;
+export type LifecycleOperation = LifecycleClaims["operation"];
+
+export function signLifecycleTicket(claims: LifecycleClaims): string {
+  const parsed = lifecycleClaimsSchema.parse(claims);
+  const body = Buffer.from(JSON.stringify(parsed)).toString("base64url");
+  return `${body}.${mac(`${parsed.operation.toLowerCase()}-ticket`, body)}`;
+}
+export function verifyLifecycleTicket(
+  raw: unknown,
+  actor: Actor,
+  operation: LifecycleOperation,
+): LifecycleClaims | null {
+  const claims = verifyTicket(
+    raw,
+    actor,
+    lifecycleClaimsSchema,
+    `${operation.toLowerCase()}-ticket`,
+  );
+  return claims?.operation === operation ? claims : null;
+}
+export function lifecycleRequestDigest(
+  c: LifecycleClaims,
+  evidence: boolean,
+): string {
+  return mac(
+    `${c.operation.toLowerCase()}-request`,
+    JSON.stringify([
+      c.protocol,
+      c.key,
+      c.operation,
+      c.requestId,
+      c.sessionId,
+      c.ownerBinding,
+      c.authBinding,
+      c.sessionVersion,
+      c.issuedAt,
+      c.expiresAt,
+      c.operation === "COMPLETE" ? c.skippedSetsAcknowledged : c.confirmed,
+      evidence,
+    ]),
+  );
+}
+
 function mac(purpose: string, value: string) {
   return createHmac("sha256", backendEnvironment().AUTH_SECRET)
     .update(JSON.stringify([`apexpro.workouts.${purpose}.v1`, value]))

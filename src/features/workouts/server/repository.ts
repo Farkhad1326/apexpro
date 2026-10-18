@@ -18,6 +18,7 @@ import { failure, success } from "@/lib/result";
 import type {
   StartClaims,
   SaveClaims,
+  LifecycleClaims,
 } from "@/features/workouts/server/tickets";
 import type { WorkoutDetail } from "@/features/workouts/domain/contracts";
 import {
@@ -427,4 +428,104 @@ export async function insertStartReceipt(
     ticketExpiresAt: new Date(c.expiresAt),
     retainUntil: new Date(c.expiresAt),
   });
+}
+
+/** Parent is locked first. No row/slot rewrite is necessary to establish readiness. */
+export async function completionReadiness(
+  tx: IdentityTransaction,
+  owner: string,
+  id: string,
+) {
+  const result = await tx.execute<{
+    pending: number;
+    completed: number;
+    skipped: number;
+  }>(sql`
+    SELECT count(*) FILTER (WHERE status='PENDING')::integer AS pending,
+      count(*) FILTER (WHERE status='COMPLETED')::integer AS completed,
+      count(*) FILTER (WHERE status='SKIPPED')::integer AS skipped
+    FROM public.workout_session_set WHERE owner_id=${owner}::uuid AND session_id=${id}::uuid
+  `);
+  return result.rows[0]!;
+}
+
+/** Parent guard requires the explicit +1 and assigns update/end timestamps itself. */
+export async function terminalTransition(
+  tx: IdentityTransaction,
+  owner: string,
+  c: Exclude<LifecycleClaims, { operation: "DELETE" }>,
+) {
+  return tx
+    .update(workoutSession)
+    .set({
+      state: c.operation === "COMPLETE" ? "COMPLETED" : "CANCELLED",
+      version: c.sessionVersion + 1,
+      skippedSetsAcknowledged:
+        c.operation === "COMPLETE" && c.skippedSetsAcknowledged,
+    })
+    .where(
+      and(
+        eq(workoutSession.ownerId, owner),
+        eq(workoutSession.id, c.sessionId),
+        eq(workoutSession.state, "IN_PROGRESS"),
+        eq(workoutSession.version, c.sessionVersion),
+      ),
+    )
+    .returning({
+      id: workoutSession.id,
+      version: workoutSession.version,
+      state: workoutSession.state,
+    });
+}
+
+export async function insertLifecycleReceipt(
+  tx: IdentityTransaction,
+  owner: string,
+  c: LifecycleClaims,
+  digest: string,
+  generation?: string,
+) {
+  await tx.insert(workoutMutationReceipt).values({
+    ownerId: owner,
+    requestId: c.requestId,
+    operation: c.operation,
+    targetSessionId: c.sessionId,
+    requestDigest: digest,
+    ...(c.operation === "DELETE"
+      ? {
+          outcome: "DELETED" as const,
+          generationAfter: BigInt(generation!) + 1n,
+        }
+      : {
+          outcome: "APPLIED" as const,
+          liveSessionId: c.sessionId,
+          resultVersion: c.sessionVersion + 1,
+          resultState:
+            c.operation === "COMPLETE"
+              ? ("COMPLETED" as const)
+              : ("CANCELLED" as const),
+        }),
+    ticketIssuedAt: new Date(c.issuedAt),
+    ticketExpiresAt: new Date(c.expiresAt),
+    // The installed receipt guard raises deletion retention to creation +24h.
+    retainUntil: new Date(c.expiresAt),
+  });
+}
+
+export async function deleteWorkoutAggregate(
+  tx: IdentityTransaction,
+  owner: string,
+  c: Extract<LifecycleClaims, { operation: "DELETE" }>,
+) {
+  return tx
+    .delete(workoutSession)
+    .where(
+      and(
+        eq(workoutSession.ownerId, owner),
+        eq(workoutSession.id, c.sessionId),
+        eq(workoutSession.version, c.sessionVersion),
+        inArray(workoutSession.state, ["COMPLETED", "CANCELLED"]),
+      ),
+    )
+    .returning({ id: workoutSession.id });
 }

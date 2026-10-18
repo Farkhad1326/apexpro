@@ -18,6 +18,10 @@ import {
   verifySaveTicket,
   saveRequestDigest,
   type SaveClaims,
+  signLifecycleTicket,
+  verifyLifecycleTicket,
+  lifecycleRequestDigest,
+  type LifecycleClaims,
 } from "@/features/workouts/server/tickets";
 import {
   startTicketInput,
@@ -257,3 +261,86 @@ it("accepts only bounded public source inputs and never client authority", () =>
     }).success,
   ).toBe(false);
 });
+
+for (const operation of ["COMPLETE", "CANCEL", "DELETE"] as const) {
+  it(
+    operation +
+      " authority binds exact intent, canonical bytes and independent operation domain",
+    () => {
+      const base = saveClaims();
+      const common = {
+        protocol: base.protocol,
+        key: base.key,
+        requestId: base.requestId,
+        sessionId: base.sessionId,
+        ownerBinding: base.ownerBinding,
+        authBinding: base.authBinding,
+        sessionVersion: base.sessionVersion,
+        issuedAt: base.issuedAt,
+        expiresAt: base.expiresAt,
+      };
+      // Explicit construction excludes SAVE-only authority.
+      const c: LifecycleClaims =
+        operation === "COMPLETE"
+          ? { ...common, operation, skippedSetsAcknowledged: false }
+          : { ...common, operation, confirmed: true };
+      const token = signLifecycleTicket(c);
+      expect(verifyLifecycleTicket(token, actor, operation)).toEqual(c);
+      expect(verifyStartTicket(token, actor)).toBeNull();
+      expect(verifySaveTicket(token, actor)).toBeNull();
+      for (const other of ["COMPLETE", "CANCEL", "DELETE"] as const)
+        if (other !== operation)
+          expect(verifyLifecycleTicket(token, actor, other)).toBeNull();
+      for (const other of [
+        { ...actor, userId: randomUUID() },
+        { ...actor, sessionId: randomUUID() },
+      ])
+        expect(verifyLifecycleTicket(token, other, operation)).toBeNull();
+      for (const change of [
+        { protocol: 2 },
+        { key: "unknown" },
+        { sessionVersion: 0 },
+        { expiresAt: c.issuedAt + maximumTicketMs + 1 },
+        { ownerId: actor.userId },
+      ])
+        expect(
+          verifyLifecycleTicket(
+            signedJson(
+              JSON.stringify({ ...c, ...change }),
+              operation.toLowerCase() + "-ticket",
+            ),
+            actor,
+            operation,
+          ),
+        ).toBeNull();
+      const json = JSON.stringify(c),
+        purpose = operation.toLowerCase() + "-ticket";
+      for (const altered of [
+        " " + json,
+        JSON.stringify(Object.fromEntries(Object.entries(c).reverse())),
+        json.replace('"protocol":1', '"protocol":1,"protocol":1'),
+        json.replace('"protocol":1', '"protocol":1e0'),
+      ])
+        expect(
+          verifyLifecycleTicket(signedJson(altered, purpose), actor, operation),
+        ).toBeNull();
+      expect(lifecycleRequestDigest(c, true)).not.toBe(
+        lifecycleRequestDigest(c, false),
+      );
+      for (const change of [
+        { requestId: randomUUID() },
+        { sessionId: randomUUID() },
+        { sessionVersion: 2 },
+      ])
+        expect(lifecycleRequestDigest({ ...c, ...change }, true)).not.toBe(
+          lifecycleRequestDigest(c, true),
+        );
+      expect(
+        verifyLifecycleTicket(token.slice(0, -1) + "z", actor, operation),
+      ).toBeNull();
+      expect(
+        verifyLifecycleTicket("x".repeat(2049), actor, operation),
+      ).toBeNull();
+    },
+  );
+}

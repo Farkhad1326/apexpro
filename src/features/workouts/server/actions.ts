@@ -13,6 +13,10 @@ import {
   workoutReadInput,
   saveTicketInput,
   saveWorkoutInput,
+  completeTicketInput,
+  confirmedTicketInput,
+  completeWorkoutInput,
+  confirmedWorkoutInput,
 } from "@/features/workouts/domain/contracts";
 import {
   issueWorkoutStart,
@@ -22,6 +26,12 @@ import {
   activeWorkout,
   issueWorkoutSave,
   saveWorkoutExercise,
+  issueWorkoutComplete,
+  issueWorkoutCancel,
+  issueWorkoutDelete,
+  completeWorkout,
+  cancelWorkout,
+  deleteWorkout,
 } from "@/features/workouts/server/service";
 
 async function execute<T>(
@@ -69,4 +79,22 @@ export async function issueWorkoutSaveTicket(raw: unknown) {
 }
 export async function savePersonalWorkoutExercise(raw: unknown) {
   return execute(raw, saveWorkoutInput, saveWorkoutExercise);
+}
+export async function issueWorkoutCompleteTicket(raw: unknown) {
+  return execute(raw, completeTicketInput, issueWorkoutComplete);
+}
+export async function issueWorkoutCancelTicket(raw: unknown) {
+  return execute(raw, confirmedTicketInput, issueWorkoutCancel);
+}
+export async function issueWorkoutDeleteTicket(raw: unknown) {
+  return execute(raw, confirmedTicketInput, issueWorkoutDelete);
+}
+export async function completePersonalWorkout(raw: unknown) {
+  return execute(raw, completeWorkoutInput, completeWorkout);
+}
+export async function cancelPersonalWorkout(raw: unknown) {
+  return execute(raw, confirmedWorkoutInput, cancelWorkout);
+}
+export async function deletePersonalWorkout(raw: unknown) {
+  return execute(raw, confirmedWorkoutInput, deleteWorkout);
 }

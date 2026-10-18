@@ -14,6 +14,10 @@ export const environmentSchema = z.object({
     .url()
     .regex(/^postgres(?:ql)?:/)
     .optional(),
+  WORKOUT_CLEANUP_DATABASE_URL: z
+    .url()
+    .regex(/^postgres(?:ql)?:/)
+    .optional(),
   AUTH_SECRET: z.string().min(32).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.email().optional(),

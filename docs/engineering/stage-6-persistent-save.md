@@ -4,6 +4,10 @@ Date: 2026-10-15 (Asia/Baku). Status: **S6-D implementation and required enginee
 gates passed; approved temporary certificate cleanup verified; ready for independent
 security/concurrency review**. Independent acceptance is separate.
 
+Follow-up 2026-10-18: the operator confirmed independent S6-D acceptance with
+PASS WITH NOTES and no P0/P1/P2 blockers. The remaining P3 diagnostic-classification
+note is addressed by the separately authorized [S6-E lifecycle implementation](stage-6-lifecycle.md).
+
 ## Authority and baseline
 
 The operator authorized S6-D and the two S6-C P3 corrections after independently

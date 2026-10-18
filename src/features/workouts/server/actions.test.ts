@@ -10,6 +10,12 @@ const mocks = vi.hoisted(() => ({
   read: vi.fn(),
   saveIssue: vi.fn(),
   save: vi.fn(),
+  completeIssue: vi.fn(),
+  cancelIssue: vi.fn(),
+  deleteIssue: vi.fn(),
+  complete: vi.fn(),
+  cancel: vi.fn(),
+  delete: vi.fn(),
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/db/client", () => ({ database: () => "database" }));
@@ -25,6 +31,12 @@ vi.mock("@/features/workouts/server/service", () => ({
   readWorkout: mocks.read,
   issueWorkoutSave: mocks.saveIssue,
   saveWorkoutExercise: mocks.save,
+  issueWorkoutComplete: mocks.completeIssue,
+  issueWorkoutCancel: mocks.cancelIssue,
+  issueWorkoutDelete: mocks.deleteIssue,
+  completeWorkout: mocks.complete,
+  cancelWorkout: mocks.cancel,
+  deleteWorkout: mocks.delete,
 }));
 import {
   issueWorkoutStartTicket,
@@ -34,6 +46,12 @@ import {
   getPersonalWorkout,
   issueWorkoutSaveTicket,
   savePersonalWorkoutExercise,
+  issueWorkoutCompleteTicket,
+  issueWorkoutCancelTicket,
+  issueWorkoutDeleteTicket,
+  completePersonalWorkout,
+  cancelPersonalWorkout,
+  deletePersonalWorkout,
 } from "@/features/workouts/server/actions";
 const context = "a".repeat(64),
   start = { context, ticket: "opaque-ticket" };
@@ -55,6 +73,12 @@ beforeEach(() => {
     mocks.read,
     mocks.saveIssue,
     mocks.save,
+    mocks.completeIssue,
+    mocks.cancelIssue,
+    mocks.deleteIssue,
+    mocks.complete,
+    mocks.cancel,
+    mocks.delete,
   ])
     fn.mockResolvedValue({ ok: true, data: null });
 });
@@ -62,6 +86,36 @@ it("routes owner read and SAVE endpoints through fresh server authority and stri
   const sessionId = randomUUID(),
     plannedEntryId = randomUUID();
   const cases = [
+    [
+      issueWorkoutCompleteTicket,
+      mocks.completeIssue,
+      { context, sessionId, sessionVersion: 1, skippedSetsAcknowledged: false },
+    ],
+    [
+      issueWorkoutCancelTicket,
+      mocks.cancelIssue,
+      { context, sessionId, sessionVersion: 1, confirmed: true },
+    ],
+    [
+      issueWorkoutDeleteTicket,
+      mocks.deleteIssue,
+      { context, sessionId, sessionVersion: 1, confirmed: true },
+    ],
+    [
+      completePersonalWorkout,
+      mocks.complete,
+      { context, ticket: "opaque", skippedSetsAcknowledged: false },
+    ],
+    [
+      cancelPersonalWorkout,
+      mocks.cancel,
+      { context, ticket: "opaque", confirmed: true },
+    ],
+    [
+      deletePersonalWorkout,
+      mocks.delete,
+      { context, ticket: "opaque", confirmed: true },
+    ],
     [getActiveWorkout, mocks.active, { context }],
     [getPersonalWorkout, mocks.read, { context, sessionId }],
     [

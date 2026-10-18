@@ -33,6 +33,31 @@ export const saveWorkoutInput = z.strictObject({
   ticket: z.string().min(1).max(2048),
   sets: exerciseSetsSchema,
 });
+export const lifecycleTicketInput = workoutReadInput.extend({
+  sessionVersion: z.number().int().min(1).max(2147483647),
+});
+export const completeTicketInput = lifecycleTicketInput.extend({
+  skippedSetsAcknowledged: z.boolean(),
+});
+export const confirmedTicketInput = lifecycleTicketInput.extend({
+  confirmed: z.literal(true),
+});
+export const completeWorkoutInput = startWorkoutInput.extend({
+  skippedSetsAcknowledged: z.boolean(),
+});
+export const confirmedWorkoutInput = startWorkoutInput.extend({
+  confirmed: z.literal(true),
+});
+export type TerminalWorkoutResult = Readonly<{
+  session: WorkoutTarget;
+  resultVersion: number;
+  replayed: boolean;
+}>;
+/** Deliberately carries no former session state, version or private context. */
+export type DeleteWorkoutResult = Readonly<{
+  deleted: true;
+  replayed: boolean;
+}>;
 
 export type WorkoutDetail = WorkoutTarget &
   Readonly<{
@@ -98,5 +123,10 @@ export const workoutReasons = [
   "staleVersion",
   "terminalSession",
   "versionExhausted",
+  "unresolvedSets",
+  "noCompletedSets",
+  "skippedAcknowledgementRequired",
+  "confirmationMismatch",
+  "activeSession",
 ] as const;
 export type WorkoutReason = (typeof workoutReasons)[number];

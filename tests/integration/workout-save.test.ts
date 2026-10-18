@@ -920,10 +920,11 @@ for (const stage of ["update", "receipt", "commit"] as const)
       expect(await snapshot(s)).toEqual(before);
       expect(log).toHaveBeenCalledExactlyOnceWith(expect.any(String));
       expect(JSON.parse(log.mock.calls[0]![0])).toEqual({
-        requestId: expect.any(String),
-        operation: "workouts.transaction",
+        requestId: verifySaveTicket(t.ticket, f.actor)!.requestId,
+        operation: "workouts.save",
         status: "failed",
         category: "dependency",
+        failureKind: "check",
       });
     } finally {
       log.mockRestore();

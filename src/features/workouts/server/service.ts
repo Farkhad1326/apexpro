@@ -6,7 +6,10 @@ import { failure, success, type Result } from "@/lib/result";
 import { resolveActor } from "@/server/auth/actor";
 import { matchesRenderContext } from "@/server/auth/render-context";
 import { lockIdentity } from "@/server/identity/repository";
-import { logSecurity } from "@/server/logging/security";
+import {
+  workoutFailure,
+  type WorkoutOperation,
+} from "@/features/workouts/server/diagnostics";
 import {
   resumeInput,
   startTicketInput,
@@ -20,6 +23,12 @@ import {
   saveWorkoutInput,
   type WorkoutDetail,
   type SaveWorkoutResult,
+  completeTicketInput,
+  confirmedTicketInput,
+  completeWorkoutInput,
+  confirmedWorkoutInput,
+  type TerminalWorkoutResult,
+  type DeleteWorkoutResult,
 } from "@/features/workouts/domain/contracts";
 import {
   maximumTicketMs,
@@ -32,6 +41,11 @@ import {
   verifySaveTicket,
   saveRequestDigest,
   type SaveClaims,
+  type LifecycleClaims,
+  type LifecycleOperation,
+  signLifecycleTicket,
+  verifyLifecycleTicket,
+  lifecycleRequestDigest,
 } from "@/features/workouts/server/tickets";
 import {
   databaseNow,
@@ -46,6 +60,10 @@ import {
   exerciseObservations,
   replaceExerciseObservations,
   insertSaveReceipt,
+  completionReadiness,
+  terminalTransition,
+  insertLifecycleReceipt,
+  deleteWorkoutAggregate,
 } from "@/features/workouts/server/repository";
 import {
   canonicalObservation,
@@ -60,17 +78,6 @@ class AbortWorkout extends Error {
     super("Workout transaction rejected");
   }
 }
-function pgCode(error: unknown): string | undefined {
-  if (!error || typeof error !== "object") return undefined;
-  if ("code" in error && typeof error.code === "string") return error.code;
-  return "cause" in error ? pgCode(error.cause) : undefined;
-}
-function pgConstraint(error: unknown): string | undefined {
-  if (!error || typeof error !== "object") return undefined;
-  if ("constraint" in error && typeof error.constraint === "string")
-    return error.constraint;
-  return "cause" in error ? pgConstraint(error.cause) : undefined;
-}
 async function currentAtDatabaseTime(
   tx: IdentityTransaction,
   reference: Actor,
@@ -83,9 +90,15 @@ async function owned<T>(
   db: Database,
   reference: Actor | null,
   context: string,
-  work: (tx: IdentityTransaction, current: Actor) => Promise<Result<T>>,
+  operation: WorkoutOperation,
+  work: (
+    tx: IdentityTransaction,
+    current: Actor,
+    trace: { requestId: string },
+  ) => Promise<Result<T>>,
 ): Promise<Result<T>> {
   if (!reference) return failure("UNAUTHENTICATED");
+  const trace = { requestId: randomUUID() };
   try {
     return await db.transaction(async (tx) => {
       await lockIdentity(tx, reference.userId);
@@ -93,31 +106,19 @@ async function owned<T>(
       if (!current) throw new AbortWorkout(failure("UNAUTHENTICATED"));
       if (!matchesRenderContext(context, current))
         throw new AbortWorkout(conflict("staleContext"));
-      const result = await work(tx, current);
+      const result = await work(tx, current, trace);
       if (!result.ok) throw new AbortWorkout(result);
       return result;
     });
   } catch (error) {
     if (error instanceof AbortWorkout) return error.result;
-    const code = pgCode(error);
-    if (
-      ["40001", "40P01", "55P03"].includes(code ?? "") ||
-      (code === "23505" && pgConstraint(error) === "workout_one_unfinished")
-    )
-      return conflict("sourceUnavailable");
-    logSecurity({
-      requestId: randomUUID(),
-      operation: "workouts.transaction",
-      status: "failed",
-      category: "dependency",
-    });
-    return failure("DEPENDENCY_UNAVAILABLE");
+    return workoutFailure(error, operation, trace.requestId);
   }
 }
 async function admit(
   tx: IdentityTransaction,
   actor: Actor,
-  claims?: StartClaims | SaveClaims,
+  claims?: StartClaims | SaveClaims | LifecycleClaims,
 ) {
   const now = await databaseNow(tx);
   if (!(await resolveActor(tx, async () => actor, now)))
@@ -141,6 +142,7 @@ export async function issueWorkoutStart(
     db,
     reference,
     input.data.context,
+    "workouts.start.issue",
     async (tx, actor) => {
       const generation = await ownerGeneration(tx, actor.userId);
       const unfinished = await unfinishedWorkout(tx, actor.userId);
@@ -186,12 +188,14 @@ export async function startWorkout(
     db,
     reference,
     input.data.context,
-    async (tx, actor) => {
+    "workouts.start",
+    async (tx, actor, trace) => {
       const claims = verifyStartTicket(input.data.ticket, actor);
       if (!claims)
         return failure("VALIDATION_FAILED", {
           fieldErrors: { invalidTicket: ["invalid"] },
         });
+      trace.requestId = claims.requestId;
       // Acquire state before parent/source, but reconcile receipts before comparing G.
       const generation = await ownerGeneration(tx, actor.userId);
       const initialAdmission = await admit(tx, actor, claims);
@@ -249,11 +253,17 @@ export async function workoutResume(
 ): Promise<Result<WorkoutTarget | null>> {
   const input = resumeInput.safeParse(raw);
   if (!input.success) return failure("VALIDATION_FAILED");
-  return owned(db, reference, input.data.context, async (tx, actor) => {
-    const session = await unfinishedWorkout(tx, actor.userId);
-    const admission = await admit(tx, actor);
-    return admission.ok ? success(session) : admission;
-  });
+  return owned(
+    db,
+    reference,
+    input.data.context,
+    "workouts.resume",
+    async (tx, actor) => {
+      const session = await unfinishedWorkout(tx, actor.userId);
+      const admission = await admit(tx, actor);
+      return admission.ok ? success(session) : admission;
+    },
+  );
 }
 
 /** Uncached, identity-serialized read; parent lock keeps multi-query projections consistent. */
@@ -264,15 +274,25 @@ export async function readWorkout(
 ): Promise<Result<WorkoutDetail>> {
   const input = workoutReadInput.safeParse(raw);
   if (!input.success) return failure("VALIDATION_FAILED");
-  return owned(db, reference, input.data.context, async (tx, actor) => {
-    const session = await ownedWorkout(tx, actor.userId, input.data.sessionId);
-    if (!session) return failure("NOT_FOUND");
-    if (session.state !== "IN_PROGRESS") return conflict("terminalSession");
-    const detail = await workoutDetail(tx, actor.userId, session.id);
-    const admission = await admit(tx, actor);
-    if (!admission.ok) return admission;
-    return detail ? success(detail) : failure("NOT_FOUND");
-  });
+  return owned(
+    db,
+    reference,
+    input.data.context,
+    "workouts.read",
+    async (tx, actor) => {
+      const session = await ownedWorkout(
+        tx,
+        actor.userId,
+        input.data.sessionId,
+      );
+      if (!session) return failure("NOT_FOUND");
+      if (session.state !== "IN_PROGRESS") return conflict("terminalSession");
+      const detail = await workoutDetail(tx, actor.userId, session.id);
+      const admission = await admit(tx, actor);
+      if (!admission.ok) return admission;
+      return detail ? success(detail) : failure("NOT_FOUND");
+    },
+  );
 }
 export async function activeWorkout(
   db: Database,
@@ -281,15 +301,21 @@ export async function activeWorkout(
 ): Promise<Result<WorkoutDetail | null>> {
   const input = resumeInput.safeParse(raw);
   if (!input.success) return failure("VALIDATION_FAILED");
-  return owned(db, reference, input.data.context, async (tx, actor) => {
-    const session = await unfinishedWorkout(tx, actor.userId);
-    const detail = session
-      ? await workoutDetail(tx, actor.userId, session.id)
-      : null;
-    if (session && !detail) return failure("DEPENDENCY_UNAVAILABLE");
-    const admission = await admit(tx, actor);
-    return admission.ok ? success(detail) : admission;
-  });
+  return owned(
+    db,
+    reference,
+    input.data.context,
+    "workouts.active",
+    async (tx, actor) => {
+      const session = await unfinishedWorkout(tx, actor.userId);
+      const detail = session
+        ? await workoutDetail(tx, actor.userId, session.id)
+        : null;
+      if (session && !detail) return failure("DEPENDENCY_UNAVAILABLE");
+      const admission = await admit(tx, actor);
+      return admission.ok ? success(detail) : admission;
+    },
+  );
 }
 export async function issueWorkoutSave(
   db: Database,
@@ -298,37 +324,47 @@ export async function issueWorkoutSave(
 ): Promise<Result<{ ticket: string }>> {
   const input = saveTicketInput.safeParse(raw);
   if (!input.success) return failure("VALIDATION_FAILED");
-  return owned(db, reference, input.data.context, async (tx, actor) => {
-    const session = await ownedWorkout(tx, actor.userId, input.data.sessionId);
-    if (!session) return failure("NOT_FOUND");
-    if (session.state !== "IN_PROGRESS") return conflict("terminalSession");
-    if (session.version !== input.data.sessionVersion)
-      return conflict("staleVersion");
-    const slots = await exerciseObservations(
-      tx,
-      actor.userId,
-      session.id,
-      input.data.plannedEntryId,
-    );
-    if (!slots.length) return failure("NOT_FOUND");
-    const admission = await admit(tx, actor);
-    if (!admission.ok) return admission;
-    const issuedAt = admission.data.getTime();
-    return success({
-      ticket: signSaveTicket({
-        protocol: 1,
-        key: "auth-v1",
-        operation: "SAVE",
-        requestId: randomUUID(),
-        sessionId: session.id,
-        ...ticketBindings(actor),
-        plannedEntryId: input.data.plannedEntryId,
-        sessionVersion: session.version,
-        issuedAt,
-        expiresAt: issuedAt + maximumTicketMs,
-      }),
-    });
-  });
+  return owned(
+    db,
+    reference,
+    input.data.context,
+    "workouts.save.issue",
+    async (tx, actor) => {
+      const session = await ownedWorkout(
+        tx,
+        actor.userId,
+        input.data.sessionId,
+      );
+      if (!session) return failure("NOT_FOUND");
+      if (session.state !== "IN_PROGRESS") return conflict("terminalSession");
+      if (session.version !== input.data.sessionVersion)
+        return conflict("staleVersion");
+      const slots = await exerciseObservations(
+        tx,
+        actor.userId,
+        session.id,
+        input.data.plannedEntryId,
+      );
+      if (!slots.length) return failure("NOT_FOUND");
+      const admission = await admit(tx, actor);
+      if (!admission.ok) return admission;
+      const issuedAt = admission.data.getTime();
+      return success({
+        ticket: signSaveTicket({
+          protocol: 1,
+          key: "auth-v1",
+          operation: "SAVE",
+          requestId: randomUUID(),
+          sessionId: session.id,
+          ...ticketBindings(actor),
+          plannedEntryId: input.data.plannedEntryId,
+          sessionVersion: session.version,
+          issuedAt,
+          expiresAt: issuedAt + maximumTicketMs,
+        }),
+      });
+    },
+  );
 }
 
 export async function saveWorkoutExercise(
@@ -342,12 +378,14 @@ export async function saveWorkoutExercise(
     db,
     reference,
     input.data.context,
-    async (tx, actor) => {
+    "workouts.save",
+    async (tx, actor, trace) => {
       const claims = verifySaveTicket(input.data.ticket, actor);
       if (!claims)
         return failure("VALIDATION_FAILED", {
           fieldErrors: { invalidTicket: ["invalid"] },
         });
+      trace.requestId = claims.requestId;
       const session = await ownedWorkout(tx, actor.userId, claims.sessionId);
       if (!session) return failure("NOT_FOUND");
       const admission = await admit(tx, actor, claims);
@@ -426,6 +464,300 @@ export async function saveWorkoutExercise(
         resultVersion: current.version,
         replayed: false,
       });
+    },
+  );
+}
+
+function lifecycleOperation(
+  operation: LifecycleOperation,
+  issuing = false,
+): WorkoutOperation {
+  switch (operation) {
+    case "COMPLETE":
+      return issuing ? "workouts.complete.issue" : "workouts.complete";
+    case "CANCEL":
+      return issuing ? "workouts.cancel.issue" : "workouts.cancel";
+    case "DELETE":
+      return issuing ? "workouts.delete.issue" : "workouts.delete";
+  }
+}
+async function readyToComplete(
+  tx: IdentityTransaction,
+  owner: string,
+  id: string,
+  acknowledged: boolean,
+) {
+  const readiness = await completionReadiness(tx, owner, id);
+  if (readiness.pending) return conflict("unresolvedSets");
+  if (!readiness.completed) return conflict("noCompletedSets");
+  if (readiness.skipped && !acknowledged)
+    return conflict("skippedAcknowledgementRequired");
+  return success(null);
+}
+
+/** Only fixed trusted wrappers choose operations. Confirmation binds issuance and execution. */
+async function issueLifecycle(
+  db: Database,
+  reference: Actor | null,
+  raw: unknown,
+  operation: LifecycleOperation,
+): Promise<Result<{ ticket: string }>> {
+  const input = (
+    operation === "COMPLETE" ? completeTicketInput : confirmedTicketInput
+  ).safeParse(raw);
+  if (!input.success) return failure("VALIDATION_FAILED");
+  return owned(
+    db,
+    reference,
+    input.data.context,
+    lifecycleOperation(operation, true),
+    async (tx, actor) => {
+      // Delete follows identity -> owner state -> parent, including at issuance.
+      const generation =
+        operation === "DELETE"
+          ? await ownerGeneration(tx, actor.userId)
+          : undefined;
+      const session = await ownedWorkout(
+        tx,
+        actor.userId,
+        input.data.sessionId,
+      );
+      if (!session) return failure("NOT_FOUND");
+      if (session.version !== input.data.sessionVersion)
+        return conflict("staleVersion");
+      if (operation === "DELETE") {
+        if (session.state === "IN_PROGRESS") return conflict("activeSession");
+        if (generation === "9223372036854775807")
+          return conflict("generationExhausted");
+      } else {
+        if (session.state !== "IN_PROGRESS") return conflict("terminalSession");
+        if (session.version === 2147483647) return conflict("versionExhausted");
+      }
+      const acknowledged =
+        "skippedSetsAcknowledged" in input.data &&
+        input.data.skippedSetsAcknowledged;
+      if (operation === "COMPLETE") {
+        const ready = await readyToComplete(
+          tx,
+          actor.userId,
+          session.id,
+          acknowledged,
+        );
+        if (!ready.ok) return ready;
+      }
+      const admission = await admit(tx, actor);
+      if (!admission.ok) return admission;
+      const issuedAt = admission.data.getTime();
+      const common = {
+        protocol: 1 as const,
+        key: "auth-v1" as const,
+        requestId: randomUUID(),
+        sessionId: session.id,
+        ...ticketBindings(actor),
+        sessionVersion: session.version,
+        issuedAt,
+        expiresAt: issuedAt + maximumTicketMs,
+      };
+      const claims: LifecycleClaims =
+        operation === "COMPLETE"
+          ? { ...common, operation, skippedSetsAcknowledged: acknowledged }
+          : { ...common, operation, confirmed: true };
+      return success({ ticket: signLifecycleTicket(claims) });
+    },
+  );
+}
+export async function issueWorkoutComplete(
+  db: Database,
+  actor: Actor | null,
+  raw: unknown,
+) {
+  return issueLifecycle(db, actor, raw, "COMPLETE");
+}
+export async function issueWorkoutCancel(
+  db: Database,
+  actor: Actor | null,
+  raw: unknown,
+) {
+  return issueLifecycle(db, actor, raw, "CANCEL");
+}
+export async function issueWorkoutDelete(
+  db: Database,
+  actor: Actor | null,
+  raw: unknown,
+) {
+  return issueLifecycle(db, actor, raw, "DELETE");
+}
+
+async function transitionWorkout(
+  db: Database,
+  reference: Actor | null,
+  raw: unknown,
+  operation: "COMPLETE" | "CANCEL",
+): Promise<Result<TerminalWorkoutResult>> {
+  const input = (
+    operation === "COMPLETE" ? completeWorkoutInput : confirmedWorkoutInput
+  ).safeParse(raw);
+  if (!input.success) return failure("VALIDATION_FAILED");
+  return owned<TerminalWorkoutResult>(
+    db,
+    reference,
+    input.data.context,
+    lifecycleOperation(operation),
+    async (tx, actor, trace) => {
+      const claims = verifyLifecycleTicket(input.data.ticket, actor, operation);
+      if (!claims || claims.operation === "DELETE")
+        return failure("VALIDATION_FAILED", {
+          fieldErrors: { invalidTicket: ["invalid"] },
+        });
+      trace.requestId = claims.requestId;
+      const session = await ownedWorkout(tx, actor.userId, claims.sessionId);
+      if (!session) return failure("NOT_FOUND");
+      const admission = await admit(tx, actor, claims);
+      if (!admission.ok) return admission;
+      const evidence =
+        "skippedSetsAcknowledged" in input.data
+          ? input.data.skippedSetsAcknowledged
+          : input.data.confirmed;
+      const digest = lifecycleRequestDigest(claims, evidence);
+      const receipt = await startReceipt(tx, actor.userId, claims.requestId);
+      if (receipt) {
+        if (
+          receipt.requestDigest !== digest ||
+          receipt.operation !== operation ||
+          receipt.outcome !== "APPLIED" ||
+          receipt.targetSessionId !== claims.sessionId ||
+          receipt.liveSessionId !== claims.sessionId
+        )
+          return conflict("requestKeyReused");
+        if (receipt.resultVersion === null)
+          return failure("DEPENDENCY_UNAVAILABLE");
+        const finalAdmission = await admit(tx, actor, claims);
+        return finalAdmission.ok
+          ? success({
+              session,
+              resultVersion: receipt.resultVersion,
+              replayed: true,
+            })
+          : finalAdmission;
+      }
+      if (
+        claims.operation === "COMPLETE" &&
+        evidence !== claims.skippedSetsAcknowledged
+      )
+        return conflict("confirmationMismatch");
+      if (session.state !== "IN_PROGRESS") return conflict("terminalSession");
+      if (session.version !== claims.sessionVersion)
+        return conflict("staleVersion");
+      if (session.version === 2147483647) return conflict("versionExhausted");
+      if (claims.operation === "COMPLETE") {
+        const ready = await readyToComplete(
+          tx,
+          actor.userId,
+          session.id,
+          claims.skippedSetsAcknowledged,
+        );
+        if (!ready.ok) return ready;
+      }
+      const beforeWrite = await admit(tx, actor, claims);
+      if (!beforeWrite.ok) return beforeWrite;
+      const changed = await terminalTransition(tx, actor.userId, claims);
+      if (changed.length !== 1 || changed[0]!.version !== session.version + 1)
+        return failure("DEPENDENCY_UNAVAILABLE");
+      const finalAdmission = await admit(tx, actor, claims);
+      if (!finalAdmission.ok) return finalAdmission;
+      await insertLifecycleReceipt(tx, actor.userId, claims, digest);
+      const afterReceipt = await admit(tx, actor, claims);
+      return afterReceipt.ok
+        ? success({
+            session: changed[0]!,
+            resultVersion: changed[0]!.version,
+            replayed: false,
+          })
+        : afterReceipt;
+    },
+  );
+}
+export async function completeWorkout(
+  db: Database,
+  actor: Actor | null,
+  raw: unknown,
+) {
+  return transitionWorkout(db, actor, raw, "COMPLETE");
+}
+export async function cancelWorkout(
+  db: Database,
+  actor: Actor | null,
+  raw: unknown,
+) {
+  return transitionWorkout(db, actor, raw, "CANCEL");
+}
+
+export async function deleteWorkout(
+  db: Database,
+  reference: Actor | null,
+  raw: unknown,
+): Promise<Result<DeleteWorkoutResult>> {
+  const input = confirmedWorkoutInput.safeParse(raw);
+  if (!input.success) return failure("VALIDATION_FAILED");
+  return owned<DeleteWorkoutResult>(
+    db,
+    reference,
+    input.data.context,
+    "workouts.delete",
+    async (tx, actor, trace) => {
+      const claims = verifyLifecycleTicket(input.data.ticket, actor, "DELETE");
+      if (!claims || claims.operation !== "DELETE")
+        return failure("VALIDATION_FAILED", {
+          fieldErrors: { invalidTicket: ["invalid"] },
+        });
+      trace.requestId = claims.requestId;
+      const generation = await ownerGeneration(tx, actor.userId);
+      const session = await ownedWorkout(tx, actor.userId, claims.sessionId);
+      const admission = await admit(tx, actor, claims);
+      if (!admission.ok) return admission;
+      const digest = lifecycleRequestDigest(claims, input.data.confirmed);
+      const receipt = await startReceipt(tx, actor.userId, claims.requestId);
+      if (receipt) {
+        if (
+          receipt.requestDigest !== digest ||
+          receipt.operation !== "DELETE" ||
+          receipt.outcome !== "DELETED" ||
+          receipt.targetSessionId !== claims.sessionId ||
+          receipt.liveSessionId !== null
+        )
+          return conflict("requestKeyReused");
+        if (session) return failure("DEPENDENCY_UNAVAILABLE");
+        const finalAdmission = await admit(tx, actor, claims);
+        return finalAdmission.ok
+          ? success({ deleted: true, replayed: true })
+          : finalAdmission;
+      }
+      if (!session) return failure("NOT_FOUND");
+      if (session.state === "IN_PROGRESS") return conflict("activeSession");
+      if (session.version !== claims.sessionVersion)
+        return conflict("staleVersion");
+      if (generation === "9223372036854775807")
+        return conflict("generationExhausted");
+      const beforeWrite = await admit(tx, actor, claims);
+      if (!beforeWrite.ok) return beforeWrite;
+      await insertLifecycleReceipt(
+        tx,
+        actor.userId,
+        claims,
+        digest,
+        generation,
+      );
+      if ((await deleteWorkoutAggregate(tx, actor.userId, claims)).length !== 1)
+        return failure("DEPENDENCY_UNAVAILABLE");
+      if (
+        BigInt(await ownerGeneration(tx, actor.userId)) !==
+        BigInt(generation) + 1n
+      )
+        return failure("DEPENDENCY_UNAVAILABLE");
+      const finalAdmission = await admit(tx, actor, claims);
+      return finalAdmission.ok
+        ? success({ deleted: true, replayed: false })
+        : finalAdmission;
     },
   );
 }

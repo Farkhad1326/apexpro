@@ -7,6 +7,7 @@ export const env = parseEnvironment({
   DATABASE_URL: process.env.DATABASE_URL,
   DATABASE_DIRECT_URL: process.env.DATABASE_DIRECT_URL,
   DATABASE_TEST_URL: process.env.DATABASE_TEST_URL,
+  WORKOUT_CLEANUP_DATABASE_URL: process.env.WORKOUT_CLEANUP_DATABASE_URL,
   AUTH_SECRET: process.env.AUTH_SECRET,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
@@ -66,4 +67,13 @@ function requireDatabaseTls(url: string) {
   ) {
     throw new Error("Production database connections require TLS.");
   }
+}
+
+/** Separate operational credential: never fall back to runtime or migration authority. */
+export function workoutCleanupDatabaseUrl() {
+  if (!env.WORKOUT_CLEANUP_DATABASE_URL)
+    throw new Error("Workout cleanup configuration is incomplete.");
+  if (env.NODE_ENV === "production")
+    requireDatabaseTls(env.WORKOUT_CLEANUP_DATABASE_URL);
+  return env.WORKOUT_CLEANUP_DATABASE_URL;
 }
