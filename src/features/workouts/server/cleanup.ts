@@ -25,16 +25,32 @@ export async function cleanupWorkoutReceipts(
         SELECT (current_user=session_user AND r.rolcanlogin AND NOT r.rolsuper
           AND NOT r.rolcreatedb AND NOT r.rolcreaterole AND NOT r.rolreplication
           AND NOT r.rolbypassrls
-          AND NOT pg_has_role(current_user,p.proowner,'MEMBER')
+          -- MEMBER includes non-inherited and transitive SET ROLE authority.
+          AND NOT pg_has_role(current_user,cleanup_owner.oid,'MEMBER')
+          AND NOT pg_has_role(current_user,initializer_owner.oid,'MEMBER')
+          AND NOT pg_has_role(current_user,generation_owner.oid,'MEMBER')
           AND NOT has_schema_privilege(current_user,'public','CREATE')
           AND has_function_privilege(current_user,p.oid,'EXECUTE')
-          AND NOT has_function_privilege(current_user,'public.workout_initialize_owner(uuid)','EXECUTE')
+          AND NOT has_function_privilege(current_user,i.oid,'EXECUTE')
           AND NOT has_table_privilege(current_user,'public.workout_session','INSERT,UPDATE,DELETE,TRUNCATE')
           AND NOT has_table_privilege(current_user,'public.workout_session_set','INSERT,UPDATE,DELETE,TRUNCATE')
           AND NOT has_table_privilege(current_user,'public.workout_owner_state','INSERT,UPDATE,DELETE,TRUNCATE')
-          AND NOT has_table_privilege(current_user,'public.workout_mutation_receipt','INSERT,UPDATE,DELETE,TRUNCATE')) AS allowed
+          AND NOT has_table_privilege(current_user,'public.workout_mutation_receipt','INSERT,UPDATE,DELETE,TRUNCATE')
+          -- Table inquiries do not detect column-only grants. These inquiries
+          -- include effective inherited and PUBLIC privileges, without denying SELECT.
+          AND NOT has_any_column_privilege(current_user,'public.workout_session','INSERT,UPDATE')
+          AND NOT has_any_column_privilege(current_user,'public.workout_session_set','INSERT,UPDATE')
+          AND NOT has_any_column_privilege(current_user,'public.workout_owner_state','INSERT,UPDATE')
+          AND NOT has_any_column_privilege(current_user,'public.workout_mutation_receipt','INSERT,UPDATE')) AS allowed
         FROM pg_catalog.pg_roles r JOIN pg_catalog.pg_proc p
-          ON p.oid='public.workout_cleanup_receipts(uuid,integer)'::regprocedure
+          ON p.oid=pg_catalog.to_regprocedure('public.workout_cleanup_receipts(uuid,integer)')
+        JOIN pg_catalog.pg_proc i
+          ON i.oid=pg_catalog.to_regprocedure('public.workout_initialize_owner(uuid)')
+        JOIN pg_catalog.pg_proc g
+          ON g.oid=pg_catalog.to_regprocedure('public.workout_advance_generation()')
+        JOIN pg_catalog.pg_roles cleanup_owner ON cleanup_owner.oid=p.proowner
+        JOIN pg_catalog.pg_roles initializer_owner ON initializer_owner.oid=i.proowner
+        JOIN pg_catalog.pg_roles generation_owner ON generation_owner.oid=g.proowner
         WHERE r.rolname=current_user
       `);
       if (role.rows[0]?.allowed !== true) return failure("FORBIDDEN");

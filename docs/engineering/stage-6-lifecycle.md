@@ -4,6 +4,11 @@ Date: 2026-10-18 (Asia/Baku). Status: **implementation and backend/build gates
 complete; strict HTTPS browser regression blocked by existing certificate trust;
 ready for independent security/lifecycle review**.
 
+Update 2026-10-21 (Asia/Baku): the independent S6-E review returned **BLOCK**
+for P2 findings J1/J2 in cleanup credential validation. The separately authorized
+security hotfix below corrects those checks; targeted independent re-audit is still
+required. The historical implementation results in E6 are not hotfix test results.
+
 ## Authorization and baseline
 
 The operator authorized S6-E and the accepted S6-D P3 logging correction, including
@@ -231,6 +236,149 @@ The pinned browser is available. Existing public certificate SHA-1
 Local Machine Root stores. No certificate trust change is authorized or performed.
 TLS verification remains enabled. Browser regressions cover existing functionality,
 not a workout lifecycle UI, which does not exist in S6-E.
+
+## J1/J2 security hotfix — 2026-10-21
+
+The hotfix begins at clean `stage6/workout-sessions`, HEAD
+`f52c58ffd8e3e6c186cc4c75b4a4acb337fdb052`. The independent audit found no other
+demonstrated lifecycle/security blocker but blocked S6-E acceptance on two
+demonstrated operational credential-check defects. The operator authorized only
+their remediation, focused adversarial tests, this report and one scoped commit
+after successful gates. No S6-F/G work, merge or push is authorized.
+
+### Root causes and correction
+
+**J1:** table-level `has_table_privilege` did not detect column-only INSERT/UPDATE
+grants. The cleanup admission query retains its table-level checks for
+INSERT/UPDATE/DELETE/TRUNCATE and additionally uses `has_any_column_privilege` for
+INSERT/UPDATE on all four workout tables. PostgreSQL evaluates effective privileges,
+including inherited and PUBLIC grants. Read-only grants remain permitted.
+
+**J2:** membership was checked only against the cleanup function owner. The query
+now resolves the exact installed signatures for cleanup, initializer and trigger-only
+generation advancement through `pg_catalog.to_regprocedure`, joins their `pg_proc`
+and owner `pg_roles` rows, and rejects `pg_has_role(...,'MEMBER')` for every resolved
+owner. It assumes no role names or equal ownership. MEMBER detects direct/transitive
+membership independently of immediately inherited USAGE or SET ROLE capability.
+Missing function/owner catalog rows produce no admission row; only literal boolean
+true permits cleanup. Query failures retain the sanitized dependency result.
+
+The dedicated LOGIN, current/session-role equality, administrative-attribute checks,
+schema restrictions, cleanup EXECUTE requirement and initializer exclusion remain.
+The hotfix changes no SQL guards, migrations, schema, dependencies, signing protocol,
+lifecycle implementation, retention rule, URL selection or transaction boundary.
+
+### Regression design and actual exploit controls
+
+Both original reproductions are committed in `workout-cleanup.test.ts` and were
+executed before the production fix. Both failed as intended: the original boundary
+returned success and removed one eligible disposable receipt instead of FORBIDDEN.
+That deliberately filtered run had two failures and 41 excluded cases; it is not a
+successful verification gate.
+
+The J1 reproduction independently proves table-write inquiry false and column-write
+inquiry true, then directly cancels the fixture workout at version 2 without a CANCEL
+receipt under the adversarial LOGIN. The J2 reproduction proves MEMBER true, USAGE
+false, SET true and immediate initializer EXECUTE false, assumes the actual generation
+owner and advances G without session creation/deletion. Both capability probes roll
+back and compare persisted state before invoking corrected cleanup admission.
+
+The new real PostgreSQL matrix covers every table-level write privilege and both
+column-level write privileges across all four tables; effective inherited/PUBLIC
+grants; both owner memberships with/without inheritance; membership without USAGE/SET;
+transitive membership; and already assumed privileged roles. Each negative case
+checks full snapshots of sessions, slots, owner generations and receipts. Eligible
+expired deletion evidence is present, so accidental cleanup would be observable.
+
+The genuine legitimate LOGIN retains read-only access, denies direct
+INSERT/UPDATE/DELETE/TRUNCATE on every workout table and privileged helper invocation,
+and successfully drains bounded cleanup without changing sessions, slots or G.
+Existing tests retain superuser/runtime rejection, rollback, minimum deletion
+retention, unexpired evidence and concurrent lifecycle coverage. All grants are confined
+to safety-checked disposable databases; accepted SQL guards are never disabled or
+rewritten. Six added unit cases prove invalid input cannot open a transaction and
+missing/null/false/non-boolean catalog admission cannot invoke the cleanup function.
+
+Technical verification follows PostgreSQL 17's official
+[privilege inquiries](https://www.postgresql.org/docs/17/functions-info.html#FUNCTIONS-INFO-ACCESS-TABLE)
+and [role/object grants](https://www.postgresql.org/docs/17/sql-grant.html).
+
+### Hotfix verification history
+
+The focused cleanup run passed 43 cases before two additional MEMBER-without-USAGE/SET
+cases and complete direct-DML denial assertions were added. The final focused
+cleanup/lifecycle/START/SAVE run passed all 167 cases. The full unit suite passed
+223 cases in 18 files, including six new cleanup unit cases. These successful runs
+had no skips.
+
+The first full integration attempt returned 471 passes and four failures in the
+unchanged `catalog-dependency-security.test.ts`. All four failed at
+`program-integrity-fixture.ts:66` with `Fixture actor missing`, before the catalog
+assertions or cleanup implementation. One failed case then passed in isolation
+(one pass, 11 filtered cases). A separate disposable 100-session actor-admission
+probe also passed every trial. This did not establish the precise transient cause;
+no authentication policy, fixture assertion, timeout or SQL guard was changed.
+The concurrent production build completed successfully.
+
+The final `npm run test:integration` rerun after the build passed **475 tests in
+16 files, with no skips or failures**, without any intervening source, fixture,
+policy or timeout changes. The initial four fixture-actor failures remain recorded;
+their precise transient cause was not established. No diagnostic was suppressed.
+
+| Executed hotfix command                                                                                                                                                                            | Result                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `npm run test:run -- src/features/workouts/server/cleanup.test.ts`                                                                                                                                 | PASS: six cleanup unit cases                                        |
+| `npm run test:integration -- tests/integration/workout-cleanup.test.ts -t 'J1 original\|J2 original'`                                                                                              | Expected pre-fix FAIL: two original bypasses; 41 filtered cases     |
+| `npm run test:integration -- tests/integration/workout-cleanup.test.ts`                                                                                                                            | PASS: 43 cases before the final two membership cases were added     |
+| `npm run test:integration -- tests/integration/workout-cleanup.test.ts tests/integration/workout-lifecycle.test.ts tests/integration/workout-start.test.ts tests/integration/workout-save.test.ts` | PASS: 167 cases in four files, including all 45 final cleanup cases |
+| `npm run test:run`                                                                                                                                                                                 | PASS: 223 cases in 18 files                                         |
+| `npm run test:integration` (first attempt)                                                                                                                                                         | FAIL: 471 passed, four fixture-actor failures, no skips             |
+| `npm run test:integration -- tests/integration/catalog-dependency-security.test.ts -t 'reproduces 0014 catalog republication' --reporter=verbose`                                                  | PASS: one case; 11 filtered cases                                   |
+| `npm run typecheck`                                                                                                                                                                                | PASS                                                                |
+| `npm run lint`                                                                                                                                                                                     | PASS: zero warnings                                                 |
+| `npm run format:check`                                                                                                                                                                             | PASS                                                                |
+| `npm run db:check`                                                                                                                                                                                 | PASS: migration metadata check; schema/migration files unchanged    |
+| `npm run build`                                                                                                                                                                                    | PASS: production webpack build                                      |
+| `git diff --check`                                                                                                                                                                                 | PASS                                                                |
+
+### Hotfix environment protection
+
+Before startup, offline control data identified the stopped PostgreSQL 17 cluster
+as `7694015569374878188`, port 55432 was free, and the existing startup/TLS
+configuration was inspected without modification. Live verification confirmed
+PostgreSQL 17.11 at `127.0.0.1:55432` with that identifier. Initial inventory was
+base `apexpro_test`, the preexisting children
+`apexpro_test_a4e2fbef9522435a8bfcaa62e111ec39` and
+`apexpro_test_dac4402a2764498faba7fc5f63ef32bb`, the standard postgres/template
+databases, only the original `apexpro_test` non-builtin role and no other client
+connections. Existing databases are not mutated by fixture setup or cleanup.
+
+Every mutation test uses a generated, safety-checked disposable database. Runtime
+and direct environment URLs are explicitly replaced with unused test-only targets
+on port 1; build overrides retain the production TLS URL requirement. Persistent
+`127.0.0.1:55433/apexpro_dev`, production data, certificate stores and secrets are
+not changed. The existing pinned Node 24.12.0 / npm 11.6.2 installation is reused;
+no dependency installation or lockfile change is needed.
+
+After all tests and the independent disposable diagnostic probe, final read-only
+inventory exactly matched the initial databases and original non-builtin role;
+there were no remaining fixture connections, roles or child databases. The two
+preexisting children remained untouched. The test cluster was stopped cleanly;
+`pg_ctl status` reported no server and offline control data confirmed **shut down**
+with the same system identifier. Stable branch SHAs remain unchanged.
+
+### Browser and release boundary
+
+Browser retesting is unnecessary for this server-only operational permission-query
+change: no public action, browser code, route or authentication policy changes.
+Operator run `7a78aae1e30c4bac9e12733dc67f2a90` remains inspected evidence of
+65 pre-hotfix browser passes at `f52c58f`, not a hotfix E2E execution. No certificate
+trust or TLS verification change is authorized or performed.
+
+Targeted independent re-audit remains required. This implementation does not declare
+S6-E accepted or authorize S6-F. Production role provisioning/effective ACL checks,
+cleanup scheduling/monitoring, actual retention and safe restore reconciliation
+remain deployment/release responsibilities.
 
 ## Remaining work and references
 
