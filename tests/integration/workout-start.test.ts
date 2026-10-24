@@ -1,3 +1,4 @@
+import { sessionFixtureClock, requireFixtureActor } from "./session-fixture";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { createDatabase } from "@/db/client";
@@ -79,9 +80,10 @@ afterEach(async () => {
     "UPDATE auth_user SET status='ACTIVE',email_verified=true WHERE id=$1",
     [f.uid],
   );
+  const clock = sessionFixtureClock();
   await f.pool.query(
-    "INSERT INTO auth_session(id,user_id,token,expires_at,mfa_verified_at) VALUES($1,$2,$3,clock_timestamp()+interval '1 hour',clock_timestamp()) ON CONFLICT(id) DO UPDATE SET expires_at=clock_timestamp()+interval '1 hour',created_at=clock_timestamp()",
-    [f.actor.sessionId, f.uid, randomUUID()],
+    "INSERT INTO auth_session(id,user_id,token,created_at,expires_at,mfa_verified_at) VALUES($1,$2,$3,$4,$5,$4) ON CONFLICT(id) DO UPDATE SET expires_at=excluded.expires_at,created_at=excluded.created_at",
+    [f.actor.sessionId, f.uid, randomUUID(), clock.createdAt, clock.expiresAt],
   );
 });
 async function source(
@@ -455,34 +457,48 @@ it("current authorization and expiry remain mandatory for committed receipt repl
   await f.pool.query("UPDATE auth_user SET email_verified=true WHERE id=$1", [
     f.uid,
   ]);
+  expect(f.competingActor.userId).not.toBe(f.uid);
   expect(
-    (
-      await startWorkout(f.db, f.competingActor, {
-        ...request(t),
-        context: renderContext(f.competingActor),
-      })
-    ).ok,
-  ).toBe(false);
+    await startWorkout(f.db, f.competingActor, {
+      ...request(t),
+      context: renderContext(f.competingActor),
+    }),
+  ).toEqual({
+    ok: false,
+    error: {
+      code: "VALIDATION_FAILED",
+      fieldErrors: { invalidTicket: ["invalid"] },
+    },
+  });
+  const clock = sessionFixtureClock();
   const sid = (
     await f.pool.query(
-      "INSERT INTO auth_session(user_id,token,expires_at) VALUES($1,$2,clock_timestamp()+interval '1 hour') RETURNING id",
-      [f.uid, randomUUID()],
+      "INSERT INTO auth_session(user_id,token,created_at,expires_at) VALUES($1,$2,$3,$4) RETURNING id",
+      [f.uid, randomUUID(), clock.createdAt, clock.expiresAt],
     )
   ).rows[0].id;
-  const other = await resolveActor(f.db, async () => ({
-    userId: f.uid,
-    sessionId: sid,
-  }));
-  if (!other) throw new Error("Alternate session missing");
+  const reference = { userId: f.uid, sessionId: sid };
+  const other = requireFixtureActor(
+    await resolveActor(f.db, async () => reference, clock.createdAt),
+    reference,
+  );
+  expect(other.sessionId).not.toBe(f.actor.sessionId);
   expect(
-    (
-      await startWorkout(f.db, other, {
-        ...request(t),
-        context: renderContext(other),
-      })
-    ).ok,
-  ).toBe(false);
-  expect((await startWorkout(f.db, other, request(t))).ok).toBe(false);
+    await startWorkout(f.db, other, {
+      ...request(t),
+      context: renderContext(other),
+    }),
+  ).toEqual({
+    ok: false,
+    error: {
+      code: "VALIDATION_FAILED",
+      fieldErrors: { invalidTicket: ["invalid"] },
+    },
+  });
+  expect(await startWorkout(f.db, other, request(t))).toEqual({
+    ok: false,
+    error: { code: "CONFLICT", fieldErrors: { staleContext: ["conflict"] } },
+  });
   await f.pool.query("DELETE FROM auth_session WHERE id=$1", [
     f.actor.sessionId,
   ]);

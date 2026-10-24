@@ -4,7 +4,7 @@ APEXPRO is undergoing a production rebuild as a modular monolith. Stage 3 adds a
 
 ## Runtime and setup
 
-Use Node.js **24.12.0** (24 LTS) and npm **11.6.2**, as recorded in .nvmrc and package.json. All direct dependencies are pinned; commit the npm lockfile during human review.
+Use Node.js **24.22.1** (24 LTS) and npm **11.6.2**, as recorded in .nvmrc and package.json. All direct dependencies are pinned; commit the npm lockfile during human review.
 
 ```sh
 npm ci

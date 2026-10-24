@@ -1,3 +1,4 @@
+import { sessionFixtureClock, requireFixtureActor } from "./session-fixture";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -74,9 +75,10 @@ async function dispose() {
     "UPDATE auth_user SET status='ACTIVE',email_verified=true WHERE id=$1",
     [f.uid],
   );
+  const clock = sessionFixtureClock();
   await f.pool.query(
-    "INSERT INTO auth_session(id,user_id,token,expires_at,mfa_verified_at) VALUES($1,$2,$3,clock_timestamp()+interval '1 hour',clock_timestamp()) ON CONFLICT(id) DO UPDATE SET expires_at=clock_timestamp()+interval '1 hour',created_at=clock_timestamp()",
-    [f.actor.sessionId, f.uid, randomUUID()],
+    "INSERT INTO auth_session(id,user_id,token,created_at,expires_at,mfa_verified_at) VALUES($1,$2,$3,$4,$5,$4) ON CONFLICT(id) DO UPDATE SET expires_at=excluded.expires_at,created_at=excluded.created_at",
+    [f.actor.sessionId, f.uid, randomUUID(), clock.createdAt, clock.expiresAt],
   );
 }
 afterEach(dispose);
@@ -193,14 +195,20 @@ async function foreignActor(role: "ADMIN" | "SUPERADMIN") {
     userId,
     role,
   ]);
+  const clock = sessionFixtureClock();
   const sessionId = (
     await f.pool.query(
-      "INSERT INTO auth_session(user_id,token,expires_at) VALUES($1,$2,clock_timestamp()+interval '1 hour') RETURNING id",
-      [userId, randomUUID()],
+      "INSERT INTO auth_session(user_id,token,created_at,expires_at) VALUES($1,$2,$3,$4) RETURNING id",
+      [userId, randomUUID(), clock.createdAt, clock.expiresAt],
     )
   ).rows[0].id;
-  const actor = await resolveActor(f.db, async () => ({ userId, sessionId }));
-  if (!actor) throw new Error("Foreign actor missing");
+  const reference = { userId, sessionId };
+  const actor = requireFixtureActor(
+    await resolveActor(f.db, async () => reference, clock.createdAt),
+    reference,
+  );
+  expect(actor.userId).not.toBe(f.uid);
+  expect(actor.roles).toContain(role);
   return actor;
 }
 
@@ -625,26 +633,35 @@ it("denies anonymous, switched, stale-render and foreign staff Save authority", 
       },
     });
   }
+  const clock = sessionFixtureClock();
   const sid = (
     await f.pool.query(
-      "INSERT INTO auth_session(user_id,token,expires_at) VALUES($1,$2,clock_timestamp()+interval '1 hour') RETURNING id",
-      [f.uid, randomUUID()],
+      "INSERT INTO auth_session(user_id,token,created_at,expires_at) VALUES($1,$2,$3,$4) RETURNING id",
+      [f.uid, randomUUID(), clock.createdAt, clock.expiresAt],
     )
   ).rows[0].id;
-  const other = await resolveActor(f.db, async () => ({
-    userId: f.uid,
-    sessionId: sid,
-  }));
-  if (!other) throw new Error("New session missing");
-  expect((await saveWorkoutExercise(f.db, other, input)).ok).toBe(false);
+  const reference = { userId: f.uid, sessionId: sid };
+  const other = requireFixtureActor(
+    await resolveActor(f.db, async () => reference, clock.createdAt),
+    reference,
+  );
+  expect(other.sessionId).not.toBe(f.actor.sessionId);
+  expect(await saveWorkoutExercise(f.db, other, input)).toEqual({
+    ok: false,
+    error: { code: "CONFLICT", fieldErrors: { staleContext: ["conflict"] } },
+  });
   expect(
-    (
-      await saveWorkoutExercise(f.db, other, {
-        ...input,
-        context: renderContext(other),
-      })
-    ).ok,
-  ).toBe(false);
+    await saveWorkoutExercise(f.db, other, {
+      ...input,
+      context: renderContext(other),
+    }),
+  ).toEqual({
+    ok: false,
+    error: {
+      code: "VALIDATION_FAILED",
+      fieldErrors: { invalidTicket: ["invalid"] },
+    },
+  });
   expect(await snapshot(s)).toEqual(before);
 });
 it("suspension, unverified email and revocation deny Save, replay and persisted private reads", async () => {

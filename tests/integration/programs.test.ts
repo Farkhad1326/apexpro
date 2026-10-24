@@ -1,3 +1,4 @@
+import { sessionFixtureClock } from "./session-fixture";
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -48,19 +49,24 @@ async function identity(role: Role = "USER", mfa = false) {
     .returning();
   if (role !== "USER")
     await f.db.insert(userRole).values({ userId: u!.id, role });
+  const clock = sessionFixtureClock();
   const [s] = await f.db
     .insert(session)
     .values({
       userId: u!.id,
       token: randomUUID(),
-      expiresAt: new Date(Date.now() + 3600000),
-      mfaVerifiedAt: mfa ? new Date() : null,
+      ...clock,
+      mfaVerifiedAt: mfa ? clock.createdAt : null,
     })
     .returning();
-  const a = await resolveActor(f.db, async () => ({
-    userId: u!.id,
-    sessionId: s!.id,
-  }));
+  const a = await resolveActor(
+    f.db,
+    async () => ({
+      userId: u!.id,
+      sessionId: s!.id,
+    }),
+    clock.createdAt,
+  );
   if (!a) throw new Error("Missing fixture actor");
   return a;
 }

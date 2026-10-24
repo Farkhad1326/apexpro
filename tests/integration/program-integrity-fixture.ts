@@ -1,3 +1,4 @@
+import { sessionFixtureClock, requireFixtureActor } from "./session-fixture";
 import { randomUUID } from "node:crypto";
 import {
   mkdtempSync,
@@ -53,18 +54,18 @@ async function staffIdentity(
     "INSERT INTO user_role(user_id,role) VALUES ($1,'ADMIN')",
     [uid],
   );
+  const clock = sessionFixtureClock();
   const sid = (
     await f.pool.query(
-      "INSERT INTO auth_session(user_id,token,expires_at,mfa_verified_at) VALUES ($1,$2,now()+interval '1 hour',now()) RETURNING id",
-      [uid, randomUUID()],
+      "INSERT INTO auth_session(user_id,token,created_at,expires_at,mfa_verified_at) VALUES ($1,$2,$3,$4,$3) RETURNING id",
+      [uid, randomUUID(), clock.createdAt, clock.expiresAt],
     )
   ).rows[0].id as string;
-  const actor = await resolveActor(f.db, async () => ({
-    userId: uid,
-    sessionId: sid,
-  }));
-  if (!actor) throw new Error("Fixture actor missing");
-  return actor;
+  const reference = { userId: uid, sessionId: sid };
+  return requireFixtureActor(
+    await resolveActor(f.db, async () => reference, clock.createdAt),
+    reference,
+  );
 }
 
 export async function integrityFixture(folder?: string) {

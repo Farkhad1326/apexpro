@@ -1,3 +1,4 @@
+import { sessionFixtureClock } from "./session-fixture";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
@@ -1288,14 +1289,20 @@ describe("real PostgreSQL identity foundation", () => {
     const { email, user } = await register(false);
     expect((await login(email)).response.status).toBe(403);
     const id = randomUUID();
+    const clock = sessionFixtureClock();
     await db.insert(schema.session).values({
       id,
       userId: user.id,
       token: randomUUID(),
-      expiresAt: new Date(Date.now() + 60_000),
+      ...clock,
+      expiresAt: new Date(clock.createdAt.getTime() + 60_000),
     });
     expect(
-      await resolveActor(db, async () => ({ userId: user.id, sessionId: id })),
+      await resolveActor(
+        db,
+        async () => ({ userId: user.id, sessionId: id }),
+        clock.createdAt,
+      ),
     ).toBeNull();
   });
   it("verifies once, authenticates with opaque cookies, resolves an Actor, and logs out", async () => {
