@@ -23,6 +23,7 @@ import {
   startWorkout,
   workoutResume,
   readWorkout,
+  readWorkoutView,
   activeWorkout,
   issueWorkoutSave,
   saveWorkoutExercise,
@@ -73,6 +74,9 @@ export async function getActiveWorkout(raw: unknown) {
 }
 export async function getPersonalWorkout(raw: unknown) {
   return execute(raw, workoutReadInput, readWorkout);
+}
+export async function getWorkoutView(raw: unknown) {
+  return execute(raw, workoutReadInput, readWorkoutView);
 }
 export async function issueWorkoutSaveTicket(raw: unknown) {
   return execute(raw, saveTicketInput, issueWorkoutSave);

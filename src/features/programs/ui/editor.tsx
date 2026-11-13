@@ -284,6 +284,8 @@ export function ProgramEditor({
   initial,
   editorial = false,
   slug = "",
+  onDirtyChange,
+  interactionLocked = false,
 }: {
   locale: string;
   context: string;
@@ -291,6 +293,8 @@ export function ProgramEditor({
   initial?: StoredPlan;
   editorial?: boolean;
   slug?: string;
+  onDirtyChange?: (dirty: boolean) => void;
+  interactionLocked?: boolean;
 }) {
   const t = useTranslations("Programs");
   const [plan, setPlan] = useState<Plan>(
@@ -314,7 +318,7 @@ export function ProgramEditor({
   const [selectedDay, setSelectedDay] = useState(0);
   const [dirty, setDirty] = useState(false);
   useEffect(() => {
-    if (!editorial || !dirty) return;
+    if ((!editorial && !onDirtyChange) || !dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
       // Only a confirmed server context mismatch must discard private state.
       if (
@@ -328,10 +332,11 @@ export function ProgramEditor({
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty, editorial]);
+  }, [dirty, editorial, onDirtyChange]);
   const update = (next: Plan) => {
     setPlan(next);
     setDirty(true);
+    onDirtyChange?.(true);
   };
   const dayUpdate = (index: number, next: Plan["days"][number]) =>
     update({
@@ -385,13 +390,13 @@ export function ProgramEditor({
       <form
         action={action}
         className="space-y-6"
-        aria-busy={pending}
+        aria-busy={pending || interactionLocked}
         onKeyDown={(event) => {
           if (event.key === "Enter" && event.target instanceof HTMLInputElement)
             event.preventDefault();
         }}
       >
-        <fieldset disabled={pending} className="space-y-6">
+        <fieldset disabled={pending || interactionLocked} className="space-y-6">
           <input type="hidden" name="plan" value={JSON.stringify(plan)} />
           {state.error && (
             <p role="alert">
@@ -815,7 +820,7 @@ export function ProgramEditor({
           </label>
           <Button
             type="button"
-            disabled={searching || pending}
+            disabled={searching || pending || interactionLocked}
             onClick={() => search(1)}
           >
             {searching ? t("loading") : t("search")}
@@ -833,6 +838,7 @@ export function ProgramEditor({
                   type="button"
                   disabled={
                     pending ||
+                    interactionLocked ||
                     (plan.days[selectedDay]?.exercises.length ?? 50) >= 50
                   }
                   onClick={() => {

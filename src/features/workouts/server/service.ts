@@ -22,6 +22,7 @@ import {
   saveTicketInput,
   saveWorkoutInput,
   type WorkoutDetail,
+  type WorkoutView,
   type SaveWorkoutResult,
   completeTicketInput,
   confirmedTicketInput,
@@ -57,6 +58,7 @@ import {
   insertWorkout,
   insertStartReceipt,
   workoutDetail,
+  workoutView,
   exerciseObservations,
   replaceExerciseObservations,
   insertSaveReceipt,
@@ -291,6 +293,34 @@ export async function readWorkout(
       const admission = await admit(tx, actor);
       if (!admission.ok) return admission;
       return detail ? success(detail) : failure("NOT_FOUND");
+    },
+  );
+}
+
+/** Owner-scoped all-state session read for active editor and terminal read-only views. */
+export async function readWorkoutView(
+  db: Database,
+  reference: Actor | null,
+  raw: unknown,
+): Promise<Result<WorkoutView>> {
+  const input = workoutReadInput.safeParse(raw);
+  if (!input.success) return failure("VALIDATION_FAILED");
+  return owned(
+    db,
+    reference,
+    input.data.context,
+    "workouts.read",
+    async (tx, actor) => {
+      const session = await ownedWorkout(
+        tx,
+        actor.userId,
+        input.data.sessionId,
+      );
+      if (!session) return failure("NOT_FOUND");
+      const view = await workoutView(tx, actor.userId, session.id);
+      const admission = await admit(tx, actor);
+      if (!admission.ok) return admission;
+      return view ? success(view) : failure("NOT_FOUND");
     },
   );
 }

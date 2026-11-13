@@ -82,6 +82,11 @@ export type WorkoutDetail = WorkoutTarget &
       }>
     >;
   }>;
+export type WorkoutView = WorkoutDetail &
+  Readonly<{
+    endedAt: string | null;
+    skippedSetsAcknowledged: boolean;
+  }>;
 export type SaveWorkoutResult = Readonly<{
   session: WorkoutTarget;
   /** Original committed logical outcome, separate from the current session version. */

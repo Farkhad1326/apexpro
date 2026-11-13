@@ -20,7 +20,10 @@ import type {
   SaveClaims,
   LifecycleClaims,
 } from "@/features/workouts/server/tickets";
-import type { WorkoutDetail } from "@/features/workouts/domain/contracts";
+import type {
+  WorkoutDetail,
+  WorkoutView,
+} from "@/features/workouts/domain/contracts";
 import {
   observationSchema,
   type ExerciseSet,
@@ -50,11 +53,11 @@ const prescriptionColumns = {
 };
 
 /** Caller holds the owner-scoped parent lock; no private result is cached across requests. */
-export async function workoutDetail(
+async function readSessionProjection(
   tx: IdentityTransaction,
   owner: string,
   id: string,
-): Promise<WorkoutDetail | null> {
+): Promise<WorkoutView | null> {
   const [header] = await tx
     .select({
       id: workoutSession.id,
@@ -68,6 +71,8 @@ export async function workoutDetail(
       dayNameAz: programDay.nameAz,
       startedAt: workoutSession.startedAt,
       updatedAt: workoutSession.updatedAt,
+      endedAt: workoutSession.endedAt,
+      skippedSetsAcknowledged: workoutSession.skippedSetsAcknowledged,
     })
     .from(workoutSession)
     .innerJoin(
@@ -150,11 +155,33 @@ export async function workoutDetail(
     ...header,
     startedAt: header.startedAt.toISOString(),
     updatedAt: header.updatedAt.toISOString(),
+    endedAt: header.endedAt ? header.endedAt.toISOString() : null,
     exercises: entries.map((entry) => ({
       ...entry,
       sets: grouped.get(entry.plannedEntryId) ?? [],
     })),
   };
+}
+
+export async function workoutDetail(
+  tx: IdentityTransaction,
+  owner: string,
+  id: string,
+): Promise<WorkoutDetail | null> {
+  const view = await readSessionProjection(tx, owner, id);
+  if (!view) return null;
+  const { endedAt: _endedAt, skippedSetsAcknowledged: _ack, ...detail } = view;
+  void _endedAt;
+  void _ack;
+  return detail;
+}
+
+export async function workoutView(
+  tx: IdentityTransaction,
+  owner: string,
+  id: string,
+): Promise<WorkoutView | null> {
+  return readSessionProjection(tx, owner, id);
 }
 
 export async function exerciseObservations(

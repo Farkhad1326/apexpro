@@ -17,6 +17,10 @@ import { ProgramEditor, ProgramActions } from "@/features/programs/ui/editor";
 import { EditorialMfa } from "@/features/programs/ui/editorial-mfa";
 import { ProgramShell } from "@/features/programs/ui/shell";
 import { PlanDetail } from "@/features/programs/ui/plan-detail";
+import { PersonalWorkoutWorkspace } from "@/features/programs/ui/personal-workout-workspace";
+import { savedWorkoutProgram } from "@/features/workouts/domain/entry";
+import { ProgramWorkoutEntry } from "@/features/workouts/ui/program-workout-entry";
+import { workoutResume } from "@/features/workouts/server/service";
 
 export async function PrivateProgramsPage({
   locale,
@@ -117,6 +121,10 @@ export async function PrivateProgramPage({
       : await program(database(), actor, id, editorial);
   const record = result.ok && "plan" in result.data ? result.data : null;
   const path = `${editorial ? "/admin/programs" : "/my-programs"}/${id}`;
+  const resume =
+    record && !editorial
+      ? await workoutResume(database(), actor, { context })
+      : null;
   return (
     <ProgramShell context={context} path={path}>
       <h1 className="text-3xl font-bold">
@@ -162,9 +170,53 @@ export async function PrivateProgramPage({
               {t("copiedProvenance", { revision: record.sourceRevisionId })}
             </p>
           )}
-          <NextIntlClientProvider messages={{ Programs: messages.Programs }}>
-            {record?.status === "archived" ? (
-              <PlanDetail plan={record.plan} locale={locale} />
+          <NextIntlClientProvider
+            messages={{
+              Programs: messages.Programs,
+              Workouts: messages.Workouts,
+            }}
+          >
+            {record && !editorial && resume && record.status !== "archived" ? (
+              <PersonalWorkoutWorkspace
+                key={`editor:${record.id}:${record.version - (record.status === "active" ? 1 : 0)}`}
+                editor={{
+                  locale,
+                  context,
+                  initial: record.plan,
+                  target: { id: record.id, version: record.version },
+                  editorial: false,
+                  slug: record.slug ?? "",
+                }}
+                entry={{
+                  locale,
+                  context,
+                  program: savedWorkoutProgram(
+                    record.id,
+                    record.version,
+                    record.status,
+                    record.plan,
+                  ),
+                  initialResume: resume,
+                }}
+              />
+            ) : record?.status === "archived" ? (
+              <>
+                {!editorial && resume && (
+                  <ProgramWorkoutEntry
+                    locale={locale}
+                    context={context}
+                    program={savedWorkoutProgram(
+                      record.id,
+                      record.version,
+                      record.status,
+                      record.plan,
+                    )}
+                    initialResume={resume}
+                    dirty={false}
+                  />
+                )}
+                <PlanDetail plan={record.plan} locale={locale} />
+              </>
             ) : (
               <ProgramEditor
                 // Activation adds one lifecycle revision without changing the plan.
