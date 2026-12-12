@@ -104,23 +104,58 @@ Stages S6-F4 and S6-F5 complete the private workout lifecycle UI and owner-only 
 - `src/features/workouts/ui/workout-history.test.ts`
 - `src/features/workouts/ui/workout-history.tsx`
 - `src/features/workouts/ui/workout-timestamp.tsx`
+- `tests/integration/workout-history-and-view.test.ts`
 
 ## 5. Offline Verification Results (Isolated Node `24.22.1`)
 
-All 6 offline gates passed with zero errors and zero warnings:
+All 6 offline gates passed with zero errors and zero warnings (re-verified after adding `tests/integration/workout-history-and-view.test.ts` for `typecheck`, `lint`, `format:check`, `test:run`, and `git diff --check`):
 
-| Gate             | Command                                                                                                   | Result                                                                                                    |
-| ---------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Typecheck        | `npm run typecheck`                                                                                       | Pass (`next typegen && tsc --noEmit`, exit `0`)                                                           |
-| Lint             | `npm run lint`                                                                                            | Pass (`eslint . --max-warnings=0`, 0 errors, 0 warnings)                                                  |
-| Format           | `npm run format:check`                                                                                    | Pass (all matched files match Prettier style)                                                             |
-| Unit & SSR Tests | `npm run test:run`                                                                                        | Pass (`28` test files, `323` tests passed, `0` failed, `0` `ENVIRONMENT_FALLBACK` stderr warnings)        |
-| Production Build | `npm run build` (dummy build env, unused port `1`, `https://example.invalid`, `AUTH_IP_HEADER=x-real-ip`) | Pass (compiled cleanly; `/[locale]/my-workouts` and `/[locale]/my-workouts/[id]` built as dynamic routes) |
-| Diff Hygiene     | `git diff --check`                                                                                        | Pass (exit `0`, zero whitespace/conflict issues)                                                          |
+| Gate             | Command                                                                                                   | Result                                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typecheck        | `npm run typecheck`                                                                                       | Pass (`next typegen && tsc --noEmit`, exit `0`)                                                                                                       |
+| Lint             | `npm run lint`                                                                                            | Pass (`eslint . --max-warnings=0`, 0 errors, 0 warnings)                                                                                              |
+| Format           | `npm run format:check`                                                                                    | Pass (all matched files match Prettier style)                                                                                                         |
+| Unit & SSR Tests | `npm run test:run`                                                                                        | Pass (`28` test files, `323` tests passed, `0` failed, `0` `ENVIRONMENT_FALLBACK` stderr warnings)                                                    |
+| Production Build | `npm run build` (dummy build env, unused port `1`, `https://example.invalid`, `AUTH_IP_HEADER=x-real-ip`) | Pass (compiled cleanly prior to adding test-only integration suite; `/[locale]/my-workouts` and `/[locale]/my-workouts/[id]` built as dynamic routes) |
+| Diff Hygiene     | `git diff --check`                                                                                        | Pass (exit `0`, zero whitespace/conflict issues)                                                                                                      |
 
-## 6. Deferred / Remaining Scope (S6-F6 / S6-G)
+## 6. Stage 6 PostgreSQL Integration Test Coverage (`tests/integration/workout-history-and-view.test.ts`)
 
-Not executed in this offline stage by guardrail:
+Added a real PostgreSQL 17 integration test suite targeting disposable child databases provisioned via `integrityFixture()` / `historicalMigrations(16)` + `migrate(..., "./drizzle")` (strictly respecting `0017_workout_integrity.sql` triggers without disabling guards):
 
-- Live PostgreSQL integration tests (`npm run test:integration` against ports `55432` / `55433`), including live `EXPLAIN` verification of `workout_owner_history_idx` and microsecond tie-breaking against real PostgreSQL rows.
+1. **`readWorkoutView` — All-state owner-authorized read & legacy boundary**:
+   - Verifies `IN_PROGRESS`, `COMPLETED` (with `skippedSetsAcknowledged: true`), and `CANCELLED` owned sessions return exact `endedAt`, `skippedSetsAcknowledged`, frozen v1 `title`/`dayName`/`dayNameAz`/`exercises[].names` even after the underlying personal program is edited and reactivated as v2, and exact 6-decimal / explicit-zero recorded set metrics (`reps: 0`, `load: "123.456789"`, `load: "0"`, `assistance: "0.000001"`, `distanceMeters: "0"`).
+   - Verifies legacy `readWorkout` continues rejecting `COMPLETED` and `CANCELLED` sessions with `CONFLICT` / `terminalSession`.
+2. **`readWorkoutView` — Uniform `NOT_FOUND` isolation**:
+   - Verifies uniform `{ ok: false, error: { code: "NOT_FOUND" } }` (zero ownership leakage) for nonexistent UUIDs, another `USER`, `ADMIN`/`SUPERADMIN` staff cross-owner reads, deleted sessions, and in-transaction `sets_initialized = false` rows under active `0017` triggers (plus `UNAUTHENTICATED` / `staleContext` checks).
+3. **`readWorkoutHistory` — Isolation, `LEFT JOIN LATERAL` set counts, `activeWorkout` lifecycle & deletion**:
+   - Verifies strict `actor.userId` scoping (excludes other users and blocks `ADMIN`/`SUPERADMIN` cross-owner reads), accurate `completedSetsCount`/`skippedSetsCount`/`pendingSetsCount`/`totalSetsCount` across `IN_PROGRESS`, `COMPLETED` (with skipped sets), and `CANCELLED` sessions, `activeWorkout` clearing immediately after complete/cancel, and immediate history removal after `deleteWorkout`.
+4. **`readWorkoutHistory` — Cursor validation & index verification**:
+   - Verifies malformed, tampered, non-canonical, invalid-calendar-date, 3-digit millisecond, extra-property, and invalid-UUID cursors fail cleanly with `VALIDATION_FAILED`, and asserts `workout_owner_history_idx` exists in `pg_indexes` on `workout_session` with `(owner_id, started_at DESC, id DESC)`.
+5. **`readWorkoutHistory` — >20-session pagination & microsecond/UUID keyset precision**:
+   - Seeds 25 valid initialized sessions (plus a competing owner's boundary session) under `0016` and upgrades cleanly through `0017` triggers, placing a same-millisecond cluster (`.123457Z`, `.123456Z`, two identical `.123455Z` rows differing only by UUID, `.123454Z`) directly across the `WORKOUT_HISTORY_PAGE_SIZE = 20` page 1 -> page 2 boundary.
+   - Asserts Page 1 returns 20 items + exact microsecond `nextCursor`, Page 2 returns the remaining 5 items + `nextCursor: null` with zero duplicates/omissions/cross-owner leakage, and a direct cursor probe between the two identical-microsecond `.123455Z` rows resumes cleanly at the lower UUID row.
+6. **Committed `sets_initialized = false` service-level exclusion**:
+   - On a pre-`0017` (`historicalMigrations(16)`) disposable database with a committed `sets_initialized = false` row, verifies `readWorkoutView` returns uniform `NOT_FOUND` and `readWorkoutHistory` excludes the uninitialized row from both `items` and `activeWorkout`.
+
+### Live PostgreSQL Execution Status (2026-12-13, Asia/Baku)
+
+- **Not executed yet — isolated test PostgreSQL on `127.0.0.1:55432` was unreachable**:
+  - Read-only TCP probe to `127.0.0.1:55432` returned `UNREACHABLE`.
+  - `DATABASE_TEST_URL` was unset, `docker` was not on `PATH` in the current shell, and `.stage2-local/data` does not exist in `D:\Final-React\apex-website-s6f`.
+  - Per guardrails, development PostgreSQL on port `55433` and `D:\Final-React\apex-website` were NOT touched.
+- **To run immediately once the isolated test cluster on `127.0.0.1:55432` is started**:
+  ```powershell
+  docker compose -f compose.test.yml up -d --wait
+  ```
+  Then with isolated Node `24.22.1`:
+  ```powershell
+  $env:PATH = "D:\Tools\node-v24.22.1-win-x64;$env:PATH"; $env:DATABASE_TEST_URL = "postgresql://apexpro_test:local-test-only@127.0.0.1:55432/apexpro_test"; npx vitest run --config vitest.integration.config.ts tests/integration/workout-history-and-view.test.ts
+  ```
+
+## 7. Deferred / Remaining Scope (S6-F6 / S6-G)
+
+Not executed in this session:
+
+- Live PostgreSQL execution of `tests/integration/workout-history-and-view.test.ts`, `tests/integration/workout*.test.ts`, and `npm run test:integration` against `127.0.0.1:55432` (blocked until the isolated `55432` test PostgreSQL instance is started).
 - Playwright browser end-to-end tests (`npm run test:e2e`), including cross-tab AC 39 revalidation, focus-trap keyboard navigation, and client-side timezone hydration upgrade in a real browser.
