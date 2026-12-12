@@ -2,6 +2,7 @@ import type { Result, AppError } from "@/lib/result";
 import type { Tracking } from "@/features/programs/domain/contracts";
 import type {
   SaveWorkoutResult,
+  TerminalWorkoutResult,
   WorkoutView,
 } from "@/features/workouts/domain/contracts";
 import {
@@ -10,6 +11,7 @@ import {
   type ExerciseSet,
   type Observation,
 } from "@/features/workouts/domain/observations";
+import { workoutCompletionReadiness } from "@/features/workouts/ui/workout-presentation";
 
 export type WorkoutExercise = WorkoutView["exercises"][number];
 
@@ -48,6 +50,11 @@ export type EditorError =
   | "terminalSession"
   | "versionExhausted"
   | "requestKeyReused"
+  | "unresolvedSets"
+  | "noCompletedSets"
+  | "skippedAcknowledgementRequired"
+  | "confirmationMismatch"
+  | "activeSession"
   | "conflict"
   | "validation"
   | "dependency";
@@ -56,6 +63,8 @@ export type EditorPhase =
   | "editing"
   | "issuing"
   | "saving"
+  | "completing"
+  | "cancelling"
   | "revalidating"
   | "uncertain"
   | "conflict"
@@ -68,6 +77,20 @@ export type PendingRetry = Readonly<{
   ticket: string;
   sets: ReadonlyArray<ExerciseSet>;
 }>;
+
+export type PendingLifecycleRetry =
+  | Readonly<{
+      operation: "COMPLETE";
+      ticket: string;
+      skippedSetsAcknowledged: boolean;
+      sessionVersion: number;
+    }>
+  | Readonly<{
+      operation: "CANCEL";
+      ticket: string;
+      confirmed: true;
+      sessionVersion: number;
+    }>;
 
 export type PendingNavigation = Readonly<{
   targetIndex: number;
@@ -84,6 +107,7 @@ export type EditorState = Readonly<{
   error: EditorError | null;
   mustReconcile: boolean;
   pendingRetry: PendingRetry | null;
+  pendingLifecycleRetry: PendingLifecycleRetry | null;
   conflictEntryId: string | null;
   pendingNavigation: PendingNavigation | null;
   lastSavedEntryId: string | null;
@@ -106,6 +130,28 @@ export type EditorDependencies = {
     ticket: string;
     sets: ReadonlyArray<ExerciseSet>;
   }) => Promise<EditorResult<SaveWorkoutResult>>;
+  issueComplete: (input: {
+    context: string;
+    sessionId: string;
+    sessionVersion: number;
+    skippedSetsAcknowledged: boolean;
+  }) => Promise<EditorResult<{ ticket: string }>>;
+  completeWorkout: (input: {
+    context: string;
+    ticket: string;
+    skippedSetsAcknowledged: boolean;
+  }) => Promise<EditorResult<TerminalWorkoutResult>>;
+  issueCancel: (input: {
+    context: string;
+    sessionId: string;
+    sessionVersion: number;
+    confirmed: true;
+  }) => Promise<EditorResult<{ ticket: string }>>;
+  cancelWorkout: (input: {
+    context: string;
+    ticket: string;
+    confirmed: true;
+  }) => Promise<EditorResult<TerminalWorkoutResult>>;
   loadView: (input: {
     context: string;
     sessionId: string;
@@ -137,6 +183,11 @@ export function editorError(
       "terminalSession",
       "versionExhausted",
       "requestKeyReused",
+      "unresolvedSets",
+      "noCompletedSets",
+      "skippedAcknowledgementRequired",
+      "confirmationMismatch",
+      "activeSession",
     ] as const) {
       if (Object.hasOwn(error.fieldErrors ?? {}, key))
         return key === "staleContext" ? "staleSession" : key;
@@ -364,6 +415,12 @@ export function anyDraftDirty(state: EditorState): boolean {
   return Object.values(state.dirtyByEntry).some(Boolean);
 }
 
+export function dirtyEntryIds(state: EditorState): ReadonlyArray<string> {
+  return state.workout.exercises
+    .filter((exercise) => Boolean(state.dirtyByEntry[exercise.plannedEntryId]))
+    .map((exercise) => exercise.plannedEntryId);
+}
+
 export function exerciseDraftSets(
   state: EditorState,
   exercise: WorkoutExercise,
@@ -386,6 +443,7 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
     error: null,
     mustReconcile: false,
     pendingRetry: null,
+    pendingLifecycleRetry: null,
     conflictEntryId: null,
     pendingNavigation: null,
     lastSavedEntryId: null,
@@ -404,6 +462,8 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
       phase: "error",
       error: "staleSession",
       mustReconcile: true,
+      pendingRetry: null,
+      pendingLifecycleRetry: null,
     });
     return false;
   };
@@ -416,6 +476,8 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
         phase: "error",
         error: "staleSession",
         mustReconcile: true,
+        pendingRetry: null,
+        pendingLifecycleRetry: null,
       });
       return;
     }
@@ -436,6 +498,7 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
     options: {
       preserveDrafts: boolean;
       preservePendingRetry?: boolean;
+      preservePendingLifecycleRetry?: boolean;
       clearEntryId?: string;
       conflictEntryId?: string | null;
       error?: EditorError | null;
@@ -455,6 +518,7 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
         error: null,
         mustReconcile: false,
         pendingRetry: null,
+        pendingLifecycleRetry: null,
         conflictEntryId: null,
         pendingNavigation: null,
       });
@@ -479,10 +543,19 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
     const conflictId = options.conflictEntryId ?? null;
     const keptRetry =
       !conflictId && options.preservePendingRetry ? state.pendingRetry : null;
+    const keptLifecycleRetry =
+      !conflictId && options.preservePendingLifecycleRetry
+        ? state.pendingLifecycleRetry
+        : null;
+    const hasPendingRetry = Boolean(keptRetry || keptLifecycleRetry);
     publish({
       ...state,
       workout: nextWorkout,
-      phase: conflictId ? "conflict" : keptRetry ? "uncertain" : "editing",
+      phase: conflictId
+        ? "conflict"
+        : hasPendingRetry
+          ? "uncertain"
+          : "editing",
       concealed: options.concealed ?? false,
       activeExerciseIndex: boundedIndex,
       drafts: nextDrafts,
@@ -490,15 +563,16 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
       validationErrors: [],
       error: conflictId
         ? (options.error ?? null)
-        : keptRetry
+        : hasPendingRetry
           ? state.error
           : (options.error ?? null),
       mustReconcile: conflictId
         ? (options.mustReconcile ?? false)
-        : keptRetry
+        : hasPendingRetry
           ? state.mustReconcile
           : (options.mustReconcile ?? false),
       pendingRetry: keptRetry,
+      pendingLifecycleRetry: keptLifecycleRetry,
       conflictEntryId: conflictId,
       pendingNavigation: null,
     });
@@ -515,6 +589,7 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
       error: "unavailable",
       mustReconcile: false,
       pendingRetry: null,
+      pendingLifecycleRetry: null,
       conflictEntryId: null,
       pendingNavigation: null,
     });
@@ -782,6 +857,8 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
           phase: "error",
           error: "staleSession",
           mustReconcile: true,
+          pendingRetry: null,
+          pendingLifecycleRetry: null,
         });
         return;
       }
@@ -804,8 +881,7 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
         publish({
           ...state,
           concealed: true,
-          phase:
-            refreshed.data.state === "IN_PROGRESS" ? "editing" : "terminal",
+          phase: "revalidating",
         });
         return;
       }
@@ -822,6 +898,7 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
       applyServerView(next, {
         preserveDrafts: true,
         preservePendingRetry: !versionChanged,
+        preservePendingLifecycleRetry: !versionChanged,
         conflictEntryId:
           versionChanged && activeDirty ? active!.plannedEntryId : null,
         error: versionChanged && activeDirty ? "staleVersion" : null,
@@ -844,6 +921,206 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
     }
   };
 
+  const handleLifecycleFailure = async (
+    key: string,
+    err: AppError | { code: "STALE_SESSION" },
+  ) => {
+    const mapped = editorError(err);
+    if (mapped === "unavailable") {
+      transitionUnavailable(false);
+      return;
+    }
+    if (mapped === "terminalSession") {
+      try {
+        const refreshed = await deps.loadView({
+          context: deps.context,
+          sessionId: state.workout.id,
+        });
+        if (!current(key)) return;
+        if (!refreshed.ok) {
+          if (refreshed.error.code === "NOT_FOUND")
+            transitionUnavailable(false);
+          else
+            publish({
+              ...state,
+              pendingLifecycleRetry: null,
+              phase: "error",
+              error: editorError(refreshed.error),
+              mustReconcile: true,
+            });
+          return;
+        }
+        applyServerView(refreshed.data, { preserveDrafts: false });
+      } catch {
+        if (current(key))
+          publish({
+            ...state,
+            pendingLifecycleRetry: null,
+            phase: "error",
+            error: "dependency",
+            mustReconcile: true,
+          });
+      }
+      return;
+    }
+    if (mapped === "staleVersion") {
+      try {
+        const refreshed = await deps.loadView({
+          context: deps.context,
+          sessionId: state.workout.id,
+        });
+        if (!current(key)) return;
+        if (!refreshed.ok) {
+          if (refreshed.error.code === "NOT_FOUND")
+            transitionUnavailable(false);
+          else
+            publish({
+              ...state,
+              pendingLifecycleRetry: null,
+              phase: "error",
+              error: "staleVersion",
+              mustReconcile: true,
+            });
+          return;
+        }
+        const active = refreshed.data.exercises[state.activeExerciseIndex];
+        const activeDirty =
+          refreshed.data.state === "IN_PROGRESS" &&
+          active &&
+          state.dirtyByEntry[active.plannedEntryId]
+            ? active.plannedEntryId
+            : null;
+        applyServerView(refreshed.data, {
+          preserveDrafts: true,
+          preservePendingLifecycleRetry: false,
+          conflictEntryId: activeDirty,
+          error: refreshed.data.state === "IN_PROGRESS" ? "staleVersion" : null,
+          mustReconcile: false,
+        });
+      } catch {
+        if (current(key))
+          publish({
+            ...state,
+            pendingLifecycleRetry: null,
+            phase: "error",
+            error: "staleVersion",
+            mustReconcile: true,
+          });
+      }
+      return;
+    }
+    if (mapped === "ticketExpired" || mapped === "invalidTicket") {
+      try {
+        const refreshed = await deps.loadView({
+          context: deps.context,
+          sessionId: state.workout.id,
+        });
+        if (!current(key)) return;
+        if (!refreshed.ok) {
+          if (refreshed.error.code === "NOT_FOUND")
+            transitionUnavailable(false);
+          else
+            publish({
+              ...state,
+              pendingLifecycleRetry: null,
+              phase: "error",
+              error: mapped,
+              mustReconcile: true,
+            });
+          return;
+        }
+        applyServerView(refreshed.data, {
+          preserveDrafts: true,
+          preservePendingLifecycleRetry: false,
+          error: refreshed.data.state === "IN_PROGRESS" ? mapped : null,
+          mustReconcile: false,
+        });
+      } catch {
+        if (current(key))
+          publish({
+            ...state,
+            pendingLifecycleRetry: null,
+            phase: "error",
+            error: mapped,
+            mustReconcile: true,
+          });
+      }
+      return;
+    }
+    if (
+      mapped === "unresolvedSets" ||
+      mapped === "noCompletedSets" ||
+      mapped === "skippedAcknowledgementRequired"
+    ) {
+      publish({
+        ...state,
+        phase: "editing",
+        pendingLifecycleRetry: null,
+        error: mapped,
+        mustReconcile: false,
+      });
+      return;
+    }
+    publish({
+      ...state,
+      phase: "error",
+      pendingLifecycleRetry: null,
+      error: mapped,
+      mustReconcile:
+        mapped === "dependency" ||
+        mapped === "conflict" ||
+        mapped === "requestKeyReused" ||
+        mapped === "staleSession",
+    });
+  };
+
+  const applyTerminalTransitionOutcome = async (
+    key: string,
+    _result: TerminalWorkoutResult,
+  ) => {
+    void _result;
+    // Discard all in-memory drafts immediately upon confirmed terminal transition.
+    publish({
+      ...state,
+      drafts: {},
+      dirtyByEntry: {},
+      validationErrors: [],
+      pendingRetry: null,
+      pendingLifecycleRetry: null,
+      conflictEntryId: null,
+      pendingNavigation: null,
+    });
+    try {
+      const refreshed = await deps.loadView({
+        context: deps.context,
+        sessionId: state.workout.id,
+      });
+      if (!current(key)) return;
+      if (refreshed.ok) {
+        applyServerView(refreshed.data, { preserveDrafts: false });
+        return;
+      }
+      if (refreshed.error.code === "NOT_FOUND") {
+        transitionUnavailable(false);
+        return;
+      }
+      publish({
+        ...state,
+        phase: "error",
+        error: editorError(refreshed.error),
+        mustReconcile: true,
+      });
+    } catch {
+      if (current(key))
+        publish({
+          ...state,
+          phase: "error",
+          error: "dependency",
+          mustReconcile: true,
+        });
+    }
+  };
+
   return {
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -862,7 +1139,8 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
         busy ||
         state.phase === "unavailable" ||
         state.workout.state !== "IN_PROGRESS" ||
-        state.pendingRetry?.plannedEntryId === plannedEntryId
+        state.pendingRetry?.plannedEntryId === plannedEntryId ||
+        state.pendingLifecycleRetry !== null
       )
         return;
       const exercise = state.workout.exercises.find(
@@ -957,11 +1235,11 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
       void _dirty;
       publish({
         ...state,
-        phase: "editing",
+        phase: state.pendingLifecycleRetry ? "uncertain" : "editing",
         drafts,
         dirtyByEntry,
         validationErrors: [],
-        error: null,
+        error: state.pendingLifecycleRetry ? state.error : null,
         conflictEntryId:
           state.conflictEntryId === plannedEntryId
             ? null
@@ -973,12 +1251,28 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
       });
     },
 
+    discardAllDrafts() {
+      if (busy) return;
+      publish({
+        ...state,
+        phase: state.pendingLifecycleRetry ? "uncertain" : "editing",
+        drafts: {},
+        dirtyByEntry: {},
+        validationErrors: [],
+        error: state.pendingLifecycleRetry ? state.error : null,
+        conflictEntryId: null,
+        pendingNavigation: null,
+        pendingRetry: null,
+      });
+    },
+
     save: () =>
       run(async (key) => {
         if (
           state.phase === "unavailable" ||
           state.workout.state !== "IN_PROGRESS" ||
           state.pendingRetry ||
+          state.pendingLifecycleRetry ||
           state.mustReconcile
         )
           return;
@@ -1100,6 +1394,253 @@ export function createWorkoutEditorController(deps: EditorDependencies) {
             ...state,
             phase: "uncertain",
             pendingRetry: pending,
+            error: "dependency",
+            mustReconcile: true,
+          });
+        }
+      }),
+
+    complete: (skippedSetsAcknowledged: boolean) =>
+      run(async (key) => {
+        if (
+          state.phase === "unavailable" ||
+          state.workout.state !== "IN_PROGRESS" ||
+          state.pendingRetry ||
+          state.pendingLifecycleRetry ||
+          state.mustReconcile ||
+          anyDraftDirty(state)
+        )
+          return;
+        const readiness = workoutCompletionReadiness(state.workout);
+        if (readiness.pendingCount > 0) {
+          publish({
+            ...state,
+            phase: "editing",
+            error: "unresolvedSets",
+          });
+          return;
+        }
+        if (readiness.completedCount === 0) {
+          publish({
+            ...state,
+            phase: "editing",
+            error: "noCompletedSets",
+          });
+          return;
+        }
+        if (readiness.skippedCount > 0 && !skippedSetsAcknowledged) {
+          publish({
+            ...state,
+            phase: "editing",
+            error: "skippedAcknowledgementRequired",
+          });
+          return;
+        }
+        const sessionVersion = state.workout.version;
+        publish({
+          ...state,
+          phase: "completing",
+          validationErrors: [],
+          error: null,
+          lastSavedEntryId: null,
+        });
+        try {
+          const issued = await deps.issueComplete({
+            context: deps.context,
+            sessionId: state.workout.id,
+            sessionVersion,
+            skippedSetsAcknowledged,
+          });
+          if (!current(key)) return;
+          if (!issued.ok) {
+            await handleLifecycleFailure(key, issued.error);
+            return;
+          }
+          const retryPayload: PendingLifecycleRetry = {
+            operation: "COMPLETE",
+            ticket: issued.data.ticket,
+            skippedSetsAcknowledged,
+            sessionVersion,
+          };
+          publish({
+            ...state,
+            phase: "completing",
+            pendingLifecycleRetry: retryPayload,
+          });
+          try {
+            const completed = await deps.completeWorkout({
+              context: deps.context,
+              ticket: retryPayload.ticket,
+              skippedSetsAcknowledged,
+            });
+            if (!current(key)) return;
+            if (!completed.ok) {
+              if (completed.error.code === "DEPENDENCY_UNAVAILABLE") {
+                publish({
+                  ...state,
+                  phase: "uncertain",
+                  pendingLifecycleRetry: retryPayload,
+                  error: "dependency",
+                  mustReconcile: true,
+                });
+                return;
+              }
+              publish({ ...state, pendingLifecycleRetry: null });
+              await handleLifecycleFailure(key, completed.error);
+              return;
+            }
+            await applyTerminalTransitionOutcome(key, completed.data);
+          } catch {
+            if (!current(key)) return;
+            publish({
+              ...state,
+              phase: "uncertain",
+              pendingLifecycleRetry: retryPayload,
+              error: "dependency",
+              mustReconcile: true,
+            });
+          }
+        } catch {
+          if (!current(key)) return;
+          publish({
+            ...state,
+            phase: "error",
+            error: "dependency",
+            mustReconcile: true,
+          });
+        }
+      }),
+
+    cancel: () =>
+      run(async (key) => {
+        if (
+          state.phase === "unavailable" ||
+          state.workout.state !== "IN_PROGRESS" ||
+          state.pendingRetry ||
+          state.pendingLifecycleRetry ||
+          state.mustReconcile
+        )
+          return;
+        const sessionVersion = state.workout.version;
+        publish({
+          ...state,
+          phase: "cancelling",
+          validationErrors: [],
+          error: null,
+          lastSavedEntryId: null,
+        });
+        try {
+          const issued = await deps.issueCancel({
+            context: deps.context,
+            sessionId: state.workout.id,
+            sessionVersion,
+            confirmed: true,
+          });
+          if (!current(key)) return;
+          if (!issued.ok) {
+            await handleLifecycleFailure(key, issued.error);
+            return;
+          }
+          const retryPayload: PendingLifecycleRetry = {
+            operation: "CANCEL",
+            ticket: issued.data.ticket,
+            confirmed: true,
+            sessionVersion,
+          };
+          publish({
+            ...state,
+            phase: "cancelling",
+            pendingLifecycleRetry: retryPayload,
+          });
+          try {
+            const cancelled = await deps.cancelWorkout({
+              context: deps.context,
+              ticket: retryPayload.ticket,
+              confirmed: true,
+            });
+            if (!current(key)) return;
+            if (!cancelled.ok) {
+              if (cancelled.error.code === "DEPENDENCY_UNAVAILABLE") {
+                publish({
+                  ...state,
+                  phase: "uncertain",
+                  pendingLifecycleRetry: retryPayload,
+                  error: "dependency",
+                  mustReconcile: true,
+                });
+                return;
+              }
+              publish({ ...state, pendingLifecycleRetry: null });
+              await handleLifecycleFailure(key, cancelled.error);
+              return;
+            }
+            await applyTerminalTransitionOutcome(key, cancelled.data);
+          } catch {
+            if (!current(key)) return;
+            publish({
+              ...state,
+              phase: "uncertain",
+              pendingLifecycleRetry: retryPayload,
+              error: "dependency",
+              mustReconcile: true,
+            });
+          }
+        } catch {
+          if (!current(key)) return;
+          publish({
+            ...state,
+            phase: "error",
+            error: "dependency",
+            mustReconcile: true,
+          });
+        }
+      }),
+
+    retryPendingLifecycle: () =>
+      run(async (key) => {
+        const pending = state.pendingLifecycleRetry;
+        if (!pending || state.phase === "unavailable") return;
+        publish({
+          ...state,
+          phase: pending.operation === "COMPLETE" ? "completing" : "cancelling",
+          error: null,
+        });
+        try {
+          const outcome =
+            pending.operation === "COMPLETE"
+              ? await deps.completeWorkout({
+                  context: deps.context,
+                  ticket: pending.ticket,
+                  skippedSetsAcknowledged: pending.skippedSetsAcknowledged,
+                })
+              : await deps.cancelWorkout({
+                  context: deps.context,
+                  ticket: pending.ticket,
+                  confirmed: pending.confirmed,
+                });
+          if (!current(key)) return;
+          if (!outcome.ok) {
+            if (outcome.error.code === "DEPENDENCY_UNAVAILABLE") {
+              publish({
+                ...state,
+                phase: "uncertain",
+                pendingLifecycleRetry: pending,
+                error: "dependency",
+                mustReconcile: true,
+              });
+              return;
+            }
+            publish({ ...state, pendingLifecycleRetry: null });
+            await handleLifecycleFailure(key, outcome.error);
+            return;
+          }
+          await applyTerminalTransitionOutcome(key, outcome.data);
+        } catch {
+          if (!current(key)) return;
+          publish({
+            ...state,
+            phase: "uncertain",
+            pendingLifecycleRetry: pending,
             error: "dependency",
             mustReconcile: true,
           });

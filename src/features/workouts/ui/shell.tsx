@@ -27,6 +27,7 @@ export async function WorkoutShell({
             aria-label={t("navigation")}
             className="flex flex-wrap gap-4 text-sm font-semibold sm:gap-5"
           >
+            <PrivateLink href="/my-workouts">{t("history")}</PrivateLink>
             <PrivateLink href="/my-programs">{t("personal")}</PrivateLink>
             <PrivateLink href="/programs">{t("library")}</PrivateLink>
             <PrivateLink href="/exercises">{t("catalog")}</PrivateLink>

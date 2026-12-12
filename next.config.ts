@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/:locale/my-programs",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
+      },
+      {
         source: "/:locale/my-programs/:id",
         headers: [
           { key: "Cache-Control", value: "private, no-store, max-age=0" },
@@ -31,6 +37,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/:locale/my-workouts/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
+      },
+      {
+        source: "/:locale/admin/:path*",
         headers: [
           { key: "Cache-Control", value: "private, no-store, max-age=0" },
         ],

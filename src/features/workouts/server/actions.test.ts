@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   active: vi.fn(),
   read: vi.fn(),
   readView: vi.fn(),
+  readHistory: vi.fn(),
   saveIssue: vi.fn(),
   save: vi.fn(),
   completeIssue: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock("@/features/workouts/server/service", () => ({
   activeWorkout: mocks.active,
   readWorkout: mocks.read,
   readWorkoutView: mocks.readView,
+  readWorkoutHistory: mocks.readHistory,
   issueWorkoutSave: mocks.saveIssue,
   saveWorkoutExercise: mocks.save,
   issueWorkoutComplete: mocks.completeIssue,
@@ -47,6 +49,7 @@ import {
   getActiveWorkout,
   getPersonalWorkout,
   getWorkoutView,
+  getWorkoutHistory,
   issueWorkoutSaveTicket,
   savePersonalWorkoutExercise,
   issueWorkoutCompleteTicket,
@@ -75,6 +78,7 @@ beforeEach(() => {
     mocks.active,
     mocks.read,
     mocks.readView,
+    mocks.readHistory,
     mocks.saveIssue,
     mocks.save,
     mocks.completeIssue,
@@ -123,6 +127,7 @@ it("routes owner read and SAVE endpoints through fresh server authority and stri
     [getActiveWorkout, mocks.active, { context }],
     [getPersonalWorkout, mocks.read, { context, sessionId }],
     [getWorkoutView, mocks.readView, { context, sessionId }],
+    [getWorkoutHistory, mocks.readHistory, { context }],
     [
       issueWorkoutSaveTicket,
       mocks.saveIssue,
@@ -184,6 +189,29 @@ it("routes owner read and SAVE endpoints through fresh server authority and stri
       error: { code: "DEPENDENCY_UNAVAILABLE" },
     });
   }
+});
+it("validates getWorkoutHistory cursor format and rejects unbounded limit inputs", async () => {
+  const validCursor =
+    "eyJzIjoiMjAyNi0xMC0yNVQxMDowMDowMC4xMjM0NTZaIiwiaSI6IjhiNzBjNjlhLTI5ZmQtNGY3Yy1iMGQ0LTYxN2Y1M2EyYTEyMSJ9";
+  await getWorkoutHistory({ context, cursor: validCursor });
+  expect(mocks.readHistory).toHaveBeenCalledExactlyOnceWith(
+    "database",
+    { userId: "owner", sessionId: "auth-session" },
+    { context, cursor: validCursor },
+  );
+  mocks.readHistory.mockClear();
+
+  for (const invalid of [
+    { context, cursor: "bad" },
+    { context, cursor: "not!base64url!valid" },
+    { context, limit: 100 },
+  ]) {
+    expect(await getWorkoutHistory(invalid)).toEqual({
+      ok: false,
+      error: { code: "VALIDATION_FAILED" },
+    });
+  }
+  expect(mocks.readHistory).not.toHaveBeenCalled();
 });
 it("dispatches only the three fixed operations with server-resolved authority", async () => {
   await issueWorkoutStartTicket(issue);

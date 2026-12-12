@@ -16,6 +16,7 @@ import { PrivateLink } from "@/components/private-link";
 import { readWorkoutView } from "@/features/workouts/server/service";
 import { WorkoutShell } from "@/features/workouts/ui/shell";
 import { WorkoutWorkspace } from "@/features/workouts/ui/workout-editor";
+import { WorkoutTerminalView } from "@/features/workouts/ui/workout-terminal-view";
 
 export async function PrivateWorkoutPage({
   locale,
@@ -70,12 +71,20 @@ export async function PrivateWorkoutPage({
         <p role="alert" className="mt-6">
           {alertText}
         </p>
-        <PrivateLink
-          href="/my-programs"
-          className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4"
-        >
-          {t("detail.backToPrograms")}
-        </PrivateLink>
+        <div className="mt-4 flex flex-wrap gap-4">
+          <PrivateLink
+            href="/my-workouts"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            {t("detail.backToHistory")}
+          </PrivateLink>
+          <PrivateLink
+            href="/my-programs"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            {t("detail.backToPrograms")}
+          </PrivateLink>
+        </div>
       </WorkoutShell>
     );
   }
@@ -84,14 +93,24 @@ export async function PrivateWorkoutPage({
     <WorkoutShell context={context} path={path}>
       <NextIntlClientProvider
         locale={locale}
+        timeZone="Asia/Baku"
         messages={{ Workouts: messages.Workouts }}
       >
-        <WorkoutWorkspace
-          key={`${context}:${result.data.id}`}
-          locale={locale}
-          context={context}
-          initialWorkout={result.data}
-        />
+        {result.data.state === "IN_PROGRESS" ? (
+          <WorkoutWorkspace
+            key={`${context}:${result.data.id}`}
+            locale={locale}
+            context={context}
+            initialWorkout={result.data}
+          />
+        ) : (
+          <WorkoutTerminalView
+            key={`${context}:${result.data.id}`}
+            locale={locale}
+            context={context}
+            initialWorkout={result.data}
+          />
+        )}
       </NextIntlClientProvider>
     </WorkoutShell>
   );

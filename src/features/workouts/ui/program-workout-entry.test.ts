@@ -17,6 +17,7 @@ function render(locale: Locale, dirty = false, resume = false) {
   return renderToStaticMarkup(
     jsx(NextIntlClientProvider, {
       locale,
+      timeZone: "Asia/Baku",
       messages: { Workouts: (locale === "az" ? az : en).Workouts },
       children: createElement(ProgramWorkoutEntry, {
         locale,

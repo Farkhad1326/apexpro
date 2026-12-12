@@ -1,10 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { emptyPrescription } from "@/features/programs/domain/contracts";
-import type { WorkoutView } from "@/features/workouts/domain/contracts";
+import type {
+  SaveWorkoutResult,
+  TerminalWorkoutResult,
+  WorkoutView,
+} from "@/features/workouts/domain/contracts";
 import {
   anyDraftDirty,
   createWorkoutEditorController,
+  dirtyEntryIds,
   exerciseDraftSets,
   initialDraftForExercise,
   validateAndSerializeExercise,
@@ -12,6 +17,7 @@ import {
   type EditorResult,
   type WorkoutExercise,
 } from "@/features/workouts/ui/editor-controller";
+import { workoutCompletionReadiness } from "@/features/workouts/ui/workout-presentation";
 
 function makeExercise(
   overrides: Partial<WorkoutExercise> = {},
@@ -137,6 +143,38 @@ function fixture(overrides: Partial<EditorDependencies> = {}) {
           id: initialWorkout.id,
           version: initialWorkout.version + 1,
           state: "IN_PROGRESS",
+        },
+        resultVersion: initialWorkout.version + 1,
+        replayed: false,
+      },
+    })),
+    issueComplete: vi.fn<EditorDependencies["issueComplete"]>(async () => ({
+      ok: true,
+      data: { ticket: "complete-ticket-1" },
+    })),
+    completeWorkout: vi.fn<EditorDependencies["completeWorkout"]>(async () => ({
+      ok: true,
+      data: {
+        session: {
+          id: initialWorkout.id,
+          version: initialWorkout.version + 1,
+          state: "COMPLETED",
+        },
+        resultVersion: initialWorkout.version + 1,
+        replayed: false,
+      },
+    })),
+    issueCancel: vi.fn<EditorDependencies["issueCancel"]>(async () => ({
+      ok: true,
+      data: { ticket: "cancel-ticket-1" },
+    })),
+    cancelWorkout: vi.fn<EditorDependencies["cancelWorkout"]>(async () => ({
+      ok: true,
+      data: {
+        session: {
+          id: initialWorkout.id,
+          version: initialWorkout.version + 1,
+          state: "CANCELLED",
         },
         resultVersion: initialWorkout.version + 1,
         replayed: false,
@@ -815,5 +853,540 @@ describe("workout editor controller", () => {
     expect(controller.getSnapshot().phase).toBe("editing");
     expect(controller.getSnapshot().workout.version).toBe(4);
     expect(anyDraftDirty(controller.getSnapshot())).toBe(false);
+  });
+
+  it("computes completion readiness strictly from saved sets, honoring explicit zero metrics on COMPLETED sets", () => {
+    const workout = makeWorkout({
+      exercises: [
+        makeExercise({
+          tracking: "load_reps",
+          sets: [
+            {
+              setOrdinal: 1,
+              status: "COMPLETED",
+              reps: 0,
+              load: "0",
+              assistance: null,
+              loadUnit: "kg",
+              durationSeconds: null,
+              distanceMeters: null,
+              updatedAt: "2026-10-25T10:05:00.000Z",
+            },
+            {
+              setOrdinal: 2,
+              status: "SKIPPED",
+              reps: null,
+              load: null,
+              assistance: null,
+              loadUnit: null,
+              durationSeconds: null,
+              distanceMeters: null,
+              updatedAt: "2026-10-25T10:06:00.000Z",
+            },
+          ],
+        }),
+        makeExercise({
+          tracking: "distance_duration",
+          sets: [
+            {
+              setOrdinal: 1,
+              status: "COMPLETED",
+              reps: null,
+              load: null,
+              assistance: null,
+              loadUnit: null,
+              durationSeconds: 30,
+              distanceMeters: "0",
+              updatedAt: "2026-10-25T10:07:00.000Z",
+            },
+          ],
+        }),
+      ],
+    });
+    expect(workoutCompletionReadiness(workout)).toEqual({
+      completedCount: 2,
+      skippedCount: 1,
+      pendingCount: 0,
+      totalCount: 3,
+    });
+  });
+
+  it("blocks Complete when drafts are dirty until discardAllDrafts() is chosen, never silently saving other exercises", async () => {
+    const workout = makeWorkout({
+      exercises: [
+        makeExercise({
+          tracking: "reps",
+          sets: [
+            {
+              setOrdinal: 1,
+              status: "COMPLETED",
+              reps: 10,
+              load: null,
+              assistance: null,
+              loadUnit: null,
+              durationSeconds: null,
+              distanceMeters: null,
+              updatedAt: "2026-10-25T10:05:00.000Z",
+            },
+          ],
+        }),
+      ],
+    });
+    const completedView: WorkoutView = {
+      ...workout,
+      version: 2,
+      state: "COMPLETED",
+      endedAt: "2026-10-25T10:30:00.000Z",
+    };
+    const { controller, deps } = fixture({
+      initialWorkout: workout,
+      loadView: vi.fn(async () => ({ ok: true as const, data: completedView })),
+    });
+    const ex = workout.exercises[0]!;
+    controller.updateSet(ex.plannedEntryId, 1, { reps: "12" });
+    expect(dirtyEntryIds(controller.getSnapshot())).toEqual([
+      ex.plannedEntryId,
+    ]);
+
+    await controller.complete(false);
+    expect(deps.issueSave).not.toHaveBeenCalled();
+    expect(deps.issueComplete).not.toHaveBeenCalled();
+    expect(controller.getSnapshot().phase).toBe("editing");
+
+    controller.discardAllDrafts();
+    expect(anyDraftDirty(controller.getSnapshot())).toBe(false);
+
+    await controller.complete(false);
+    expect(deps.issueSave).not.toHaveBeenCalled();
+    expect(deps.issueComplete).toHaveBeenCalledExactlyOnceWith({
+      context: "a".repeat(64),
+      sessionId: workout.id,
+      sessionVersion: 1,
+      skippedSetsAcknowledged: false,
+    });
+    expect(deps.completeWorkout).toHaveBeenCalledExactlyOnceWith({
+      context: "a".repeat(64),
+      ticket: "complete-ticket-1",
+      skippedSetsAcknowledged: false,
+    });
+    expect(controller.getSnapshot().phase).toBe("terminal");
+    expect(controller.getSnapshot().workout.state).toBe("COMPLETED");
+  });
+
+  it("enforces local Complete readiness gates: PENDING blocks, 0 completed blocks, SKIPPED requires acknowledgement", async () => {
+    const pendingWorkout = makeWorkout();
+    const { controller: c1, deps: d1 } = fixture({
+      initialWorkout: pendingWorkout,
+    });
+    await c1.complete(false);
+    expect(d1.issueComplete).not.toHaveBeenCalled();
+    expect(c1.getSnapshot().error).toBe("unresolvedSets");
+
+    const allSkipped = makeWorkout({
+      exercises: [
+        makeExercise({
+          tracking: "reps",
+          sets: [
+            {
+              setOrdinal: 1,
+              status: "SKIPPED",
+              reps: null,
+              load: null,
+              assistance: null,
+              loadUnit: null,
+              durationSeconds: null,
+              distanceMeters: null,
+              updatedAt: "2026-10-25T10:05:00.000Z",
+            },
+          ],
+        }),
+      ],
+    });
+    const { controller: c2, deps: d2 } = fixture({
+      initialWorkout: allSkipped,
+    });
+    await c2.complete(true);
+    expect(d2.issueComplete).not.toHaveBeenCalled();
+    expect(c2.getSnapshot().error).toBe("noCompletedSets");
+
+    const withSkipped = makeWorkout({
+      exercises: [
+        makeExercise({
+          tracking: "reps",
+          sets: [
+            {
+              setOrdinal: 1,
+              status: "COMPLETED",
+              reps: 8,
+              load: null,
+              assistance: null,
+              loadUnit: null,
+              durationSeconds: null,
+              distanceMeters: null,
+              updatedAt: "2026-10-25T10:05:00.000Z",
+            },
+            {
+              setOrdinal: 2,
+              status: "SKIPPED",
+              reps: null,
+              load: null,
+              assistance: null,
+              loadUnit: null,
+              durationSeconds: null,
+              distanceMeters: null,
+              updatedAt: "2026-10-25T10:06:00.000Z",
+            },
+          ],
+        }),
+      ],
+    });
+    const completedSkipped: WorkoutView = {
+      ...withSkipped,
+      version: 2,
+      state: "COMPLETED",
+      endedAt: "2026-10-25T10:30:00.000Z",
+      skippedSetsAcknowledged: true,
+    };
+    const { controller: c3, deps: d3 } = fixture({
+      initialWorkout: withSkipped,
+      loadView: vi.fn(async () => ({
+        ok: true as const,
+        data: completedSkipped,
+      })),
+    });
+    await c3.complete(false);
+    expect(d3.issueComplete).not.toHaveBeenCalled();
+    expect(c3.getSnapshot().error).toBe("skippedAcknowledgementRequired");
+
+    await c3.complete(true);
+    expect(d3.issueComplete).toHaveBeenCalledWith({
+      context: "a".repeat(64),
+      sessionId: withSkipped.id,
+      sessionVersion: 1,
+      skippedSetsAcknowledged: true,
+    });
+    expect(c3.getSnapshot().phase).toBe("terminal");
+    expect(c3.getSnapshot().workout.skippedSetsAcknowledged).toBe(true);
+  });
+
+  it("preserves exact PendingLifecycleRetry on uncertain Complete (DEPENDENCY_UNAVAILABLE and throw) and retries without minting a new ticket", async () => {
+    const workout = makeWorkout({
+      exercises: [
+        makeExercise({
+          tracking: "reps",
+          sets: [
+            {
+              setOrdinal: 1,
+              status: "COMPLETED",
+              reps: 10,
+              load: null,
+              assistance: null,
+              loadUnit: null,
+              durationSeconds: null,
+              distanceMeters: null,
+              updatedAt: "2026-10-25T10:05:00.000Z",
+            },
+          ],
+        }),
+      ],
+    });
+    const completedView: WorkoutView = {
+      ...workout,
+      version: 2,
+      state: "COMPLETED",
+      endedAt: "2026-10-25T10:30:00.000Z",
+    };
+    const issueComplete = vi.fn<EditorDependencies["issueComplete"]>(
+      async () => ({ ok: true, data: { ticket: "exact-complete-ticket" } }),
+    );
+    const completeWorkout = vi
+      .fn<EditorDependencies["completeWorkout"]>()
+      .mockResolvedValueOnce({
+        ok: false,
+        error: { code: "DEPENDENCY_UNAVAILABLE" },
+      })
+      .mockRejectedValueOnce(new Error("network drop"))
+      .mockResolvedValueOnce({
+        ok: true,
+        data: {
+          session: { id: workout.id, version: 2, state: "COMPLETED" },
+          resultVersion: 2,
+          replayed: true,
+        },
+      });
+    const { controller } = fixture({
+      initialWorkout: workout,
+      issueComplete,
+      completeWorkout,
+      loadView: vi.fn(async () => ({ ok: true as const, data: completedView })),
+    });
+
+    await controller.complete(false);
+    expect(controller.getSnapshot().phase).toBe("uncertain");
+    expect(controller.getSnapshot().pendingLifecycleRetry).toEqual({
+      operation: "COMPLETE",
+      ticket: "exact-complete-ticket",
+      skippedSetsAcknowledged: false,
+      sessionVersion: 1,
+    });
+
+    // First retry throws -> keeps exact ticket
+    await controller.retryPendingLifecycle();
+    expect(issueComplete).toHaveBeenCalledTimes(1);
+    expect(controller.getSnapshot().phase).toBe("uncertain");
+    expect(controller.getSnapshot().pendingLifecycleRetry?.ticket).toBe(
+      "exact-complete-ticket",
+    );
+
+    // Second retry succeeds -> transitions to terminal without issuing a second ticket
+    await controller.retryPendingLifecycle();
+    expect(issueComplete).toHaveBeenCalledTimes(1);
+    expect(completeWorkout).toHaveBeenCalledTimes(3);
+    expect(controller.getSnapshot().phase).toBe("terminal");
+    expect(controller.getSnapshot().pendingLifecycleRetry).toBeNull();
+  });
+
+  it("clears stale pendingLifecycleRetry on staleVersion and focus revalidate versionChanged while preserving drafts", async () => {
+    const workout = makeWorkout();
+    const v2Workout: WorkoutView = { ...workout, version: 2 };
+    const ex1 = workout.exercises[0]!;
+    const cancelWorkout = vi
+      .fn<EditorDependencies["cancelWorkout"]>()
+      .mockRejectedValueOnce(new Error("lost response"))
+      .mockResolvedValueOnce({
+        ok: false,
+        error: {
+          code: "CONFLICT",
+          fieldErrors: { staleVersion: ["conflict"] },
+        },
+      });
+    const loadView = vi.fn<EditorDependencies["loadView"]>(async () => ({
+      ok: true,
+      data: v2Workout,
+    }));
+    const { controller } = fixture({
+      initialWorkout: workout,
+      cancelWorkout,
+      loadView,
+    });
+
+    controller.updateSet(ex1.plannedEntryId, 1, {
+      status: "COMPLETED",
+      reps: "8",
+      load: "60",
+    });
+
+    await controller.cancel();
+    expect(controller.getSnapshot().phase).toBe("uncertain");
+    expect(controller.getSnapshot().pendingLifecycleRetry).toEqual({
+      operation: "CANCEL",
+      ticket: "cancel-ticket-1",
+      confirmed: true,
+      sessionVersion: 1,
+    });
+
+    // Focus revalidate detects versionChanged -> preserves drafts and clears pendingLifecycleRetry
+    await controller.revalidate();
+    const afterRevalidate = controller.getSnapshot();
+    expect(afterRevalidate.workout.version).toBe(2);
+    expect(afterRevalidate.pendingLifecycleRetry).toBeNull();
+    expect(afterRevalidate.phase).toBe("conflict");
+    expect(anyDraftDirty(afterRevalidate)).toBe(true);
+
+    // Now test staleVersion returned directly from retryPendingLifecycle
+    const { controller: c2 } = fixture({
+      initialWorkout: workout,
+      cancelWorkout,
+      loadView,
+    });
+    cancelWorkout.mockReset();
+    cancelWorkout
+      .mockRejectedValueOnce(new Error("timeout"))
+      .mockResolvedValueOnce({
+        ok: false,
+        error: {
+          code: "CONFLICT",
+          fieldErrors: { staleVersion: ["conflict"] },
+        },
+      });
+    await c2.cancel();
+    expect(c2.getSnapshot().pendingLifecycleRetry).not.toBeNull();
+    await c2.retryPendingLifecycle();
+    expect(c2.getSnapshot().pendingLifecycleRetry).toBeNull();
+    expect(c2.getSnapshot().workout.version).toBe(2);
+    expect(c2.getSnapshot().error).toBe("staleVersion");
+  });
+
+  it("cancels with dirty drafts, discards drafts cleanly, and falls back safely to mustReconcile if post-cancel loadView fails", async () => {
+    const workout = makeWorkout();
+    const ex1 = workout.exercises[0]!;
+    const { controller, deps } = fixture({
+      initialWorkout: workout,
+      loadView: vi.fn(async () => ({
+        ok: false as const,
+        error: { code: "DEPENDENCY_UNAVAILABLE" as const },
+      })),
+    });
+
+    controller.updateSet(ex1.plannedEntryId, 1, {
+      status: "COMPLETED",
+      reps: "8",
+      load: "60",
+    });
+    expect(anyDraftDirty(controller.getSnapshot())).toBe(true);
+
+    await controller.cancel();
+    expect(deps.issueCancel).toHaveBeenCalledWith({
+      context: "a".repeat(64),
+      sessionId: workout.id,
+      sessionVersion: 1,
+      confirmed: true,
+    });
+    expect(anyDraftDirty(controller.getSnapshot())).toBe(false);
+    expect(controller.getSnapshot().phase).toBe("error");
+    expect(controller.getSnapshot().mustReconcile).toBe(true);
+    expect(controller.getSnapshot().pendingLifecycleRetry).toBeNull();
+  });
+
+  it("maps lifecycle server errors cleanly and shares synchronous single-flight busy lock with save/reload", async () => {
+    const workout = makeWorkout();
+    const gate = deferred<EditorResult<{ ticket: string }>>();
+    const issueCancel = vi.fn(() => gate.promise);
+    const { controller, deps } = fixture({
+      initialWorkout: workout,
+      issueCancel,
+    });
+
+    const first = controller.cancel();
+    const second = controller.save();
+    const third = controller.reload();
+    gate.resolve({
+      ok: false,
+      error: {
+        code: "CONFLICT",
+        fieldErrors: { versionExhausted: ["conflict"] },
+      },
+    });
+    await Promise.all([first, second, third]);
+
+    expect(issueCancel).toHaveBeenCalledTimes(1);
+    expect(deps.issueSave).not.toHaveBeenCalled();
+    expect(deps.loadView).not.toHaveBeenCalled();
+    expect(controller.getSnapshot().error).toBe("versionExhausted");
+  });
+
+  it("keeps concealed non-terminal revalidating state when hidden-tab revalidate observes a terminal session, then transitions cleanly when visible", async () => {
+    const workout = makeWorkout();
+    const ex1 = workout.exercises[0]!;
+    const completedView: WorkoutView = {
+      ...workout,
+      version: 2,
+      state: "COMPLETED",
+      endedAt: "2026-10-25T10:30:00.000Z",
+    };
+    let visible = false;
+    const loadView = vi.fn<EditorDependencies["loadView"]>(async () => ({
+      ok: true,
+      data: completedView,
+    }));
+    const { controller } = fixture({
+      initialWorkout: workout,
+      canReveal: () => visible,
+      loadView,
+    });
+
+    controller.updateSet(ex1.plannedEntryId, 1, {
+      status: "COMPLETED",
+      reps: "10",
+      load: "60",
+    });
+
+    await controller.revalidate();
+    const hiddenSnapshot = controller.getSnapshot();
+    expect(hiddenSnapshot.concealed).toBe(true);
+    expect(hiddenSnapshot.phase).toBe("revalidating");
+    expect(hiddenSnapshot.phase).not.toBe("terminal");
+    expect(hiddenSnapshot.workout.state).toBe("IN_PROGRESS");
+
+    visible = true;
+    await controller.revalidate();
+    const visibleSnapshot = controller.getSnapshot();
+    expect(visibleSnapshot.concealed).toBe(false);
+    expect(visibleSnapshot.phase).toBe("terminal");
+    expect(visibleSnapshot.workout.state).toBe("COMPLETED");
+    expect(visibleSnapshot.workout.version).toBe(2);
+    expect(anyDraftDirty(visibleSnapshot)).toBe(false);
+    expect(loadView).toHaveBeenCalledTimes(2);
+  });
+
+  it("clears pendingLifecycleRetry and pendingRetry when current(key) fails with staleSession", async () => {
+    const workout = makeWorkout();
+    const ex1 = workout.exercises[0]!;
+    let liveness: string | null = "auth-1";
+    const cancelGate = deferred<EditorResult<TerminalWorkoutResult>>();
+    const cancelWorkout = vi
+      .fn<EditorDependencies["cancelWorkout"]>()
+      .mockRejectedValueOnce(new Error("network drop"))
+      .mockReturnValueOnce(cancelGate.promise);
+    const { controller } = fixture({
+      initialWorkout: workout,
+      cancelWorkout,
+      livenessKey: () => liveness,
+    });
+
+    await controller.cancel();
+    expect(controller.getSnapshot().phase).toBe("uncertain");
+    expect(controller.getSnapshot().pendingLifecycleRetry).not.toBeNull();
+
+    const retryLifecycle = controller.retryPendingLifecycle();
+    liveness = "auth-2";
+    cancelGate.resolve({
+      ok: false,
+      error: { code: "DEPENDENCY_UNAVAILABLE" },
+    });
+    await retryLifecycle;
+
+    const afterLifecycleStale = controller.getSnapshot();
+    expect(afterLifecycleStale.phase).toBe("error");
+    expect(afterLifecycleStale.error).toBe("staleSession");
+    expect(afterLifecycleStale.mustReconcile).toBe(true);
+    expect(afterLifecycleStale.pendingLifecycleRetry).toBeNull();
+
+    // Also verify pendingRetry is cleared when current(key) fails during save retry
+    let saveLiveness: string | null = "auth-1";
+    const saveGate = deferred<EditorResult<SaveWorkoutResult>>();
+    const saveExercise = vi
+      .fn<EditorDependencies["saveExercise"]>()
+      .mockRejectedValueOnce(new Error("network drop"))
+      .mockReturnValueOnce(saveGate.promise);
+    const { controller: c2 } = fixture({
+      initialWorkout: workout,
+      saveExercise,
+      livenessKey: () => saveLiveness,
+    });
+
+    c2.updateSet(ex1.plannedEntryId, 1, {
+      status: "COMPLETED",
+      reps: "8",
+      load: "55",
+      loadUnit: "kg",
+    });
+    await c2.save();
+    expect(c2.getSnapshot().phase).toBe("uncertain");
+    expect(c2.getSnapshot().pendingRetry).not.toBeNull();
+
+    const retrySave = c2.retryPendingSave();
+    saveLiveness = "auth-2";
+    saveGate.resolve({
+      ok: false,
+      error: { code: "DEPENDENCY_UNAVAILABLE" },
+    });
+    await retrySave;
+
+    const afterSaveStale = c2.getSnapshot();
+    expect(afterSaveStale.phase).toBe("error");
+    expect(afterSaveStale.error).toBe("staleSession");
+    expect(afterSaveStale.mustReconcile).toBe(true);
+    expect(afterSaveStale.pendingRetry).toBeNull();
   });
 });

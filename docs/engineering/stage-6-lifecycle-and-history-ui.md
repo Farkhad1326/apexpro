@@ -1,0 +1,126 @@
+# Stage 6F4 + 6F5 — Lifecycle Transitions, Terminal Delete, Owner-Only History & Timezone Formatting
+
+Date: 2026-12-12 (Asia/Baku). Scope: Stages S6-F4 (Complete / Cancel / Delete UI) and S6-F5 (Owner-Only Workout History, Hydration-Safe Timezone Display & Header Hygiene) on branch `feature/s6f-start-resume-ui` (base commit `50a6c553743ee32fbde3045b7576f6b19c90b57e`).
+
+## 1. Mission, Scope, and Preserved Invariants
+
+Stages S6-F4 and S6-F5 complete the private workout lifecycle UI and owner-only workout history route (`/{locale}/my-workouts`) without introducing database schema changes, migrations, or browser-storage persistence:
+
+- **Zero schema or migration changes**: Reuses existing tables (`workout_session`, `workout_session_set`, `program_revision`, `program_day`) and existing indexes (`workout_owner_history_idx (owner_id, started_at DESC, id DESC)` and `workout_one_unfinished`).
+- **Server-authoritative two-step tickets**: All Complete, Cancel, and Delete mutations reuse the S6-E Server Actions (`issueWorkoutCompleteTicket` / `completePersonalWorkout`, `issueWorkoutCancelTicket` / `cancelPersonalWorkout`, `issueWorkoutDeleteTicket` / `deletePersonalWorkout`) with HMAC-bound opaque tickets, `renderContext` verification, and identity-locked transactions.
+- **No browser storage or URL cursor leaks**: Zero usage of `localStorage`, `sessionStorage`, `IndexedDB`, or URL query parameters for private drafts, lifecycle tickets, or history pagination cursors.
+- **Strict TypeScript & zero warnings**: `@/*` path aliases only, zero `any`, zero `@ts-ignore`/`@ts-expect-error`, `exactOptionalPropertyTypes: true`, `noUncheckedIndexedAccess: true`, `--max-warnings=0`.
+
+## 2. Stage S6-F4 — Complete / Cancel / Delete UI
+
+### 2.1 Reusable Accessible Confirmation Dialog (`src/features/workouts/ui/lifecycle-dialog.tsx`)
+
+- `AlertDialogPanel` renders `role="alertdialog"`, `aria-modal="true"`, `aria-labelledby`, and `aria-describedby` with `min-h-11` interactive targets.
+- Moves focus into the dialog on open and on step transitions (`focusKey`), traps `Tab` / `Shift+Tab` across enabled focusable descendants, blocks `Escape` and backdrop dismissal while `busy`, and restores focus to the triggering control on close.
+
+### 2.2 Readiness & Shared AC 39 Liveness Helpers (`src/features/workouts/ui/workout-presentation.ts`)
+
+- `workoutCompletionReadiness(workout)` counts `completedCount`, `skippedCount`, `pendingCount`, and `totalCount` strictly from persisted `WorkoutView` sets (explicit `0` reps, load, or distance on `COMPLETED` sets remains a valid completed observation).
+- Shared `PrivateBoundary` DOM helpers (`privateBoundaryLivenessKey`, `privateBoundaryAuthKey`, `privateBoundaryCanReveal`, `isPrivateBoundaryInvalidated`, `subscribePrivateLiveness`) enforce identical AC 39 behavior (`pageshow`, `focus`, `resume`, `visibilitychange`, and 250ms `authEpoch()` watcher) across the active editor, terminal view, and history view.
+
+### 2.3 Active Editor Complete & Cancel Flows (`editor-controller.ts`, `workout-editor.tsx`)
+
+- Replaces the disabled F4 placeholders with enabled **Complete workout** and **Cancel workout** triggers sharing the synchronous single-flight `busy` lock with Save, Reload, and Revalidate.
+- **Dirty-draft protection on Complete**: Never silently saves other exercises. When any exercise has unsaved in-memory edits (`dirtyEntryIds`), the dialog lists dirty exercises and forces an explicit choice between **Return to editor** or **Discard unsaved drafts and continue** (`discardAllDrafts()`).
+- **Completion readiness gates**: Locally blocks confirmation when `pendingCount > 0` (`unresolvedSets`) or `completedCount === 0` (`noCompletedSets`). When `skippedCount > 0`, displays the exact skipped count and requires an unchecked-by-default acknowledgement checkbox (`skippedSetsAcknowledged === true`).
+- **Cancel disclosure**: Explicitly discloses that only previously saved observations are preserved, any unsaved in-memory drafts (showing exact dirty count) will be permanently discarded, and cancelled sessions cannot be reopened (`confirmed: true`).
+- **Uncertain response recovery & reconciliation**: When `completePersonalWorkout` or `cancelPersonalWorkout` throws or returns `DEPENDENCY_UNAVAILABLE` after ticket issuance, stores exact `PendingLifecycleRetry` (`ticket`, `operation`, `skippedSetsAcknowledged`/`confirmed`, `sessionVersion`) in memory for explicit **Retry exact action** or **Check latest status** (`getWorkoutView`) without minting a replacement ticket. On `staleVersion` or focus `revalidate()` detecting `versionChanged`, drafts are preserved, latest `WorkoutView` is loaded, and stale `pendingLifecycleRetry` is unconditionally cleared.
+- **Post-transition handoff**: Confirmed Complete/Cancel clears all drafts (detaching `beforeunload` and editor AC 39 listeners), reconciles via `getWorkoutView` (safe `mustReconcile` fallback if refresh fails), and transitions immediately into `WorkoutTerminalView`.
+
+### 2.4 Terminal Delete & AC 39 Liveness (`terminal-controller.ts`, `workout-terminal-view.tsx`, `private-workout-page.tsx`)
+
+- `createWorkoutTerminalController` is shared across both SSR-opened terminal sessions (`PrivateWorkoutPage`) and editor-transitioned terminal sessions (`WorkoutWorkspace`).
+- Strictly restricts Delete to owned terminal sessions (`COMPLETED` / `CANCELLED`), refusing `IN_PROGRESS` sessions (`canDeleteWorkout` + server `activeSession` mapping).
+- Uses `AlertDialogPanel` with irreversible deletion warning under a single-flight `busy` lock and `PendingDeleteRetry` support for uncertain post-ticket responses.
+- On `{ deleted: true }`, immediately sets `workout: null` in state/DOM and renders a localized `role="status"` deleted confirmation panel linking to `/{locale}/my-workouts` and `/{locale}/my-programs`.
+- Enforces full AC 39 liveness on `WorkoutTerminalView` (`concealed: true` during checks, fail-closed `staleSession` on auth epoch mismatch, immediate clearance to unavailable view on cross-tab `NOT_FOUND`).
+
+## 3. Stage S6-F5 — Owner-Only History, Timezone Formatting & Header Hygiene
+
+### 3.1 Backend History Read & Microsecond Keyset Cursor
+
+- **Contracts (`src/features/workouts/domain/contracts.ts`)**:
+  - `WORKOUT_HISTORY_PAGE_SIZE = 20`, `workoutHistoryInput` (strict `context` + optional base64url `cursor`, no unbounded client limit).
+  - `ActiveWorkoutSummary`, `WorkoutHistoryItem`, `WorkoutHistoryPage`.
+  - Pure `encodeWorkoutHistoryCursor` / `decodeWorkoutHistoryCursor` preserving exact 6-digit UTC microsecond strings (`YYYY-MM-DDTHH:MM:SS.UUUUUUZ`) and UUIDs with canonical round-trip and calendar-date validation.
+- **Repository (`src/features/workouts/server/repository.ts`)**:
+  - `workoutHistory(tx, owner, cursor, limit)` scopes strictly by `owner_id` and `sets_initialized = true`, projects UTC microseconds via `to_char(ws.started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`, compares tuples in PostgreSQL `(ws.started_at, ws.id) < ($startedAtUs::timestamptz, $id::uuid)`, orders by `(ws.started_at DESC, ws.id DESC)` using `workout_owner_history_idx`, fetches `limit + 1`, and aggregates set counts via `LEFT JOIN LATERAL` (zero N+1 queries).
+  - `activeWorkoutSummary(tx, owner)` returns the owner's active unfinished workout summary in the same transaction using `workout_one_unfinished`.
+- **Service, Action & Security Logging (`service.ts`, `actions.ts`, `src/server/logging/security.ts`)**:
+  - Added `"history"` to `workouts.*` security log operations.
+  - `readWorkoutHistory` runs inside `owned()` (`lockIdentity`, `currentAtDatabaseTime`, `matchesRenderContext`, `admit`, structured `logSecurity`), exposed via `getWorkoutHistory` through `execute(...)`.
+
+### 3.2 Private History Route, Controller, Timezone Display & Navigation
+
+- **Route (`src/app/[locale]/my-workouts/page.tsx`, `src/features/workouts/ui/private-history-page.tsx`)**: `dynamic = "force-dynamic"`, `robots: { index: false, follow: false }`, `<WorkoutShell>` + `<PrivateBoundary>`, scoped `{ Workouts: messages.Workouts }`, explicit `timeZone="Asia/Baku"`.
+- **Controller & UI (`history-controller.ts`, `workout-history.tsx`)**: Route-local in-memory `cursorStack` forward/back pagination, synchronous single-flight `busy` lock, AC 39 liveness revalidation with automatic fallback to page 0 if a deeper page becomes empty after cross-tab deletion, active unfinished workout Resume banner, chronological history list with icon + text state badges, and empty state linking to `/my-programs`.
+- **Hydration-safe timezone display (`workout-timestamp.tsx`)**: `<WorkoutTimestamp>` uses `useSyncExternalStore` with an ICU-independent deterministic UTC fallback (`YYYY-MM-DD HH:mm UTC`) and `suppressHydrationWarning` prior to mount, upgrading post-mount to the user's browser `Intl.DateTimeFormat` local timezone with timezone indicator, applied in both `WorkoutHistory` and `WorkoutTerminalView`.
+- **Navigation & `Cache-Control` hygiene**:
+  - Added `<PrivateLink href="/my-workouts">` to `WorkoutShell`, `ProgramShell`, and `ProfileShell`, plus full-document `/my-workouts` links in `WorkoutTerminalView`.
+  - Updated `next.config.ts` so `Cache-Control: private, no-store, max-age=0` also covers `/:locale/my-programs` and `/:locale/admin/:path*`.
+
+## 4. Uncommitted S6-F4 + S6-F5 File Manifest
+
+### Modified Files
+
+- `next.config.ts`
+- `src/features/profile/ui/shell.tsx`
+- `src/features/programs/ui/personal-workout-workspace.test.ts`
+- `src/features/programs/ui/shell.tsx`
+- `src/features/workouts/domain/contracts.ts`
+- `src/features/workouts/server/actions.test.ts`
+- `src/features/workouts/server/actions.ts`
+- `src/features/workouts/server/repository.ts`
+- `src/features/workouts/server/service.ts`
+- `src/features/workouts/ui/editor-controller.test.ts`
+- `src/features/workouts/ui/editor-controller.ts`
+- `src/features/workouts/ui/private-workout-page.tsx`
+- `src/features/workouts/ui/program-workout-entry.test.ts`
+- `src/features/workouts/ui/shell.tsx`
+- `src/features/workouts/ui/workout-editor.test.ts`
+- `src/features/workouts/ui/workout-editor.tsx`
+- `src/features/workouts/ui/workout-presentation.ts`
+- `src/features/workouts/ui/workout-terminal-view.tsx`
+- `src/i18n/messages/az.json`
+- `src/i18n/messages/en.json`
+- `src/server/logging/security.ts`
+
+### New Files
+
+- `docs/engineering/stage-6-lifecycle-and-history-ui.md`
+- `src/app/[locale]/my-workouts/page.tsx`
+- `src/features/workouts/server/read-history.test.ts`
+- `src/features/workouts/ui/history-controller.test.ts`
+- `src/features/workouts/ui/history-controller.ts`
+- `src/features/workouts/ui/lifecycle-dialog.tsx`
+- `src/features/workouts/ui/private-history-page.tsx`
+- `src/features/workouts/ui/terminal-controller.test.ts`
+- `src/features/workouts/ui/terminal-controller.ts`
+- `src/features/workouts/ui/workout-history.test.ts`
+- `src/features/workouts/ui/workout-history.tsx`
+- `src/features/workouts/ui/workout-timestamp.tsx`
+
+## 5. Offline Verification Results (Isolated Node `24.22.1`)
+
+All 6 offline gates passed with zero errors and zero warnings:
+
+| Gate             | Command                                                                                                   | Result                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Typecheck        | `npm run typecheck`                                                                                       | Pass (`next typegen && tsc --noEmit`, exit `0`)                                                           |
+| Lint             | `npm run lint`                                                                                            | Pass (`eslint . --max-warnings=0`, 0 errors, 0 warnings)                                                  |
+| Format           | `npm run format:check`                                                                                    | Pass (all matched files match Prettier style)                                                             |
+| Unit & SSR Tests | `npm run test:run`                                                                                        | Pass (`28` test files, `323` tests passed, `0` failed, `0` `ENVIRONMENT_FALLBACK` stderr warnings)        |
+| Production Build | `npm run build` (dummy build env, unused port `1`, `https://example.invalid`, `AUTH_IP_HEADER=x-real-ip`) | Pass (compiled cleanly; `/[locale]/my-workouts` and `/[locale]/my-workouts/[id]` built as dynamic routes) |
+| Diff Hygiene     | `git diff --check`                                                                                        | Pass (exit `0`, zero whitespace/conflict issues)                                                          |
+
+## 6. Deferred / Remaining Scope (S6-F6 / S6-G)
+
+Not executed in this offline stage by guardrail:
+
+- Live PostgreSQL integration tests (`npm run test:integration` against ports `55432` / `55433`), including live `EXPLAIN` verification of `workout_owner_history_idx` and microsecond tie-breaking against real PostgreSQL rows.
+- Playwright browser end-to-end tests (`npm run test:e2e`), including cross-tab AC 39 revalidation, focus-trap keyboard navigation, and client-side timezone hydration upgrade in a real browser.

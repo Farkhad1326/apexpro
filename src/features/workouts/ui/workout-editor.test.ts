@@ -8,6 +8,10 @@ import az from "@/i18n/messages/az.json";
 import en from "@/i18n/messages/en.json";
 import { emptyPrescription } from "@/features/programs/domain/contracts";
 import type { WorkoutView } from "@/features/workouts/domain/contracts";
+import type {
+  createWorkoutEditorController as CreateWorkoutEditorController,
+  EditorDependencies,
+} from "@/features/workouts/ui/editor-controller";
 import type { Locale } from "@/i18n/locales";
 
 const mocks = vi.hoisted(() => ({
@@ -17,11 +21,22 @@ const mocks = vi.hoisted(() => ({
     throw new Error("NEXT_NOT_FOUND");
   }),
   setRequestLocale: vi.fn(),
+  editorControllerFactory: null as
+    | ((
+        deps: EditorDependencies,
+      ) => ReturnType<typeof CreateWorkoutEditorController>)
+    | null,
 }));
 
 vi.mock("@/features/workouts/server/actions", () => ({
   issueWorkoutSaveTicket: vi.fn(),
   savePersonalWorkoutExercise: vi.fn(),
+  issueWorkoutCompleteTicket: vi.fn(),
+  completePersonalWorkout: vi.fn(),
+  issueWorkoutCancelTicket: vi.fn(),
+  cancelPersonalWorkout: vi.fn(),
+  issueWorkoutDeleteTicket: vi.fn(),
+  deletePersonalWorkout: vi.fn(),
   getWorkoutView: vi.fn(),
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -90,8 +105,22 @@ vi.mock("@/features/workouts/ui/shell", () => ({
     children?: ReactNode;
   }) => createElement("main", { "data-private-context": context }, children),
 }));
+vi.mock("@/features/workouts/ui/editor-controller", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("@/features/workouts/ui/editor-controller")
+    >();
+  return {
+    ...actual,
+    createWorkoutEditorController: (deps: EditorDependencies) =>
+      mocks.editorControllerFactory
+        ? mocks.editorControllerFactory(deps)
+        : actual.createWorkoutEditorController(deps),
+  };
+});
 
 import nextConfig from "@/../next.config";
+import { createWorkoutEditorController } from "@/features/workouts/ui/editor-controller";
 import {
   ConflictReviewBanner,
   WorkoutWorkspace,
@@ -188,6 +217,7 @@ function renderWorkspace(locale: Locale, workout: WorkoutView) {
   return renderToStaticMarkup(
     jsx(NextIntlClientProvider, {
       locale,
+      timeZone: "Asia/Baku",
       messages: { Workouts: (locale === "az" ? az : en).Workouts },
       children: createElement(WorkoutWorkspace, {
         locale,
@@ -200,6 +230,7 @@ function renderWorkspace(locale: Locale, workout: WorkoutView) {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.editorControllerFactory = null;
 });
 
 describe("workout editor SSR and route contracts", () => {
@@ -221,8 +252,10 @@ describe("workout editor SSR and route contracts", () => {
       expect(html).toContain(copy.editor.saveExercise);
       expect(html).toContain(copy.editor.previousExercise);
       expect(html).toContain(copy.editor.nextExercise);
-      expect(html).toContain(copy.editor.completePlaceholder);
-      expect(html).toContain(copy.editor.cancelPlaceholder);
+      expect(html).toContain(copy.editor.completeAction);
+      expect(html).toContain(copy.editor.cancelAction);
+      expect(html).toContain(copy.editor.lifecycleHeading);
+      expect(html).not.toContain(copy.detail.deleteAction);
       expect(html).toContain('role="status"');
       expect(html).toContain("<fieldset");
       expect(html).toContain("<legend");
@@ -242,12 +275,18 @@ describe("workout editor SSR and route contracts", () => {
   );
 
   it.each(["COMPLETED", "CANCELLED"] as const)(
-    "renders read-only terminal view for %s sessions without editing controls",
+    "renders read-only terminal view for %s sessions with delete trigger, formatted timestamps, and no editing controls",
     (state) => {
       const workout = sampleWorkout(state);
       const html = renderWorkspace("en", workout);
       expect(html).toContain(en.Workouts.states[state]);
       expect(html).toContain(en.Workouts.detail.readOnlyNotice);
+      expect(html).toContain(en.Workouts.detail.deleteAction);
+      expect(html).toContain(en.Workouts.detail.backToHistory);
+      expect(html).toContain('href="/en/my-workouts"');
+      expect(html).toContain('href="/en/my-programs"');
+      expect(html).toContain(`<time dateTime="${workout.startedAt}"`);
+      expect(html).toContain(">2026-10-25 10:00 UTC</time>");
       expect(html).toContain("Barbell Press EN");
       expect(html).toContain("70 kg");
       expect(html).not.toContain("<form");
@@ -301,15 +340,32 @@ describe("workout editor SSR and route contracts", () => {
       }),
     );
     expect(activeHtml).toContain(en.Workouts.editor.saveExercise);
+
+    mocks.readWorkoutView.mockResolvedValueOnce({
+      ok: true,
+      data: sampleWorkout("COMPLETED"),
+    });
+    const terminalHtml = renderToStaticMarkup(
+      await PrivateWorkoutPage({
+        locale: "en",
+        id: "8b70c69a-29fd-4f7c-b0d4-617f53a2a121",
+      }),
+    );
+    expect(terminalHtml).toContain(en.Workouts.detail.readOnlyNotice);
+    expect(terminalHtml).toContain(en.Workouts.detail.deleteAction);
+    expect(terminalHtml).not.toContain(en.Workouts.editor.saveExercise);
   });
 
-  it("configures private, no-store, max-age=0 Cache-Control headers on my-workouts and my-programs routes", async () => {
+  it("configures private, no-store, max-age=0 Cache-Control headers on all private routes", async () => {
     const rules = await nextConfig.headers?.();
     expect(rules).toBeDefined();
     for (const source of [
+      "/:locale/profile/:path*",
+      "/:locale/my-programs",
       "/:locale/my-programs/:id",
       "/:locale/my-workouts",
       "/:locale/my-workouts/:path*",
+      "/:locale/admin/:path*",
     ]) {
       const rule = rules?.find((entry) => entry.source === source);
       expect(rule?.headers).toContainEqual({
@@ -327,6 +383,7 @@ describe("workout editor SSR and route contracts", () => {
       renderToStaticMarkup(
         jsx(NextIntlClientProvider, {
           locale,
+          timeZone: "Asia/Baku",
           messages: { Workouts: (locale === "az" ? az : en).Workouts },
           children: createElement(ConflictReviewBanner, {
             exercise,
@@ -453,4 +510,39 @@ describe("workout editor SSR and route contracts", () => {
     );
     expect(distanceDurationHtml).toContain("Set 2: Gözləyir");
   });
+
+  it.each(["az", "en"] as const)(
+    "renders %s editor unavailable view with links to both my-workouts and my-programs",
+    async (locale) => {
+      const workout = sampleWorkout("IN_PROGRESS");
+      const copy = (locale === "az" ? az : en).Workouts;
+      const unavailableController = createWorkoutEditorController({
+        context: "a".repeat(64),
+        initialWorkout: workout,
+        issueSave: vi.fn(),
+        saveExercise: vi.fn(),
+        issueComplete: vi.fn(),
+        completeWorkout: vi.fn(),
+        issueCancel: vi.fn(),
+        cancelWorkout: vi.fn(),
+        loadView: vi.fn(async () => ({
+          ok: false as const,
+          error: { code: "NOT_FOUND" as const },
+        })),
+        livenessKey: () => "auth-1",
+        authKey: () => "auth-1",
+        canReveal: () => true,
+      });
+      await unavailableController.revalidate();
+      expect(unavailableController.getSnapshot().phase).toBe("unavailable");
+
+      mocks.editorControllerFactory = () => unavailableController;
+      const html = renderWorkspace(locale, workout);
+      expect(html).toContain(copy.detail.unavailable);
+      expect(html).toContain(`href="/${locale}/my-workouts"`);
+      expect(html).toContain(copy.detail.backToHistory);
+      expect(html).toContain(`href="/${locale}/my-programs"`);
+      expect(html).toContain(copy.detail.backToPrograms);
+    },
+  );
 });

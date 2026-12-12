@@ -6,7 +6,7 @@ export function logSecurity(event: {
     | "auth.request"
     | "email.send"
     | "db.connection"
-    | `workouts.${"start.issue" | "start" | "resume" | "read" | "active" | "save.issue" | "save" | "complete.issue" | "complete" | "cancel.issue" | "cancel" | "delete.issue" | "delete" | "cleanup"}`;
+    | `workouts.${"start.issue" | "start" | "resume" | "read" | "active" | "history" | "save.issue" | "save" | "complete.issue" | "complete" | "cancel.issue" | "cancel" | "delete.issue" | "delete" | "cleanup"}`;
   status: "ok" | "denied" | "failed";
   category?: "dependency" | "unexpected";
   durationMs?: number;

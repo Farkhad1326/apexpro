@@ -29,6 +29,7 @@ export async function ProgramShell({
         >
           <NavLink href="/programs">{t("library")}</NavLink>
           <NavLink href="/my-programs">{t("personal")}</NavLink>
+          <PrivateLink href="/my-workouts">{t("workouts")}</PrivateLink>
           <NavLink href="/exercises">{t("catalog")}</NavLink>
           {path.startsWith("/admin/") && (
             <NavLink href="/admin/programs">{t("editorial")}</NavLink>

@@ -6,11 +6,14 @@ import { failure, success, type Result } from "@/lib/result";
 import { resolveActor } from "@/server/auth/actor";
 import { matchesRenderContext } from "@/server/auth/render-context";
 import { lockIdentity } from "@/server/identity/repository";
+import { logSecurity } from "@/server/logging/security";
 import {
   workoutFailure,
   type WorkoutOperation,
 } from "@/features/workouts/server/diagnostics";
 import {
+  WORKOUT_HISTORY_PAGE_SIZE,
+  decodeWorkoutHistoryCursor,
   resumeInput,
   startTicketInput,
   startWorkoutInput,
@@ -19,9 +22,11 @@ import {
   type WorkoutTarget,
   type WorkoutReason,
   workoutReadInput,
+  workoutHistoryInput,
   saveTicketInput,
   saveWorkoutInput,
   type WorkoutDetail,
+  type WorkoutHistoryPage,
   type WorkoutView,
   type SaveWorkoutResult,
   completeTicketInput,
@@ -66,6 +71,8 @@ import {
   terminalTransition,
   insertLifecycleReceipt,
   deleteWorkoutAggregate,
+  workoutHistory,
+  activeWorkoutSummary,
 } from "@/features/workouts/server/repository";
 import {
   canonicalObservation,
@@ -344,6 +351,49 @@ export async function activeWorkout(
       if (session && !detail) return failure("DEPENDENCY_UNAVAILABLE");
       const admission = await admit(tx, actor);
       return admission.ok ? success(detail) : admission;
+    },
+  );
+}
+
+/** Owner-scoped chronological workout history with microsecond keyset pagination. */
+export async function readWorkoutHistory(
+  db: Database,
+  reference: Actor | null,
+  raw: unknown,
+): Promise<Result<WorkoutHistoryPage>> {
+  const input = workoutHistoryInput.safeParse(raw);
+  if (!input.success) return failure("VALIDATION_FAILED");
+  const cursor =
+    input.data.cursor !== undefined
+      ? decodeWorkoutHistoryCursor(input.data.cursor)
+      : null;
+  if (input.data.cursor !== undefined && cursor === null)
+    return failure("VALIDATION_FAILED");
+  return owned<WorkoutHistoryPage>(
+    db,
+    reference,
+    input.data.context,
+    "workouts.history",
+    async (tx, actor, trace) => {
+      const page = await workoutHistory(
+        tx,
+        actor.userId,
+        cursor,
+        WORKOUT_HISTORY_PAGE_SIZE,
+      );
+      const active = await activeWorkoutSummary(tx, actor.userId);
+      const admission = await admit(tx, actor);
+      if (!admission.ok) return admission;
+      logSecurity({
+        requestId: trace.requestId,
+        operation: "workouts.history",
+        status: "ok",
+      });
+      return success({
+        items: page.items,
+        nextCursor: page.nextCursor,
+        activeWorkout: active,
+      });
     },
   );
 }

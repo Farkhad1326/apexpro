@@ -10,27 +10,38 @@ import {
 import { useTranslations } from "next-intl";
 import { Check, Circle, SkipForward } from "lucide-react";
 import type { Locale } from "@/i18n/locales";
-import { authEpoch } from "@/lib/auth-transition";
 import { Button } from "@/components/ui/button";
 import type { WorkoutView } from "@/features/workouts/domain/contracts";
 import {
+  cancelPersonalWorkout,
+  completePersonalWorkout,
   getWorkoutView,
+  issueWorkoutCancelTicket,
+  issueWorkoutCompleteTicket,
   issueWorkoutSaveTicket,
   savePersonalWorkoutExercise,
 } from "@/features/workouts/server/actions";
 import {
   anyDraftDirty,
   createWorkoutEditorController,
+  dirtyEntryIds,
   exerciseDraftSets,
   type DraftSet,
   type SetFieldErrorKey,
   type WorkoutExercise,
 } from "@/features/workouts/ui/editor-controller";
+import { AlertDialogPanel } from "@/features/workouts/ui/lifecycle-dialog";
 import {
   exerciseProgress,
   formatRecordedSetMetrics,
+  isPrivateBoundaryInvalidated,
   localizedDayName,
   localizedExerciseName,
+  privateBoundaryAuthKey,
+  privateBoundaryCanReveal,
+  privateBoundaryLivenessKey,
+  subscribePrivateLiveness,
+  workoutCompletionReadiness,
   workoutProgress,
 } from "@/features/workouts/ui/workout-presentation";
 import { WorkoutTerminalView } from "@/features/workouts/ui/workout-terminal-view";
@@ -451,41 +462,28 @@ export function WorkoutWorkspace({
 }) {
   const t = useTranslations("Workouts");
   const [pending, startTransition] = useTransition();
+  const [dialogMode, setDialogMode] = useState<"complete" | "cancel" | null>(
+    null,
+  );
+  const [skippedAck, setSkippedAck] = useState(false);
+  const completeTriggerRef = useRef<HTMLButtonElement>(null);
+  const cancelTriggerRef = useRef<HTMLButtonElement>(null);
+  const confirmInFlightRef = useRef(false);
+
   const [controller] = useState(() =>
     createWorkoutEditorController({
       context,
       initialWorkout,
       issueSave: issueWorkoutSaveTicket,
       saveExercise: savePersonalWorkoutExercise,
+      issueComplete: issueWorkoutCompleteTicket,
+      completeWorkout: completePersonalWorkout,
+      issueCancel: issueWorkoutCancelTicket,
+      cancelWorkout: cancelPersonalWorkout,
       loadView: getWorkoutView,
-      livenessKey: () => {
-        const boundary = document.querySelector<HTMLElement>(
-          "[data-private-content]",
-        );
-        return boundary &&
-          !boundary.hidden &&
-          !boundary.inert &&
-          boundary.dataset.privateInvalidated !== "true" &&
-          document.visibilityState !== "hidden"
-          ? authEpoch()
-          : null;
-      },
-      authKey: () => {
-        const boundary = document.querySelector<HTMLElement>(
-          "[data-private-content]",
-        );
-        if (boundary?.dataset.privateInvalidated === "true") return null;
-        return authEpoch();
-      },
-      canReveal: () => {
-        const boundary = document.querySelector<HTMLElement>(
-          "[data-private-content]",
-        );
-        return (
-          boundary?.dataset.privateInvalidated !== "true" &&
-          document.visibilityState !== "hidden"
-        );
-      },
+      livenessKey: privateBoundaryLivenessKey,
+      authKey: privateBoundaryAuthKey,
+      canReveal: privateBoundaryCanReveal,
     }),
   );
 
@@ -494,52 +492,31 @@ export function WorkoutWorkspace({
     controller.getSnapshot,
     controller.getSnapshot,
   );
-  const lastEpochRef = useRef<string | null>(null);
+
+  const livenessActive =
+    state.concealed ||
+    (state.workout.state === "IN_PROGRESS" &&
+      state.phase !== "terminal" &&
+      state.phase !== "unavailable");
 
   useEffect(() => {
-    lastEpochRef.current = authEpoch();
-    const check = () => {
-      if (document.visibilityState === "hidden") return;
+    if (!livenessActive) return;
+    return subscribePrivateLiveness(() => {
       void controller.revalidate();
-    };
-    const onVisibility = () => {
-      if (document.visibilityState !== "hidden") check();
-    };
-    window.addEventListener("pageshow", check);
-    window.addEventListener("focus", check);
-    document.addEventListener("resume", check);
-    document.addEventListener("visibilitychange", onVisibility);
-    const interval = window.setInterval(() => {
-      const currentEpoch = authEpoch();
-      if (currentEpoch !== lastEpochRef.current) {
-        lastEpochRef.current = currentEpoch;
-        void controller.revalidate();
-      }
-    }, 250);
-    return () => {
-      window.removeEventListener("pageshow", check);
-      window.removeEventListener("focus", check);
-      document.removeEventListener("resume", check);
-      document.removeEventListener("visibilitychange", onVisibility);
-      clearInterval(interval);
-    };
-  }, [controller]);
+    });
+  }, [controller, livenessActive]);
 
   const hasAnyDirty = anyDraftDirty(state);
   useEffect(() => {
     if (
       !hasAnyDirty ||
       state.phase === "unavailable" ||
+      state.phase === "terminal" ||
       state.workout.state !== "IN_PROGRESS"
     )
       return;
     const warn = (event: BeforeUnloadEvent) => {
-      if (
-        document.querySelector(
-          '[data-private-content][data-private-invalidated="true"]',
-        )
-      )
-        return;
+      if (isPrivateBoundaryInvalidated()) return;
       event.preventDefault();
       event.returnValue = "";
     };
@@ -581,18 +558,33 @@ export function WorkoutWorkspace({
         <p role="alert" className="font-medium">
           {t("detail.unavailable")}
         </p>
-        <a
-          href={`/${locale}/my-programs`}
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
-        >
-          {t("detail.backToPrograms")}
-        </a>
+        <div className="flex flex-wrap gap-4">
+          <a
+            href={`/${locale}/my-workouts`}
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            {t("detail.backToHistory")}
+          </a>
+          <a
+            href={`/${locale}/my-programs`}
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            {t("detail.backToPrograms")}
+          </a>
+        </div>
       </section>
     );
   }
 
   if (state.workout.state !== "IN_PROGRESS" || state.phase === "terminal") {
-    return <WorkoutTerminalView locale={locale} workout={state.workout} />;
+    return (
+      <WorkoutTerminalView
+        key={`${context}:${state.workout.id}:${state.workout.state}`}
+        locale={locale}
+        context={context}
+        initialWorkout={state.workout}
+      />
+    );
   }
 
   const active = state.workout.exercises[state.activeExerciseIndex];
@@ -602,14 +594,41 @@ export function WorkoutWorkspace({
     pending ||
     state.phase === "issuing" ||
     state.phase === "saving" ||
+    state.phase === "completing" ||
+    state.phase === "cancelling" ||
     state.phase === "revalidating";
   const progress = workoutProgress(state.workout);
-  const unsavedCount = Object.values(state.dirtyByEntry).filter(Boolean).length;
+  const readiness = workoutCompletionReadiness(state.workout);
+  const dirtyIds = dirtyEntryIds(state);
+  const dirtyExercises = state.workout.exercises.filter((exercise) =>
+    dirtyIds.includes(exercise.plannedEntryId),
+  );
+  const unsavedCount = dirtyIds.length;
   const activeDrafts = exerciseDraftSets(state, active);
   const totalExercises = state.workout.exercises.length;
   const activePosition = state.activeExerciseIndex + 1;
   const retryActive = Boolean(state.pendingRetry);
+  const lifecycleRetryActive = Boolean(state.pendingLifecycleRetry);
+  const anyRetryActive = retryActive || lifecycleRetryActive;
   const conflictActive = state.conflictEntryId === active.plannedEntryId;
+  const completeBlockedByPending = readiness.pendingCount > 0;
+  const completeBlockedByNoCompleted =
+    !completeBlockedByPending && readiness.completedCount === 0;
+  const needsSkippedAck =
+    !completeBlockedByPending &&
+    !completeBlockedByNoCompleted &&
+    readiness.skippedCount > 0;
+  const canConfirmComplete =
+    !busy &&
+    unsavedCount === 0 &&
+    !completeBlockedByPending &&
+    !completeBlockedByNoCompleted &&
+    (!needsSkippedAck || skippedAck);
+
+  const closeDialog = () => {
+    if (busy || confirmInFlightRef.current) return;
+    setDialogMode(null);
+  };
 
   return (
     <div className="space-y-6" aria-busy={busy}>
@@ -812,6 +831,38 @@ export function WorkoutWorkspace({
             </div>
           )}
 
+          {lifecycleRetryActive && state.pendingLifecycleRetry && (
+            <div
+              role="alert"
+              className="space-y-3 rounded-md border border-border-strong bg-surface p-4"
+            >
+              <p className="font-medium">
+                {state.pendingLifecycleRetry.operation === "COMPLETE"
+                  ? t("editor.uncertainCompleteNotice")
+                  : t("editor.uncertainCancelNotice")}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  type="button"
+                  className="min-h-11 cursor-pointer"
+                  disabled={busy}
+                  onClick={() => perform(controller.retryPendingLifecycle)}
+                >
+                  {t("editor.retryExactAction")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 cursor-pointer"
+                  disabled={busy}
+                  onClick={() => perform(controller.reload)}
+                >
+                  {t("editor.checkLatestStatus")}
+                </Button>
+              </div>
+            </div>
+          )}
+
           <div className="space-y-2">
             <h2
               id="active-exercise-heading"
@@ -844,6 +895,7 @@ export function WorkoutWorkspace({
                   errors={setError?.fields ?? []}
                   locked={
                     busy ||
+                    lifecycleRetryActive ||
                     state.pendingRetry?.plannedEntryId === active.plannedEntryId
                   }
                   onUpdate={(patch) =>
@@ -857,7 +909,7 @@ export function WorkoutWorkspace({
               );
             })}
 
-            {state.error && !retryActive && !conflictActive && (
+            {state.error && !anyRetryActive && !conflictActive && (
               <div role="alert" className="space-y-3 rounded-md border p-4">
                 <p className="text-sm font-medium">
                   {t(`errors.${state.error}`)}
@@ -870,7 +922,7 @@ export function WorkoutWorkspace({
                     disabled={busy}
                     onClick={() => perform(controller.reload)}
                   >
-                    {t("editor.reloadLatest")}
+                    {t("editor.checkLatestStatus")}
                   </Button>
                 )}
               </div>
@@ -880,9 +932,11 @@ export function WorkoutWorkspace({
               <Button
                 type="submit"
                 className="min-h-11 w-full cursor-pointer sm:w-auto"
-                disabled={busy || retryActive || state.mustReconcile}
+                disabled={busy || anyRetryActive || state.mustReconcile}
               >
-                {busy ? t("editor.saving") : t("editor.saveExercise")}
+                {state.phase === "saving" || state.phase === "issuing"
+                  ? t("editor.saving")
+                  : t("editor.saveExercise")}
               </Button>
               {state.lastSavedEntryId === active.plannedEntryId && !busy && (
                 <span role="status" className="text-sm font-medium">
@@ -893,37 +947,225 @@ export function WorkoutWorkspace({
           </form>
 
           <section
-            aria-label={t("editor.lifecycleReserved")}
+            aria-labelledby="workout-lifecycle-heading"
             className="space-y-3 border-t pt-6"
           >
-            <p
-              id="workout-lifecycle-reserved"
-              className="text-sm text-muted-foreground"
+            <h3
+              id="workout-lifecycle-heading"
+              className="text-base font-semibold"
             >
-              {t("editor.lifecycleReserved")}
+              {t("editor.lifecycleHeading")}
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              {t("editor.lifecycleHelp")}
             </p>
             <div className="flex flex-wrap gap-3">
               <Button
+                ref={completeTriggerRef}
                 type="button"
-                className="min-h-11"
-                disabled
-                aria-describedby="workout-lifecycle-reserved"
+                className="min-h-11 cursor-pointer"
+                disabled={busy || anyRetryActive || state.mustReconcile}
+                onClick={() => {
+                  setSkippedAck(false);
+                  setDialogMode("complete");
+                }}
               >
-                {t("editor.completePlaceholder")}
+                {state.phase === "completing"
+                  ? t("editor.completing")
+                  : t("editor.completeAction")}
               </Button>
               <Button
+                ref={cancelTriggerRef}
                 type="button"
                 variant="outline"
-                className="min-h-11"
-                disabled
-                aria-describedby="workout-lifecycle-reserved"
+                className="min-h-11 cursor-pointer"
+                disabled={busy || anyRetryActive || state.mustReconcile}
+                onClick={() => setDialogMode("cancel")}
               >
-                {t("editor.cancelPlaceholder")}
+                {state.phase === "cancelling"
+                  ? t("editor.cancelling")
+                  : t("editor.cancelAction")}
               </Button>
             </div>
           </section>
         </section>
       </div>
+
+      <AlertDialogPanel
+        open={dialogMode === "complete"}
+        titleId="workout-complete-dialog-title"
+        descriptionId="workout-complete-dialog-desc"
+        title={t("editor.completeDialogTitle")}
+        busy={busy}
+        focusKey={unsavedCount > 0 ? "dirty" : "ready"}
+        triggerRef={completeTriggerRef}
+        onClose={closeDialog}
+      >
+        {unsavedCount > 0 ? (
+          <div className="space-y-3">
+            <p className="font-medium">
+              {t("editor.completeDirtyNotice", { count: unsavedCount })}
+            </p>
+            <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+              {dirtyExercises.map((exercise) => (
+                <li key={exercise.plannedEntryId}>
+                  {exercise.position}. {localizedExerciseName(exercise, locale)}
+                </li>
+              ))}
+            </ul>
+            <p className="text-muted-foreground">
+              {t("editor.completeDirtyExplain")}
+            </p>
+            <div className="flex flex-wrap justify-end gap-3 pt-2">
+              <Button
+                type="button"
+                className="min-h-11 cursor-pointer"
+                disabled={busy}
+                onClick={closeDialog}
+              >
+                {t("editor.returnToEditor")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 cursor-pointer"
+                disabled={busy}
+                onClick={() => {
+                  setSkippedAck(false);
+                  controller.discardAllDrafts();
+                }}
+              >
+                {t("editor.discardDraftsAndContinue")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-muted-foreground">
+              {t("editor.completeReadinessSummary", {
+                completed: readiness.completedCount,
+                skipped: readiness.skippedCount,
+                pending: readiness.pendingCount,
+              })}
+            </p>
+            {completeBlockedByPending && (
+              <p role="alert" className="font-medium text-destructive">
+                {t("errors.unresolvedSets")}
+              </p>
+            )}
+            {completeBlockedByNoCompleted && (
+              <p role="alert" className="font-medium text-destructive">
+                {t("errors.noCompletedSets")}
+              </p>
+            )}
+            {needsSkippedAck && (
+              <div className="space-y-2 rounded-md border bg-surface p-3">
+                <p className="text-muted-foreground">
+                  {t("editor.completeSkippedNotice", {
+                    count: readiness.skippedCount,
+                  })}
+                </p>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="size-4 shrink-0"
+                    checked={skippedAck}
+                    disabled={busy}
+                    onChange={(event) => setSkippedAck(event.target.checked)}
+                  />
+                  <span>{t("editor.completeSkippedAckLabel")}</span>
+                </label>
+              </div>
+            )}
+            {!completeBlockedByPending && !completeBlockedByNoCompleted && (
+              <p className="text-muted-foreground">
+                {t("editor.completeIrreversible")}
+              </p>
+            )}
+            <div className="flex flex-wrap justify-end gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 cursor-pointer"
+                disabled={busy}
+                onClick={closeDialog}
+              >
+                {t("editor.returnToEditor")}
+              </Button>
+              <Button
+                type="button"
+                className="min-h-11 cursor-pointer"
+                disabled={!canConfirmComplete}
+                onClick={() => {
+                  if (busy || !canConfirmComplete || confirmInFlightRef.current)
+                    return;
+                  confirmInFlightRef.current = true;
+                  perform(async () => {
+                    try {
+                      await controller.complete(needsSkippedAck && skippedAck);
+                      setDialogMode(null);
+                    } finally {
+                      confirmInFlightRef.current = false;
+                    }
+                  });
+                }}
+              >
+                {busy ? t("editor.completing") : t("editor.completeConfirm")}
+              </Button>
+            </div>
+          </div>
+        )}
+      </AlertDialogPanel>
+
+      <AlertDialogPanel
+        open={dialogMode === "cancel"}
+        titleId="workout-cancel-dialog-title"
+        descriptionId="workout-cancel-dialog-desc"
+        title={t("editor.cancelDialogTitle")}
+        busy={busy}
+        triggerRef={cancelTriggerRef}
+        onClose={closeDialog}
+      >
+        <p className="text-muted-foreground">
+          {t("editor.cancelDialogDescription")}
+        </p>
+        {unsavedCount > 0 && (
+          <p role="alert" className="font-medium text-destructive">
+            {t("editor.cancelDirtyWarning", { count: unsavedCount })}
+          </p>
+        )}
+        <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 cursor-pointer"
+            disabled={busy}
+            onClick={closeDialog}
+          >
+            {t("editor.returnToEditor")}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            className="min-h-11 cursor-pointer"
+            disabled={busy}
+            onClick={() => {
+              if (busy || confirmInFlightRef.current) return;
+              confirmInFlightRef.current = true;
+              perform(async () => {
+                try {
+                  await controller.cancel();
+                  setDialogMode(null);
+                } finally {
+                  confirmInFlightRef.current = false;
+                }
+              });
+            }}
+          >
+            {busy ? t("editor.cancelling") : t("editor.cancelConfirm")}
+          </Button>
+        </div>
+      </AlertDialogPanel>
     </div>
   );
 }

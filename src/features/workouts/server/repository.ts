@@ -20,9 +20,13 @@ import type {
   SaveClaims,
   LifecycleClaims,
 } from "@/features/workouts/server/tickets";
-import type {
-  WorkoutDetail,
-  WorkoutView,
+import {
+  encodeWorkoutHistoryCursor,
+  type ActiveWorkoutSummary,
+  type WorkoutDetail,
+  type WorkoutHistoryCursor,
+  type WorkoutHistoryItem,
+  type WorkoutView,
 } from "@/features/workouts/domain/contracts";
 import {
   observationSchema,
@@ -555,4 +559,178 @@ export async function deleteWorkoutAggregate(
       ),
     )
     .returning({ id: workoutSession.id });
+}
+
+type HistoryRow = {
+  id: string;
+  state: "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+  started_at_us: string;
+  ended_at_us: string | null;
+  program_title: string;
+  day_name: string;
+  day_name_az: string;
+  completed_sets_count: number;
+  skipped_sets_count: number;
+  pending_sets_count: number;
+  total_sets_count: number;
+};
+
+type ActiveSummaryRow = {
+  id: string;
+  version: number;
+  state: "IN_PROGRESS";
+  started_at_us: string;
+  program_title: string;
+  day_name: string;
+  day_name_az: string;
+  completed_sets_count: number;
+  skipped_sets_count: number;
+  pending_sets_count: number;
+  total_sets_count: number;
+};
+
+/**
+ * Owner-scoped keyset-paginated workout history leveraging
+ * workout_owner_history_idx (owner_id, started_at DESC, id DESC).
+ * Exact UTC microsecond projection prevents JS Date sub-millisecond tie loss.
+ */
+export async function workoutHistory(
+  tx: IdentityTransaction,
+  owner: string,
+  cursor: WorkoutHistoryCursor | null,
+  limit: number,
+): Promise<{
+  items: ReadonlyArray<WorkoutHistoryItem>;
+  nextCursor: string | null;
+}> {
+  const fetchLimit = limit + 1;
+  const cursorPredicate = cursor
+    ? sql`AND (ws.started_at, ws.id) < (${cursor.startedAtUs}::timestamptz, ${cursor.id}::uuid)`
+    : sql``;
+  const result = await tx.execute<HistoryRow>(sql`
+    WITH page AS (
+      SELECT
+        ws.id,
+        ws.state,
+        to_char(ws.started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS started_at_us,
+        CASE
+          WHEN ws.ended_at IS NULL THEN NULL
+          ELSE to_char(ws.ended_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
+        END AS ended_at_us,
+        pr.title AS program_title,
+        pd.name AS day_name,
+        pd.name_az AS day_name_az,
+        ws.started_at
+      FROM public.workout_session ws
+      INNER JOIN public.program_revision pr
+        ON pr.id = ws.revision_id AND pr.program_id = ws.program_id
+      INNER JOIN public.program_day pd
+        ON pd.revision_id = ws.revision_id AND pd.id = ws.day_id
+      WHERE ws.owner_id = ${owner}::uuid
+        AND ws.sets_initialized = true
+        ${cursorPredicate}
+      ORDER BY ws.started_at DESC, ws.id DESC
+      LIMIT ${fetchLimit}
+    )
+    SELECT
+      p.id,
+      p.state,
+      p.started_at_us,
+      p.ended_at_us,
+      p.program_title,
+      p.day_name,
+      p.day_name_az,
+      COALESCE(counts.completed_sets_count, 0)::integer AS completed_sets_count,
+      COALESCE(counts.skipped_sets_count, 0)::integer AS skipped_sets_count,
+      COALESCE(counts.pending_sets_count, 0)::integer AS pending_sets_count,
+      COALESCE(counts.total_sets_count, 0)::integer AS total_sets_count
+    FROM page p
+    LEFT JOIN LATERAL (
+      SELECT
+        count(*) FILTER (WHERE wss.status = 'COMPLETED')::integer AS completed_sets_count,
+        count(*) FILTER (WHERE wss.status = 'SKIPPED')::integer AS skipped_sets_count,
+        count(*) FILTER (WHERE wss.status = 'PENDING')::integer AS pending_sets_count,
+        count(*)::integer AS total_sets_count
+      FROM public.workout_session_set wss
+      WHERE wss.owner_id = ${owner}::uuid AND wss.session_id = p.id
+    ) counts ON true
+    ORDER BY p.started_at DESC, p.id DESC
+  `);
+  const hasMore = result.rows.length > limit;
+  const pageRows = hasMore ? result.rows.slice(0, limit) : result.rows;
+  const items: WorkoutHistoryItem[] = pageRows.map((row) => ({
+    id: row.id,
+    state: row.state,
+    startedAt: row.started_at_us,
+    endedAt: row.ended_at_us,
+    programTitle: row.program_title,
+    dayName: row.day_name,
+    dayNameAz: row.day_name_az,
+    completedSetsCount: Number(row.completed_sets_count),
+    skippedSetsCount: Number(row.skipped_sets_count),
+    pendingSetsCount: Number(row.pending_sets_count),
+    totalSetsCount: Number(row.total_sets_count),
+  }));
+  const lastRow = hasMore ? pageRows[pageRows.length - 1] : undefined;
+  const nextCursor = lastRow
+    ? encodeWorkoutHistoryCursor({
+        startedAtUs: lastRow.started_at_us,
+        id: lastRow.id,
+      })
+    : null;
+  return { items, nextCursor };
+}
+
+/** Owner-scoped active unfinished workout summary using workout_one_unfinished. */
+export async function activeWorkoutSummary(
+  tx: IdentityTransaction,
+  owner: string,
+): Promise<ActiveWorkoutSummary | null> {
+  const result = await tx.execute<ActiveSummaryRow>(sql`
+    SELECT
+      ws.id,
+      ws.version,
+      ws.state,
+      to_char(ws.started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS started_at_us,
+      pr.title AS program_title,
+      pd.name AS day_name,
+      pd.name_az AS day_name_az,
+      COALESCE(counts.completed_sets_count, 0)::integer AS completed_sets_count,
+      COALESCE(counts.skipped_sets_count, 0)::integer AS skipped_sets_count,
+      COALESCE(counts.pending_sets_count, 0)::integer AS pending_sets_count,
+      COALESCE(counts.total_sets_count, 0)::integer AS total_sets_count
+    FROM public.workout_session ws
+    INNER JOIN public.program_revision pr
+      ON pr.id = ws.revision_id AND pr.program_id = ws.program_id
+    INNER JOIN public.program_day pd
+      ON pd.revision_id = ws.revision_id AND pd.id = ws.day_id
+    LEFT JOIN LATERAL (
+      SELECT
+        count(*) FILTER (WHERE wss.status = 'COMPLETED')::integer AS completed_sets_count,
+        count(*) FILTER (WHERE wss.status = 'SKIPPED')::integer AS skipped_sets_count,
+        count(*) FILTER (WHERE wss.status = 'PENDING')::integer AS pending_sets_count,
+        count(*)::integer AS total_sets_count
+      FROM public.workout_session_set wss
+      WHERE wss.owner_id = ${owner}::uuid AND wss.session_id = ws.id
+    ) counts ON true
+    WHERE ws.owner_id = ${owner}::uuid
+      AND ws.state = 'IN_PROGRESS'
+      AND ws.sets_initialized = true
+    LIMIT 1
+  `);
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    version: Number(row.version),
+    state: "IN_PROGRESS",
+    startedAt: row.started_at_us,
+    programTitle: row.program_title,
+    dayName: row.day_name,
+    dayNameAz: row.day_name_az,
+    completedSetsCount: Number(row.completed_sets_count),
+    skippedSetsCount: Number(row.skipped_sets_count),
+    pendingSetsCount: Number(row.pending_sets_count),
+    totalSetsCount: Number(row.total_sets_count),
+  };
 }

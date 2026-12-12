@@ -74,6 +74,7 @@ describe("PersonalWorkoutWorkspace coordination", () => {
       const html = renderToStaticMarkup(
         jsx(NextIntlClientProvider, {
           locale,
+          timeZone: "Asia/Baku",
           messages: {
             Programs: messages.Programs,
             Workouts: messages.Workouts,
@@ -113,6 +114,7 @@ describe("PersonalWorkoutWorkspace coordination", () => {
     const html = renderToStaticMarkup(
       jsx(NextIntlClientProvider, {
         locale: "en",
+        timeZone: "Asia/Baku",
         messages: {
           Programs: en.Programs,
           Workouts: en.Workouts,

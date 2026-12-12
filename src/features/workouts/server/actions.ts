@@ -11,6 +11,7 @@ import {
   startTicketInput,
   startWorkoutInput,
   workoutReadInput,
+  workoutHistoryInput,
   saveTicketInput,
   saveWorkoutInput,
   completeTicketInput,
@@ -24,6 +25,7 @@ import {
   workoutResume,
   readWorkout,
   readWorkoutView,
+  readWorkoutHistory,
   activeWorkout,
   issueWorkoutSave,
   saveWorkoutExercise,
@@ -77,6 +79,9 @@ export async function getPersonalWorkout(raw: unknown) {
 }
 export async function getWorkoutView(raw: unknown) {
   return execute(raw, workoutReadInput, readWorkoutView);
+}
+export async function getWorkoutHistory(raw: unknown) {
+  return execute(raw, workoutHistoryInput, readWorkoutHistory);
 }
 export async function issueWorkoutSaveTicket(raw: unknown) {
   return execute(raw, saveTicketInput, issueWorkoutSave);
