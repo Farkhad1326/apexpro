@@ -6,11 +6,37 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Verification and reset URLs contain credentials. Never log those requests.
   logging: {
-    incomingRequests: { ignore: [/\/api\/auth\//] },
+    incomingRequests: {
+      ignore: [/\/api\/auth\//, /\/(verify-email|reset-password)/],
+    },
     serverFunctions: false,
   },
   async headers() {
     return [
+      {
+        source: "/:locale/sign-in",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
+      },
+      {
+        source: "/:locale/sign-up",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
+      },
+      {
+        source: "/:locale/verify-email",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
+      },
+      {
+        source: "/:locale/reset-password",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
+      },
       {
         source: "/:locale/profile/:path*",
         headers: [

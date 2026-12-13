@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PrivateLink } from "@/components/private-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/locales";
@@ -65,12 +66,29 @@ export default async function FoundationPage({ params }: Props) {
           {shell("en")}
         </Link>
       </nav>
-      <Link
-        href="/exercises"
-        className="mt-8 inline-flex font-semibold underline underline-offset-4"
-      >
-        {catalog("title")}
-      </Link>
+      <div className="mt-8 flex flex-wrap items-center gap-6">
+        <PrivateLink
+          href="/sign-in"
+          locale={locale}
+          className={buttonVariants({ className: "min-h-11" })}
+        >
+          {t("signIn")}
+        </PrivateLink>
+        <PrivateLink
+          href="/exercises"
+          locale={locale}
+          className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+        >
+          {catalog("title")}
+        </PrivateLink>
+        <PrivateLink
+          href="/programs"
+          locale={locale}
+          className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+        >
+          {catalog("programs")}
+        </PrivateLink>
+      </div>
     </main>
   );
 }

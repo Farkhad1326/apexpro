@@ -2,7 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { authEpoch, transitionChannel } from "@/lib/auth-transition";
+import {
+  authEpoch,
+  isAuthRedirectPending,
+  transitionChannel,
+} from "@/lib/auth-transition";
 
 /** Private content starts concealed, including cached RSC/history restorations.
  * A full document reload discards the router and drafts when context changes. */
@@ -30,8 +34,9 @@ export function PrivateBoundary({
     const reload = (invalidated = false) => {
       // Only an authoritative context mismatch permits discarding dirty drafts
       // without a prompt. Concealment during validation/history is temporary.
-      if (invalidated) node.dataset.privateInvalidated = "true";
       conceal();
+      if (isAuthRedirectPending()) return;
+      if (invalidated) node.dataset.privateInvalidated = "true";
       window.location.reload();
       // A native dirty-editor prompt may cancel an ordinary history reload.
       // Revalidate before restoring interaction instead of leaving it concealed.
@@ -59,7 +64,8 @@ export function PrivateBoundary({
         if (
           response.status !== 204 ||
           started !== authEpoch() ||
-          document.visibilityState === "hidden"
+          document.visibilityState === "hidden" ||
+          isAuthRedirectPending()
         )
           return;
         epoch = started;

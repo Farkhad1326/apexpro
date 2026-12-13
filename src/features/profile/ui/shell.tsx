@@ -28,6 +28,7 @@ export async function ProfileShell({
           >
             <Link href="/profile">{t("title")}</Link>
             <Link href="/profile/measurements">{t("history")}</Link>
+            <Link href="/profile/security">{t("security")}</Link>
             <Link href="/my-programs">{t("programs")}</Link>
             <Link href="/my-workouts">{t("workouts")}</Link>
             <Link href={path} locale="az" lang="az">
