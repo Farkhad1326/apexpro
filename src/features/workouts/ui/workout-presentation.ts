@@ -115,6 +115,172 @@ export function workoutCompletionReadiness(
   };
 }
 
+const MICRO_SCALE = 1_000_000n;
+
+function parseMicroDecimal(raw: string): bigint | null {
+  const trimmed = raw.trim();
+  if (!/^[0-9]+(?:[.,][0-9]{1,6})?$/.test(trimmed)) return null;
+  const [whole, fraction = ""] = trimmed.replace(",", ".").split(".");
+  return BigInt(whole!) * MICRO_SCALE + BigInt(fraction.padEnd(6, "0"));
+}
+
+function formatMicroDecimal(micros: bigint): string {
+  const negative = micros < 0n;
+  const abs = negative ? -micros : micros;
+  const whole = abs / MICRO_SCALE;
+  const frac = String(abs % MICRO_SCALE)
+    .padStart(6, "0")
+    .replace(/0+$/, "");
+  const prefix = negative ? "-" : "";
+  return frac ? `${prefix}${whole}.${frac}` : `${prefix}${whole}`;
+}
+
+export type CockpitProgress = Readonly<{
+  done: number;
+  total: number;
+  completedCount: number;
+  skippedCount: number;
+  pendingCount: number;
+  percent: number;
+}>;
+
+/**
+ * Computes cockpit progress percentage strictly from persisted WorkoutView sets.
+ */
+export function computeCockpitProgress(
+  workout: Pick<WorkoutView, "exercises">,
+): CockpitProgress {
+  const readiness = workoutCompletionReadiness(workout);
+  const done = readiness.completedCount + readiness.skippedCount;
+  const total = readiness.totalCount;
+  const percent =
+    total === 0
+      ? 0
+      : Math.min(100, Math.max(0, Math.round((done / total) * 100)));
+  return {
+    done,
+    total,
+    completedCount: readiness.completedCount,
+    skippedCount: readiness.skippedCount,
+    pendingCount: readiness.pendingCount,
+    percent,
+  };
+}
+
+export type WorkoutVolume = Readonly<{
+  kg: number;
+  lb: number;
+  hasKg: boolean;
+  hasLb: boolean;
+  hasVolume: boolean;
+}>;
+
+/**
+ * Sums real persisted COMPLETED load × reps volume strictly for `load_reps`
+ * exercises, separated by unit to avoid synthetic unit conversions.
+ */
+export function computeWorkoutVolume(
+  workout: Pick<WorkoutView, "exercises">,
+): WorkoutVolume {
+  let kgMicros = 0n;
+  let lbMicros = 0n;
+  let hasKg = false;
+  let hasLb = false;
+  for (const exercise of workout.exercises) {
+    if (exercise.tracking !== "load_reps") continue;
+    for (const set of exercise.sets) {
+      if (
+        set.status !== "COMPLETED" ||
+        set.load === null ||
+        set.reps === null ||
+        set.loadUnit === null
+      )
+        continue;
+      const loadMicros = parseMicroDecimal(set.load);
+      if (loadMicros === null || set.reps < 0) continue;
+      const setVolume = loadMicros * BigInt(set.reps);
+      if (set.loadUnit === "kg") {
+        kgMicros += setVolume;
+        hasKg = true;
+      } else {
+        lbMicros += setVolume;
+        hasLb = true;
+      }
+    }
+  }
+  const toRounded = (micros: bigint) =>
+    Math.round((Number(micros) / Number(MICRO_SCALE)) * 10) / 10;
+  return {
+    kg: toRounded(kgMicros),
+    lb: toRounded(lbMicros),
+    hasKg,
+    hasLb,
+    hasVolume: hasKg || hasLb,
+  };
+}
+
+/**
+ * ICU-independent tabular number formatter for deterministic SSR & hydration.
+ */
+export function formatVolumeValue(value: number): string {
+  if (!Number.isFinite(value)) return "0";
+  const rounded = Math.round(value * 10) / 10;
+  const fixed = Number.isInteger(rounded)
+    ? String(rounded)
+    : rounded.toFixed(1);
+  const [whole, fraction] = fixed.split(".");
+  const grouped = (whole ?? "0").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return fraction ? `${grouped}.${fraction}` : grouped;
+}
+
+export type StepNumericOptions = Readonly<{
+  min: number;
+  max: number;
+  integer?: boolean;
+}>;
+
+/**
+ * Pure exact stepper for workout set inputs using scaled micro-integer math.
+ * Supports `.` or `,` decimal separators, clamps to `[min, max]`, and leaves
+ * invalid non-empty user text untouched so field validation stays transparent.
+ */
+export function stepNumericInputValue(
+  raw: string,
+  delta: number,
+  options: StepNumericOptions,
+): string {
+  if (!Number.isFinite(delta)) return raw;
+  const trimmed = raw.trim();
+  const minMicros = BigInt(Math.round(options.min * 1_000_000));
+  const maxMicros = BigInt(Math.round(options.max * 1_000_000));
+  const deltaMicros = BigInt(Math.round(delta * 1_000_000));
+
+  let baseMicros: bigint;
+  if (trimmed === "") {
+    baseMicros = 0n;
+  } else if (options.integer) {
+    if (!/^[0-9]+$/.test(trimmed)) return raw;
+    baseMicros = BigInt(trimmed) * MICRO_SCALE;
+  } else {
+    const parsed = parseMicroDecimal(trimmed);
+    if (parsed === null) return raw;
+    baseMicros = parsed;
+  }
+
+  let nextMicros = baseMicros + deltaMicros;
+  if (nextMicros < minMicros) nextMicros = minMicros;
+  if (nextMicros > maxMicros) nextMicros = maxMicros;
+
+  if (options.integer) {
+    return String(nextMicros / MICRO_SCALE);
+  }
+  return formatMicroDecimal(nextMicros);
+}
+
+export function formatOrdinalIndex(index: number): string {
+  return String(Math.max(0, Math.trunc(index))).padStart(2, "0");
+}
+
 /** Shared AC 39 PrivateBoundary DOM liveness and auth-epoch helpers. */
 export function privateBoundaryElement(): HTMLElement | null {
   if (typeof document === "undefined") return null;

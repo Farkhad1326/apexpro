@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { createElement, type ReactNode } from "react";
 import { jsx } from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -47,6 +49,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next-intl/server", () => ({
   setRequestLocale: mocks.setRequestLocale,
+  getLocale: async () => "en",
   getMessages: async () => en,
   getTranslations: async (namespace?: string) => {
     const scope =
@@ -54,7 +57,9 @@ vi.mock("next-intl/server", () => ({
         ? en.Workouts
         : namespace === "Workouts.shell"
           ? en.Workouts.shell
-          : en;
+          : namespace === "AppShell"
+            ? en.AppShell
+            : en;
     return (key: string) => {
       const parts = key.split(".");
       let current: unknown = scope;
@@ -99,11 +104,18 @@ vi.mock("@/components/private-link", () => ({
 vi.mock("@/features/workouts/ui/shell", () => ({
   WorkoutShell: ({
     context,
+    chrome = "full",
     children,
   }: {
     context: string;
+    chrome?: "full" | "minimal";
     children?: ReactNode;
-  }) => createElement("main", { "data-private-context": context }, children),
+  }) =>
+    createElement(
+      "main",
+      { "data-private-context": context, "data-chrome": chrome },
+      children,
+    ),
 }));
 vi.mock("@/features/workouts/ui/editor-controller", async (importOriginal) => {
   const actual =
@@ -120,11 +132,22 @@ vi.mock("@/features/workouts/ui/editor-controller", async (importOriginal) => {
 });
 
 import nextConfig from "@/../next.config";
-import { createWorkoutEditorController } from "@/features/workouts/ui/editor-controller";
+import {
+  createWorkoutEditorController,
+  isSetDraftDirty,
+  type DraftSet,
+} from "@/features/workouts/ui/editor-controller";
 import {
   ConflictReviewBanner,
   WorkoutWorkspace,
 } from "@/features/workouts/ui/workout-editor";
+import {
+  computeCockpitProgress,
+  computeWorkoutVolume,
+  formatOrdinalIndex,
+  formatVolumeValue,
+  stepNumericInputValue,
+} from "@/features/workouts/ui/workout-presentation";
 import { PrivateWorkoutPage } from "@/features/workouts/ui/private-workout-page";
 
 function sampleWorkout(state: WorkoutView["state"]): WorkoutView {
@@ -308,6 +331,7 @@ describe("workout editor SSR and route contracts", () => {
     );
     expect(unauthHtml).toContain(en.Workouts.detail.unauthenticated);
     expect(unauthHtml).toContain('href="/en/my-programs"');
+    expect(unauthHtml).toContain('data-chrome="full"');
 
     mocks.actor.mockResolvedValue({ userId: "owner", sessionId: "s" });
     const badIdHtml = renderToStaticMarkup(
@@ -315,6 +339,7 @@ describe("workout editor SSR and route contracts", () => {
     );
     expect(badIdHtml).toContain(en.Workouts.detail.unavailable);
     expect(badIdHtml).toContain('href="/en/my-programs"');
+    expect(badIdHtml).toContain('data-chrome="full"');
     expect(mocks.readWorkoutView).not.toHaveBeenCalled();
 
     mocks.readWorkoutView.mockResolvedValueOnce({
@@ -328,6 +353,7 @@ describe("workout editor SSR and route contracts", () => {
       }),
     );
     expect(missingHtml).toContain(en.Workouts.detail.unavailable);
+    expect(missingHtml).toContain('data-chrome="full"');
 
     mocks.readWorkoutView.mockResolvedValueOnce({
       ok: true,
@@ -340,6 +366,7 @@ describe("workout editor SSR and route contracts", () => {
       }),
     );
     expect(activeHtml).toContain(en.Workouts.editor.saveExercise);
+    expect(activeHtml).toContain('data-chrome="minimal"');
 
     mocks.readWorkoutView.mockResolvedValueOnce({
       ok: true,
@@ -353,6 +380,7 @@ describe("workout editor SSR and route contracts", () => {
     );
     expect(terminalHtml).toContain(en.Workouts.detail.readOnlyNotice);
     expect(terminalHtml).toContain(en.Workouts.detail.deleteAction);
+    expect(terminalHtml).toContain('data-chrome="full"');
     expect(terminalHtml).not.toContain(en.Workouts.editor.saveExercise);
   });
 
@@ -545,4 +573,446 @@ describe("workout editor SSR and route contracts", () => {
       expect(html).toContain(copy.detail.backToPrograms);
     },
   );
+
+  it.each(["az", "en"] as const)(
+    "renders %s Obsidian Carbon cockpit chrome with 3px progress bar, 48px steppers, tabular telemetry, and zero glassmorphism",
+    (locale) => {
+      const base = sampleWorkout("IN_PROGRESS");
+      const withCompletedSet: WorkoutView = {
+        ...base,
+        exercises: [
+          {
+            ...base.exercises[0]!,
+            sets: [
+              {
+                ...base.exercises[0]!.sets[0]!,
+                status: "COMPLETED",
+                load: "72.5",
+                reps: 8,
+                loadUnit: "kg",
+              },
+              base.exercises[0]!.sets[1]!,
+            ],
+          },
+          base.exercises[1]!,
+        ],
+      };
+      const html = renderWorkspace(locale, withCompletedSet);
+      const copy = (locale === "az" ? az : en).Workouts;
+
+      // Top 3px Kinetic Lime progress bar (1 of 3 sets = 33%) & responsive stickiness
+      expect(html).toContain('role="progressbar"');
+      expect(html).toContain('data-slot="cockpit-progress-bar"');
+      expect(html).toContain('aria-valuenow="33"');
+      expect(html).toContain("sticky top-0 z-40 h-[3px]");
+      expect(html).toContain("bg-primary");
+      expect(html).toContain("lg:sticky lg:top-[3px]");
+      expect(html).toContain("lg:top-48");
+
+      // Tactile 48px gym ergonomics & localized stepper aria-labels
+      expect(html).toContain("min-h-12");
+      expect(html).toContain("min-w-12");
+      expect(html).toContain("tabular-nums");
+      expect(html).toContain(
+        `aria-label="${copy.editor.decreaseLoad.replace("{ordinal}", "1")}"`,
+      );
+      expect(html).toContain(
+        `aria-label="${copy.editor.increaseLoad.replace("{ordinal}", "1")}"`,
+      );
+      expect(html).toContain(
+        `aria-label="${copy.editor.decreaseReps.replace("{ordinal}", "1")}"`,
+      );
+      expect(html).toContain(
+        `aria-label="${copy.editor.increaseReps.replace("{ordinal}", "1")}"`,
+      );
+
+      // Real computed volume readout (72.5 * 8 = 580 kg) & queue labels
+      expect(html).toContain(copy.editor.sessionQueue);
+      expect(html).toContain(copy.editor.volumeLabel);
+      expect(html).toContain("580 kg");
+      expect(html).toContain(`href="/${locale}/my-workouts"`);
+
+      // Zero glassmorphism in cockpit content
+      expect(html).not.toContain("backdrop-blur");
+      expect(html).not.toContain("liquid-glass");
+    },
+  );
+
+  it.each(["az", "en"] as const)(
+    "renders %s terminal dossier with summary telemetry tiles, timestamps, and zero glassmorphism",
+    (locale) => {
+      const completed = sampleWorkout("COMPLETED");
+      const html = renderWorkspace(locale, completed);
+      const copy = (locale === "az" ? az : en).Workouts;
+
+      expect(html).toContain('data-slot="workout-terminal-dossier"');
+      expect(html).toContain(copy.detail.dossierEyebrow);
+      expect(html).toContain(copy.detail.completedSetsLabel);
+      expect(html).toContain(copy.detail.skippedSetsLabel);
+      expect(html).toContain(copy.detail.exercisesCountLabel);
+      expect(html).toContain(copy.detail.volumeLabel);
+      expect(html).toContain("560 kg");
+      expect(html).toContain("tabular-nums");
+      expect(html).not.toContain("backdrop-blur");
+      expect(html).not.toContain("liquid-glass");
+    },
+  );
+
+  it("conceals private cockpit payload inside PrivateBoundary and omits Liquid Glass in real minimal WorkoutShell", async () => {
+    const actualShell = await vi.importActual<
+      typeof import("@/features/workouts/ui/shell")
+    >("@/features/workouts/ui/shell");
+    const resolveAsyncTree = async (node: ReactNode): Promise<ReactNode> => {
+      if (
+        node &&
+        typeof node === "object" &&
+        "type" in node &&
+        typeof node.type === "function" &&
+        node.type.constructor.name === "AsyncFunction"
+      ) {
+        const candidate = node as {
+          type: (props: Record<string, unknown>) => Promise<ReactNode>;
+          props: Record<string, unknown>;
+        };
+        return resolveAsyncTree(await candidate.type(candidate.props));
+      }
+      return node;
+    };
+
+    const secretPayload = "PRIVATE_WORKOUT_COCKPIT_PAYLOAD_142_5_KG";
+    const element = await resolveAsyncTree(
+      await actualShell.WorkoutShell({
+        context: "f".repeat(64),
+        path: "/my-workouts/8b70c69a-29fd-4f7c-b0d4-617f53a2a121",
+        chrome: "minimal",
+        children: createElement("p", null, secretPayload),
+      }),
+    );
+    const html = renderToStaticMarkup(element);
+
+    expect(html).toContain('data-chrome="minimal"');
+    expect(html).toContain('id="main-content"');
+    expect(html).toContain("env(safe-area-inset-bottom)");
+    expect(html).not.toContain("liquid-glass-capsule");
+    expect(html).not.toContain("<footer");
+    expect(html).toContain("data-private-skeleton");
+    expect(html).toContain("data-private-content");
+    const concealedIndex = html.indexOf("data-private-content");
+    const secretIndex = html.indexOf(secretPayload);
+    expect(secretIndex).toBeGreaterThan(concealedIndex);
+  });
+
+  it("computes cockpit progress, volume, and numeric steppers deterministically with zero float drift", () => {
+    const empty = computeCockpitProgress({ exercises: [] });
+    expect(empty).toEqual({
+      done: 0,
+      total: 0,
+      completedCount: 0,
+      skippedCount: 0,
+      pendingCount: 0,
+      percent: 0,
+    });
+
+    const completed = sampleWorkout("COMPLETED");
+    expect(computeCockpitProgress(completed)).toEqual({
+      done: 2,
+      total: 3,
+      completedCount: 1,
+      skippedCount: 1,
+      pendingCount: 1,
+      percent: 67,
+    });
+
+    const pendingWorkout = sampleWorkout("IN_PROGRESS");
+    expect(computeWorkoutVolume(pendingWorkout)).toEqual({
+      kg: 0,
+      lb: 0,
+      hasKg: false,
+      hasLb: false,
+      hasVolume: false,
+    });
+
+    expect(computeWorkoutVolume(completed)).toEqual({
+      kg: 560,
+      lb: 0,
+      hasKg: true,
+      hasLb: false,
+      hasVolume: true,
+    });
+
+    const explicitZeroLb: WorkoutView = {
+      ...completed,
+      exercises: [
+        {
+          ...completed.exercises[0]!,
+          planned: {
+            ...emptyPrescription(),
+            sets: 1,
+            repsMin: 8,
+            repsMax: 10,
+            load: 45,
+            loadUnit: "lb",
+          },
+          sets: [
+            {
+              ...completed.exercises[0]!.sets[0]!,
+              status: "COMPLETED",
+              load: "0",
+              reps: 10,
+              loadUnit: "lb",
+            },
+          ],
+        },
+      ],
+    };
+    expect(computeWorkoutVolume(explicitZeroLb)).toEqual({
+      kg: 0,
+      lb: 0,
+      hasKg: false,
+      hasLb: true,
+      hasVolume: true,
+    });
+
+    const zeroLbActiveHtml = renderWorkspace("en", {
+      ...explicitZeroLb,
+      state: "IN_PROGRESS",
+      endedAt: null,
+    });
+    expect(zeroLbActiveHtml).toContain(">0 lb</p>");
+    expect(zeroLbActiveHtml).not.toContain(">0 kg</p>");
+
+    const zeroLbTerminalHtml = renderWorkspace("en", explicitZeroLb);
+    expect(zeroLbTerminalHtml).toContain(">0 lb</p>");
+    expect(zeroLbTerminalHtml).not.toContain(">0 kg</p>");
+
+    const mixedUnits: WorkoutView = {
+      ...completed,
+      exercises: [
+        {
+          ...completed.exercises[0]!,
+          sets: [
+            {
+              ...completed.exercises[0]!.sets[0]!,
+              status: "COMPLETED",
+              load: "17.5",
+              reps: 8,
+              loadUnit: "kg",
+            },
+            {
+              ...completed.exercises[0]!.sets[1]!,
+              status: "COMPLETED",
+              load: "45.5",
+              reps: 10,
+              loadUnit: "lb",
+            },
+          ],
+        },
+      ],
+    };
+    expect(computeWorkoutVolume(mixedUnits)).toEqual({
+      kg: 140,
+      lb: 455,
+      hasKg: true,
+      hasLb: true,
+      hasVolume: true,
+    });
+    expect(formatVolumeValue(3420)).toBe("3,420");
+    expect(formatVolumeValue(1425.5)).toBe("1,425.5");
+    expect(formatOrdinalIndex(3)).toBe("03");
+
+    // Weight ±2.5 stepping, comma support, non-negative floor, max cap, exact micro-math
+    expect(stepNumericInputValue("", 2.5, { min: 0, max: 2000 })).toBe("2.5");
+    expect(stepNumericInputValue("", -2.5, { min: 0, max: 2000 })).toBe("0");
+    expect(stepNumericInputValue("70", 2.5, { min: 0, max: 2000 })).toBe(
+      "72.5",
+    );
+    expect(stepNumericInputValue("72,5", -2.5, { min: 0, max: 2000 })).toBe(
+      "70",
+    );
+    expect(stepNumericInputValue("1.25", -2.5, { min: 0, max: 2000 })).toBe(
+      "0",
+    );
+    expect(stepNumericInputValue("1999", 2.5, { min: 0, max: 2000 })).toBe(
+      "2000",
+    );
+    expect(stepNumericInputValue("0.1", 0.2, { min: 0, max: 2000 })).toBe(
+      "0.3",
+    );
+    expect(stepNumericInputValue("abc", 2.5, { min: 0, max: 2000 })).toBe(
+      "abc",
+    );
+
+    // Reps ±1 integer stepping & duration min 1s clamping
+    expect(
+      stepNumericInputValue("", 1, { min: 0, max: 1000, integer: true }),
+    ).toBe("1");
+    expect(
+      stepNumericInputValue("0", -1, { min: 0, max: 1000, integer: true }),
+    ).toBe("0");
+    expect(
+      stepNumericInputValue("8", 1, { min: 0, max: 1000, integer: true }),
+    ).toBe("9");
+    expect(
+      stepNumericInputValue("", -5, { min: 1, max: 86400, integer: true }),
+    ).toBe("1");
+  });
+
+  it("evaluates shared isSetDraftDirty using controller normalization and status rules", () => {
+    const completedBase: DraftSet = {
+      setOrdinal: 1,
+      status: "COMPLETED",
+      reps: "8",
+      load: "80",
+      assistance: "",
+      loadUnit: "kg",
+      durationSeconds: "",
+      distanceMeters: "",
+    };
+    const skippedBase: DraftSet = {
+      ...completedBase,
+      status: "SKIPPED",
+      reps: "",
+      load: "",
+    };
+    const pendingBase: DraftSet = {
+      ...completedBase,
+      status: "PENDING",
+      reps: "",
+      load: "",
+    };
+
+    // SKIPPED sets ignore residual metric text
+    expect(
+      isSetDraftDirty(
+        "load_reps",
+        { ...skippedBase, load: "80", reps: "8", loadUnit: "lb" },
+        skippedBase,
+      ),
+    ).toBe(false);
+
+    // Equivalent decimal representations ("80" vs "80.0" / "80,0") are clean
+    expect(
+      isSetDraftDirty(
+        "load_reps",
+        { ...completedBase, load: "80.0" },
+        completedBase,
+      ),
+    ).toBe(false);
+    expect(
+      isSetDraftDirty(
+        "load_reps",
+        { ...completedBase, load: "80,0" },
+        completedBase,
+      ),
+    ).toBe(false);
+
+    // PENDING set unit toggle with empty metrics stays clean
+    expect(
+      isSetDraftDirty(
+        "load_reps",
+        { ...pendingBase, loadUnit: "lb" },
+        pendingBase,
+      ),
+    ).toBe(false);
+    expect(
+      isSetDraftDirty("load_reps", { ...pendingBase, load: "60" }, pendingBase),
+    ).toBe(true);
+
+    // Genuine numeric or unit change on COMPLETED set is dirty
+    expect(
+      isSetDraftDirty(
+        "load_reps",
+        { ...completedBase, load: "82.5" },
+        completedBase,
+      ),
+    ).toBe(true);
+    expect(
+      isSetDraftDirty(
+        "load_reps",
+        { ...completedBase, loadUnit: "lb" },
+        completedBase,
+      ),
+    ).toBe(true);
+    expect(isSetDraftDirty("load_reps", completedBase, undefined)).toBe(true);
+  });
+
+  it("renders mobile unsaved indicator with aria-hidden dot and sr-only text instead of aria-label on a generic span", () => {
+    const workout = sampleWorkout("IN_PROGRESS");
+    const dirtyController = createWorkoutEditorController({
+      context: "a".repeat(64),
+      initialWorkout: workout,
+      issueSave: vi.fn(),
+      saveExercise: vi.fn(),
+      issueComplete: vi.fn(),
+      completeWorkout: vi.fn(),
+      issueCancel: vi.fn(),
+      cancelWorkout: vi.fn(),
+      loadView: vi.fn(),
+      livenessKey: () => "auth-1",
+      authKey: () => "auth-1",
+      canReveal: () => true,
+    });
+    dirtyController.updateSet(workout.exercises[0]!.plannedEntryId, 1, {
+      status: "COMPLETED",
+      load: "75",
+      reps: "8",
+    });
+
+    mocks.editorControllerFactory = () => dirtyController;
+    const html = renderWorkspace("en", workout);
+    expect(html).toContain(
+      `<span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-warning"></span><span class="sr-only">${en.Workouts.editor.unsavedBadge}</span>`,
+    );
+    expect(html).not.toContain(
+      `<span aria-label="${en.Workouts.editor.unsavedBadge}"`,
+    );
+  });
+
+  it("enforces zero browser storage, zero client router Link, and zero glassmorphism across all workout source files", () => {
+    const collectFiles = (dir: string): string[] => {
+      const files: string[] = [];
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) {
+          files.push(...collectFiles(full));
+        } else if (
+          /\.(ts|tsx)$/.test(entry.name) &&
+          !entry.name.endsWith(".test.ts") &&
+          !entry.name.endsWith(".test.tsx")
+        ) {
+          files.push(full);
+        }
+      }
+      return files;
+    };
+
+    const targets = [
+      ...collectFiles(resolve(process.cwd(), "src/features/workouts")),
+      ...collectFiles(resolve(process.cwd(), "src/app/[locale]/my-workouts")),
+    ];
+    expect(targets.length).toBeGreaterThan(5);
+
+    const forbiddenStorage =
+      /\b(localStorage|sessionStorage|indexedDB|IndexedDB)\b/;
+    for (const file of targets) {
+      const source = readFileSync(file, "utf8");
+      expect(
+        forbiddenStorage.test(source),
+        `Forbidden storage API in ${file}`,
+      ).toBe(false);
+      expect(source, `next/link forbidden in ${file}`).not.toContain(
+        "next/link",
+      );
+      expect(
+        source,
+        `@/i18n/navigation Link forbidden in ${file}`,
+      ).not.toContain("@/i18n/navigation");
+      expect(source, `Glassmorphism forbidden in ${file}`).not.toContain(
+        "backdrop-blur",
+      );
+      expect(source, `Liquid Glass forbidden in ${file}`).not.toContain(
+        "liquid-glass",
+      );
+    }
+  });
 });

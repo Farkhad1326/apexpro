@@ -286,31 +286,41 @@ function comparableField(
   return parsed.success ? parsed.data : trimmed;
 }
 
+export function isSetDraftDirty(
+  tracking: Tracking,
+  draft: DraftSet,
+  baseline: DraftSet | undefined,
+): boolean {
+  if (!baseline) return true;
+  if (draft.status !== baseline.status) return true;
+  if (draft.status === "SKIPPED") return false;
+  const keys = activeMetricKeys(tracking);
+  if (draft.status === "PENDING") {
+    return keys.some((k) => draft[k].trim() !== "");
+  }
+  const usesUnit = tracking === "load_reps" || tracking === "assisted_reps";
+  if (usesUnit && draft.loadUnit !== baseline.loadUnit) return true;
+  return keys.some(
+    (k) => comparableField(draft, k) !== comparableField(baseline, k),
+  );
+}
+
 export function isExerciseDraftDirty(
   drafts: ReadonlyArray<DraftSet>,
   exercise: WorkoutExercise,
 ): boolean {
   const baseline = initialDraftForExercise(exercise);
   if (drafts.length !== baseline.length) return true;
-  const keys = activeMetricKeys(exercise.tracking);
-  const usesUnit =
-    exercise.tracking === "load_reps" || exercise.tracking === "assisted_reps";
-  for (let i = 0; i < baseline.length; i++) {
-    const draft = drafts[i]!;
-    const base = baseline[i]!;
-    if (draft.status !== base.status) return true;
-    if (draft.status === "SKIPPED") continue;
-    if (draft.status === "PENDING") {
-      if (keys.some((k) => draft[k].trim() !== "")) return true;
-      continue;
-    }
-    if (usesUnit && draft.loadUnit !== base.loadUnit) return true;
-    if (
-      keys.some((k) => comparableField(draft, k) !== comparableField(base, k))
-    )
-      return true;
-  }
-  return false;
+  const baselineByOrdinal = new Map<number, DraftSet>(
+    baseline.map((set) => [set.setOrdinal, set]),
+  );
+  return drafts.some((draft) =>
+    isSetDraftDirty(
+      exercise.tracking,
+      draft,
+      baselineByOrdinal.get(draft.setOrdinal),
+    ),
+  );
 }
 
 export function validateAndSerializeExercise(

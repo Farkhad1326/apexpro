@@ -15,8 +15,20 @@ export async function WorkoutShell({
   chrome?: AppShellChrome;
 }) {
   return (
-    <AppShell context={context} path={path} chrome={chrome} maxWidth="6xl">
-      {children}
+    <AppShell
+      context={context}
+      path={path}
+      activeNav="my-workouts"
+      chrome={chrome}
+      maxWidth={chrome === "minimal" ? "7xl" : "6xl"}
+    >
+      {chrome === "minimal" ? (
+        <div className="pb-[max(2rem,env(safe-area-inset-bottom))]">
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </AppShell>
   );
 }

@@ -216,6 +216,16 @@ describe("workout history SSR, timestamps, and storage hygiene", () => {
       );
       expect(html).toContain(copy.history.nextPage);
       expect(html).toContain(copy.history.previousPage);
+
+      // Phase 3B-2 Obsidian Carbon history contracts
+      expect(html).toContain('data-slot="active-workout-banner"');
+      expect(html).toContain("border-l-primary");
+      expect(html).toContain("min-h-12");
+      expect(html).toContain(`aria-label="${copy.history.filterLabel}"`);
+      expect(html).toContain(copy.history.filterAll);
+      expect(html).toContain("tabular-nums");
+      expect(html).not.toContain("backdrop-blur");
+      expect(html).not.toContain("liquid-glass");
     },
   );
 
@@ -228,7 +238,9 @@ describe("workout history SSR, timestamps, and storage hygiene", () => {
         activeWorkout: null,
       });
       const copy = (locale === "az" ? az : en).Workouts;
+      expect(html).toContain('data-slot="empty-state"');
       expect(html).toContain(copy.history.emptyTitle);
+      expect(html).toContain(copy.history.emptyDescription);
       expect(html).toContain(copy.history.emptyAction);
       expect(html).toContain(`href="/${locale}/my-programs"`);
     },

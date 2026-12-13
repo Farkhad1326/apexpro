@@ -8,9 +8,23 @@ import {
   useTransition,
 } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Circle, SkipForward } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  Minus,
+  Plus,
+  SkipForward,
+} from "lucide-react";
 import type { Locale } from "@/i18n/locales";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import type { WorkoutView } from "@/features/workouts/domain/contracts";
 import {
   cancelPersonalWorkout,
@@ -26,28 +40,38 @@ import {
   createWorkoutEditorController,
   dirtyEntryIds,
   exerciseDraftSets,
+  initialDraftForExercise,
+  isSetDraftDirty,
   type DraftSet,
   type SetFieldErrorKey,
   type WorkoutExercise,
 } from "@/features/workouts/ui/editor-controller";
 import { AlertDialogPanel } from "@/features/workouts/ui/lifecycle-dialog";
 import {
+  computeCockpitProgress,
+  computeWorkoutVolume,
   exerciseProgress,
+  formatOrdinalIndex,
   formatRecordedSetMetrics,
+  formatVolumeValue,
   isPrivateBoundaryInvalidated,
   localizedDayName,
   localizedExerciseName,
   privateBoundaryAuthKey,
   privateBoundaryCanReveal,
   privateBoundaryLivenessKey,
+  stepNumericInputValue,
   subscribePrivateLiveness,
   workoutCompletionReadiness,
   workoutProgress,
 } from "@/features/workouts/ui/workout-presentation";
 import { WorkoutTerminalView } from "@/features/workouts/ui/workout-terminal-view";
 
-const inputClass =
-  "min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50";
+const stepperInputClass =
+  "min-h-12 min-w-0 flex-1 rounded-md border border-border-strong bg-background px-3 text-center font-mono text-[1.1875rem] leading-[1.1] font-semibold tracking-[-0.02em] text-foreground tabular-nums transition-colors duration-(--motion-fast) placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive";
+
+const selectClass =
+  "min-h-12 w-full cursor-pointer rounded-md border border-border-strong bg-background px-3.5 py-2 font-mono text-sm font-semibold text-foreground transition-colors duration-(--motion-fast) focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive";
 
 function StatusIcon({ status }: { status: DraftSet["status"] }) {
   const Icon =
@@ -57,6 +81,12 @@ function StatusIcon({ status }: { status: DraftSet["status"] }) {
         ? SkipForward
         : Circle;
   return <Icon aria-hidden="true" className="size-4 shrink-0" />;
+}
+
+function setStatusBadgeVariant(status: DraftSet["status"]) {
+  if (status === "COMPLETED") return "success" as const;
+  if (status === "SKIPPED") return "warning" as const;
+  return "neutral" as const;
 }
 
 function PrescriptionSummary({ exercise }: { exercise: WorkoutExercise }) {
@@ -97,9 +127,110 @@ function PrescriptionSummary({ exercise }: { exercise: WorkoutExercise }) {
     items.push(t("prescription.targetRir", { rir: p.targetRir }));
 
   return (
-    <div className="rounded-md border bg-background p-3 text-sm">
-      <p className="font-medium">{t("prescription.heading")}</p>
-      <p className="mt-1 text-muted-foreground">{items.join(" · ")}</p>
+    <div className="rounded-lg border border-border bg-background p-3.5">
+      <p className="font-mono text-[0.6875rem] font-medium tracking-[0.1em] text-muted-foreground uppercase">
+        {t("prescription.heading")}
+      </p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {items.map((item) => (
+          <span
+            key={item}
+            className="inline-flex items-center rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-xs text-foreground tabular-nums"
+          >
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function NumericStepperField({
+  id,
+  label,
+  value,
+  inputMode,
+  step,
+  min,
+  max,
+  integer,
+  decreaseLabel,
+  increaseLabel,
+  invalid,
+  errorText,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  inputMode: "decimal" | "numeric";
+  step: number;
+  min: number;
+  max: number;
+  integer?: boolean;
+  decreaseLabel: string;
+  increaseLabel: string;
+  invalid: boolean;
+  errorText?: string;
+  disabled: boolean;
+  onChange: (nextValue: string) => void;
+}) {
+  const errId = `${id}-err`;
+  const stepOptions = integer ? { min, max, integer: true } : { min, max };
+
+  return (
+    <div className="space-y-2">
+      <label
+        className="block font-mono text-[0.6875rem] font-medium tracking-[0.08em] text-muted-foreground uppercase"
+        htmlFor={id}
+      >
+        {label}
+      </label>
+      <div className="flex items-stretch gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-lg"
+          disabled={disabled}
+          aria-label={decreaseLabel}
+          className="min-h-12 min-w-12 shrink-0 border-border-strong bg-background hover:bg-surface-overlay"
+          onClick={() =>
+            onChange(stepNumericInputValue(value, -step, stepOptions))
+          }
+        >
+          <Minus className="size-4" aria-hidden="true" />
+        </Button>
+        <input
+          id={id}
+          type="text"
+          inputMode={inputMode}
+          className={stepperInputClass}
+          value={value}
+          disabled={disabled}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid && errorText ? errId : undefined}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-lg"
+          disabled={disabled}
+          aria-label={increaseLabel}
+          className="min-h-12 min-w-12 shrink-0 border-border-strong bg-background hover:bg-surface-overlay"
+          onClick={() =>
+            onChange(stepNumericInputValue(value, step, stepOptions))
+          }
+        >
+          <Plus className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+      {invalid && errorText && (
+        <p id={errId} role="alert" className="text-sm text-destructive-text">
+          {errorText}
+        </p>
+      )}
     </div>
   );
 }
@@ -107,12 +238,16 @@ function PrescriptionSummary({ exercise }: { exercise: WorkoutExercise }) {
 function SetFieldset({
   exercise,
   draft,
+  baseline,
+  isCurrentFocusSet,
   errors,
   locked,
   onUpdate,
 }: {
   exercise: WorkoutExercise;
   draft: DraftSet;
+  baseline: DraftSet | undefined;
+  isCurrentFocusSet: boolean;
   errors: ReadonlyArray<SetFieldErrorKey>;
   locked: boolean;
   onUpdate: (patch: Partial<Omit<DraftSet, "setOrdinal">>) => void;
@@ -127,33 +262,71 @@ function SetFieldset({
     tracking === "assisted_reps";
   const usesDuration =
     tracking === "duration" || tracking === "distance_duration";
+  const modified = isSetDraftDirty(tracking, draft, baseline);
+  const isSavedCompleted = draft.status === "COMPLETED" && !modified;
 
   return (
     <fieldset
-      className="space-y-4 rounded-md border bg-surface p-4"
+      data-slot="cockpit-set-row"
+      data-set-status={draft.status}
+      data-active-set={isCurrentFocusSet ? "true" : undefined}
+      className={cn(
+        "space-y-4 rounded-xl border bg-surface-raised p-4 transition-colors duration-(--motion-fast) sm:p-5",
+        isCurrentFocusSet
+          ? "border-primary/75"
+          : modified
+            ? "border-warning/50"
+            : isSavedCompleted
+              ? "border-success/35"
+              : "border-border",
+      )}
       disabled={locked}
     >
-      <legend className="flex items-center gap-2 px-1 text-base font-semibold">
-        <span>{t("editor.setLegend", { ordinal: draft.setOrdinal })}</span>
-        <span className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium">
+      <legend className="flex flex-wrap items-center gap-2.5 px-1.5 text-sm font-semibold">
+        <span
+          className={cn(
+            "font-display text-base font-semibold",
+            isCurrentFocusSet ? "text-primary" : "text-foreground",
+          )}
+        >
+          {t("editor.setLegend", { ordinal: draft.setOrdinal })}
+        </span>
+        <Badge variant={setStatusBadgeVariant(draft.status)}>
           <StatusIcon status={draft.status} />
           <span>{t(`setStatuses.${draft.status}`)}</span>
-        </span>
+        </Badge>
+        {modified && (
+          <Badge variant="warning">{t("editor.unsavedBadge")}</Badge>
+        )}
       </legend>
 
       <div>
-        <span className="mb-2 block text-sm font-medium">
+        <span className="mb-2 block font-mono text-[0.6875rem] font-medium tracking-[0.08em] text-muted-foreground uppercase">
           {t("editor.statusLabel")}
         </span>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {(["PENDING", "COMPLETED", "SKIPPED"] as const).map((status) => {
             const active = draft.status === status;
             return (
               <Button
                 key={status}
                 type="button"
-                variant={active ? "default" : "outline"}
-                className="min-h-11 cursor-pointer"
+                variant={
+                  active && status === "COMPLETED"
+                    ? "primary"
+                    : active
+                      ? "secondary"
+                      : "outline"
+                }
+                className={cn(
+                  "min-h-12 w-full justify-center",
+                  active &&
+                    status === "SKIPPED" &&
+                    "border-warning/60 bg-warning/15 text-warning hover:bg-warning/20",
+                  active &&
+                    status === "PENDING" &&
+                    "border-border-strong bg-surface-overlay text-foreground",
+                )}
                 aria-pressed={active}
                 onClick={() => onUpdate({ status })}
               >
@@ -166,89 +339,91 @@ function SetFieldset({
       </div>
 
       {isSkipped ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm text-muted-foreground">
           {t("editor.skippedNote")}
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {tracking === "load_reps" && (
-            <div className="space-y-1">
-              <label
-                className="block text-sm font-medium"
-                htmlFor={`${baseId}-load`}
-              >
-                {t("editor.loadLabel")}
-              </label>
-              <input
-                id={`${baseId}-load`}
-                type="text"
-                inputMode="decimal"
-                className={inputClass}
-                value={draft.load}
-                aria-invalid={errors.includes("load") || undefined}
-                aria-describedby={
-                  errors.includes("load") ? `${baseId}-load-err` : undefined
-                }
-                onChange={(e) => onUpdate({ load: e.target.value })}
-              />
-              {errors.includes("load") && (
-                <p
-                  id={`${baseId}-load-err`}
-                  role="alert"
-                  className="text-sm text-destructive"
-                >
-                  {t("editor.fieldErrors.load")}
-                </p>
-              )}
-            </div>
+            <NumericStepperField
+              id={`${baseId}-load`}
+              label={t("editor.loadLabel")}
+              value={draft.load}
+              inputMode="decimal"
+              step={2.5}
+              min={0}
+              max={2000}
+              decreaseLabel={t("editor.decreaseLoad", {
+                ordinal: draft.setOrdinal,
+              })}
+              increaseLabel={t("editor.increaseLoad", {
+                ordinal: draft.setOrdinal,
+              })}
+              invalid={errors.includes("load")}
+              errorText={t("editor.fieldErrors.load")}
+              disabled={locked}
+              onChange={(load) => onUpdate({ load })}
+            />
           )}
 
           {tracking === "assisted_reps" && (
-            <div className="space-y-1">
-              <label
-                className="block text-sm font-medium"
-                htmlFor={`${baseId}-assistance`}
-              >
-                {t("editor.assistanceLabel")}
-              </label>
-              <input
-                id={`${baseId}-assistance`}
-                type="text"
-                inputMode="decimal"
-                className={inputClass}
-                value={draft.assistance}
-                aria-invalid={errors.includes("assistance") || undefined}
-                aria-describedby={
-                  errors.includes("assistance")
-                    ? `${baseId}-assistance-err`
-                    : undefined
-                }
-                onChange={(e) => onUpdate({ assistance: e.target.value })}
-              />
-              {errors.includes("assistance") && (
-                <p
-                  id={`${baseId}-assistance-err`}
-                  role="alert"
-                  className="text-sm text-destructive"
-                >
-                  {t("editor.fieldErrors.assistance")}
-                </p>
-              )}
-            </div>
+            <NumericStepperField
+              id={`${baseId}-assistance`}
+              label={t("editor.assistanceLabel")}
+              value={draft.assistance}
+              inputMode="decimal"
+              step={2.5}
+              min={0}
+              max={2000}
+              decreaseLabel={t("editor.decreaseAssistance", {
+                ordinal: draft.setOrdinal,
+              })}
+              increaseLabel={t("editor.increaseAssistance", {
+                ordinal: draft.setOrdinal,
+              })}
+              invalid={errors.includes("assistance")}
+              errorText={t("editor.fieldErrors.assistance")}
+              disabled={locked}
+              onChange={(assistance) => onUpdate({ assistance })}
+            />
+          )}
+
+          {usesReps && (
+            <NumericStepperField
+              id={`${baseId}-reps`}
+              label={t("editor.repsLabel")}
+              value={draft.reps}
+              inputMode="numeric"
+              step={1}
+              min={0}
+              max={1000}
+              integer
+              decreaseLabel={t("editor.decreaseReps", {
+                ordinal: draft.setOrdinal,
+              })}
+              increaseLabel={t("editor.increaseReps", {
+                ordinal: draft.setOrdinal,
+              })}
+              invalid={errors.includes("reps")}
+              errorText={t("editor.fieldErrors.reps")}
+              disabled={locked}
+              onChange={(reps) => onUpdate({ reps })}
+            />
           )}
 
           {(tracking === "load_reps" || tracking === "assisted_reps") && (
-            <div className="space-y-1">
+            <div className="space-y-2 md:col-span-2 md:max-w-xs">
               <label
-                className="block text-sm font-medium"
+                className="block font-mono text-[0.6875rem] font-medium tracking-[0.08em] text-muted-foreground uppercase"
                 htmlFor={`${baseId}-unit`}
               >
                 {t("editor.loadUnitLabel")}
               </label>
               <select
                 id={`${baseId}-unit`}
-                className={inputClass}
+                className={selectClass}
                 value={draft.loadUnit}
+                disabled={locked}
                 aria-invalid={errors.includes("loadUnit") || undefined}
                 onChange={(e) =>
                   onUpdate({ loadUnit: e.target.value as "kg" | "lb" })
@@ -258,124 +433,71 @@ function SetFieldset({
                 <option value="lb">{t("units.lb")}</option>
               </select>
               {errors.includes("loadUnit") && (
-                <p role="alert" className="text-sm text-destructive">
+                <p role="alert" className="text-sm text-destructive-text">
                   {t("editor.fieldErrors.loadUnit")}
                 </p>
               )}
             </div>
           )}
 
-          {usesReps && (
-            <div className="space-y-1">
-              <label
-                className="block text-sm font-medium"
-                htmlFor={`${baseId}-reps`}
-              >
-                {t("editor.repsLabel")}
-              </label>
-              <input
-                id={`${baseId}-reps`}
-                type="text"
-                inputMode="numeric"
-                className={inputClass}
-                value={draft.reps}
-                aria-invalid={errors.includes("reps") || undefined}
-                aria-describedby={
-                  errors.includes("reps") ? `${baseId}-reps-err` : undefined
-                }
-                onChange={(e) => onUpdate({ reps: e.target.value })}
-              />
-              {errors.includes("reps") && (
-                <p
-                  id={`${baseId}-reps-err`}
-                  role="alert"
-                  className="text-sm text-destructive"
-                >
-                  {t("editor.fieldErrors.reps")}
-                </p>
-              )}
-            </div>
-          )}
-
           {tracking === "distance_duration" && (
-            <div className="space-y-1">
-              <label
-                className="block text-sm font-medium"
-                htmlFor={`${baseId}-distance`}
-              >
-                {t("editor.distanceLabel")}
-              </label>
-              <input
-                id={`${baseId}-distance`}
-                type="text"
-                inputMode="decimal"
-                className={inputClass}
-                value={draft.distanceMeters}
-                aria-invalid={errors.includes("distanceMeters") || undefined}
-                aria-describedby={
-                  errors.includes("distanceMeters")
-                    ? `${baseId}-distance-err`
-                    : undefined
-                }
-                onChange={(e) => onUpdate({ distanceMeters: e.target.value })}
-              />
-              {errors.includes("distanceMeters") && (
-                <p
-                  id={`${baseId}-distance-err`}
-                  role="alert"
-                  className="text-sm text-destructive"
-                >
-                  {t("editor.fieldErrors.distanceMeters")}
-                </p>
-              )}
-            </div>
+            <NumericStepperField
+              id={`${baseId}-distance`}
+              label={t("editor.distanceLabel")}
+              value={draft.distanceMeters}
+              inputMode="decimal"
+              step={50}
+              min={0}
+              max={1000000}
+              decreaseLabel={t("editor.decreaseDistance", {
+                ordinal: draft.setOrdinal,
+              })}
+              increaseLabel={t("editor.increaseDistance", {
+                ordinal: draft.setOrdinal,
+              })}
+              invalid={errors.includes("distanceMeters")}
+              errorText={t("editor.fieldErrors.distanceMeters")}
+              disabled={locked}
+              onChange={(distanceMeters) => onUpdate({ distanceMeters })}
+            />
           )}
 
           {usesDuration && (
-            <div className="space-y-1">
-              <label
-                className="block text-sm font-medium"
-                htmlFor={`${baseId}-duration`}
-              >
-                {t("editor.durationLabel")}
-              </label>
-              <input
-                id={`${baseId}-duration`}
-                type="text"
-                inputMode="numeric"
-                className={inputClass}
-                value={draft.durationSeconds}
-                aria-invalid={errors.includes("durationSeconds") || undefined}
-                aria-describedby={
-                  errors.includes("durationSeconds")
-                    ? `${baseId}-duration-err`
-                    : undefined
-                }
-                onChange={(e) => onUpdate({ durationSeconds: e.target.value })}
-              />
-              {errors.includes("durationSeconds") && (
-                <p
-                  id={`${baseId}-duration-err`}
-                  role="alert"
-                  className="text-sm text-destructive"
-                >
-                  {t("editor.fieldErrors.durationSeconds")}
-                </p>
-              )}
-            </div>
+            <NumericStepperField
+              id={`${baseId}-duration`}
+              label={t("editor.durationLabel")}
+              value={draft.durationSeconds}
+              inputMode="numeric"
+              step={5}
+              min={1}
+              max={86400}
+              integer
+              decreaseLabel={t("editor.decreaseDuration", {
+                ordinal: draft.setOrdinal,
+              })}
+              increaseLabel={t("editor.increaseDuration", {
+                ordinal: draft.setOrdinal,
+              })}
+              invalid={errors.includes("durationSeconds")}
+              errorText={t("editor.fieldErrors.durationSeconds")}
+              disabled={locked}
+              onChange={(durationSeconds) => onUpdate({ durationSeconds })}
+            />
           )}
         </div>
       )}
 
       {draft.status === "PENDING" && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           {t("editor.pendingHint")}
         </p>
       )}
       {errors.includes("pendingHasValues") && (
-        <p role="alert" className="text-sm text-destructive">
-          {t("editor.fieldErrors.pendingHasValues")}
-        </p>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>
+            {t("editor.fieldErrors.pendingHasValues")}
+          </AlertDescription>
+        </Alert>
       )}
     </fieldset>
   );
@@ -403,51 +525,49 @@ export function ConflictReviewBanner({
   };
 
   return (
-    <div
-      role="alert"
-      className="space-y-3 rounded-md border border-border-strong bg-surface p-4"
-    >
-      <p className="font-semibold">{t("editor.conflictTitle")}</p>
-      <p className="text-sm text-muted-foreground">
-        {t("editor.conflictNotice")}
-      </p>
-      <ul className="space-y-1 text-sm text-muted-foreground">
-        {exercise.sets.map((s) => {
-          const metrics = formatRecordedSetMetrics(
-            s,
-            exercise.tracking,
-            metricFormat,
-          );
-          return (
-            <li key={s.setOrdinal}>
-              {[
-                `${t("editor.setLegend", { ordinal: s.setOrdinal })}: ${t(`setStatuses.${s.status}`)}`,
-                ...metrics,
-              ].join(" · ")}
-            </li>
-          );
-        })}
-      </ul>
-      <div className="flex flex-wrap gap-3">
-        <Button
-          type="button"
-          className="min-h-11 cursor-pointer"
-          disabled={busy}
-          onClick={onKeepDraft}
-        >
-          {t("editor.keepDraft")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11 cursor-pointer"
-          disabled={busy}
-          onClick={onDiscardDraft}
-        >
-          {t("editor.useServerValues")}
-        </Button>
-      </div>
-    </div>
+    <Alert variant="warning" role="alert">
+      <AlertTitle>{t("editor.conflictTitle")}</AlertTitle>
+      <AlertDescription className="space-y-3 text-muted-foreground">
+        <p>{t("editor.conflictNotice")}</p>
+        <ul className="space-y-1.5 rounded-lg border border-border bg-background p-3 font-mono text-xs text-foreground tabular-nums">
+          {exercise.sets.map((s) => {
+            const metrics = formatRecordedSetMetrics(
+              s,
+              exercise.tracking,
+              metricFormat,
+            );
+            return (
+              <li key={s.setOrdinal}>
+                {[
+                  `${t("editor.setLegend", { ordinal: s.setOrdinal })}: ${t(`setStatuses.${s.status}`)}`,
+                  ...metrics,
+                ].join(" · ")}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="flex flex-wrap gap-3 pt-1">
+          <Button
+            type="button"
+            variant="primary"
+            className="min-h-12"
+            disabled={busy}
+            onClick={onKeepDraft}
+          >
+            {t("editor.keepDraft")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-12"
+            disabled={busy}
+            onClick={onDiscardDraft}
+          >
+            {t("editor.useServerValues")}
+          </Button>
+        </div>
+      </AlertDescription>
+    </Alert>
   );
 }
 
@@ -466,8 +586,7 @@ export function WorkoutWorkspace({
     null,
   );
   const [skippedAck, setSkippedAck] = useState(false);
-  const completeTriggerRef = useRef<HTMLButtonElement>(null);
-  const cancelTriggerRef = useRef<HTMLButtonElement>(null);
+  const activeDialogTriggerRef = useRef<HTMLButtonElement | null>(null);
   const confirmInFlightRef = useRef(false);
 
   const [controller] = useState(() =>
@@ -531,48 +650,67 @@ export function WorkoutWorkspace({
 
   if (state.concealed) {
     return (
-      <section className="space-y-4 py-6" aria-busy="true">
-        <p role="status" className="text-muted-foreground">
-          {t("editor.revalidating")}
-        </p>
-        {state.error && (
-          <div className="space-y-3">
-            <p role="alert">{t(`errors.${state.error}`)}</p>
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 cursor-pointer"
-              onClick={() => perform(controller.revalidate)}
-            >
-              {t("editor.retryCheck")}
-            </Button>
-          </div>
-        )}
-      </section>
+      <Card className="mx-auto max-w-2xl" aria-busy="true">
+        <CardContent className="space-y-4 p-6">
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("editor.revalidating")}
+          </p>
+          {state.error && (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription className="space-y-3">
+                <p>{t(`errors.${state.error}`)}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-12"
+                  onClick={() => perform(controller.revalidate)}
+                >
+                  {t("editor.retryCheck")}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
     );
   }
 
   if (state.phase === "unavailable") {
     return (
-      <section className="space-y-4 py-6">
-        <p role="alert" className="font-medium">
-          {t("detail.unavailable")}
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <a
-            href={`/${locale}/my-workouts`}
-            className="inline-flex min-h-11 items-center underline underline-offset-4"
-          >
-            {t("detail.backToHistory")}
-          </a>
-          <a
-            href={`/${locale}/my-programs`}
-            className="inline-flex min-h-11 items-center underline underline-offset-4"
-          >
-            {t("detail.backToPrograms")}
-          </a>
-        </div>
-      </section>
+      <Card className="mx-auto max-w-2xl">
+        <CardHeader>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] sm:text-3xl">
+            {t("editor.title")}
+          </h1>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{t("detail.unavailable")}</AlertDescription>
+          </Alert>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={`/${locale}/my-workouts`}
+              data-full-document-link="true"
+              className={buttonVariants({
+                variant: "primary",
+                className: "min-h-11",
+              })}
+            >
+              {t("detail.backToHistory")}
+            </a>
+            <a
+              href={`/${locale}/my-programs`}
+              data-full-document-link="true"
+              className={buttonVariants({
+                variant: "outline",
+                className: "min-h-11",
+              })}
+            >
+              {t("detail.backToPrograms")}
+            </a>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -598,6 +736,8 @@ export function WorkoutWorkspace({
     state.phase === "cancelling" ||
     state.phase === "revalidating";
   const progress = workoutProgress(state.workout);
+  const cockpitProgress = computeCockpitProgress(state.workout);
+  const volume = computeWorkoutVolume(state.workout);
   const readiness = workoutCompletionReadiness(state.workout);
   const dirtyIds = dirtyEntryIds(state);
   const dirtyExercises = state.workout.exercises.filter((exercise) =>
@@ -605,6 +745,12 @@ export function WorkoutWorkspace({
   );
   const unsavedCount = dirtyIds.length;
   const activeDrafts = exerciseDraftSets(state, active);
+  const activeBaselineByOrdinal = new Map<number, DraftSet>(
+    initialDraftForExercise(active).map((set) => [set.setOrdinal, set]),
+  );
+  const currentFocusSetOrdinal =
+    activeDrafts.find((s) => s.status === "PENDING")?.setOrdinal ?? null;
+  const activeDirty = Boolean(state.dirtyByEntry[active.plannedEntryId]);
   const totalExercises = state.workout.exercises.length;
   const activePosition = state.activeExerciseIndex + 1;
   const retryActive = Boolean(state.pendingRetry);
@@ -625,65 +771,259 @@ export function WorkoutWorkspace({
     !completeBlockedByNoCompleted &&
     (!needsSkippedAck || skippedAck);
 
+  const volumeParts: string[] = [];
+  if (volume.hasKg) {
+    volumeParts.push(`${formatVolumeValue(volume.kg)} ${t("units.kg")}`);
+  }
+  if (volume.hasLb) {
+    volumeParts.push(`${formatVolumeValue(volume.lb)} ${t("units.lb")}`);
+  }
+
+  const openCompleteDialog = (trigger: HTMLButtonElement) => {
+    activeDialogTriggerRef.current = trigger;
+    setSkippedAck(false);
+    setDialogMode("complete");
+  };
+
+  const openCancelDialog = (trigger: HTMLButtonElement) => {
+    activeDialogTriggerRef.current = trigger;
+    setDialogMode("cancel");
+  };
+
   const closeDialog = () => {
     if (busy || confirmInFlightRef.current) return;
     setDialogMode(null);
   };
 
   return (
-    <div className="space-y-6" aria-busy={busy}>
-      <header className="space-y-3 border-b pb-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold sm:text-3xl">
-              {state.workout.title}
-            </h1>
-            <span className="rounded-md border px-2.5 py-1 text-xs font-semibold">
-              {t(`states.${state.workout.state}`)}
-            </span>
+    <div
+      data-slot="workout-cockpit"
+      className="space-y-5 sm:space-y-6"
+      aria-busy={busy}
+    >
+      {/* Top 3px Kinetic Lime Progress Bar */}
+      <div
+        role="progressbar"
+        aria-label={t("editor.progressLabel")}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={cockpitProgress.percent}
+        data-slot="cockpit-progress-bar"
+        className="sticky top-0 z-40 h-[3px] w-full bg-border"
+      >
+        <div
+          className="h-full bg-primary transition-[width] duration-(--motion-standard)"
+          style={{ width: `${cockpitProgress.percent}%` }}
+        />
+      </div>
+
+      {/* Desktop-Sticky Solid Matte Cockpit Telemetry Header */}
+      <header
+        data-slot="cockpit-header"
+        className="z-30 space-y-2.5 rounded-xl border border-border bg-surface px-4 py-3 shadow-lg sm:px-5 lg:sticky lg:top-[3px] lg:space-y-2 lg:py-2.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
+            <a
+              href={`/${locale}/my-workouts`}
+              data-full-document-link="true"
+              className={buttonVariants({
+                variant: "secondary",
+                className: "min-h-12 px-3.5",
+              })}
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              <span>{t("editor.backToWorkouts")}</span>
+            </a>
+
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-lg font-bold tracking-[-0.02em] text-foreground sm:text-xl">
+                  {state.workout.title}
+                </h1>
+                <Badge variant="brand">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-primary"
+                  />
+                  <span>{t(`states.${state.workout.state}`)}</span>
+                </Badge>
+              </div>
+              <p className="font-mono text-xs text-muted-foreground tabular-nums">
+                {localizedDayName(state.workout, locale)} ·{" "}
+                {t("editor.versionLabel", { version: state.workout.version })}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div className="flex items-center divide-x divide-border rounded-lg border border-border bg-background">
+              <div className="px-3 py-1.5">
+                <p className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                  {t("editor.setsLoggedLabel")}
+                </p>
+                <p className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                  {formatOrdinalIndex(cockpitProgress.done)} /{" "}
+                  {formatOrdinalIndex(cockpitProgress.total)}
+                </p>
+              </div>
+              {volume.hasVolume && (
+                <div className="px-3 py-1.5">
+                  <p className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                    {t("editor.volumeLabel")}
+                  </p>
+                  <p className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                    {volumeParts.join(" · ")}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="destructive"
+                className="min-h-12 px-4"
+                disabled={busy || anyRetryActive || state.mustReconcile}
+                onClick={(event) => openCancelDialog(event.currentTarget)}
+              >
+                {state.phase === "cancelling"
+                  ? t("editor.cancelling")
+                  : t("editor.cancelAction")}
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                className="min-h-12 px-4"
+                disabled={busy || anyRetryActive || state.mustReconcile}
+                onClick={(event) => openCompleteDialog(event.currentTarget)}
+              >
+                <Check className="size-4" aria-hidden="true" />
+                <span>
+                  {state.phase === "completing"
+                    ? t("editor.completing")
+                    : t("editor.completeAction")}
+                </span>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border pt-2 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p
+              role="status"
+              className="font-mono text-muted-foreground tabular-nums"
+            >
+              {t("editor.savedProgress", {
+                done: progress.done,
+                total: progress.total,
+              })}
+            </p>
+            <p
+              role="status"
+              className={cn(
+                "font-medium",
+                unsavedCount > 0 ? "text-warning" : "text-success",
+              )}
+            >
+              {unsavedCount > 0
+                ? t("editor.unsavedCount", { count: unsavedCount })
+                : t("editor.allSaved")}
+            </p>
           </div>
           <a
             href={`/${locale}/my-programs`}
-            className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+            data-full-document-link="true"
+            className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-foreground"
           >
             {t("editor.backToPrograms")}
           </a>
         </div>
-        <p className="text-base font-medium text-muted-foreground">
-          {localizedDayName(state.workout, locale)} ·{" "}
-          {t("editor.versionLabel", { version: state.workout.version })}
-        </p>
-        <div className="space-y-1 text-sm">
-          <p role="status">
-            {t("editor.savedProgress", {
-              done: progress.done,
-              total: progress.total,
-            })}
-          </p>
-          <p role="status" className="text-muted-foreground">
-            {unsavedCount > 0
-              ? t("editor.unsavedCount", { count: unsavedCount })
-              : t("editor.allSaved")}
-          </p>
-        </div>
-        <p className="rounded-md border bg-surface px-3 py-2 text-sm text-muted-foreground">
-          {t("editor.draftNotice")}
-        </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
-        <aside className="hidden lg:block">
+      {/* Mobile Compact Horizontal Exercise Switcher (< lg) */}
+      <nav
+        aria-label={t("editor.sessionQueue")}
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden"
+      >
+        {state.workout.exercises.map((exercise, index) => {
+          const current = index === state.activeExerciseIndex;
+          const exProgress = exerciseProgress(exercise);
+          const exDone =
+            exProgress.total > 0 && exProgress.done === exProgress.total;
+          const isDirty = Boolean(state.dirtyByEntry[exercise.plannedEntryId]);
+          return (
+            <button
+              key={exercise.plannedEntryId}
+              type="button"
+              disabled={busy}
+              aria-current={current ? "step" : undefined}
+              onClick={() => controller.selectExercise(index)}
+              className={cn(
+                "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors duration-(--motion-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50",
+                current
+                  ? "border-primary bg-surface-raised text-foreground"
+                  : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground",
+              )}
+            >
+              <span
+                className={cn(
+                  "font-mono font-bold tabular-nums",
+                  current ? "text-primary" : "text-muted-foreground",
+                )}
+              >
+                {formatOrdinalIndex(index + 1)}
+              </span>
+              <span className="max-w-36 truncate font-medium">
+                {localizedExerciseName(exercise, locale)}
+              </span>
+              <span className="font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+                {exProgress.done}/{exProgress.total}
+              </span>
+              {exDone && (
+                <CheckCircle2
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-success"
+                />
+              )}
+              {isDirty && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full bg-warning"
+                  />
+                  <span className="sr-only">{t("editor.unsavedBadge")}</span>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Main Two-Column Cockpit Workspace */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-7">
+        {/* Desktop Sticky Session Queue Rail */}
+        <aside className="hidden lg:sticky lg:top-48 lg:block lg:space-y-4">
           <nav
             aria-label={t("editor.exerciseListLabel")}
-            className="space-y-2 rounded-md border bg-surface p-3"
+            className="space-y-3 rounded-xl border border-border bg-surface p-4"
           >
-            <h2 className="px-2 py-1 text-sm font-semibold">
-              {t("editor.exerciseListLabel")}
-            </h2>
-            <ol className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <h2 className="font-mono text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                {t("editor.sessionQueue")}
+              </h2>
+              <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                {formatOrdinalIndex(activePosition)} /{" "}
+                {formatOrdinalIndex(totalExercises)}
+              </span>
+            </div>
+            <ol className="space-y-2">
               {state.workout.exercises.map((exercise, index) => {
                 const current = index === state.activeExerciseIndex;
                 const exProgress = exerciseProgress(exercise);
+                const exDone =
+                  exProgress.total > 0 && exProgress.done === exProgress.total;
                 const isDirty = Boolean(
                   state.dirtyByEntry[exercise.plannedEntryId],
                 );
@@ -694,16 +1034,38 @@ export function WorkoutWorkspace({
                       disabled={busy}
                       aria-current={current ? "step" : undefined}
                       onClick={() => controller.selectExercise(index)}
-                      className={`min-h-11 w-full cursor-pointer rounded-md border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={cn(
+                        "min-h-12 w-full cursor-pointer rounded-lg border p-3 text-left transition-colors duration-(--motion-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50",
                         current
-                          ? "border-border-strong bg-background font-semibold"
-                          : "border-transparent hover:bg-background"
-                      }`}
+                          ? "border-primary/70 border-l-[3px] border-l-primary bg-surface-raised"
+                          : "border-border bg-background hover:border-border-strong hover:bg-surface-raised",
+                      )}
                     >
-                      <span className="block break-words">
-                        {index + 1}. {localizedExerciseName(exercise, locale)}
+                      <div className="flex items-start justify-between gap-2">
+                        <span
+                          className={cn(
+                            "font-mono text-[0.6875rem] font-semibold tracking-[0.08em] uppercase tabular-nums",
+                            current ? "text-primary" : "text-muted-foreground",
+                          )}
+                        >
+                          {formatOrdinalIndex(index + 1)} ·{" "}
+                          {t(`trackingModes.${exercise.tracking}`)}
+                        </span>
+                        {current ? (
+                          <Badge variant="brand">
+                            {t("editor.activeBadge")}
+                          </Badge>
+                        ) : exDone ? (
+                          <CheckCircle2
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-success"
+                          />
+                        ) : null}
+                      </div>
+                      <span className="mt-1.5 block font-display text-sm font-semibold text-foreground break-words">
+                        {localizedExerciseName(exercise, locale)}
                       </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-2 text-xs font-normal text-muted-foreground">
+                      <span className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground tabular-nums">
                         <span>
                           {t("editor.exerciseSetsSummary", {
                             done: exProgress.done,
@@ -711,9 +1073,9 @@ export function WorkoutWorkspace({
                           })}
                         </span>
                         {isDirty && (
-                          <span className="rounded border px-1.5 py-0.5 font-medium text-foreground">
+                          <Badge variant="warning">
                             {t("editor.unsavedBadge")}
-                          </span>
+                          </Badge>
                         )}
                       </span>
                     </button>
@@ -722,265 +1084,329 @@ export function WorkoutWorkspace({
               })}
             </ol>
           </nav>
+
+          {/* Bottom Session Completion Summary Card */}
+          <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                {t("editor.completionLabel")}
+              </span>
+              <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                {cockpitProgress.percent}%
+              </span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="h-1.5 w-full overflow-hidden rounded-full bg-border"
+            >
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-(--motion-standard)"
+                style={{ width: `${cockpitProgress.percent}%` }}
+              />
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t("editor.draftNotice")}
+            </p>
+          </div>
         </aside>
 
+        {/* Primary Active Exercise Workbench */}
         <section
           aria-labelledby="active-exercise-heading"
           className="min-w-0 space-y-5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-muted-foreground">
-              {t("editor.exercisePosition", {
-                current: activePosition,
-                total: totalExercises,
-              })}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11 cursor-pointer"
-                disabled={busy || state.activeExerciseIndex === 0}
-                onClick={() =>
-                  controller.selectExercise(state.activeExerciseIndex - 1)
-                }
-              >
-                {t("editor.previousExercise")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11 cursor-pointer"
-                disabled={
-                  busy || state.activeExerciseIndex >= totalExercises - 1
-                }
-                onClick={() =>
-                  controller.selectExercise(state.activeExerciseIndex + 1)
-                }
-              >
-                {t("editor.nextExercise")}
-              </Button>
-            </div>
-          </div>
-
-          {state.pendingNavigation && (
-            <div
-              role="alert"
-              className="space-y-3 rounded-md border border-border-strong bg-surface p-4"
-            >
-              <p className="font-semibold">{t("editor.dirtyNavTitle")}</p>
-              <p className="text-sm text-muted-foreground">
-                {t("editor.dirtyNavNotice")}
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  className="min-h-11 cursor-pointer"
-                  onClick={() => controller.cancelNavigation()}
+          <div className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+              <div className="min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-2.5 font-mono text-[0.6875rem] tracking-[0.12em] uppercase">
+                  <span className="font-semibold text-primary">
+                    {t("editor.activeMovement")}
+                  </span>
+                  <span aria-hidden="true" className="text-border-strong">
+                    ·
+                  </span>
+                  <span className="text-muted-foreground tabular-nums">
+                    {t("editor.exercisePosition", {
+                      current: activePosition,
+                      total: totalExercises,
+                    })}
+                  </span>
+                </div>
+                <h2
+                  id="active-exercise-heading"
+                  className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground break-words sm:text-3xl"
                 >
-                  {t("editor.stayHere")}
-                </Button>
+                  {activePosition}. {localizedExerciseName(active, locale)}
+                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="mono-meta">
+                    {t(`trackingModes.${active.tracking}`)}
+                  </Badge>
+                  {activeDirty && (
+                    <Badge variant="warning">{t("editor.unsavedBadge")}</Badge>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
                   variant="outline"
-                  className="min-h-11 cursor-pointer"
-                  onClick={() => controller.confirmNavigation()}
-                >
-                  {t("editor.switchAnyway")}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {conflictActive && (
-            <ConflictReviewBanner
-              exercise={active}
-              busy={busy}
-              onKeepDraft={() => controller.keepDraftAfterConflict()}
-              onDiscardDraft={() =>
-                controller.discardExerciseDraft(active.plannedEntryId)
-              }
-            />
-          )}
-
-          {retryActive && (
-            <div
-              role="alert"
-              className="space-y-3 rounded-md border border-border-strong bg-surface p-4"
-            >
-              <p className="font-medium">{t("editor.uncertainNotice")}</p>
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  className="min-h-11 cursor-pointer"
-                  disabled={busy}
-                  onClick={() => perform(controller.retryPendingSave)}
-                >
-                  {t("editor.retryExactSave")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 cursor-pointer"
-                  disabled={busy}
-                  onClick={() => perform(controller.reload)}
-                >
-                  {t("editor.reloadLatest")}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {lifecycleRetryActive && state.pendingLifecycleRetry && (
-            <div
-              role="alert"
-              className="space-y-3 rounded-md border border-border-strong bg-surface p-4"
-            >
-              <p className="font-medium">
-                {state.pendingLifecycleRetry.operation === "COMPLETE"
-                  ? t("editor.uncertainCompleteNotice")
-                  : t("editor.uncertainCancelNotice")}
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  className="min-h-11 cursor-pointer"
-                  disabled={busy}
-                  onClick={() => perform(controller.retryPendingLifecycle)}
-                >
-                  {t("editor.retryExactAction")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 cursor-pointer"
-                  disabled={busy}
-                  onClick={() => perform(controller.reload)}
-                >
-                  {t("editor.checkLatestStatus")}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <h2
-              id="active-exercise-heading"
-              className="text-xl font-semibold break-words"
-            >
-              {activePosition}. {localizedExerciseName(active, locale)}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {t(`trackingModes.${active.tracking}`)}
-            </p>
-            <PrescriptionSummary exercise={active} />
-          </div>
-
-          <form
-            className="space-y-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              perform(controller.save);
-            }}
-          >
-            {activeDrafts.map((draft) => {
-              const setError = state.validationErrors.find(
-                (err) => err.setOrdinal === draft.setOrdinal,
-              );
-              return (
-                <SetFieldset
-                  key={`${active.plannedEntryId}:${draft.setOrdinal}`}
-                  exercise={active}
-                  draft={draft}
-                  errors={setError?.fields ?? []}
-                  locked={
-                    busy ||
-                    lifecycleRetryActive ||
-                    state.pendingRetry?.plannedEntryId === active.plannedEntryId
+                  className="min-h-12 px-4"
+                  disabled={busy || state.activeExerciseIndex === 0}
+                  onClick={() =>
+                    controller.selectExercise(state.activeExerciseIndex - 1)
                   }
-                  onUpdate={(patch) =>
-                    controller.updateSet(
-                      active.plannedEntryId,
-                      draft.setOrdinal,
-                      patch,
-                    )
+                >
+                  <ChevronLeft className="size-4" aria-hidden="true" />
+                  <span>{t("editor.previousExercise")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-12 px-4"
+                  disabled={
+                    busy || state.activeExerciseIndex >= totalExercises - 1
                   }
-                />
-              );
-            })}
-
-            {state.error && !anyRetryActive && !conflictActive && (
-              <div role="alert" className="space-y-3 rounded-md border p-4">
-                <p className="text-sm font-medium">
-                  {t(`errors.${state.error}`)}
-                </p>
-                {state.mustReconcile && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 cursor-pointer"
-                    disabled={busy}
-                    onClick={() => perform(controller.reload)}
-                  >
-                    {t("editor.checkLatestStatus")}
-                  </Button>
-                )}
+                  onClick={() =>
+                    controller.selectExercise(state.activeExerciseIndex + 1)
+                  }
+                >
+                  <span>{t("editor.nextExercise")}</span>
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </Button>
               </div>
+            </div>
+
+            {state.pendingNavigation && (
+              <Alert variant="warning" role="alert">
+                <AlertTitle>{t("editor.dirtyNavTitle")}</AlertTitle>
+                <AlertDescription className="space-y-3 text-muted-foreground">
+                  <p>{t("editor.dirtyNavNotice")}</p>
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      className="min-h-12"
+                      onClick={() => controller.cancelNavigation()}
+                    >
+                      {t("editor.stayHere")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-12"
+                      onClick={() => controller.confirmNavigation()}
+                    >
+                      {t("editor.switchAnyway")}
+                    </Button>
+                  </div>
+                </AlertDescription>
+              </Alert>
             )}
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Button
-                type="submit"
-                className="min-h-11 w-full cursor-pointer sm:w-auto"
-                disabled={busy || anyRetryActive || state.mustReconcile}
-              >
-                {state.phase === "saving" || state.phase === "issuing"
-                  ? t("editor.saving")
-                  : t("editor.saveExercise")}
-              </Button>
-              {state.lastSavedEntryId === active.plannedEntryId && !busy && (
-                <span role="status" className="text-sm font-medium">
-                  {t("editor.savedExercise")}
-                </span>
-              )}
-            </div>
-          </form>
+            {conflictActive && (
+              <ConflictReviewBanner
+                exercise={active}
+                busy={busy}
+                onKeepDraft={() => controller.keepDraftAfterConflict()}
+                onDiscardDraft={() =>
+                  controller.discardExerciseDraft(active.plannedEntryId)
+                }
+              />
+            )}
 
+            {retryActive && (
+              <Alert variant="warning" role="alert">
+                <AlertDescription className="space-y-3">
+                  <p className="font-medium text-foreground">
+                    {t("editor.uncertainNotice")}
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      className="min-h-12"
+                      disabled={busy}
+                      onClick={() => perform(controller.retryPendingSave)}
+                    >
+                      {t("editor.retryExactSave")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-12"
+                      disabled={busy}
+                      onClick={() => perform(controller.reload)}
+                    >
+                      {t("editor.reloadLatest")}
+                    </Button>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {lifecycleRetryActive && state.pendingLifecycleRetry && (
+              <Alert variant="warning" role="alert">
+                <AlertDescription className="space-y-3">
+                  <p className="font-medium text-foreground">
+                    {state.pendingLifecycleRetry.operation === "COMPLETE"
+                      ? t("editor.uncertainCompleteNotice")
+                      : t("editor.uncertainCancelNotice")}
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      className="min-h-12"
+                      disabled={busy}
+                      onClick={() => perform(controller.retryPendingLifecycle)}
+                    >
+                      {t("editor.retryExactAction")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-12"
+                      disabled={busy}
+                      onClick={() => perform(controller.reload)}
+                    >
+                      {t("editor.checkLatestStatus")}
+                    </Button>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <PrescriptionSummary exercise={active} />
+
+            <form
+              className="space-y-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                perform(controller.save);
+              }}
+            >
+              {activeDrafts.map((draft) => {
+                const setError = state.validationErrors.find(
+                  (err) => err.setOrdinal === draft.setOrdinal,
+                );
+                return (
+                  <SetFieldset
+                    key={`${active.plannedEntryId}:${draft.setOrdinal}`}
+                    exercise={active}
+                    draft={draft}
+                    baseline={activeBaselineByOrdinal.get(draft.setOrdinal)}
+                    isCurrentFocusSet={
+                      currentFocusSetOrdinal === draft.setOrdinal
+                    }
+                    errors={setError?.fields ?? []}
+                    locked={
+                      busy ||
+                      lifecycleRetryActive ||
+                      state.pendingRetry?.plannedEntryId ===
+                        active.plannedEntryId
+                    }
+                    onUpdate={(patch) =>
+                      controller.updateSet(
+                        active.plannedEntryId,
+                        draft.setOrdinal,
+                        patch,
+                      )
+                    }
+                  />
+                );
+              })}
+
+              {state.error && !anyRetryActive && !conflictActive && (
+                <Alert variant="destructive" role="alert">
+                  <AlertDescription className="space-y-3">
+                    <p className="font-medium">{t(`errors.${state.error}`)}</p>
+                    {state.mustReconcile && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-12"
+                        disabled={busy}
+                        onClick={() => perform(controller.reload)}
+                      >
+                        {t("editor.checkLatestStatus")}
+                      </Button>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  className="min-h-12 w-full sm:w-auto"
+                  disabled={busy || anyRetryActive || state.mustReconcile}
+                >
+                  <Check className="size-4" aria-hidden="true" />
+                  <span>
+                    {state.phase === "saving" || state.phase === "issuing"
+                      ? t("editor.saving")
+                      : t("editor.saveExercise")}
+                  </span>
+                </Button>
+                {state.lastSavedEntryId === active.plannedEntryId && !busy && (
+                  <span
+                    role="status"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-success"
+                  >
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    <span>{t("editor.savedExercise")}</span>
+                  </span>
+                )}
+              </div>
+            </form>
+          </div>
+
+          {/* Mobile Draft Notice */}
+          <p className="rounded-xl border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-muted-foreground lg:hidden">
+            {t("editor.draftNotice")}
+          </p>
+
+          {/* Session Lifecycle Footer Card */}
           <section
             aria-labelledby="workout-lifecycle-heading"
-            className="space-y-3 border-t pt-6"
+            className="space-y-4 rounded-xl border border-border bg-surface p-5 sm:p-6"
           >
-            <h3
-              id="workout-lifecycle-heading"
-              className="text-base font-semibold"
-            >
-              {t("editor.lifecycleHeading")}
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              {t("editor.lifecycleHelp")}
-            </p>
+            <div className="space-y-1.5">
+              <h3
+                id="workout-lifecycle-heading"
+                className="font-display text-base font-semibold tracking-[-0.015em] text-foreground"
+              >
+                {t("editor.lifecycleHeading")}
+              </h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {t("editor.lifecycleHelp")}
+              </p>
+            </div>
             <div className="flex flex-wrap gap-3">
               <Button
-                ref={completeTriggerRef}
                 type="button"
-                className="min-h-11 cursor-pointer"
+                variant="primary"
+                className="min-h-12 px-5"
                 disabled={busy || anyRetryActive || state.mustReconcile}
-                onClick={() => {
-                  setSkippedAck(false);
-                  setDialogMode("complete");
-                }}
+                onClick={(event) => openCompleteDialog(event.currentTarget)}
               >
-                {state.phase === "completing"
-                  ? t("editor.completing")
-                  : t("editor.completeAction")}
+                <Check className="size-4" aria-hidden="true" />
+                <span>
+                  {state.phase === "completing"
+                    ? t("editor.completing")
+                    : t("editor.completeAction")}
+                </span>
               </Button>
               <Button
-                ref={cancelTriggerRef}
                 type="button"
-                variant="outline"
-                className="min-h-11 cursor-pointer"
+                variant="destructive"
+                className="min-h-12 px-5"
                 disabled={busy || anyRetryActive || state.mustReconcile}
-                onClick={() => setDialogMode("cancel")}
+                onClick={(event) => openCancelDialog(event.currentTarget)}
               >
                 {state.phase === "cancelling"
                   ? t("editor.cancelling")
@@ -991,6 +1417,7 @@ export function WorkoutWorkspace({
         </section>
       </div>
 
+      {/* Matte Elevated Complete Workout Dialog */}
       <AlertDialogPanel
         open={dialogMode === "complete"}
         titleId="workout-complete-dialog-title"
@@ -998,28 +1425,34 @@ export function WorkoutWorkspace({
         title={t("editor.completeDialogTitle")}
         busy={busy}
         focusKey={unsavedCount > 0 ? "dirty" : "ready"}
-        triggerRef={completeTriggerRef}
+        triggerRef={activeDialogTriggerRef}
         onClose={closeDialog}
       >
         {unsavedCount > 0 ? (
-          <div className="space-y-3">
-            <p className="font-medium">
-              {t("editor.completeDirtyNotice", { count: unsavedCount })}
-            </p>
-            <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-              {dirtyExercises.map((exercise) => (
-                <li key={exercise.plannedEntryId}>
-                  {exercise.position}. {localizedExerciseName(exercise, locale)}
-                </li>
-              ))}
-            </ul>
+          <div className="space-y-4">
+            <Alert variant="warning" role="alert">
+              <AlertDescription className="space-y-2">
+                <p className="font-medium text-foreground">
+                  {t("editor.completeDirtyNotice", { count: unsavedCount })}
+                </p>
+                <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                  {dirtyExercises.map((exercise) => (
+                    <li key={exercise.plannedEntryId}>
+                      {exercise.position}.{" "}
+                      {localizedExerciseName(exercise, locale)}
+                    </li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
             <p className="text-muted-foreground">
               {t("editor.completeDirtyExplain")}
             </p>
             <div className="flex flex-wrap justify-end gap-3 pt-2">
               <Button
                 type="button"
-                className="min-h-11 cursor-pointer"
+                variant="primary"
+                className="min-h-12"
                 disabled={busy}
                 onClick={closeDialog}
               >
@@ -1028,7 +1461,7 @@ export function WorkoutWorkspace({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 cursor-pointer"
+                className="min-h-12"
                 disabled={busy}
                 onClick={() => {
                   setSkippedAck(false);
@@ -1040,8 +1473,8 @@ export function WorkoutWorkspace({
             </div>
           </div>
         ) : (
-          <div className="space-y-3">
-            <p className="text-muted-foreground">
+          <div className="space-y-4">
+            <p className="rounded-lg border border-border bg-surface-raised px-3.5 py-2.5 font-mono text-xs text-foreground tabular-nums">
               {t("editor.completeReadinessSummary", {
                 completed: readiness.completedCount,
                 skipped: readiness.skippedCount,
@@ -1049,26 +1482,30 @@ export function WorkoutWorkspace({
               })}
             </p>
             {completeBlockedByPending && (
-              <p role="alert" className="font-medium text-destructive">
-                {t("errors.unresolvedSets")}
-              </p>
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>
+                  {t("errors.unresolvedSets")}
+                </AlertDescription>
+              </Alert>
             )}
             {completeBlockedByNoCompleted && (
-              <p role="alert" className="font-medium text-destructive">
-                {t("errors.noCompletedSets")}
-              </p>
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>
+                  {t("errors.noCompletedSets")}
+                </AlertDescription>
+              </Alert>
             )}
             {needsSkippedAck && (
-              <div className="space-y-2 rounded-md border bg-surface p-3">
+              <div className="space-y-2.5 rounded-lg border border-warning/40 bg-surface-raised p-3.5">
                 <p className="text-muted-foreground">
                   {t("editor.completeSkippedNotice", {
                     count: readiness.skippedCount,
                   })}
                 </p>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                <label className="flex min-h-12 cursor-pointer items-center gap-3 text-foreground">
                   <input
                     type="checkbox"
-                    className="size-4 shrink-0"
+                    className="size-4 shrink-0 accent-primary"
                     checked={skippedAck}
                     disabled={busy}
                     onChange={(event) => setSkippedAck(event.target.checked)}
@@ -1086,7 +1523,7 @@ export function WorkoutWorkspace({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 cursor-pointer"
+                className="min-h-12"
                 disabled={busy}
                 onClick={closeDialog}
               >
@@ -1094,7 +1531,8 @@ export function WorkoutWorkspace({
               </Button>
               <Button
                 type="button"
-                className="min-h-11 cursor-pointer"
+                variant="primary"
+                className="min-h-12"
                 disabled={!canConfirmComplete}
                 onClick={() => {
                   if (busy || !canConfirmComplete || confirmInFlightRef.current)
@@ -1117,28 +1555,31 @@ export function WorkoutWorkspace({
         )}
       </AlertDialogPanel>
 
+      {/* Matte Elevated Cancel Workout Dialog */}
       <AlertDialogPanel
         open={dialogMode === "cancel"}
         titleId="workout-cancel-dialog-title"
         descriptionId="workout-cancel-dialog-desc"
         title={t("editor.cancelDialogTitle")}
         busy={busy}
-        triggerRef={cancelTriggerRef}
+        triggerRef={activeDialogTriggerRef}
         onClose={closeDialog}
       >
         <p className="text-muted-foreground">
           {t("editor.cancelDialogDescription")}
         </p>
         {unsavedCount > 0 && (
-          <p role="alert" className="font-medium text-destructive">
-            {t("editor.cancelDirtyWarning", { count: unsavedCount })}
-          </p>
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>
+              {t("editor.cancelDirtyWarning", { count: unsavedCount })}
+            </AlertDescription>
+          </Alert>
         )}
         <div className="flex flex-wrap justify-end gap-3 pt-2">
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 cursor-pointer"
+            className="min-h-12"
             disabled={busy}
             onClick={closeDialog}
           >
@@ -1147,7 +1588,7 @@ export function WorkoutWorkspace({
           <Button
             type="button"
             variant="destructive"
-            className="min-h-11 cursor-pointer"
+            className="min-h-12"
             disabled={busy}
             onClick={() => {
               if (busy || confirmInFlightRef.current) return;

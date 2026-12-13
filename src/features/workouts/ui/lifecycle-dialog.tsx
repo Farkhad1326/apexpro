@@ -124,25 +124,30 @@ export function AlertDialogPanel({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4"
+      data-slot="alert-dialog-backdrop"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget && !busy) onClose();
       }}
     >
       <div
         ref={panelRef}
+        data-slot="alert-dialog-panel"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         aria-busy={busy || undefined}
         tabIndex={-1}
-        className="w-full max-w-lg space-y-4 rounded-md border border-border-strong bg-background p-5 text-foreground shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:p-6"
+        className="w-full max-w-lg space-y-5 rounded-xl border border-border-strong bg-surface-overlay p-5 text-foreground shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:p-6"
       >
-        <h2 id={titleId} className="text-lg font-semibold">
+        <h2
+          id={titleId}
+          className="font-display text-lg font-semibold tracking-[-0.015em] text-foreground"
+        >
           {title}
         </h2>
-        <div id={descriptionId} className="space-y-4 text-sm">
+        <div id={descriptionId} className="space-y-4 text-sm leading-relaxed">
           {children}
         </div>
       </div>

@@ -7,9 +7,22 @@ import {
   useTransition,
 } from "react";
 import { useTranslations } from "next-intl";
-import { Ban, CheckCircle2, Play } from "lucide-react";
+import {
+  ArrowRight,
+  Ban,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  Play,
+} from "lucide-react";
 import type { Locale } from "@/i18n/locales";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { cn } from "@/lib/utils";
 import type {
   WorkoutHistoryItem,
   WorkoutHistoryPage,
@@ -25,6 +38,8 @@ import {
 } from "@/features/workouts/ui/workout-presentation";
 import { WorkoutTimestamp } from "@/features/workouts/ui/workout-timestamp";
 
+type HistoryStatusFilter = "ALL" | WorkoutHistoryItem["state"];
+
 function WorkoutStateBadge({
   state,
   label,
@@ -34,11 +49,17 @@ function WorkoutStateBadge({
 }) {
   const Icon =
     state === "COMPLETED" ? CheckCircle2 : state === "CANCELLED" ? Ban : Play;
+  const variant =
+    state === "COMPLETED"
+      ? "success"
+      : state === "CANCELLED"
+        ? "destructive"
+        : "brand";
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold">
+    <Badge variant={variant}>
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       <span>{label}</span>
-    </span>
+    </Badge>
   );
 }
 
@@ -53,6 +74,7 @@ export function WorkoutHistory({
 }) {
   const t = useTranslations("Workouts");
   const [pending, startTransition] = useTransition();
+  const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>("ALL");
   const [controller] = useState(() =>
     createWorkoutHistoryController({
       context,
@@ -83,24 +105,28 @@ export function WorkoutHistory({
 
   if (state.concealed) {
     return (
-      <section className="space-y-4 py-6" aria-busy="true">
-        <p role="status" className="text-muted-foreground">
-          {t("history.revalidating")}
-        </p>
-        {state.error && (
-          <div className="space-y-3">
-            <p role="alert">{t(`errors.${state.error}`)}</p>
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11 cursor-pointer"
-              onClick={() => perform(controller.revalidate)}
-            >
-              {t("history.retryCheck")}
-            </Button>
-          </div>
-        )}
-      </section>
+      <Card className="mx-auto max-w-2xl" aria-busy="true">
+        <CardContent className="space-y-4 p-6">
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("history.revalidating")}
+          </p>
+          {state.error && (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription className="space-y-3">
+                <p>{t(`errors.${state.error}`)}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => perform(controller.revalidate)}
+                >
+                  {t("history.retryCheck")}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
     );
   }
 
@@ -109,49 +135,110 @@ export function WorkoutHistory({
   const hasPrevious = state.pageIndex > 0;
   const hasNext = state.nextCursor !== null;
 
+  const completedCount = state.items.filter(
+    (item) => item.state === "COMPLETED",
+  ).length;
+  const cancelledCount = state.items.filter(
+    (item) => item.state === "CANCELLED",
+  ).length;
+  const inProgressCount = state.items.filter(
+    (item) => item.state === "IN_PROGRESS",
+  ).length;
+
+  const filterOptions: ReadonlyArray<{
+    value: HistoryStatusFilter;
+    label: string;
+    count: number;
+  }> = [
+    { value: "ALL", label: t("history.filterAll"), count: state.items.length },
+    {
+      value: "COMPLETED",
+      label: t("states.COMPLETED"),
+      count: completedCount,
+    },
+    {
+      value: "CANCELLED",
+      label: t("states.CANCELLED"),
+      count: cancelledCount,
+    },
+    ...(inProgressCount > 0
+      ? [
+          {
+            value: "IN_PROGRESS" as const,
+            label: t("states.IN_PROGRESS"),
+            count: inProgressCount,
+          },
+        ]
+      : []),
+  ];
+
+  const activeFilter: HistoryStatusFilter =
+    statusFilter === "IN_PROGRESS" && inProgressCount === 0
+      ? "ALL"
+      : statusFilter;
+
+  const visibleItems =
+    activeFilter === "ALL"
+      ? state.items
+      : state.items.filter((item) => item.state === activeFilter);
+
   return (
-    <div className="space-y-8" aria-busy={busy}>
-      <header className="space-y-2 border-b pb-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold sm:text-3xl">
+    <div data-slot="workout-history" className="space-y-7" aria-busy={busy}>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+        <div className="space-y-2">
+          <p className="font-mono text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            {t("history.eyebrow")}
+          </p>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
             {t("history.title")}
           </h1>
-          <a
-            href={`/${locale}/my-programs`}
-            className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-          >
-            {t("detail.backToPrograms")}
-          </a>
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            {t("history.subtitle")}
+          </p>
         </div>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          {t("history.subtitle")}
-        </p>
+        <a
+          href={`/${locale}/my-programs`}
+          data-full-document-link="true"
+          className={buttonVariants({
+            variant: "outline",
+            className: "min-h-11",
+          })}
+        >
+          {t("detail.backToPrograms")}
+        </a>
       </header>
 
+      {/* Prominent Kinetic Lime Active Session Resume Banner */}
       {state.activeWorkout && (
         <section
+          data-slot="active-workout-banner"
           aria-labelledby="active-workout-banner-title"
-          className="space-y-3 rounded-md border border-border-strong bg-surface p-5"
+          className="rounded-xl border border-primary/60 border-l-4 border-l-primary bg-surface p-5 sm:p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2
                   id="active-workout-banner-title"
-                  className="text-lg font-semibold"
+                  className="font-display text-lg font-semibold tracking-[-0.015em] text-foreground"
                 >
                   {t("history.activeHeading")}
                 </h2>
-                <WorkoutStateBadge
-                  state="IN_PROGRESS"
-                  label={t("states.IN_PROGRESS")}
-                />
+                <Badge variant="brand">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-primary"
+                  />
+                  <span>{t("states.IN_PROGRESS")}</span>
+                </Badge>
               </div>
-              <p className="font-medium">
+              <p className="font-medium text-foreground">
                 {state.activeWorkout.programTitle} ·{" "}
-                {localizedDayName(state.activeWorkout, locale)}
+                <span className="text-muted-foreground">
+                  {localizedDayName(state.activeWorkout, locale)}
+                </span>
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-mono text-xs text-muted-foreground tabular-nums">
                 {t("history.startedPrefix")}{" "}
                 <WorkoutTimestamp
                   iso={state.activeWorkout.startedAt}
@@ -167,60 +254,121 @@ export function WorkoutHistory({
             </div>
             <a
               href={`/${locale}/my-workouts/${encodeURIComponent(state.activeWorkout.id)}`}
+              data-full-document-link="true"
               className={buttonVariants({
-                className: "min-h-11 cursor-pointer",
+                variant: "primary",
+                size: "lg",
+                className: "min-h-12 w-full sm:w-auto",
               })}
             >
-              {t("history.resumeAction")}
+              <Play className="size-4" aria-hidden="true" />
+              <span>{t("history.resumeAction")}</span>
             </a>
           </div>
         </section>
       )}
 
       {state.error && (
-        <div role="alert" className="space-y-3 rounded-md border p-4">
-          <p className="text-sm font-medium">{t(`errors.${state.error}`)}</p>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11 cursor-pointer"
-            disabled={busy}
-            onClick={() => perform(controller.reload)}
-          >
-            {t("history.retryLoad")}
-          </Button>
+        <Alert variant="destructive" role="alert">
+          <AlertDescription className="space-y-3">
+            <p className="font-medium">{t(`errors.${state.error}`)}</p>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              disabled={busy}
+              onClick={() => perform(controller.reload)}
+            >
+              {t("history.retryLoad")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* In-Memory Status Filter Strip */}
+      {state.items.length > 0 && (
+        <div
+          role="group"
+          aria-label={t("history.filterLabel")}
+          className="flex flex-wrap items-center gap-2"
+        >
+          {filterOptions.map((option) => {
+            const selected = activeFilter === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setStatusFilter(option.value)}
+                className={cn(
+                  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors duration-(--motion-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                  selected
+                    ? "border-primary bg-surface-raised text-foreground"
+                    : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground",
+                )}
+              >
+                <span>{option.label}</span>
+                <span
+                  className={cn(
+                    "rounded-full border px-1.5 py-0.5 font-mono text-[0.6875rem] tabular-nums",
+                    selected
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border bg-background text-muted-foreground",
+                  )}
+                >
+                  {option.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
 
       {state.items.length === 0 ? (
-        <section className="space-y-4 rounded-md border bg-surface p-6">
-          <p className="font-medium">{t("history.emptyTitle")}</p>
-          <p className="text-sm text-muted-foreground">
-            {t("history.emptyDescription")}
-          </p>
-          <div>
+        <EmptyState
+          icon={<Dumbbell className="size-5" />}
+          title={t("history.emptyTitle")}
+          description={t("history.emptyDescription")}
+          action={
             <a
               href={`/${locale}/my-programs`}
+              data-full-document-link="true"
               className={buttonVariants({
-                variant: "outline",
-                className: "min-h-11 cursor-pointer",
+                variant: "primary",
+                className: "min-h-11",
               })}
             >
               {t("history.emptyAction")}
             </a>
-          </div>
-        </section>
+          }
+        />
+      ) : visibleItems.length === 0 ? (
+        <EmptyState
+          icon={<Dumbbell className="size-5" />}
+          title={t("history.filterEmptyTitle")}
+          description={t("history.filterEmptyDescription")}
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => setStatusFilter("ALL")}
+            >
+              {t("history.resetFilter")}
+            </Button>
+          }
+        />
       ) : (
         <section aria-label={t("history.listLabel")} className="space-y-4">
-          <ol className="space-y-4">
-            {state.items.map((item) => (
+          <ol className="space-y-3.5">
+            {visibleItems.map((item) => (
               <li
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-md border bg-surface p-4 sm:p-5"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5 transition-colors duration-(--motion-fast) hover:border-border-strong"
               >
-                <div className="min-w-0 space-y-1.5">
+                <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="text-base font-semibold break-words sm:text-lg">
+                    <h2 className="font-display text-base font-semibold tracking-[-0.015em] text-foreground break-words sm:text-lg">
                       {item.programTitle}
                     </h2>
                     <WorkoutStateBadge
@@ -231,25 +379,19 @@ export function WorkoutHistory({
                   <p className="text-sm font-medium text-muted-foreground">
                     {localizedDayName(item, locale)}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground tabular-nums">
                     <span>
                       {t("history.startedPrefix")}{" "}
                       <WorkoutTimestamp iso={item.startedAt} locale={locale} />
                     </span>
                     {item.endedAt && (
-                      <>
-                        {" · "}
-                        <span>
-                          {t("history.endedPrefix")}{" "}
-                          <WorkoutTimestamp
-                            iso={item.endedAt}
-                            locale={locale}
-                          />
-                        </span>
-                      </>
+                      <span>
+                        {t("history.endedPrefix")}{" "}
+                        <WorkoutTimestamp iso={item.endedAt} locale={locale} />
+                      </span>
                     )}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
+                  </div>
+                  <p className="font-mono text-xs text-foreground/90 tabular-nums">
                     {t("history.setsSummary", {
                       completed: item.completedSetsCount,
                       skipped: item.skippedSetsCount,
@@ -259,15 +401,19 @@ export function WorkoutHistory({
                 </div>
                 <a
                   href={`/${locale}/my-workouts/${encodeURIComponent(item.id)}`}
+                  data-full-document-link="true"
                   className={buttonVariants({
                     variant:
-                      item.state === "IN_PROGRESS" ? "default" : "outline",
-                    className: "min-h-11 cursor-pointer",
+                      item.state === "IN_PROGRESS" ? "primary" : "outline",
+                    className: "min-h-11",
                   })}
                 >
-                  {item.state === "IN_PROGRESS"
-                    ? t("history.resumeAction")
-                    : t("history.openAction")}
+                  <span>
+                    {item.state === "IN_PROGRESS"
+                      ? t("history.resumeAction")
+                      : t("history.openAction")}
+                  </span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </a>
               </li>
             ))}
@@ -278,28 +424,33 @@ export function WorkoutHistory({
       {(hasPrevious || hasNext) && (
         <nav
           aria-label={t("history.pagination")}
-          className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
         >
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 cursor-pointer"
+            className="min-h-11"
             disabled={busy || !hasPrevious}
             onClick={() => perform(controller.previousPage)}
           >
-            {t("history.previousPage")}
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            <span>{t("history.previousPage")}</span>
           </Button>
-          <span role="status" className="text-sm text-muted-foreground">
+          <span
+            role="status"
+            className="font-mono text-xs font-medium text-muted-foreground tabular-nums"
+          >
             {t("history.pageLabel", { page: state.pageIndex + 1 })}
           </span>
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 cursor-pointer"
+            className="min-h-11"
             disabled={busy || !hasNext}
             onClick={() => perform(controller.nextPage)}
           >
-            {t("history.nextPage")}
+            <span>{t("history.nextPage")}</span>
+            <ChevronRight className="size-4" aria-hidden="true" />
           </Button>
         </nav>
       )}
