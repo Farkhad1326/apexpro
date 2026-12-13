@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   authEpoch,
   isAuthRedirectPending,
@@ -12,16 +13,20 @@ import {
  * A full document reload discards the router and drafts when context changes. */
 export function PrivateBoundary({
   context,
+  loadingLabel = "Verifying private session",
   children,
 }: {
   context: string;
+  loadingLabel?: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const skeletonRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const search = useSearchParams().toString();
   useEffect(() => {
     const node = ref.current!;
+    const skeleton = skeletonRef.current;
     let disposed = false;
     let sequence = 0;
     let pending = false;
@@ -30,6 +35,7 @@ export function PrivateBoundary({
     const conceal = () => {
       node.hidden = true;
       node.inert = true;
+      if (skeleton) skeleton.hidden = false;
     };
     const reload = (invalidated = false) => {
       // Only an authoritative context mismatch permits discarding dirty drafts
@@ -69,6 +75,7 @@ export function PrivateBoundary({
         )
           return;
         epoch = started;
+        if (skeleton) skeleton.hidden = true;
         node.inert = false;
         node.hidden = false;
       } catch {
@@ -152,8 +159,41 @@ export function PrivateBoundary({
     };
   }, [context, pathname, search]);
   return (
-    <div ref={ref} hidden inert data-private-content>
-      {children}
-    </div>
+    <>
+      <div
+        ref={skeletonRef}
+        aria-busy="true"
+        data-private-skeleton=""
+        className="space-y-6"
+      >
+        <span className="sr-only">{loadingLabel}</span>
+        <div className="space-y-3">
+          <Skeleton className="h-3.5 w-28 rounded-full" />
+          <Skeleton className="h-9 w-64 max-w-full" />
+          <Skeleton className="h-4 w-96 max-w-full" />
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="space-y-4 rounded-xl border border-border bg-surface p-6">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-11 w-full" />
+          </div>
+          <div className="space-y-4 rounded-xl border border-border bg-surface p-6">
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-11 w-2/3" />
+          </div>
+        </div>
+      </div>
+      <div
+        ref={ref}
+        hidden
+        inert
+        data-private-content=""
+        data-private-boundary=""
+      >
+        {children}
+      </div>
+    </>
   );
 }

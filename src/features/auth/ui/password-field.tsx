@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { Input, inputBaseClassName } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
-export const authInputClass =
-  "min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground";
+export const authInputClass = inputBaseClassName;
 
 export function PasswordField({
   id,
@@ -45,11 +46,9 @@ export function PasswordField({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-semibold">
-        {label}
-      </label>
+      <Label htmlFor={id}>{label}</Label>
       <div className="relative flex items-center">
-        <input
+        <Input
           id={id}
           name={name}
           type={visible ? "text" : "password"}
@@ -62,7 +61,7 @@ export function PasswordField({
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`${authInputClass} pr-12`}
+          className="pr-12"
         />
         <button
           type="button"
@@ -70,7 +69,7 @@ export function PasswordField({
           disabled={disabled}
           aria-label={visible ? hideLabel : showLabel}
           aria-pressed={visible}
-          className="absolute right-0 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+          className="absolute right-0 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--motion-fast) hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
         >
           {visible ? (
             <EyeOff className="size-4" aria-hidden="true" />
@@ -80,12 +79,15 @@ export function PasswordField({
         </button>
       </div>
       {hint && (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <p
+          id={`${id}-hint`}
+          className="text-xs leading-relaxed text-muted-foreground"
+        >
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className="text-sm text-destructive-text">
           {error}
         </p>
       )}

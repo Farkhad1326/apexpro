@@ -7,15 +7,18 @@ import {
   getTranslations,
   setRequestLocale,
 } from "next-intl/server";
+import { Alert } from "@/components/ui/alert";
 import { database } from "@/db/client";
-import { currentActor } from "@/server/auth/runtime";
 import { isLocale } from "@/i18n/locales";
+import { renderContext } from "@/server/auth/render-context";
+import { currentActor } from "@/server/auth/runtime";
 import { getObservation } from "@/features/profile/server/service";
 import { MeasurementForm } from "@/features/profile/ui/forms";
 import { ProfileShell } from "@/features/profile/ui/shell";
-import { renderContext } from "@/server/auth/render-context";
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default async function MeasurementPage({
   params,
 }: {
@@ -29,20 +32,23 @@ export default async function MeasurementPage({
   const actor = await currentActor(await headers());
   const result =
     id === "new" ? null : await getObservation(database(), actor, id);
+
   return (
     <ProfileShell
       context={renderContext(actor)}
       path={`/profile/measurements/${id}`}
     >
-      <h1 className="text-3xl font-bold">{t(id === "new" ? "add" : "edit")}</h1>
+      <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
+        {t(id === "new" ? "add" : "edit")}
+      </h1>
       {!actor ? (
-        <p role="alert" className="mt-6">
+        <Alert variant="destructive" role="alert" className="mt-6">
           {t("errors.UNAUTHENTICATED")}
-        </p>
+        </Alert>
       ) : result && !result.ok ? (
-        <p role="alert" className="mt-6">
+        <Alert variant="destructive" role="alert" className="mt-6">
           {t(`errors.${result.error.code}`)}
-        </p>
+        </Alert>
       ) : (
         <NextIntlClientProvider messages={{ Profile: messages.Profile }}>
           <MeasurementForm

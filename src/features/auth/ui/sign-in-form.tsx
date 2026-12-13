@@ -2,7 +2,11 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import type { Locale } from "@/i18n/locales";
 import {
   isValidBackupCode,
@@ -19,10 +23,7 @@ import {
   verifyBackupCode,
   verifyTotpCode,
 } from "@/features/auth/ui/auth-client";
-import {
-  authInputClass,
-  PasswordField,
-} from "@/features/auth/ui/password-field";
+import { PasswordField } from "@/features/auth/ui/password-field";
 
 export function SignInForm({
   locale,
@@ -126,10 +127,10 @@ export function SignInForm({
     return (
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
             {t("signIn.twoFactorTitle")}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {twoFactorMethod === "totp"
               ? t("signIn.twoFactorIntro")
               : t("signIn.backupIntro")}
@@ -137,12 +138,9 @@ export function SignInForm({
         </div>
 
         {errorKey && (
-          <div
-            role="alert"
-            className="rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-          >
+          <Alert variant="destructive" role="alert">
             {t(`errors.${errorKey}`)}
-          </div>
+          </Alert>
         )}
 
         <form
@@ -151,15 +149,12 @@ export function SignInForm({
           className="space-y-5"
         >
           <div className="space-y-1.5">
-            <label
-              htmlFor="two-factor-code"
-              className="block text-sm font-semibold"
-            >
+            <Label htmlFor="two-factor-code">
               {twoFactorMethod === "totp"
                 ? t("signIn.totpCode")
                 : t("signIn.backupCode")}
-            </label>
-            <input
+            </Label>
+            <Input
               id="two-factor-code"
               name="code"
               type="text"
@@ -179,12 +174,12 @@ export function SignInForm({
               aria-describedby={
                 fieldError.code ? "two-factor-code-error" : undefined
               }
-              className={authInputClass}
+              className="font-mono tracking-[0.08em] tabular-nums"
             />
             {fieldError.code && (
               <p
                 id="two-factor-code-error"
-                className="text-sm text-destructive"
+                className="text-sm text-destructive-text"
               >
                 {fieldError.code}
               </p>
@@ -193,14 +188,17 @@ export function SignInForm({
 
           <Button
             type="submit"
-            className="min-h-11 w-full cursor-pointer"
+            variant="primary"
+            className="w-full"
             disabled={pending}
           >
             {pending ? t("common.working") : t("signIn.verifySubmit")}
           </Button>
         </form>
 
-        <div className="flex flex-col gap-2 border-t pt-4 text-sm">
+        <Separator />
+
+        <div className="flex flex-col gap-1 text-sm">
           <button
             type="button"
             disabled={pending}
@@ -212,7 +210,7 @@ export function SignInForm({
               setErrorKey(null);
               setFieldError({});
             }}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-start font-medium underline underline-offset-4 disabled:opacity-50"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-start font-medium text-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-primary disabled:opacity-50"
           >
             {twoFactorMethod === "totp"
               ? t("signIn.useBackupCode")
@@ -228,7 +226,7 @@ export function SignInForm({
               setErrorKey(null);
               setFieldError({});
             }}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-start text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-start text-muted-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-foreground disabled:opacity-50"
           >
             {t("signIn.cancelTwoFactor")}
           </button>
@@ -240,38 +238,34 @@ export function SignInForm({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
           {t("signIn.title")}
         </h1>
-        <p className="text-sm text-muted-foreground">{t("signIn.intro")}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {t("signIn.intro")}
+        </p>
       </div>
 
       {notice && (
-        <div
-          role="status"
-          className="rounded-md border border-border-strong bg-surface p-4 text-sm"
-        >
+        <Alert variant="info" role="status">
           {t(`notices.${notice}`)}
-        </div>
+        </Alert>
       )}
 
       {errorKey && (
-        <div
-          role="alert"
-          className="space-y-2 rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-        >
+        <Alert variant="destructive" role="alert">
           <p>{t(`errors.${errorKey}`)}</p>
           {errorKey === "unverifiedOrDenied" && (
             <p>
               <a
                 href={`/${locale}/verify-email`}
-                className="font-semibold underline underline-offset-4"
+                className="font-semibold text-foreground underline underline-offset-4 hover:text-primary"
               >
                 {t("signIn.verifyEmailLink")}
               </a>
             </p>
           )}
-        </div>
+        </Alert>
       )}
 
       <form
@@ -280,13 +274,8 @@ export function SignInForm({
         className="space-y-5"
       >
         <div className="space-y-1.5">
-          <label
-            htmlFor="sign-in-email"
-            className="block text-sm font-semibold"
-          >
-            {t("common.email")}
-          </label>
-          <input
+          <Label htmlFor="sign-in-email">{t("common.email")}</Label>
+          <Input
             id="sign-in-email"
             name="email"
             type="email"
@@ -299,10 +288,12 @@ export function SignInForm({
             aria-describedby={
               fieldError.email ? "sign-in-email-error" : undefined
             }
-            className={authInputClass}
           />
           {fieldError.email && (
-            <p id="sign-in-email-error" className="text-sm text-destructive">
+            <p
+              id="sign-in-email-error"
+              className="text-sm text-destructive-text"
+            >
               {fieldError.email}
             </p>
           )}
@@ -324,24 +315,27 @@ export function SignInForm({
 
         <Button
           type="submit"
-          className="min-h-11 w-full cursor-pointer"
+          variant="primary"
+          className="w-full"
           disabled={pending}
         >
           {pending ? t("common.working") : t("signIn.submit")}
         </Button>
       </form>
 
-      <div className="space-y-2 border-t pt-5 text-sm">
+      <Separator />
+
+      <div className="space-y-2 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <a
             href={`/${locale}/reset-password`}
-            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-primary"
           >
             {t("common.forgotPassword")}
           </a>
           <a
             href={`/${locale}/verify-email`}
-            className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-foreground"
           >
             {t("signIn.verifyEmailLink")}
           </a>
@@ -350,7 +344,7 @@ export function SignInForm({
           {t("signIn.noAccount")}{" "}
           <a
             href={`/${locale}/sign-up`}
-            className="font-semibold text-foreground underline underline-offset-4"
+            className="font-semibold text-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-primary"
           >
             {t("common.goToSignUp")}
           </a>

@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import type { Locale } from "@/i18n/locales";
 import {
   isValidEmail,
@@ -15,10 +20,7 @@ import {
   confirmPasswordReset,
   requestPasswordReset,
 } from "@/features/auth/ui/auth-client";
-import {
-  authInputClass,
-  PasswordField,
-} from "@/features/auth/ui/password-field";
+import { PasswordField } from "@/features/auth/ui/password-field";
 
 export function ResetPasswordForm({
   locale,
@@ -135,17 +137,21 @@ export function ResetPasswordForm({
     return (
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <Badge variant="success">
+            {t("resetPassword.confirmSuccessTitle")}
+          </Badge>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
             {t("resetPassword.confirmSuccessTitle")}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {t("resetPassword.confirmSuccessBody")}
           </p>
         </div>
         <a
           href={`/${locale}/sign-in`}
           className={buttonVariants({
-            className: "min-h-11 w-full cursor-pointer",
+            variant: "primary",
+            className: "w-full",
           })}
         >
           {t("common.goToSignIn")}
@@ -158,19 +164,16 @@ export function ResetPasswordForm({
     return (
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
             {t("resetPassword.confirmTitle")}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {t("resetPassword.confirmIntro")}
           </p>
         </div>
 
         {errorKey && (
-          <div
-            role="alert"
-            className="space-y-2 rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-          >
+          <Alert variant="destructive" role="alert">
             <p>{t(`errors.${errorKey}`)}</p>
             {errorKey === "invalidResetToken" && (
               <button
@@ -189,12 +192,12 @@ export function ResetPasswordForm({
                     );
                   }
                 }}
-                className="inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4"
+                className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-foreground underline underline-offset-4 hover:text-primary"
               >
                 {t("resetPassword.requestNewLink")}
               </button>
             )}
-          </div>
+          </Alert>
         )}
 
         <form
@@ -235,17 +238,20 @@ export function ResetPasswordForm({
 
           <Button
             type="submit"
-            className="min-h-11 w-full cursor-pointer"
+            variant="primary"
+            className="w-full"
             disabled={pending}
           >
             {pending ? t("common.working") : t("resetPassword.confirmSubmit")}
           </Button>
         </form>
 
-        <div className="border-t pt-5 text-sm">
+        <Separator />
+
+        <div className="text-sm">
           <a
             href={`/${locale}/sign-in`}
-            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-primary"
           >
             {t("common.backToSignIn")}
           </a>
@@ -257,30 +263,24 @@ export function ResetPasswordForm({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
           {t("resetPassword.title")}
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {t("resetPassword.requestIntro")}
         </p>
       </div>
 
       {errorKey && (
-        <div
-          role="alert"
-          className="rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-        >
+        <Alert variant="destructive" role="alert">
           {t(`errors.${errorKey}`)}
-        </div>
+        </Alert>
       )}
 
       {requestSent && (
-        <div
-          role="status"
-          className="rounded-md border border-border-strong bg-surface p-4 text-sm"
-        >
+        <Alert variant="success" role="status">
           {t("resetPassword.requestSuccess")}
-        </div>
+        </Alert>
       )}
 
       <form
@@ -289,10 +289,8 @@ export function ResetPasswordForm({
         className="space-y-5"
       >
         <div className="space-y-1.5">
-          <label htmlFor="reset-email" className="block text-sm font-semibold">
-            {t("common.email")}
-          </label>
-          <input
+          <Label htmlFor="reset-email">{t("common.email")}</Label>
+          <Input
             id="reset-email"
             name="email"
             type="email"
@@ -305,10 +303,9 @@ export function ResetPasswordForm({
             aria-describedby={
               fieldErrors.email ? "reset-email-error" : undefined
             }
-            className={authInputClass}
           />
           {fieldErrors.email && (
-            <p id="reset-email-error" className="text-sm text-destructive">
+            <p id="reset-email-error" className="text-sm text-destructive-text">
               {fieldErrors.email}
             </p>
           )}
@@ -316,17 +313,20 @@ export function ResetPasswordForm({
 
         <Button
           type="submit"
-          className="min-h-11 w-full cursor-pointer"
+          variant="primary"
+          className="w-full"
           disabled={pending}
         >
           {pending ? t("common.working") : t("resetPassword.requestSubmit")}
         </Button>
       </form>
 
-      <div className="border-t pt-5 text-sm">
+      <Separator />
+
+      <div className="text-sm">
         <a
           href={`/${locale}/sign-in`}
-          className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-primary"
         >
           {t("common.backToSignIn")}
         </a>

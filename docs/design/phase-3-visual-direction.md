@@ -11,23 +11,23 @@
 
 Per `AGENTS.md`, semantic values live exclusively in `src/styles/tokens.css` (mapped into Tailwind v4 via `src/styles/globals.css`), with **exactly one `--brand` color definition**.
 
-| Semantic Token          | Hex Value | Role & Usage Boundary                                                | Verified Contrast (WCAG 2.2)                                             |
-| ----------------------- | --------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `--background`          | `#090A0C` | Primary Obsidian Carbon viewport canvas                              | Base surface                                                             |
-| `--surface`             | `#121418` | Matte Graphite primary card & cockpit surface                        | Hairline separated (`#21252E`)                                           |
-| `--surface-raised`      | `#191C22` | Active workout set row, focused input wells, secondary button fills  | Hairline separated (`#2E3440`)                                           |
-| `--surface-overlay`     | `#20242C` | Solid elevated dialogs, popovers, reduced-transparency fallback      | High-contrast elevated panel                                             |
-| `--brand` / `--primary` | `#C8FF00` | Kinetic Lime primary accent (single definition in `tokens.css`)      | `16.75:1` on `#090A0C` (AAA)                                             |
-| `--primary-foreground`  | `#090A0C` | Ink on Kinetic Lime primary CTAs (`Start Training`, `Complete`)      | `16.75:1` on `#C8FF00` (AAA)                                             |
-| `--foreground`          | `#F3F4EF` | Bone White primary typography & active numerical readouts            | `17.92:1` on `#090A0C` (AAA)                                             |
-| `--muted-foreground`    | `#8A909B` | Cold Titanium metadata, labels, previous-set references              | `6.17:1` on `#090A0C`, `5.74:1` on `#121418`, `5.32:1` on `#191C22` (AA) |
-| `--border`              | `#21252E` | 1px Swiss structural hairline dividers & Bento grid separators       | Non-text structural boundary                                             |
-| `--border-strong`       | `#2E3440` | Interactive input wells, secondary button borders, active card edges | Crisp interactive edge                                                   |
-| `--success`             | `#4ADE80` | Completed state indicators & confirmed persistence icons             | `10.58:1` on `#121418` (AAA)                                             |
-| `--warning`             | `#FBBF24` | Cautions, unsaved draft notices, non-destructive alerts              | `11.04:1` on `#121418` (AAA)                                             |
-| `--destructive`         | `#F87171` | Destructive borders/icons (`Cancel Session`, error state)            | `6.67:1` on `#121418` (AA)                                               |
-| `--destructive-text`    | `#FCA5A5` | Destructive text inside tinted dark pills (`rgba(248,113,113,0.08)`) | `9.71:1` on `#121418` (AAA)                                              |
-| `--focus` / `--ring`    | `#C8FF00` | Visible `focus-visible` keyboard ring (`2px solid`, `4px` offset)    | `16.75:1` on `#090A0C` (AAA)                                             |
+| Semantic Token          | Hex Value | Role & Usage Boundary                                                | Verified Contrast (WCAG 2.2)                                                                      |
+| ----------------------- | --------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `--background`          | `#090A0C` | Primary Obsidian Carbon viewport canvas                              | Base surface                                                                                      |
+| `--surface`             | `#121418` | Matte Graphite primary card & cockpit surface                        | Hairline separated (`#21252E`)                                                                    |
+| `--surface-raised`      | `#191C22` | Active workout set row, focused input wells, secondary button fills  | Hairline separated (`#626A7A`)                                                                    |
+| `--surface-overlay`     | `#20242C` | Solid elevated dialogs, popovers, reduced-transparency fallback      | High-contrast elevated panel                                                                      |
+| `--brand` / `--primary` | `#C8FF00` | Kinetic Lime primary accent (single definition in `tokens.css`)      | `16.75:1` on `#090A0C` (AAA)                                                                      |
+| `--primary-foreground`  | `#090A0C` | Ink on Kinetic Lime primary CTAs (`Start Training`, `Complete`)      | `16.75:1` on `#C8FF00` (AAA)                                                                      |
+| `--foreground`          | `#F3F4EF` | Bone White primary typography & active numerical readouts            | `17.92:1` on `#090A0C` (AAA)                                                                      |
+| `--muted-foreground`    | `#8A909B` | Cold Titanium metadata, labels, previous-set references              | `6.17:1` on `#090A0C`, `5.74:1` on `#121418`, `5.32:1` on `#191C22` (AA)                          |
+| `--border`              | `#21252E` | 1px Swiss structural hairline dividers & Bento grid separators       | Non-text structural boundary                                                                      |
+| `--border-strong`       | `#626A7A` | Interactive input wells, secondary button borders, active card edges | `3.64:1` on `#090A0C`, `3.39:1` on `#121418`, `3.14:1` on `#191C22` (WCAG 2.2 SC 1.4.11 >= 3.0:1) |
+| `--success`             | `#4ADE80` | Completed state indicators & confirmed persistence icons             | `10.58:1` on `#121418` (AAA)                                                                      |
+| `--warning`             | `#FBBF24` | Cautions, unsaved draft notices, non-destructive alerts              | `11.04:1` on `#121418` (AAA)                                                                      |
+| `--destructive`         | `#F87171` | Destructive borders/icons (`Cancel Session`, error state)            | `6.67:1` on `#121418` (AA)                                                                        |
+| `--destructive-text`    | `#FCA5A5` | Destructive text inside tinted dark pills (`rgba(248,113,113,0.08)`) | `9.71:1` on `#121418` (AAA)                                                                       |
+| `--focus` / `--ring`    | `#C8FF00` | Visible `focus-visible` keyboard ring (`2px solid`, `4px` offset)    | `16.75:1` on `#090A0C` (AAA)                                                                      |
 
 ### Color Discipline Rules
 
@@ -91,7 +91,7 @@ Do **NOT** implement generic 2020 frosted glassmorphism:
 
 - **Chromium Progressive Enhancement:** Mount a lightweight hidden inline SVG `<filter id="apex-liquid-glass-refract" color-interpolation-filters="sRGB">` containing a radial pill-bezel `<feImage>` displacement map paired with `<feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G" />`. The displacement map carries neutral `rgb(128, 128, 128)` across the central `~88%` of the capsule (zero distortion of nav typography) and curves smoothly only across the outer `~12%` rounded perimeter meniscus, visibly refracting/magnifying background lines passing behind the bezel edge.
 - **Safari / Firefox Graceful Fallback:** Automatically degrades cleanly to `backdrop-filter: blur(14px) saturate(185%) brightness(1.06)` without layout shift or clipping artifacts.
-- **Reduced Transparency Fallback:** Under `@media (prefers-reduced-transparency: reduce)`, switch the capsule background to solid high-contrast `#121418` with a crisp `1px solid #2E3440` boundary and disable the refraction filter.
+- **Reduced Transparency Fallback:** Under `@media (prefers-reduced-transparency: reduce)`, switch the capsule background to solid high-contrast `#121418` with a crisp `1px solid #626A7A` boundary and disable the refraction filter.
 
 #### 3. Directional Specular Meniscus & Caustic Rim (No Flat Uniform Border)
 

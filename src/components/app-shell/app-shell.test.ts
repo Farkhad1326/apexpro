@@ -1,0 +1,454 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { createElement, type ReactNode } from "react";
+import { jsx } from "react/jsx-runtime";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { Locale } from "@/i18n/locales";
+import az from "@/i18n/messages/az.json";
+import en from "@/i18n/messages/en.json";
+import { VISUAL_ASSETS, visualAssetIds } from "@/lib/visual-assets";
+
+const mocks = vi.hoisted(() => ({
+  activeLocale: "en" as Locale,
+  pathname: "/en/exercises",
+  search: "",
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => mocks.pathname,
+  useSearchParams: () => new URLSearchParams(mocks.search),
+}));
+
+vi.mock("next-intl/server", () => ({
+  getLocale: async () => mocks.activeLocale,
+  getTranslations: async (namespace?: string) => {
+    const root: Record<string, unknown> = mocks.activeLocale === "az" ? az : en;
+    const scope = namespace
+      ? namespace.split(".").reduce<unknown>((current, part) => {
+          if (current && typeof current === "object" && part in current) {
+            return (current as Record<string, unknown>)[part];
+          }
+          return {};
+        }, root)
+      : root;
+    return (key: string) => {
+      const resolved = key.split(".").reduce<unknown>((current, part) => {
+        if (current && typeof current === "object" && part in current) {
+          return (current as Record<string, unknown>)[part];
+        }
+        return key;
+      }, scope);
+      return typeof resolved === "string" ? resolved : key;
+    };
+  },
+}));
+
+vi.mock("@/components/private-link", () => ({
+  PrivateLink: ({
+    href,
+    locale,
+    children,
+    ...props
+  }: {
+    href: string;
+    locale?: string;
+    children?: ReactNode;
+    className?: string;
+  }) => {
+    const language = locale ?? mocks.activeLocale;
+    return createElement(
+      "a",
+      {
+        ...props,
+        href: `/${language}${href === "/" ? "" : href}`,
+        "data-full-document-link": "true",
+      },
+      children,
+    );
+  },
+}));
+
+import { AppShell } from "@/components/app-shell/app-shell";
+import { supportsBackdropSvgRefraction } from "@/components/app-shell/liquid-glass-filter";
+import { PrivateBoundary } from "@/components/private-boundary";
+import { ProfileShell } from "@/features/profile/ui/shell";
+
+function parseCssHexToken(cssSource: string, tokenName: string): string {
+  const match = new RegExp(`${tokenName}\\s*:\\s*(#[0-9a-fA-F]{6})\\s*;`).exec(
+    cssSource,
+  );
+  if (!match?.[1]) {
+    throw new Error(`Missing hex CSS token ${tokenName}`);
+  }
+  return match[1];
+}
+
+function relativeLuminance(hex: string): number {
+  const raw = hex.slice(1);
+  const channels = [0, 2, 4].map((offset) => {
+    const srgb = Number.parseInt(raw.slice(offset, offset + 2), 16) / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  });
+  return (
+    0.2126 * (channels[0] ?? 0) +
+    0.7152 * (channels[1] ?? 0) +
+    0.0722 * (channels[2] ?? 0)
+  );
+}
+
+function wcagContrastRatio(hexA: string, hexB: string): number {
+  const lumA = relativeLuminance(hexA);
+  const lumB = relativeLuminance(hexB);
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function collectSourceFiles(directory: string): string[] {
+  const entries = readdirSync(directory, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const fullPath = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectSourceFiles(fullPath));
+    } else if (
+      /\.(ts|tsx)$/.test(entry.name) &&
+      !entry.name.endsWith(".test.ts") &&
+      !entry.name.endsWith(".test.tsx")
+    ) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
+  it.each([
+    ["az", az.AppShell],
+    ["en", en.AppShell],
+  ] as const)(
+    "renders public AppShell in %s with Liquid Glass chrome, full-document private/auth links, and mobile thumb dock targets",
+    async (locale, copy) => {
+      mocks.activeLocale = locale;
+      mocks.pathname = `/${locale}/exercises`;
+
+      const element = await AppShell({
+        locale,
+        path: "/exercises",
+        children: createElement("h1", null, "Catalog"),
+      });
+      const html = renderToStaticMarkup(element);
+
+      // Liquid Glass capsule + active inner droplet + SVG bezel filter
+      expect(html).toContain("liquid-glass-capsule");
+      expect(html).toContain("liquid-glass-droplet");
+      expect(html).toContain('id="apex-liquid-glass-refract"');
+
+      // Primary navigation & localized copy
+      expect(html).toContain(`aria-label="${copy.primaryNavigation}"`);
+      expect(html).toContain(`aria-label="${copy.mobileNavigation}"`);
+      expect(html).toContain(copy.nav.exercises);
+      expect(html).toContain(copy.nav.programs);
+      expect(html).toContain(copy.nav.myPrograms);
+      expect(html).toContain(copy.nav.workouts);
+      expect(html).toContain(copy.nav.profile);
+      expect(html).toContain(copy.signIn);
+      expect(html).not.toContain("AppShell.");
+
+      // Accessible skip-link target landmark
+      expect(html).toContain('id="main-content"');
+      expect(html).toContain('tabindex="-1"');
+
+      // Mobile dock tactile targets >= 48px (min-h-12)
+      expect(html).toContain("min-h-12");
+
+      // All auth & private routes use full-document <a> links, zero client <Link>
+      for (const route of [
+        `/${locale}/sign-in`,
+        `/${locale}/my-programs`,
+        `/${locale}/my-workouts`,
+        `/${locale}/profile`,
+        "/az/exercises",
+        "/en/exercises",
+      ]) {
+        expect(html).toContain(`href="${route}"`);
+      }
+      expect(html).not.toContain("data-client-link");
+
+      // Zero <button> elements in global shell chrome (preserves strict E2E selectors)
+      expect(html).not.toContain("<button");
+
+      // Public route renders zero PrivateBoundary markers
+      expect(html).not.toContain("data-private-content");
+      expect(html).not.toContain("data-private-skeleton");
+    },
+  );
+
+  it("omits marketing navigation chrome and footer in minimal cockpit mode", async () => {
+    mocks.activeLocale = "en";
+    const element = await AppShell({
+      locale: "en",
+      path: "/my-workouts/session-1",
+      chrome: "minimal",
+      context: "b".repeat(64),
+      children: createElement("p", null, "Cockpit"),
+    });
+    const html = renderToStaticMarkup(element);
+
+    expect(html).toContain('data-chrome="minimal"');
+    expect(html).toContain('id="main-content"');
+    expect(html).not.toContain("liquid-glass-capsule");
+    expect(html).not.toContain("<footer");
+    expect(html).toContain("data-private-content");
+    expect(html).toContain("data-private-skeleton");
+  });
+
+  it("keeps outer Liquid Glass AppShell visible while PrivateBoundary conceals private content behind a clean skeleton", async () => {
+    mocks.activeLocale = "az";
+    const secretPayload = "private-athlete@example.com — 142.5 kg squat";
+    const resolveAsyncTree = async (node: ReactNode): Promise<ReactNode> => {
+      if (
+        node &&
+        typeof node === "object" &&
+        "type" in node &&
+        typeof node.type === "function" &&
+        node.type.constructor.name === "AsyncFunction"
+      ) {
+        const candidate = node as {
+          type: (props: Record<string, unknown>) => Promise<ReactNode>;
+          props: Record<string, unknown>;
+        };
+        return resolveAsyncTree(await candidate.type(candidate.props));
+      }
+      return node;
+    };
+
+    const element = await resolveAsyncTree(
+      await ProfileShell({
+        context: "c".repeat(64),
+        path: "/profile",
+        children: createElement("p", null, secretPayload),
+      }),
+    );
+    const html = renderToStaticMarkup(element);
+
+    // Outer Liquid Glass chrome stays outside PrivateBoundary
+    const headerIndex = html.indexOf('data-slot="app-header"');
+    const skeletonIndex = html.indexOf("data-private-skeleton");
+    const concealedIndex = html.indexOf("data-private-content");
+    const profileSubNavIndex = html.indexOf(
+      `aria-label="${az.Profile.navigation}"`,
+    );
+    const secretIndex = html.indexOf(secretPayload);
+
+    expect(headerIndex).toBeGreaterThan(-1);
+    expect(skeletonIndex).toBeGreaterThan(headerIndex);
+    expect(concealedIndex).toBeGreaterThan(skeletonIndex);
+    expect(profileSubNavIndex).toBeGreaterThan(concealedIndex);
+    expect(secretIndex).toBeGreaterThan(concealedIndex);
+    expect(html).toContain(az.Profile.title);
+    expect(html).toContain(az.Profile.history);
+    expect(html).toContain(az.Profile.security);
+
+    // PrivateBoundary starts fail-closed (hidden + inert) with aria-busy skeleton
+    const boundaryHtml = renderToStaticMarkup(
+      jsx(PrivateBoundary, {
+        context: "c".repeat(64),
+        loadingLabel: az.AppShell.loadingPrivate,
+        children: createElement("div", null, secretPayload),
+      }),
+    );
+    expect(boundaryHtml).toContain('aria-busy="true"');
+    expect(boundaryHtml).toContain(
+      `<span class="sr-only">${az.AppShell.loadingPrivate}</span>`,
+    );
+    expect(boundaryHtml).not.toMatch(
+      /<div[^>]*aria-label=[^>]*data-private-skeleton=""[^>]*>/,
+    );
+    expect(boundaryHtml).not.toMatch(
+      /<div[^>]*data-private-skeleton=""[^>]*aria-label=[^>]*>/,
+    );
+    expect(boundaryHtml).toContain("data-private-skeleton");
+    expect(boundaryHtml).toMatch(
+      /<div[^>]*hidden=""[^>]*inert=""[^>]*data-private-content=""[^>]*data-private-boundary=""[^>]*>/,
+    );
+    // Skeleton markup before data-private-content must not leak private payload
+    const skeletonPortion = boundaryHtml.slice(
+      0,
+      boundaryHtml.indexOf("data-private-content"),
+    );
+    expect(skeletonPortion).not.toContain(secretPayload);
+    expect(skeletonPortion).not.toContain('role="status"');
+    expect(skeletonPortion).not.toContain('role="alert"');
+    expect(skeletonPortion).not.toContain("<li");
+  });
+
+  it("enforces zero browser storage, zero client Link imports in AppShell, single --brand token, and Visuals alt-text parity", () => {
+    const appShellFiles = [
+      ...collectSourceFiles(resolve(process.cwd(), "src/components/app-shell")),
+      resolve(process.cwd(), "src/components/private-boundary.tsx"),
+      resolve(process.cwd(), "src/features/profile/ui/shell.tsx"),
+      resolve(process.cwd(), "src/features/workouts/ui/shell.tsx"),
+    ];
+
+    const forbiddenStorage =
+      /\b(localStorage|sessionStorage|indexedDB|IndexedDB)\b/;
+    for (const file of appShellFiles) {
+      const source = readFileSync(file, "utf8");
+      expect(
+        forbiddenStorage.test(source),
+        `Forbidden storage API in ${file}`,
+      ).toBe(false);
+      expect(source, `Client router <Link> forbidden in ${file}`).not.toContain(
+        "@/i18n/navigation",
+      );
+      expect(source, `next/link forbidden in ${file}`).not.toContain(
+        "next/link",
+      );
+    }
+
+    // Single --brand color definition in src/styles/tokens.css
+    const tokensSource = readFileSync(
+      resolve(process.cwd(), "src/styles/tokens.css"),
+      "utf8",
+    );
+    const brandDefs = tokensSource.match(/--brand\s*:/g) ?? [];
+    expect(brandDefs).toHaveLength(1);
+    const limeHexDefs = tokensSource.match(/#c8ff00/gi) ?? [];
+    expect(limeHexDefs).toHaveLength(1);
+
+    // Every manifest asset has localized AZ and EN alt text under Visuals.*
+    for (const id of visualAssetIds) {
+      const asset = VISUAL_ASSETS[id];
+      const key = asset.altKey.replace(
+        "Visuals.",
+        "",
+      ) as keyof typeof en.Visuals;
+      expect(en.Visuals[key].length).toBeGreaterThan(10);
+      expect(az.Visuals[key].length).toBeGreaterThan(10);
+    }
+  });
+
+  it("gates SVG backdrop-filter refraction strictly to Desktop Chromium/Blink engines", () => {
+    // Desktop Chromium/Blink -> true
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      ),
+    ).toBe(true);
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+      ),
+    ).toBe(true);
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        [{ brand: "Brave" }, { brand: "Chromium" }],
+      ),
+    ).toBe(true);
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 OPR/116.0.0.0",
+      ),
+    ).toBe(true);
+
+    // Firefox/Gecko -> false
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0",
+      ),
+    ).toBe(false);
+
+    // macOS Safari/WebKit -> false
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+      ),
+    ).toBe(false);
+
+    // iOS Safari -> false
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      ),
+    ).toBe(false);
+
+    // iOS Chrome (CriOS) & other iOS WebKit wrappers -> false
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+      ),
+    ).toBe(false);
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/131.0.0.0 Mobile/15E148 Safari/605.1.15",
+      ),
+    ).toBe(false);
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/132.0 Mobile/15E148 Safari/605.1.15",
+      ),
+    ).toBe(false);
+    expect(
+      supportsBackdropSvgRefraction(
+        "Mozilla/5.0 (iPod touch; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) OPiOS/16.0 Mobile/15E148 Safari/605.1.15",
+      ),
+    ).toBe(false);
+  });
+
+  it("enforces WCAG 2.2 SC 1.4.11 >= 3.0 contrast on --border-strong and zero hardcoded brand RGB literals in globals.css", () => {
+    const tokensSource = readFileSync(
+      resolve(process.cwd(), "src/styles/tokens.css"),
+      "utf8",
+    );
+    const background = parseCssHexToken(tokensSource, "--background");
+    const surface = parseCssHexToken(tokensSource, "--surface");
+    const surfaceRaised = parseCssHexToken(tokensSource, "--surface-raised");
+    const borderStrong = parseCssHexToken(tokensSource, "--border-strong");
+
+    expect(wcagContrastRatio(borderStrong, background)).toBeGreaterThanOrEqual(
+      3.0,
+    );
+    expect(wcagContrastRatio(borderStrong, surface)).toBeGreaterThanOrEqual(
+      3.0,
+    );
+    expect(
+      wcagContrastRatio(borderStrong, surfaceRaised),
+    ).toBeGreaterThanOrEqual(3.0);
+
+    const globalsSource = readFileSync(
+      resolve(process.cwd(), "src/styles/globals.css"),
+      "utf8",
+    );
+    expect(globalsSource).not.toMatch(/200\s*,\s*255\s*,\s*0/);
+    expect(globalsSource).toContain("color-mix(in srgb, var(--brand)");
+    expect(globalsSource).toContain(".liquid-glass-mobile-bar");
+  });
+
+  it("renders PrivateBoundary skeleton with sr-only label and without aria-label on the roleless wrapper div", () => {
+    const html = renderToStaticMarkup(
+      jsx(PrivateBoundary, {
+        context: "d".repeat(64),
+        loadingLabel: en.AppShell.loadingPrivate,
+        children: createElement("p", null, "Secret"),
+      }),
+    );
+
+    const wrapperMatch =
+      /<div\b[^>]*data-private-skeleton=""[^>]*>([\s\S]*?)<div\b[^>]*data-private-content=""/.exec(
+        html,
+      );
+    expect(wrapperMatch).not.toBeNull();
+    const wrapperTag = /<div\b[^>]*data-private-skeleton=""[^>]*>/.exec(
+      html,
+    )?.[0];
+    expect(wrapperTag).toBeDefined();
+    expect(wrapperTag).not.toContain("aria-label=");
+    expect(wrapperTag).not.toContain("role=");
+    expect(wrapperMatch?.[1]).toContain(
+      `<span class="sr-only">${en.AppShell.loadingPrivate}</span>`,
+    );
+  });
+});

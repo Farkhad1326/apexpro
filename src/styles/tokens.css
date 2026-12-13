@@ -1,48 +1,51 @@
-/* Temporary foundation palette. Brand color has exactly one definition. */
+/* Locked Phase 3 Obsidian Carbon + Kinetic Lime design tokens.
+ * Brand color has exactly one definition (--brand). */
 :root {
-  --brand: oklch(0.91 0.17 120);
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.19 0 0);
-  --surface: oklch(0.97 0 0);
-  --surface-raised: oklch(1 0 0);
-  --surface-overlay: oklch(1 0 0);
+  color-scheme: dark;
+  --brand: #c8ff00;
+
+  /* Surface hierarchy (Obsidian Carbon -> Matte Graphite -> Elevated) */
+  --background: #090a0c;
+  --surface: #121418;
+  --surface-raised: #191c22;
+  --surface-overlay: #20242c;
+
+  /* Brand & interactive accents (referenced from single --brand) */
   --primary: var(--brand);
-  --primary-foreground: oklch(0.19 0 0);
+  --primary-foreground: #090a0c;
   --accent: var(--primary);
   --accent-foreground: var(--primary-foreground);
-  --muted: oklch(0.94 0 0);
-  --muted-foreground: oklch(0.43 0 0);
-  --border: oklch(0.85 0 0);
-  --border-strong: oklch(0.61 0 0);
-  --success: oklch(0.45 0.12 150);
-  --warning: oklch(0.48 0.1 75);
-  --destructive: oklch(0.48 0.19 25);
-  --destructive-foreground: oklch(1 0 0);
-  --focus: oklch(0.4 0.12 255);
+
+  /* Typography & neutral inks (WCAG 2.2 AA/AAA verified) */
+  --foreground: #f3f4ef;
+  --muted: #191c22;
+  --muted-foreground: #8a909b;
+
+  /* Swiss 1px structural hairline borders (--border-strong >= 3.0:1 WCAG 2.2 SC 1.4.11) */
+  --border: #21252e;
+  --border-strong: #626a7a;
+
+  /* Semantic status palette */
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --destructive: #f87171;
+  --destructive-foreground: #090a0c;
+  --destructive-text: #fca5a5;
+
+  /* Focus ring */
+  --focus: var(--brand);
   --ring: var(--focus);
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
+
+  /* Concentric geometric radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+
+  /* Motion cadence */
   --motion-fast: 100ms;
   --motion-standard: 200ms;
   --motion-slow: 300ms;
-}
-
-.dark {
-  --background: oklch(0.16 0 0);
-  --foreground: oklch(0.96 0 0);
-  --surface: oklch(0.2 0 0);
-  --surface-raised: oklch(0.24 0 0);
-  --surface-overlay: oklch(0.28 0 0);
-  --muted: oklch(0.27 0 0);
-  --muted-foreground: oklch(0.75 0 0);
-  --border: oklch(0.36 0 0);
-  --border-strong: oklch(0.57 0 0);
-  --success: oklch(0.78 0.13 150);
-  --warning: oklch(0.82 0.13 80);
-  --destructive: oklch(0.72 0.15 25);
-  --destructive-foreground: oklch(0.16 0 0);
-  --focus: oklch(0.8 0.1 255);
 }
 
 @media (prefers-reduced-motion: reduce) {

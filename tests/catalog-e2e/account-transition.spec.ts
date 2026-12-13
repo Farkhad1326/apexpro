@@ -270,8 +270,7 @@ test("Back, Forward, resumed tabs and sign-out conceal previous account values",
   const frozen = await context.newCDPSession(inactive);
   await frozen.send("Page.setWebLifecycleState", { state: "frozen" });
   await page
-    .getByRole("navigation")
-    .first()
+    .getByRole("navigation", { name: "Profile navigation" })
     .getByRole("link", { name: "Fitness profile", exact: true })
     .click();
   await expect(page.locator('[name="sessionMinutes"]')).toBeVisible();
@@ -294,8 +293,7 @@ test("Back, Forward, resumed tabs and sign-out conceal previous account values",
     inactive.getByText("98.765 kg", { exact: true }),
   ).not.toBeVisible();
   await inactive
-    .getByRole("navigation")
-    .first()
+    .getByRole("navigation", { name: "Profile navigation" })
     .getByRole("link", { name: "Measurement history", exact: true })
     .click();
   await expect(inactive.locator("main li")).toContainText("67.89 kg");
@@ -306,8 +304,7 @@ test("Back, Forward, resumed tabs and sign-out conceal previous account values",
   );
   await expect(inactive.locator("main li")).toContainText("67.89 kg");
   await page
-    .getByRole("navigation")
-    .first()
+    .getByRole("navigation", { name: "Profile navigation" })
     .getByRole("link", { name: "Fitness profile", exact: true })
     .click();
   await expect(page.locator('[name="sessionMinutes"]')).toBeVisible();

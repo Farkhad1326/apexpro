@@ -12,6 +12,41 @@
     "az": "Azərbaycan dili",
     "en": "English"
   },
+  "AppShell": {
+    "brand": "APEXPRO",
+    "tagline": "Dəqiq güc, proqramlaşdırma və məşq qeydiyyatı",
+    "primaryNavigation": "Əsas naviqasiya",
+    "mobileNavigation": "Mobil naviqasiya",
+    "languageSwitch": "Dil seçimi",
+    "loadingPrivate": "Şəxsi sessiya yoxlanılır",
+    "signIn": "Daxil ol",
+    "azShort": "AZ",
+    "enShort": "EN",
+    "azLabel": "Azərbaycan dili",
+    "enLabel": "English",
+    "nav": {
+      "exercises": "Hərəkətlər",
+      "programs": "Proqramlar",
+      "myPrograms": "Proqramlarım",
+      "workouts": "Məşqlər",
+      "profile": "Profil",
+      "editorial": "Redaksiya"
+    },
+    "mobileNav": {
+      "exercises": "Hərəkət",
+      "programs": "Proqram",
+      "myPrograms": "Mənim",
+      "workouts": "Məşq",
+      "profile": "Profil"
+    }
+  },
+  "Visuals": {
+    "heroBarbellPlates": "Cilalanmış mat obsidian Olimpiya ştanq qolu və kalibrlənmiş çəki diskləri",
+    "bentoStrength": "Tünd anodlaşdırılmış titan tırtıllı qantel başlığı",
+    "bentoConditioning": "Mat karbon lifli və çuqun yarış giryası",
+    "bentoBiometrics": "Dəqiq tünd titan biomexaniki ölçmə ştangensirkulu",
+    "studioBackdrop": "Minimalist tünd obsidian memarlıq studiyası fonu"
+  },
   "Error": {
     "title": "Xəta baş verdi",
     "description": "Səhifəni yenidən yükləməyə cəhd edin.",

@@ -9,6 +9,7 @@
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-overlay: var(--surface-overlay);
+  --color-brand: var(--brand);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
@@ -21,27 +22,54 @@
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-text: var(--destructive-text);
   --color-focus: var(--focus);
   --color-ring: var(--ring);
+  --font-display:
+    var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
 }
 
 @layer base {
   * {
     border-color: var(--border);
   }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
   body {
     margin: 0;
-    background: var(--background);
+    background-color: var(--background);
     color: var(--foreground);
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 4px;
   }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -51,5 +79,111 @@
       transition-duration: 0ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Tabular telemetry numerals for weights, reps, timers, and UTC timestamps */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Authentic Apple iOS Liquid Glass Navigation Chrome
+ * Strictly scoped to Desktop Top Floating Capsule Navbar & Mobile Thumb Dock.
+ * Zero generic milky frosted glassmorphism. */
+.liquid-glass-capsule {
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+  padding: 6px;
+  background: rgba(16, 18, 22, 0.3);
+  backdrop-filter: blur(12px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(185%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0.75px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.14),
+    inset -1px -1px 3px color-mix(in srgb, var(--brand) 12%, transparent),
+    0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.liquid-glass-capsule::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.16) 24%,
+    rgba(255, 255, 255, 0.03) 56%,
+    color-mix(in srgb, var(--brand) 14%, transparent) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@supports (backdrop-filter: url("#apex-liquid-glass-refract")) {
+  html[data-liquid-glass-refract="ready"] .liquid-glass-capsule {
+    backdrop-filter: url("#apex-liquid-glass-refract") blur(12px) saturate(185%)
+      brightness(1.06);
+  }
+}
+
+/* Concentric inner active glass droplet inside .liquid-glass-capsule */
+.liquid-glass-droplet {
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.35),
+    inset 0 -0.5px 1px rgba(255, 255, 255, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+/* Mobile compact top bar (< md) with reduced-transparency solid fallback */
+.liquid-glass-mobile-bar {
+  background-color: color-mix(in srgb, var(--background) 95%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass-mobile-bar {
+    background-color: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .liquid-glass-capsule,
+  html[data-liquid-glass-refract="ready"] .liquid-glass-capsule {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.5),
+      0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  .liquid-glass-capsule::before {
+    display: none;
+  }
+
+  .liquid-glass-droplet {
+    background: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    box-shadow: none;
   }
 }

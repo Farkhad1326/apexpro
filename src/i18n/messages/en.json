@@ -12,6 +12,41 @@
     "az": "Azərbaycan dili",
     "en": "English"
   },
+  "AppShell": {
+    "brand": "APEXPRO",
+    "tagline": "Precision strength, programming, and workout logging",
+    "primaryNavigation": "Primary navigation",
+    "mobileNavigation": "Mobile navigation",
+    "languageSwitch": "Language selection",
+    "loadingPrivate": "Verifying private session",
+    "signIn": "Sign in",
+    "azShort": "AZ",
+    "enShort": "EN",
+    "azLabel": "Azərbaycan dili",
+    "enLabel": "English",
+    "nav": {
+      "exercises": "Exercises",
+      "programs": "Programs",
+      "myPrograms": "My Programs",
+      "workouts": "Workouts",
+      "profile": "Profile",
+      "editorial": "Editorial"
+    },
+    "mobileNav": {
+      "exercises": "Exercises",
+      "programs": "Programs",
+      "myPrograms": "Plans",
+      "workouts": "Workouts",
+      "profile": "Profile"
+    }
+  },
+  "Visuals": {
+    "heroBarbellPlates": "Machined matte obsidian Olympic barbell sleeve and calibrated weight plates",
+    "bentoStrength": "Sculpted dark anodized titanium knurled dumbbell head",
+    "bentoConditioning": "Matte carbon-fiber and cast-iron competition kettlebell",
+    "bentoBiometrics": "Precision dark titanium biomechanical measurement caliper",
+    "studioBackdrop": "Minimalist dark obsidian architectural studio backdrop"
+  },
   "Error": {
     "title": "Something went wrong",
     "description": "Try loading the page again.",

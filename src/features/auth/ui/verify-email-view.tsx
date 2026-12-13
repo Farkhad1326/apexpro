@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import type { Locale } from "@/i18n/locales";
 import {
   isValidEmail,
@@ -13,7 +18,6 @@ import {
   sendVerificationEmail,
   verifyEmailToken,
 } from "@/features/auth/ui/auth-client";
-import { authInputClass } from "@/features/auth/ui/password-field";
 
 export type { VerifyEmailInitialState };
 
@@ -119,10 +123,11 @@ export function VerifyEmailView({
     return (
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <Badge variant="success">{t("verifyEmail.verifiedTitle")}</Badge>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
             {t("verifyEmail.verifiedTitle")}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {t("verifyEmail.verifiedBody")}
           </p>
         </div>
@@ -130,7 +135,8 @@ export function VerifyEmailView({
         <a
           href={`/${locale}/sign-in`}
           className={buttonVariants({
-            className: "min-h-11 w-full cursor-pointer",
+            variant: "primary",
+            className: "w-full",
           })}
         >
           {t("common.goToSignIn")}
@@ -143,36 +149,36 @@ export function VerifyEmailView({
     return (
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
             {t("verifyEmail.title")}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {t("verifyEmail.confirmIntro")}
           </p>
         </div>
 
         {errorKey && (
-          <div
-            role="alert"
-            className="rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-          >
+          <Alert variant="destructive" role="alert">
             {t(`errors.${errorKey}`)}
-          </div>
+          </Alert>
         )}
 
         <Button
           type="button"
-          className="min-h-11 w-full cursor-pointer"
+          variant="primary"
+          className="w-full"
           disabled={verifying}
           onClick={() => void handleConfirmVerification()}
         >
           {verifying ? t("common.working") : t("verifyEmail.confirmButton")}
         </Button>
 
-        <div className="border-t pt-5 text-sm">
+        <Separator />
+
+        <div className="text-sm">
           <a
             href={`/${locale}/sign-in`}
-            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-primary"
           >
             {t("common.backToSignIn")}
           </a>
@@ -184,30 +190,24 @@ export function VerifyEmailView({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
           {t("verifyEmail.title")}
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {t("verifyEmail.resendIntro")}
         </p>
       </div>
 
       {errorKey && (
-        <div
-          role="alert"
-          className="rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-        >
+        <Alert variant="destructive" role="alert">
           {t(`errors.${errorKey}`)}
-        </div>
+        </Alert>
       )}
 
       {resent && (
-        <div
-          role="status"
-          className="rounded-md border border-border-strong bg-surface p-4 text-sm"
-        >
+        <Alert variant="success" role="status">
           {t("verifyEmail.resentStatus")}
-        </div>
+        </Alert>
       )}
 
       <form
@@ -216,13 +216,8 @@ export function VerifyEmailView({
         className="space-y-5"
       >
         <div className="space-y-1.5">
-          <label
-            htmlFor="verify-resend-email"
-            className="block text-sm font-semibold"
-          >
-            {t("common.email")}
-          </label>
-          <input
+          <Label htmlFor="verify-resend-email">{t("common.email")}</Label>
+          <Input
             id="verify-resend-email"
             name="email"
             type="email"
@@ -235,12 +230,11 @@ export function VerifyEmailView({
             aria-describedby={
               emailError ? "verify-resend-email-error" : undefined
             }
-            className={authInputClass}
           />
           {emailError && (
             <p
               id="verify-resend-email-error"
-              className="text-sm text-destructive"
+              className="text-sm text-destructive-text"
             >
               {emailError}
             </p>
@@ -249,17 +243,20 @@ export function VerifyEmailView({
 
         <Button
           type="submit"
-          className="min-h-11 w-full cursor-pointer"
+          variant="primary"
+          className="w-full"
           disabled={resending}
         >
           {resending ? t("common.working") : t("verifyEmail.resendSubmit")}
         </Button>
       </form>
 
-      <div className="border-t pt-5 text-sm">
+      <Separator />
+
+      <div className="text-sm">
         <a
           href={`/${locale}/sign-in`}
-          className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-primary"
         >
           {t("common.backToSignIn")}
         </a>

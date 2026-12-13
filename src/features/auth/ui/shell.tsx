@@ -1,6 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import { LiquidGlassFilter } from "@/components/app-shell/liquid-glass-filter";
 import { PrivateLink } from "@/components/private-link";
+import { Card } from "@/components/ui/card";
 import type { Locale } from "@/i18n/locales";
+import { cn } from "@/lib/utils";
 
 export async function AuthShell({
   locale,
@@ -13,58 +16,68 @@ export async function AuthShell({
 }) {
   const t = await getTranslations("Auth.shell");
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto flex min-h-screen max-w-5xl flex-col px-5 py-8 sm:px-8 sm:py-12"
-    >
-      <header className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b pb-5">
-        <PrivateLink
-          href="/"
-          locale={locale}
-          className="inline-flex min-h-11 items-center text-lg font-bold tracking-tight"
-        >
-          {t("brand")}
-        </PrivateLink>
-        <nav
-          aria-label={t("navigation")}
-          className="flex flex-wrap items-center gap-2 text-sm font-semibold"
-        >
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <LiquidGlassFilter />
+      <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4">
+        <div className="liquid-glass-capsule pointer-events-auto flex w-full max-w-md items-center justify-between gap-3">
           <PrivateLink
-            href={path}
-            locale="az"
-            hrefLang="az"
-            lang="az"
-            aria-current={locale === "az" ? "page" : undefined}
-            className={
-              locale === "az"
-                ? "inline-flex min-h-11 items-center rounded-md bg-primary px-3 py-2 text-primary-foreground"
-                : "inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 py-2 hover:bg-surface"
-            }
+            href="/"
+            locale={locale}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-bold tracking-[-0.03em] text-foreground transition-colors duration-(--motion-fast) hover:text-primary"
           >
-            {t("az")}
+            <span className="font-display">{t("brand")}</span>
+            <span className="rounded-full border border-primary/35 bg-primary/12 px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold tracking-[0.1em] text-primary">
+              v2
+            </span>
           </PrivateLink>
-          <PrivateLink
-            href={path}
-            locale="en"
-            hrefLang="en"
-            lang="en"
-            aria-current={locale === "en" ? "page" : undefined}
-            className={
-              locale === "en"
-                ? "inline-flex min-h-11 items-center rounded-md bg-primary px-3 py-2 text-primary-foreground"
-                : "inline-flex min-h-11 items-center rounded-md border border-border-strong px-3 py-2 hover:bg-surface"
-            }
+
+          <nav
+            aria-label={t("navigation")}
+            className="inline-flex items-center rounded-full border border-white/12 bg-black/30 p-0.5 text-xs font-mono"
           >
-            {t("en")}
-          </PrivateLink>
-        </nav>
+            <PrivateLink
+              href={path}
+              locale="az"
+              hrefLang="az"
+              lang="az"
+              aria-current={locale === "az" ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 transition-colors duration-(--motion-fast)",
+                locale === "az"
+                  ? "bg-white/14 font-semibold text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t("az")}
+            </PrivateLink>
+            <PrivateLink
+              href={path}
+              locale="en"
+              hrefLang="en"
+              lang="en"
+              aria-current={locale === "en" ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 transition-colors duration-(--motion-fast)",
+                locale === "en"
+                  ? "bg-white/14 font-semibold text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t("en")}
+            </PrivateLink>
+          </nav>
+        </div>
       </header>
-      <div className="mx-auto w-full max-w-md flex-1">
-        <section className="rounded-lg border bg-surface-raised p-6 shadow-xs sm:p-8">
-          {children}
-        </section>
-      </div>
-    </main>
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pt-24 pb-12 sm:px-8 sm:pt-28"
+      >
+        <div className="mx-auto w-full max-w-md">
+          <Card className="p-6 sm:p-8">{children}</Card>
+        </div>
+      </main>
+    </div>
   );
 }

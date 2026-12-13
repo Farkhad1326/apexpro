@@ -2,7 +2,11 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import type { Locale } from "@/i18n/locales";
 import {
   isValidEmail,
@@ -18,10 +22,7 @@ import {
   sendVerificationEmail,
   signUpWithEmail,
 } from "@/features/auth/ui/auth-client";
-import {
-  authInputClass,
-  PasswordField,
-} from "@/features/auth/ui/password-field";
+import { PasswordField } from "@/features/auth/ui/password-field";
 
 export function SignUpForm({ locale }: { locale: Locale }) {
   const t = useTranslations("Auth");
@@ -137,37 +138,31 @@ export function SignUpForm({ locale }: { locale: Locale }) {
     return (
       <div className="space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
             {t("signUp.successTitle")}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {t("signUp.successBody")}
           </p>
         </div>
 
         {resent && (
-          <div
-            role="status"
-            className="rounded-md border border-border-strong bg-surface p-4 text-sm"
-          >
+          <Alert variant="success" role="status">
             {t("signUp.resentStatus")}
-          </div>
+          </Alert>
         )}
 
         {errorKey && (
-          <div
-            role="alert"
-            className="rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-          >
+          <Alert variant="destructive" role="alert">
             {t(`errors.${errorKey}`)}
-          </div>
+          </Alert>
         )}
 
         <div className="flex flex-col gap-3">
           <Button
             type="button"
-            variant="outline"
-            className="min-h-11 w-full cursor-pointer"
+            variant="secondary"
+            className="w-full"
             disabled={resending}
             onClick={() => void handleResend()}
           >
@@ -176,7 +171,8 @@ export function SignUpForm({ locale }: { locale: Locale }) {
           <a
             href={`/${locale}/sign-in`}
             className={buttonVariants({
-              className: "min-h-11 w-full cursor-pointer",
+              variant: "primary",
+              className: "w-full",
             })}
           >
             {t("common.goToSignIn")}
@@ -189,19 +185,18 @@ export function SignUpForm({ locale }: { locale: Locale }) {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
           {t("signUp.title")}
         </h1>
-        <p className="text-sm text-muted-foreground">{t("signUp.intro")}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {t("signUp.intro")}
+        </p>
       </div>
 
       {errorKey && (
-        <div
-          role="alert"
-          className="rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-        >
+        <Alert variant="destructive" role="alert">
           {t(`errors.${errorKey}`)}
-        </div>
+        </Alert>
       )}
 
       <form
@@ -210,10 +205,8 @@ export function SignUpForm({ locale }: { locale: Locale }) {
         className="space-y-5"
       >
         <div className="space-y-1.5">
-          <label htmlFor="sign-up-name" className="block text-sm font-semibold">
-            {t("common.name")}
-          </label>
-          <input
+          <Label htmlFor="sign-up-name">{t("common.name")}</Label>
+          <Input
             id="sign-up-name"
             name="name"
             type="text"
@@ -227,23 +220,20 @@ export function SignUpForm({ locale }: { locale: Locale }) {
             aria-describedby={
               fieldErrors.name ? "sign-up-name-error" : undefined
             }
-            className={authInputClass}
           />
           {fieldErrors.name && (
-            <p id="sign-up-name-error" className="text-sm text-destructive">
+            <p
+              id="sign-up-name-error"
+              className="text-sm text-destructive-text"
+            >
               {fieldErrors.name}
             </p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="sign-up-email"
-            className="block text-sm font-semibold"
-          >
-            {t("common.email")}
-          </label>
-          <input
+          <Label htmlFor="sign-up-email">{t("common.email")}</Label>
+          <Input
             id="sign-up-email"
             name="email"
             type="email"
@@ -256,10 +246,12 @@ export function SignUpForm({ locale }: { locale: Locale }) {
             aria-describedby={
               fieldErrors.email ? "sign-up-email-error" : undefined
             }
-            className={authInputClass}
           />
           {fieldErrors.email && (
-            <p id="sign-up-email-error" className="text-sm text-destructive">
+            <p
+              id="sign-up-email-error"
+              className="text-sm text-destructive-text"
+            >
               {fieldErrors.email}
             </p>
           )}
@@ -298,18 +290,21 @@ export function SignUpForm({ locale }: { locale: Locale }) {
 
         <Button
           type="submit"
-          className="min-h-11 w-full cursor-pointer"
+          variant="primary"
+          className="w-full"
           disabled={pending}
         >
           {pending ? t("common.working") : t("signUp.submit")}
         </Button>
       </form>
 
-      <div className="border-t pt-5 text-sm text-muted-foreground">
+      <Separator />
+
+      <div className="text-sm text-muted-foreground">
         {t("signUp.hasAccount")}{" "}
         <a
           href={`/${locale}/sign-in`}
-          className="font-semibold text-foreground underline underline-offset-4"
+          className="font-semibold text-foreground underline underline-offset-4 transition-colors duration-(--motion-fast) hover:text-primary"
         >
           {t("common.goToSignIn")}
         </a>

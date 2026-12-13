@@ -3,7 +3,19 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { QRCodeSVG } from "qrcode.react";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import type { Locale } from "@/i18n/locales";
 import {
   beginAuthRedirect,
@@ -32,10 +44,7 @@ import {
   verifyTotpCode,
   type TwoFactorEnrollment,
 } from "@/features/auth/ui/auth-client";
-import {
-  authInputClass,
-  PasswordField,
-} from "@/features/auth/ui/password-field";
+import { PasswordField } from "@/features/auth/ui/password-field";
 
 export function SecurityPanel({
   locale,
@@ -407,314 +416,546 @@ export function SecurityPanel({
     : null;
 
   return (
-    <div className="mt-8 space-y-8">
-      <section
-        aria-labelledby="security-overview-heading"
-        className="rounded-lg border bg-surface-raised p-6"
-      >
-        <h2 id="security-overview-heading" className="text-xl font-semibold">
-          {t("security.summaryTitle")}
-        </h2>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm text-muted-foreground">
-              {t("security.signedInAs")}
-            </dt>
-            <dd className="mt-1 font-medium break-all">{initialState.email}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">
-              {t("security.twoFactorStatusLabel")}
-            </dt>
-            <dd className="mt-1 font-semibold">
+    <div className="mt-8 space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <CardTitle id="security-overview-heading" className="text-xl">
+              {t("security.summaryTitle")}
+            </CardTitle>
+            <Badge variant={twoFactorEnabled ? "success" : "neutral"}>
               {twoFactorEnabled
                 ? t("security.twoFactorEnabled")
                 : t("security.twoFactorDisabled")}
-            </dd>
+            </Badge>
           </div>
-          {(twoFactorEnabled || initialState.isStaff) && (
-            <div className="sm:col-span-2">
-              <dt className="text-sm text-muted-foreground">
-                {t("security.mfaAssuranceLabel")}
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-lg border border-border bg-surface-raised/60 p-4">
+              <dt className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {t("security.signedInAs")}
               </dt>
-              <dd className="mt-1 text-sm font-medium">
-                {mfaFresh ? t("security.mfaFresh") : t("security.mfaStale")}
+              <dd className="mt-1.5 font-mono text-sm font-medium break-all text-foreground">
+                {initialState.email}
               </dd>
             </div>
+            <div className="rounded-lg border border-border bg-surface-raised/60 p-4">
+              <dt className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {t("security.twoFactorStatusLabel")}
+              </dt>
+              <dd className="mt-1.5 text-sm font-semibold text-foreground">
+                {twoFactorEnabled
+                  ? t("security.twoFactorEnabled")
+                  : t("security.twoFactorDisabled")}
+              </dd>
+            </div>
+            {(twoFactorEnabled || initialState.isStaff) && (
+              <div className="rounded-lg border border-border bg-surface-raised/60 p-4 sm:col-span-2">
+                <dt className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                  {t("security.mfaAssuranceLabel")}
+                </dt>
+                <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-sm font-medium">
+                  <Badge variant={mfaFresh ? "success" : "warning"}>
+                    {mfaFresh ? t("security.mfaFresh") : t("security.mfaStale")}
+                  </Badge>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle id="security-password-heading" className="text-xl">
+            {t("security.passwordTitle")}
+          </CardTitle>
+          <CardDescription className="max-w-2xl">
+            {t("security.passwordIntro")}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {passwordError && (
+            <Alert variant="destructive" role="alert">
+              {t(`errors.${passwordError}`)}
+            </Alert>
           )}
-        </dl>
-      </section>
 
-      <section
-        aria-labelledby="security-password-heading"
-        className="rounded-lg border bg-surface-raised p-6"
-      >
-        <h2 id="security-password-heading" className="text-xl font-semibold">
-          {t("security.passwordTitle")}
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {t("security.passwordIntro")}
-        </p>
-
-        {passwordError && (
-          <div
-            role="alert"
-            className="mt-4 rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
+          <form
+            onSubmit={(event) => void handleChangePassword(event)}
+            noValidate
+            className="max-w-md space-y-4"
           >
-            {t(`errors.${passwordError}`)}
-          </div>
-        )}
+            <PasswordField
+              id="security-current-password"
+              name="currentPassword"
+              label={t("common.currentPassword")}
+              value={currentPassword}
+              onChange={setCurrentPassword}
+              autoComplete="current-password"
+              maxLength={MAX_PASSWORD_LENGTH}
+              disabled={passwordPending}
+              error={passwordFieldErrors.currentPassword}
+              showLabel={t("common.showPassword")}
+              hideLabel={t("common.hidePassword")}
+            />
 
-        <form
-          onSubmit={(event) => void handleChangePassword(event)}
-          noValidate
-          className="mt-5 max-w-md space-y-4"
-        >
-          <PasswordField
-            id="security-current-password"
-            name="currentPassword"
-            label={t("common.currentPassword")}
-            value={currentPassword}
-            onChange={setCurrentPassword}
-            autoComplete="current-password"
-            maxLength={MAX_PASSWORD_LENGTH}
-            disabled={passwordPending}
-            error={passwordFieldErrors.currentPassword}
-            showLabel={t("common.showPassword")}
-            hideLabel={t("common.hidePassword")}
-          />
+            <PasswordField
+              id="security-new-password"
+              name="newPassword"
+              label={t("common.newPassword")}
+              value={newPassword}
+              onChange={setNewPassword}
+              autoComplete="new-password"
+              minLength={MIN_PASSWORD_LENGTH}
+              maxLength={MAX_PASSWORD_LENGTH}
+              disabled={passwordPending}
+              hint={t("common.passwordPolicy")}
+              error={passwordFieldErrors.newPassword}
+              showLabel={t("common.showPassword")}
+              hideLabel={t("common.hidePassword")}
+            />
 
-          <PasswordField
-            id="security-new-password"
-            name="newPassword"
-            label={t("common.newPassword")}
-            value={newPassword}
-            onChange={setNewPassword}
-            autoComplete="new-password"
-            minLength={MIN_PASSWORD_LENGTH}
-            maxLength={MAX_PASSWORD_LENGTH}
-            disabled={passwordPending}
-            hint={t("common.passwordPolicy")}
-            error={passwordFieldErrors.newPassword}
-            showLabel={t("common.showPassword")}
-            hideLabel={t("common.hidePassword")}
-          />
+            <PasswordField
+              id="security-confirm-password"
+              name="confirmPassword"
+              label={t("common.confirmPassword")}
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              autoComplete="new-password"
+              minLength={MIN_PASSWORD_LENGTH}
+              maxLength={MAX_PASSWORD_LENGTH}
+              disabled={passwordPending}
+              error={passwordFieldErrors.confirmPassword}
+              showLabel={t("common.showPassword")}
+              hideLabel={t("common.hidePassword")}
+            />
 
-          <PasswordField
-            id="security-confirm-password"
-            name="confirmPassword"
-            label={t("common.confirmPassword")}
-            value={confirmPassword}
-            onChange={setConfirmPassword}
-            autoComplete="new-password"
-            minLength={MIN_PASSWORD_LENGTH}
-            maxLength={MAX_PASSWORD_LENGTH}
-            disabled={passwordPending}
-            error={passwordFieldErrors.confirmPassword}
-            showLabel={t("common.showPassword")}
-            hideLabel={t("common.hidePassword")}
-          />
+            <Button type="submit" variant="primary" disabled={passwordPending}>
+              {passwordPending
+                ? t("common.working")
+                : t("security.passwordSubmit")}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
-          <Button
-            type="submit"
-            className="min-h-11 cursor-pointer"
-            disabled={passwordPending}
-          >
-            {passwordPending
-              ? t("common.working")
-              : t("security.passwordSubmit")}
-          </Button>
-        </form>
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle id="security-2fa-heading" className="text-xl">
+            {t("security.twoFactorTitle")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {twoFactorStatus && (
+            <Alert variant="success" role="status">
+              {twoFactorStatus}
+            </Alert>
+          )}
 
-      <section
-        aria-labelledby="security-2fa-heading"
-        className="rounded-lg border bg-surface-raised p-6"
-      >
-        <h2 id="security-2fa-heading" className="text-xl font-semibold">
-          {t("security.twoFactorTitle")}
-        </h2>
+          {twoFactorError && (
+            <Alert variant="destructive" role="alert">
+              {t(`errors.${twoFactorError}`)}
+            </Alert>
+          )}
 
-        {twoFactorStatus && (
-          <div
-            role="status"
-            className="mt-4 rounded-md border border-border-strong bg-surface p-4 text-sm"
-          >
-            {twoFactorStatus}
-          </div>
-        )}
+          {!twoFactorEnabled ? (
+            <div className="space-y-6">
+              {!enrollment ? (
+                <>
+                  <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    {t("security.twoFactorDisabledIntro")}
+                  </p>
+                  <form
+                    onSubmit={(event) => void handleStartTwoFactor(event)}
+                    noValidate
+                    className="max-w-md space-y-4"
+                  >
+                    <PasswordField
+                      id="security-enable-2fa-password"
+                      name="password"
+                      label={t("common.currentPassword")}
+                      value={enablePassword}
+                      onChange={setEnablePassword}
+                      autoComplete="current-password"
+                      maxLength={MAX_PASSWORD_LENGTH}
+                      disabled={twoFactorPending}
+                      error={twoFactorFieldError}
+                      showLabel={t("common.showPassword")}
+                      hideLabel={t("common.hidePassword")}
+                    />
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={twoFactorPending}
+                    >
+                      {twoFactorPending
+                        ? t("common.working")
+                        : t("security.startTwoFactor")}
+                    </Button>
+                  </form>
+                </>
+              ) : (
+                <div className="space-y-6">
+                  <Alert variant="warning" role="status" className="max-w-2xl">
+                    {t("security.setupWarning")}
+                  </Alert>
 
-        {twoFactorError && (
-          <div
-            role="alert"
-            className="mt-4 rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-          >
-            {t(`errors.${twoFactorError}`)}
-          </div>
-        )}
+                  <div className="inline-block rounded-lg border border-border-strong bg-white p-3">
+                    <QRCodeSVG
+                      value={enrollment.totpURI}
+                      size={220}
+                      marginSize={4}
+                      level="M"
+                      title={t("security.qrTitle")}
+                      role="img"
+                      className="h-auto max-w-full"
+                    />
+                  </div>
 
-        {!twoFactorEnabled ? (
-          <div className="mt-4 space-y-6">
-            {!enrollment ? (
-              <>
-                <p className="max-w-2xl text-sm text-muted-foreground">
-                  {t("security.twoFactorDisabledIntro")}
-                </p>
+                  {manualSecret && (
+                    <div className="max-w-xl space-y-1.5">
+                      <Label htmlFor="totp-manual-secret">
+                        {t("security.manualKeyLabel")}
+                      </Label>
+                      <div className="flex flex-wrap gap-2">
+                        <Input
+                          id="totp-manual-secret"
+                          readOnly
+                          autoComplete="off"
+                          spellCheck={false}
+                          value={manualSecret}
+                          className="flex-1 font-mono text-sm tracking-[0.04em]"
+                        />
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() =>
+                            void handleCopy("secret", manualSecret)
+                          }
+                        >
+                          {copyFeedback?.target === "secret" &&
+                          copyFeedback.state === "copied"
+                            ? t("common.copied")
+                            : t("common.copy")}
+                        </Button>
+                      </div>
+                      {copyFeedback?.target === "secret" &&
+                        copyFeedback.state === "failed" && (
+                          <p
+                            role="alert"
+                            className="text-xs text-destructive-text"
+                          >
+                            {t("common.copyFailed")}
+                          </p>
+                        )}
+                    </div>
+                  )}
+
+                  <div className="max-w-xl space-y-1.5">
+                    <Label htmlFor="totp-uri">
+                      {t("security.otpauthUriLabel")}
+                    </Label>
+                    <div className="flex flex-wrap gap-2">
+                      <Input
+                        id="totp-uri"
+                        readOnly
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={enrollment.totpURI}
+                        className="flex-1 font-mono text-xs"
+                      />
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() =>
+                          void handleCopy("uri", enrollment.totpURI)
+                        }
+                      >
+                        {copyFeedback?.target === "uri" &&
+                        copyFeedback.state === "copied"
+                          ? t("common.copied")
+                          : t("common.copy")}
+                      </Button>
+                    </div>
+                    {copyFeedback?.target === "uri" &&
+                      copyFeedback.state === "failed" && (
+                        <p
+                          role="alert"
+                          className="text-xs text-destructive-text"
+                        >
+                          {t("common.copyFailed")}
+                        </p>
+                      )}
+                  </div>
+
+                  {enrollment.backupCodes.length > 0 && (
+                    <div className="max-w-xl space-y-3 rounded-lg border border-border-strong bg-surface-raised/60 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-foreground">
+                          {t("security.backupCodesLabel")}
+                        </h3>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() =>
+                            void handleCopy(
+                              "codes",
+                              enrollment.backupCodes.join("\n"),
+                            )
+                          }
+                        >
+                          {copyFeedback?.target === "codes" &&
+                          copyFeedback.state === "copied"
+                            ? t("common.copied")
+                            : t("common.copy")}
+                        </Button>
+                      </div>
+                      {copyFeedback?.target === "codes" &&
+                        copyFeedback.state === "failed" && (
+                          <p
+                            role="alert"
+                            className="text-xs text-destructive-text"
+                          >
+                            {t("common.copyFailed")}
+                          </p>
+                        )}
+                      <ul className="grid grid-cols-2 gap-2 font-mono text-sm tabular-nums">
+                        {enrollment.backupCodes.map((backupCode) => (
+                          <li
+                            key={backupCode}
+                            className="rounded-md border border-border bg-background px-3 py-2 text-foreground"
+                          >
+                            <code>{backupCode}</code>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <Separator />
+
+                  <form
+                    onSubmit={(event) =>
+                      void handleConfirmEnableTwoFactor(event)
+                    }
+                    noValidate
+                    className="max-w-md space-y-4"
+                  >
+                    <div className="space-y-1.5">
+                      <Label htmlFor="totp-confirm-code">
+                        {t("security.confirmCodeLabel")}
+                      </Label>
+                      <Input
+                        id="totp-confirm-code"
+                        name="code"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={MAX_TOTP_INPUT_LENGTH}
+                        value={confirmCode}
+                        onChange={(event) => setConfirmCode(event.target.value)}
+                        required
+                        disabled={twoFactorPending}
+                        aria-invalid={twoFactorFieldError ? true : undefined}
+                        aria-describedby={
+                          twoFactorFieldError
+                            ? "totp-confirm-code-error"
+                            : undefined
+                        }
+                        className="font-mono tracking-[0.08em] tabular-nums"
+                      />
+                      {twoFactorFieldError && (
+                        <p
+                          id="totp-confirm-code-error"
+                          className="text-sm text-destructive-text"
+                        >
+                          {twoFactorFieldError}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        disabled={twoFactorPending}
+                      >
+                        {twoFactorPending
+                          ? t("common.working")
+                          : t("security.confirmEnableSubmit")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={twoFactorPending}
+                        onClick={() => {
+                          setEnrollment(null);
+                          setConfirmCode("");
+                          setCopyFeedback(null);
+                          setTwoFactorError(null);
+                          setTwoFactorFieldError(undefined);
+                        }}
+                      >
+                        {t("security.cancelSetup")}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                {t("security.twoFactorEnabledIntro")}
+              </p>
+
+              {!mfaFresh && (
                 <form
-                  onSubmit={(event) => void handleStartTwoFactor(event)}
+                  onSubmit={(event) => void handleRenewMfa(event)}
+                  noValidate
+                  className="max-w-md space-y-4 rounded-lg border border-warning/35 bg-surface-raised/60 p-5"
+                >
+                  <div className="space-y-1">
+                    <h3 className="font-display font-semibold text-foreground">
+                      {t("security.renewMfaTitle")}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {t("security.renewMfaIntro")}
+                    </p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="security-renew-totp">
+                      {t("signIn.totpCode")}
+                    </Label>
+                    <Input
+                      id="security-renew-totp"
+                      name="code"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={MAX_TOTP_INPUT_LENGTH}
+                      value={renewCode}
+                      onChange={(event) => setRenewCode(event.target.value)}
+                      required
+                      disabled={twoFactorPending}
+                      aria-invalid={renewFieldError ? true : undefined}
+                      aria-describedby={
+                        renewFieldError
+                          ? "security-renew-totp-error"
+                          : undefined
+                      }
+                      className="font-mono tracking-[0.08em] tabular-nums"
+                    />
+                    {renewFieldError && (
+                      <p
+                        id="security-renew-totp-error"
+                        className="text-sm text-destructive-text"
+                      >
+                        {renewFieldError}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={twoFactorPending}
+                  >
+                    {twoFactorPending
+                      ? t("common.working")
+                      : t("security.renewMfaSubmit")}
+                  </Button>
+                </form>
+              )}
+
+              <Separator />
+
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-display font-semibold text-foreground">
+                    {t("security.backupRegenerateTitle")}
+                  </h3>
+                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    {t("security.backupRegenerateIntro")}
+                  </p>
+                </div>
+                <form
+                  onSubmit={(event) => void handleGenerateBackupCodes(event)}
                   noValidate
                   className="max-w-md space-y-4"
                 >
                   <PasswordField
-                    id="security-enable-2fa-password"
-                    name="password"
+                    id="security-backup-password"
+                    name="backupPassword"
                     label={t("common.currentPassword")}
-                    value={enablePassword}
-                    onChange={setEnablePassword}
+                    value={backupPassword}
+                    onChange={setBackupPassword}
                     autoComplete="current-password"
                     maxLength={MAX_PASSWORD_LENGTH}
                     disabled={twoFactorPending}
-                    error={twoFactorFieldError}
+                    error={backupFieldError}
                     showLabel={t("common.showPassword")}
                     hideLabel={t("common.hidePassword")}
                   />
                   <Button
                     type="submit"
-                    className="min-h-11 cursor-pointer"
+                    variant="secondary"
                     disabled={twoFactorPending}
                   >
                     {twoFactorPending
                       ? t("common.working")
-                      : t("security.startTwoFactor")}
+                      : t("security.backupRegenerateSubmit")}
                   </Button>
                 </form>
-              </>
-            ) : (
-              <div className="space-y-6">
-                <p className="max-w-2xl rounded-md border border-border-strong bg-surface p-4 text-sm">
-                  {t("security.setupWarning")}
-                </p>
 
-                <div className="inline-block rounded-lg border bg-white p-3">
-                  <QRCodeSVG
-                    value={enrollment.totpURI}
-                    size={220}
-                    marginSize={4}
-                    level="M"
-                    title={t("security.qrTitle")}
-                    role="img"
-                    className="h-auto max-w-full"
-                  />
-                </div>
-
-                {manualSecret && (
-                  <div className="max-w-xl space-y-1.5">
-                    <label
-                      htmlFor="totp-manual-secret"
-                      className="block text-sm font-semibold"
-                    >
-                      {t("security.manualKeyLabel")}
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      <input
-                        id="totp-manual-secret"
-                        readOnly
-                        autoComplete="off"
-                        spellCheck={false}
-                        value={manualSecret}
-                        className={`${authInputClass} flex-1 font-mono text-sm`}
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11 cursor-pointer"
-                        onClick={() => void handleCopy("secret", manualSecret)}
-                      >
-                        {copyFeedback?.target === "secret" &&
-                        copyFeedback.state === "copied"
-                          ? t("common.copied")
-                          : t("common.copy")}
-                      </Button>
-                    </div>
-                    {copyFeedback?.target === "secret" &&
-                      copyFeedback.state === "failed" && (
-                        <p role="alert" className="text-xs text-destructive">
-                          {t("common.copyFailed")}
-                        </p>
-                      )}
-                  </div>
-                )}
-
-                <div className="max-w-xl space-y-1.5">
-                  <label
-                    htmlFor="totp-uri"
-                    className="block text-sm font-semibold"
-                  >
-                    {t("security.otpauthUriLabel")}
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    <input
-                      id="totp-uri"
-                      readOnly
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={enrollment.totpURI}
-                      className={`${authInputClass} flex-1 font-mono text-xs`}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="min-h-11 cursor-pointer"
-                      onClick={() => void handleCopy("uri", enrollment.totpURI)}
-                    >
-                      {copyFeedback?.target === "uri" &&
-                      copyFeedback.state === "copied"
-                        ? t("common.copied")
-                        : t("common.copy")}
-                    </Button>
-                  </div>
-                  {copyFeedback?.target === "uri" &&
-                    copyFeedback.state === "failed" && (
-                      <p role="alert" className="text-xs text-destructive">
-                        {t("common.copyFailed")}
-                      </p>
-                    )}
-                </div>
-
-                {enrollment.backupCodes.length > 0 && (
-                  <div className="max-w-xl space-y-3 rounded-md border bg-surface p-4">
+                {generatedBackupCodes && (
+                  <div className="max-w-xl space-y-3 rounded-lg border border-border-strong bg-surface-raised/60 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold">
+                      <h4 className="text-sm font-semibold text-foreground">
                         {t("security.backupCodesLabel")}
-                      </h3>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11 cursor-pointer"
-                        onClick={() =>
-                          void handleCopy(
-                            "codes",
-                            enrollment.backupCodes.join("\n"),
-                          )
-                        }
-                      >
-                        {copyFeedback?.target === "codes" &&
-                        copyFeedback.state === "copied"
-                          ? t("common.copied")
-                          : t("common.copy")}
-                      </Button>
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() =>
+                            void handleCopy(
+                              "codes",
+                              generatedBackupCodes.join("\n"),
+                            )
+                          }
+                        >
+                          {copyFeedback?.target === "codes" &&
+                          copyFeedback.state === "copied"
+                            ? t("common.copied")
+                            : t("common.copy")}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            setGeneratedBackupCodes(null);
+                            setCopyFeedback(null);
+                          }}
+                        >
+                          {t("security.hideBackupCodes")}
+                        </Button>
+                      </div>
                     </div>
                     {copyFeedback?.target === "codes" &&
                       copyFeedback.state === "failed" && (
-                        <p role="alert" className="text-xs text-destructive">
+                        <p
+                          role="alert"
+                          className="text-xs text-destructive-text"
+                        >
                           {t("common.copyFailed")}
                         </p>
                       )}
-                    <ul className="grid grid-cols-2 gap-2 font-mono text-sm">
-                      {enrollment.backupCodes.map((backupCode) => (
+                    <ul className="grid grid-cols-2 gap-2 font-mono text-sm tabular-nums">
+                      {generatedBackupCodes.map((backupCode) => (
                         <li
                           key={backupCode}
-                          className="rounded border bg-background px-3 py-1.5"
+                          className="rounded-md border border-border bg-background px-3 py-2 text-foreground"
                         >
                           <code>{backupCode}</code>
                         </li>
@@ -722,323 +963,91 @@ export function SecurityPanel({
                     </ul>
                   </div>
                 )}
-
-                <form
-                  onSubmit={(event) => void handleConfirmEnableTwoFactor(event)}
-                  noValidate
-                  className="max-w-md space-y-4 border-t pt-5"
-                >
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="totp-confirm-code"
-                      className="block text-sm font-semibold"
-                    >
-                      {t("security.confirmCodeLabel")}
-                    </label>
-                    <input
-                      id="totp-confirm-code"
-                      name="code"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={MAX_TOTP_INPUT_LENGTH}
-                      value={confirmCode}
-                      onChange={(event) => setConfirmCode(event.target.value)}
-                      required
-                      disabled={twoFactorPending}
-                      aria-invalid={twoFactorFieldError ? true : undefined}
-                      aria-describedby={
-                        twoFactorFieldError
-                          ? "totp-confirm-code-error"
-                          : undefined
-                      }
-                      className={authInputClass}
-                    />
-                    {twoFactorFieldError && (
-                      <p
-                        id="totp-confirm-code-error"
-                        className="text-sm text-destructive"
-                      >
-                        {twoFactorFieldError}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <Button
-                      type="submit"
-                      className="min-h-11 cursor-pointer"
-                      disabled={twoFactorPending}
-                    >
-                      {twoFactorPending
-                        ? t("common.working")
-                        : t("security.confirmEnableSubmit")}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="min-h-11 cursor-pointer"
-                      disabled={twoFactorPending}
-                      onClick={() => {
-                        setEnrollment(null);
-                        setConfirmCode("");
-                        setCopyFeedback(null);
-                        setTwoFactorError(null);
-                        setTwoFactorFieldError(undefined);
-                      }}
-                    >
-                      {t("security.cancelSetup")}
-                    </Button>
-                  </div>
-                </form>
               </div>
-            )}
-          </div>
-        ) : (
-          <div className="mt-4 space-y-6">
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              {t("security.twoFactorEnabledIntro")}
-            </p>
 
-            {!mfaFresh && (
-              <form
-                onSubmit={(event) => void handleRenewMfa(event)}
-                noValidate
-                className="max-w-md space-y-4 rounded-md border bg-surface p-5"
-              >
-                <div className="space-y-1">
-                  <h3 className="font-semibold">
-                    {t("security.renewMfaTitle")}
+              <Separator />
+
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-display font-semibold text-foreground">
+                    {t("security.disableTwoFactorTitle")}
                   </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {t("security.renewMfaIntro")}
+                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    {t("security.disableTwoFactorIntro")}
                   </p>
                 </div>
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="security-renew-totp"
-                    className="block text-sm font-semibold"
-                  >
-                    {t("signIn.totpCode")}
-                  </label>
-                  <input
-                    id="security-renew-totp"
-                    name="code"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={MAX_TOTP_INPUT_LENGTH}
-                    value={renewCode}
-                    onChange={(event) => setRenewCode(event.target.value)}
-                    required
+                <form
+                  onSubmit={(event) => void handleDisableTwoFactor(event)}
+                  noValidate
+                  className="max-w-md space-y-4"
+                >
+                  <PasswordField
+                    id="security-disable-2fa-password"
+                    name="disablePassword"
+                    label={t("common.currentPassword")}
+                    value={disablePassword}
+                    onChange={setDisablePassword}
+                    autoComplete="current-password"
+                    maxLength={MAX_PASSWORD_LENGTH}
                     disabled={twoFactorPending}
-                    aria-invalid={renewFieldError ? true : undefined}
-                    aria-describedby={
-                      renewFieldError ? "security-renew-totp-error" : undefined
-                    }
-                    className={authInputClass}
+                    error={disableFieldError}
+                    showLabel={t("common.showPassword")}
+                    hideLabel={t("common.hidePassword")}
                   />
-                  {renewFieldError && (
-                    <p
-                      id="security-renew-totp-error"
-                      className="text-sm text-destructive"
-                    >
-                      {renewFieldError}
-                    </p>
-                  )}
-                </div>
-                <Button
-                  type="submit"
-                  className="min-h-11 cursor-pointer"
-                  disabled={twoFactorPending}
-                >
-                  {twoFactorPending
-                    ? t("common.working")
-                    : t("security.renewMfaSubmit")}
-                </Button>
-              </form>
-            )}
-
-            <div className="space-y-4 border-t pt-5">
-              <div>
-                <h3 className="font-semibold">
-                  {t("security.backupRegenerateTitle")}
-                </h3>
-                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                  {t("security.backupRegenerateIntro")}
-                </p>
+                  <Button
+                    type="submit"
+                    variant="destructive"
+                    disabled={twoFactorPending}
+                  >
+                    {twoFactorPending
+                      ? t("common.working")
+                      : t("security.disableTwoFactorSubmit")}
+                  </Button>
+                </form>
               </div>
-              <form
-                onSubmit={(event) => void handleGenerateBackupCodes(event)}
-                noValidate
-                className="max-w-md space-y-4"
-              >
-                <PasswordField
-                  id="security-backup-password"
-                  name="backupPassword"
-                  label={t("common.currentPassword")}
-                  value={backupPassword}
-                  onChange={setBackupPassword}
-                  autoComplete="current-password"
-                  maxLength={MAX_PASSWORD_LENGTH}
-                  disabled={twoFactorPending}
-                  error={backupFieldError}
-                  showLabel={t("common.showPassword")}
-                  hideLabel={t("common.hidePassword")}
-                />
-                <Button
-                  type="submit"
-                  variant="outline"
-                  className="min-h-11 cursor-pointer"
-                  disabled={twoFactorPending}
-                >
-                  {twoFactorPending
-                    ? t("common.working")
-                    : t("security.backupRegenerateSubmit")}
-                </Button>
-              </form>
-
-              {generatedBackupCodes && (
-                <div className="max-w-xl space-y-3 rounded-md border bg-surface p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold">
-                      {t("security.backupCodesLabel")}
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11 cursor-pointer"
-                        onClick={() =>
-                          void handleCopy(
-                            "codes",
-                            generatedBackupCodes.join("\n"),
-                          )
-                        }
-                      >
-                        {copyFeedback?.target === "codes" &&
-                        copyFeedback.state === "copied"
-                          ? t("common.copied")
-                          : t("common.copy")}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11 cursor-pointer"
-                        onClick={() => {
-                          setGeneratedBackupCodes(null);
-                          setCopyFeedback(null);
-                        }}
-                      >
-                        {t("security.hideBackupCodes")}
-                      </Button>
-                    </div>
-                  </div>
-                  {copyFeedback?.target === "codes" &&
-                    copyFeedback.state === "failed" && (
-                      <p role="alert" className="text-xs text-destructive">
-                        {t("common.copyFailed")}
-                      </p>
-                    )}
-                  <ul className="grid grid-cols-2 gap-2 font-mono text-sm">
-                    {generatedBackupCodes.map((backupCode) => (
-                      <li
-                        key={backupCode}
-                        className="rounded border bg-background px-3 py-1.5"
-                      >
-                        <code>{backupCode}</code>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
+          )}
+        </CardContent>
+      </Card>
 
-            <div className="space-y-4 border-t pt-5">
-              <div>
-                <h3 className="font-semibold">
-                  {t("security.disableTwoFactorTitle")}
-                </h3>
-                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                  {t("security.disableTwoFactorIntro")}
-                </p>
-              </div>
-              <form
-                onSubmit={(event) => void handleDisableTwoFactor(event)}
-                noValidate
-                className="max-w-md space-y-4"
-              >
-                <PasswordField
-                  id="security-disable-2fa-password"
-                  name="disablePassword"
-                  label={t("common.currentPassword")}
-                  value={disablePassword}
-                  onChange={setDisablePassword}
-                  autoComplete="current-password"
-                  maxLength={MAX_PASSWORD_LENGTH}
-                  disabled={twoFactorPending}
-                  error={disableFieldError}
-                  showLabel={t("common.showPassword")}
-                  hideLabel={t("common.hidePassword")}
-                />
-                <Button
-                  type="submit"
-                  variant="destructive"
-                  className="min-h-11 cursor-pointer"
-                  disabled={twoFactorPending}
-                >
-                  {twoFactorPending
-                    ? t("common.working")
-                    : t("security.disableTwoFactorSubmit")}
-                </Button>
-              </form>
-            </div>
+      <Card>
+        <CardHeader>
+          <CardTitle id="security-sessions-heading" className="text-xl">
+            {t("security.sessionsTitle")}
+          </CardTitle>
+          <CardDescription className="max-w-2xl">
+            {t("security.sessionsIntro")}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {sessionError && (
+            <Alert variant="destructive" role="alert">
+              {t(`errors.${sessionError}`)}
+            </Alert>
+          )}
+
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={sessionPending}
+              onClick={() => void handleSignOut()}
+            >
+              {sessionPending ? t("common.working") : t("security.signOut")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={sessionPending}
+              onClick={() => void handleRevokeAllSessions()}
+            >
+              {sessionPending
+                ? t("common.working")
+                : t("security.revokeAllSessions")}
+            </Button>
           </div>
-        )}
-      </section>
-
-      <section
-        aria-labelledby="security-sessions-heading"
-        className="rounded-lg border bg-surface-raised p-6"
-      >
-        <h2 id="security-sessions-heading" className="text-xl font-semibold">
-          {t("security.sessionsTitle")}
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {t("security.sessionsIntro")}
-        </p>
-
-        {sessionError && (
-          <div
-            role="alert"
-            className="mt-4 rounded-md border border-destructive bg-surface p-4 text-sm text-destructive"
-          >
-            {t(`errors.${sessionError}`)}
-          </div>
-        )}
-
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11 cursor-pointer"
-            disabled={sessionPending}
-            onClick={() => void handleSignOut()}
-          >
-            {sessionPending ? t("common.working") : t("security.signOut")}
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            className="min-h-11 cursor-pointer"
-            disabled={sessionPending}
-            onClick={() => void handleRevokeAllSessions()}
-          >
-            {sessionPending
-              ? t("common.working")
-              : t("security.revokeAllSessions")}
-          </Button>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
     </div>
   );
 }

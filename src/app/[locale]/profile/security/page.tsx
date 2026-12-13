@@ -7,6 +7,7 @@ import {
   getTranslations,
   setRequestLocale,
 } from "next-intl/server";
+import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { database } from "@/db/client";
 import { isLocale } from "@/i18n/locales";
@@ -36,41 +37,46 @@ export default async function ProfileSecurityPage({
 
   return (
     <ProfileShell context={context} path="/profile/security">
-      <h1 className="text-3xl font-bold">{t("security.title")}</h1>
+      <div className="space-y-3">
+        <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
+          {t("security.title")}
+        </h1>
+        {result.ok && (
+          <p className="max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">
+            {t("security.intro")}
+          </p>
+        )}
+      </div>
+
       {!result.ok ? (
         <div className="mt-6 space-y-4">
-          <p role="alert">
+          <Alert variant="destructive" role="alert">
             {result.error.code === "UNAUTHENTICATED"
               ? t("security.unauthenticated")
               : t("security.unavailable")}
-          </p>
+          </Alert>
           {result.error.code === "UNAUTHENTICATED" && (
             <a
               href={`/${locale}/sign-in?returnTo=${encodeURIComponent(`/${locale}/profile/security`)}`}
-              className={buttonVariants({ className: "min-h-11" })}
+              className={buttonVariants({ variant: "primary" })}
             >
               {t("common.goToSignIn")}
             </a>
           )}
         </div>
       ) : (
-        <>
-          <p className="mt-4 max-w-3xl text-muted-foreground">
-            {t("security.intro")}
-          </p>
-          <NextIntlClientProvider
+        <NextIntlClientProvider
+          locale={locale}
+          timeZone="Asia/Baku"
+          messages={{ Auth: messages.Auth }}
+        >
+          <SecurityPanel
+            key={context}
             locale={locale}
-            timeZone="Asia/Baku"
-            messages={{ Auth: messages.Auth }}
-          >
-            <SecurityPanel
-              key={context}
-              locale={locale}
-              context={context}
-              initialState={result.data}
-            />
-          </NextIntlClientProvider>
-        </>
+            context={context}
+            initialState={result.data}
+          />
+        </NextIntlClientProvider>
       )}
     </ProfileShell>
   );
