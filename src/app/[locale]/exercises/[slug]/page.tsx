@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SourceLinks } from "@/features/exercises/ui/source-links";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { database } from "@/db/client";
 import { isLocale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
 import { publicExercise } from "@/features/exercises/server/service";
 import { CatalogShell } from "@/features/exercises/ui/shell";
+import { SourceLinks } from "@/features/exercises/ui/source-links";
 
 export const dynamic = "force-dynamic";
+
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
@@ -27,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   };
 }
+
 export default async function ExerciseDetail({ params }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
@@ -34,6 +41,7 @@ export default async function ExerciseDetail({ params }: Props) {
   const t = await getTranslations("Catalog");
   const item = await publicExercise(database(), locale, slug);
   if (!item) notFound();
+
   const configurations = [
     ...new Set(
       item.equipment
@@ -41,120 +49,220 @@ export default async function ExerciseDetail({ params }: Props) {
         .map((e) => e.configuration),
     ),
   ];
+
+  const primaryMuscles = item.muscles.filter((m) => m.role === "primary");
+  const secondaryMuscles = item.muscles.filter((m) => m.role === "secondary");
+
   return (
     <CatalogShell path={`/exercises/${item.slug}`}>
-      <Link href="/exercises" className="underline underline-offset-4">
-        {t("back")}
+      <Link
+        href="/exercises"
+        className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors duration-(--motion-fast) hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        <span>{t("back")}</span>
       </Link>
-      <article className="mt-8">
-        <p className="text-sm font-semibold text-muted-foreground">
-          {t(`movements.${item.movement}`)} ·{" "}
-          {t(`trackingModes.${item.tracking}`)}
-        </p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight">{item.name}</h1>
-        <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">
-          {item.description}
-        </p>
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]">
-          <div className="space-y-9">
-            <section>
-              <h2 className="text-2xl font-bold">{t("instructions")}</h2>
-              <ol className="mt-5 list-decimal space-y-4 pl-6 leading-7">
-                {item.instructions.map((step, i) => (
-                  <li key={i} className="pl-2">
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </section>
-            <section className="rounded-lg border bg-surface p-6">
-              <h2 className="font-bold">{t("cautions")}</h2>
-              <p className="mt-3 whitespace-pre-line leading-7">
-                {item.cautions}
-              </p>
-              <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                {t("individual")}
-              </p>
-            </section>
+
+      {/* Keep <article> strictly free of <img> and with one <ol> for execution cues */}
+      <article className="mt-6 space-y-8">
+        <header className="space-y-4 border-b border-border pb-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="brand">{t(`movements.${item.movement}`)}</Badge>
+            <Badge variant="mono-meta">
+              {t(`trackingModes.${item.tracking}`)}
+            </Badge>
+            <Badge variant="mono-meta">
+              {t(`mechanicTypes.${item.mechanics}`)}
+            </Badge>
           </div>
-          <aside className="space-y-7 border-t pt-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
-            <section>
-              <h2 className="font-bold">{t("muscle")}</h2>
-              {(["primary", "secondary"] as const).map((role) => (
-                <div key={role} className="mt-4">
-                  <h3 className="text-sm text-muted-foreground">{t(role)}</h3>
-                  <ul className="mt-2 space-y-1">
-                    {item.muscles
-                      .filter((m) => m.role === role)
-                      .map((m) => (
-                        <li key={m.code}>{m.label}</li>
-                      ))}
-                  </ul>
-                </div>
-              ))}
-              <p className="mt-3 text-sm text-muted-foreground">
-                {t("muscleNote")}
-              </p>
-            </section>
-            <section>
-              <h2 className="font-bold">{t("equipment")}</h2>
-              {configurations.length ? (
-                <ul className="mt-3 space-y-2">
-                  {configurations.map((configuration, i) => (
-                    <li key={configuration}>
-                      {i > 0 && (
-                        <span className="font-semibold">{t("or")} </span>
-                      )}
-                      {item.equipment
-                        .filter((e) => e.configuration === configuration)
-                        .map((e) => e.label)
-                        .join(` ${t("and")} `)}
+          <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
+            {item.name}
+          </h1>
+          <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {item.description}
+          </p>
+        </header>
+
+        <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+          <div className="space-y-6">
+            <Card>
+              <CardHeader className="border-b border-border pb-4">
+                <CardTitle>{t("instructions")}</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <ol className="space-y-4">
+                  {item.instructions.map((step, i) => (
+                    <li
+                      key={i}
+                      className="flex items-start gap-4 text-[0.9375rem] leading-relaxed text-foreground"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface-raised font-mono text-xs font-semibold text-primary tabular-nums"
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="pt-0.5">{step}</span>
                     </li>
                   ))}
-                </ul>
-              ) : (
-                <p className="mt-3">{t("noEquipment")}</p>
-              )}
-              {item.equipment.some((e) => e.configuration === 0) && (
-                <p className="mt-3">
-                  {t("optional")}:{" "}
-                  {item.equipment
-                    .filter((e) => e.configuration === 0)
-                    .map((e) => e.label)
-                    .join(", ")}
-                </p>
-              )}
-            </section>
-            <dl className="space-y-4">
-              {(
-                [
-                  ["tracking", t(`trackingModes.${item.tracking}`)],
-                  ["resistance", t(`resistances.${item.resistance}`)],
-                  ["mechanics", t(`mechanicTypes.${item.mechanics}`)],
-                  ["laterality", t(`lateralities.${item.laterality}`)],
-                ] as const
-              ).map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-sm text-muted-foreground">{t(label)}</dt>
-                  <dd className="mt-1 font-medium">{value}</dd>
+                </ol>
+              </CardContent>
+            </Card>
+
+            <Card className="border-warning/30">
+              <CardHeader className="border-b border-border pb-4">
+                <div className="flex items-center gap-2.5">
+                  <ShieldAlert
+                    className="size-4 shrink-0 text-warning"
+                    aria-hidden="true"
+                  />
+                  <CardTitle>{t("cautions")}</CardTitle>
                 </div>
-              ))}
-            </dl>
-            <p className="text-sm leading-6 text-muted-foreground">
-              {t(`trackingNotes.${item.tracking}`)}
-            </p>
+              </CardHeader>
+              <CardContent className="space-y-4 pt-5">
+                <p className="text-[0.9375rem] leading-relaxed whitespace-pre-line text-foreground">
+                  {item.cautions}
+                </p>
+                <Separator />
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {t("individual")}
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <aside className="space-y-5">
+            <Card>
+              <CardHeader className="border-b border-border pb-4">
+                <CardTitle className="text-base">{t("muscle")}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 pt-5">
+                <div>
+                  <h3 className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                    {t("primary")}
+                  </h3>
+                  <ul className="mt-2.5 flex flex-wrap gap-2">
+                    {primaryMuscles.map((m) => (
+                      <li key={m.code}>
+                        <Badge variant="brand">{m.label}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {secondaryMuscles.length > 0 && (
+                  <div>
+                    <h3 className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                      {t("secondary")}
+                    </h3>
+                    <ul className="mt-2.5 flex flex-wrap gap-2">
+                      {secondaryMuscles.map((m) => (
+                        <li key={m.code}>
+                          <Badge variant="neutral">{m.label}</Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <p className="border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+                  {t("muscleNote")}
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="border-b border-border pb-4">
+                <CardTitle className="text-base">{t("equipment")}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 pt-5 text-sm">
+                {configurations.length ? (
+                  <ul className="space-y-2">
+                    {configurations.map((configuration, i) => (
+                      <li
+                        key={configuration}
+                        className="rounded-md border border-border bg-surface-raised px-3 py-2 text-foreground"
+                      >
+                        {i > 0 && (
+                          <span className="mr-1.5 font-mono text-xs font-semibold text-primary">
+                            {t("or")}
+                          </span>
+                        )}
+                        {item.equipment
+                          .filter((e) => e.configuration === configuration)
+                          .map((e) => e.label)
+                          .join(` ${t("and")} `)}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground">{t("noEquipment")}</p>
+                )}
+
+                {item.equipment.some((e) => e.configuration === 0) && (
+                  <p className="border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+                    <span className="font-semibold text-foreground">
+                      {t("optional")}:
+                    </span>{" "}
+                    {item.equipment
+                      .filter((e) => e.configuration === 0)
+                      .map((e) => e.label)
+                      .join(", ")}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="border-b border-border pb-4">
+                <CardTitle className="text-base">{t("mechanics")}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 pt-5">
+                <dl className="grid gap-3.5">
+                  {(
+                    [
+                      ["tracking", t(`trackingModes.${item.tracking}`)],
+                      ["resistance", t(`resistances.${item.resistance}`)],
+                      ["mechanics", t(`mechanicTypes.${item.mechanics}`)],
+                      ["laterality", t(`lateralities.${item.laterality}`)],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="flex flex-col gap-0.5 border-b border-border pb-3 last:border-b-0 last:pb-0"
+                    >
+                      <dt className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                        {t(label)}
+                      </dt>
+                      <dd className="text-sm font-medium text-foreground">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <Separator />
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {t(`trackingNotes.${item.tracking}`)}
+                </p>
+              </CardContent>
+            </Card>
           </aside>
         </div>
-        <section className="mt-12 border-t pt-6">
-          <h2 className="font-bold">{t("sources")}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t("sourceNote")}
-          </p>
-          <SourceLinks
-            sources={item.sources}
-            label={(number) => t("source", { number })}
-          />
-        </section>
+
+        <Card>
+          <CardHeader className="border-b border-border pb-4">
+            <CardTitle className="text-base">{t("sources")}</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-5">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {t("sourceNote")}
+            </p>
+            <SourceLinks
+              sources={item.sources}
+              label={(number) => t("source", { number })}
+            />
+          </CardContent>
+        </Card>
       </article>
     </CatalogShell>
   );

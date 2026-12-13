@@ -1,11 +1,15 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { FloatingNav } from "@/components/app-shell/floating-nav";
+import {
+  FloatingNav,
+  type FloatingNavSection,
+} from "@/components/app-shell/floating-nav";
 import { LiquidGlassFilter } from "@/components/app-shell/liquid-glass-filter";
 import { PrivateBoundary } from "@/components/private-boundary";
 import { resolveLocale, type Locale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
 
 export type AppShellChrome = "full" | "minimal";
+export type AppShellNavSection = FloatingNavSection;
 
 const maxWidthClass = {
   "5xl": "max-w-5xl",
@@ -23,17 +27,21 @@ export async function AppShell({
   children,
   locale: explicitLocale,
   path = "/",
+  activeNav,
   context,
   chrome = "full",
   maxWidth = "6xl",
+  fullBleed = false,
   subNav,
 }: {
   children: React.ReactNode;
   locale?: Locale;
   path?: string;
+  activeNav?: AppShellNavSection;
   context?: string;
   chrome?: AppShellChrome;
   maxWidth?: keyof typeof maxWidthClass;
+  fullBleed?: boolean;
   subNav?: React.ReactNode;
 }) {
   const locale = explicitLocale ?? resolveLocale(await getLocale());
@@ -59,6 +67,7 @@ export async function AppShell({
           <FloatingNav
             locale={locale}
             path={path}
+            {...(activeNav ? { activeNav } : {})}
             labels={{
               brand: t("brand"),
               primaryNavigation: t("primaryNavigation"),
@@ -89,11 +98,15 @@ export async function AppShell({
         id="main-content"
         tabIndex={-1}
         className={cn(
-          "mx-auto w-full flex-1 px-4 sm:px-8",
-          maxWidthClass[maxWidth],
-          chrome === "full"
-            ? "pt-6 pb-28 sm:pt-8 md:pt-24 md:pb-14"
-            : "py-6 sm:py-8",
+          fullBleed
+            ? cn("w-full flex-1", chrome === "minimal" && "pb-24 md:pb-0")
+            : cn(
+                "mx-auto w-full flex-1 px-4 sm:px-8",
+                maxWidthClass[maxWidth],
+                chrome === "full"
+                  ? "pt-6 pb-28 sm:pt-8 md:pt-24 md:pb-14"
+                  : "py-6 sm:py-8",
+              ),
         )}
       >
         {context ? (

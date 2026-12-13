@@ -6,6 +6,88 @@
     "signIn": "Sign in",
     "myPrograms": "My programs"
   },
+  "Home": {
+    "brand": "APEXPRO",
+    "metaTitle": "Precision training system",
+    "metaDescription": "Precision strength programming, verified movement catalog, and live workout telemetry.",
+    "hero": {
+      "eyebrow": "PRECISION TRAINING SYSTEM",
+      "subhead": "Precision strength programming, structured training plans, and live session telemetry.",
+      "startTraining": "Start Training",
+      "exerciseLibrary": "Exercise Library",
+      "specs": {
+        "architectureLabel": "ARCHITECTURE",
+        "architectureValue": "Obsidian v2",
+        "telemetryLabel": "TELEMETRY",
+        "telemetryValue": "Set · Load · 1RM",
+        "languagesLabel": "LOCALES",
+        "languagesValue": "AZ · EN"
+      }
+    },
+    "bento": {
+      "eyebrow": "MODULAR ARCHITECTURE",
+      "title": "Calibrated clarity across every training set",
+      "subtitle": "Equipment-indexed movement reference, versioned program authoring, and distraction-free session telemetry.",
+      "strength": {
+        "eyebrow": "STRENGTH",
+        "title": "Progressive overload",
+        "description": "Barbell and dumbbell programming anchored by explicit load targets, repetition windows, rest intervals, and RIR cues.",
+        "metric": "LOAD + REPS"
+      },
+      "conditioning": {
+        "eyebrow": "CONDITIONING",
+        "title": "Work capacity & pace",
+        "description": "Consistent tracking contracts for kettlebell, duration, and distance sessions without ambiguous scoring.",
+        "metric": "DURATION + DISTANCE"
+      },
+      "biometrics": {
+        "eyebrow": "BIOMETRICS",
+        "title": "Private measurement log",
+        "description": "UTC-timestamped body weight, circumference observations, and lossless metric/imperial display conversion.",
+        "metric": "KG · CM · UTC"
+      }
+    },
+    "telemetry": {
+      "eyebrow": "LIVE TELEMETRY PLAYGROUND",
+      "title": "Test cockpit precision before signing in",
+      "description": "Step load and repetitions to inspect instant set volume and Epley estimated 1RM readouts.",
+      "ephemeralBadge": "PREVIEW ONLY",
+      "loadLabel": "Added load",
+      "repsLabel": "Repetitions",
+      "unitKg": "kg",
+      "unitReps": "reps",
+      "decreaseLoad": "Decrease load by 2.5 kg",
+      "increaseLoad": "Increase load by 2.5 kg",
+      "decreaseReps": "Decrease repetitions by 1",
+      "increaseReps": "Increase repetitions by 1",
+      "volumeLabel": "Set volume",
+      "oneRmLabel": "Estimated 1RM",
+      "epleyHint": "Epley estimate: load × (1 + reps / 30) — ephemeral preview, nothing stored.",
+      "simulateAction": "Simulate Log Set",
+      "loggedAction": "Set Logged",
+      "loggedStatus": "Preview set confirmed. No personal data is stored.",
+      "readyStatus": "Adjust load or reps to inspect real-time set telemetry."
+    },
+    "flow": {
+      "eyebrow": "SYSTEM FLOW",
+      "title": "Three calibrated stages from library to live session",
+      "catalog": {
+        "title": "Catalog",
+        "description": "Filter verified bilingual exercises by muscle contribution, required equipment, and tracking contract.",
+        "cta": "Open exercise library"
+      },
+      "programs": {
+        "title": "Programs",
+        "description": "Inspect reviewed public templates, adopt an independent copy, or structure your own multi-day routine.",
+        "cta": "Browse programs"
+      },
+      "cockpit": {
+        "title": "Live Cockpit",
+        "description": "Launch a workout from your active program, log each set with tabular precision, and audit history.",
+        "cta": "Sign in to train"
+      }
+    }
+  },
   "Shell": {
     "skip": "Skip to main content",
     "language": "Language",
@@ -202,7 +284,8 @@
       "distance_duration": "Record distance in metres and elapsed time in seconds. This convention does not prescribe speed or intensity."
     },
     "emptyCatalog": "No published exercises yet",
-    "emptyCatalogHint": "Exercises will appear here after editorial review and publication."
+    "emptyCatalogHint": "Exercises will appear here after editorial review and publication.",
+    "removeFilter": "Remove {filter} filter"
   },
   "ManualQa": {
     "title": "Local manual QA access",
@@ -471,7 +554,15 @@
     "mfaCode": "Authenticator code",
     "mfaRenew": "Verify MFA in this editor",
     "mfaSuccess": "MFA verified for this session. Your entered fields are retained. Explicitly retry the intended action; nothing has been saved, published or archived automatically.",
-    "mfaFailed": "MFA verification failed. Check the code and try again."
+    "mfaFailed": "MFA verification failed. Check the code and try again.",
+    "libraryEyebrow": "Editorial templates",
+    "personalEyebrow": "Personal workspace",
+    "editorialEyebrow": "Editorial workbench",
+    "resetFilters": "Clear",
+    "viewProgram": "Inspect template",
+    "openProgram": "Open builder",
+    "editorialOverview": "Template scope & editorial review",
+    "signInAction": "Sign in"
   },
   "Workouts": {
     "entry": {

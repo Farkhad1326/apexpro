@@ -6,6 +6,88 @@
     "signIn": "Daxil ol",
     "myPrograms": "Proqramlarım"
   },
+  "Home": {
+    "brand": "APEXPRO",
+    "metaTitle": "Dəqiq məşq sistemi",
+    "metaDescription": "Dəqiq güc proqramlaşdırması, təsdiqlənmiş hərəkət kitabxanası və canlı sessiya telemetriyası.",
+    "hero": {
+      "eyebrow": "DƏQİQ MƏŞQ SİSTEMİ",
+      "subhead": "Dəqiq güc proqramlaşdırması, strukturlaşdırılmış məşq planları və real vaxt sessiya telemetriyası.",
+      "startTraining": "Məşqə başla",
+      "exerciseLibrary": "Hərəkət kitabxanası",
+      "specs": {
+        "architectureLabel": "ARXİTEKTURA",
+        "architectureValue": "Obsidian v2",
+        "telemetryLabel": "TELEMETRİYA",
+        "telemetryValue": "Set · Yük · 1RM",
+        "languagesLabel": "DİLLƏR",
+        "languagesValue": "AZ · EN"
+      }
+    },
+    "bento": {
+      "eyebrow": "MODUL ARXİTEKTURASI",
+      "title": "Hər məşq seti üçün ölçülə bilən dəqiqlik",
+      "subtitle": "Avadanlıq üzrə indekslənmiş hərəkət bələdçisi, versiyalı proqram qurucusu və diqqəti yayındırmayan sessiya telemetriyası.",
+      "strength": {
+        "eyebrow": "GÜC",
+        "title": "Proqressiv yüklənmə",
+        "description": "Açıq yük hədəfləri, təkrar aralığı, istirahət müddəti və RIR göstəriciləri ilə qurulan ştanq və qantel proqramları.",
+        "metric": "YÜK + TƏKRAR"
+      },
+      "conditioning": {
+        "eyebrow": "DÖZÜMLÜLÜK",
+        "title": "İş tutumu və ritm",
+        "description": "Girya, müddət və məsafə əsaslı sessiyalar üçün qeyri-müəyyənlik olmadan vahid qeydiyyat müqavilələri.",
+        "metric": "MÜDDƏT + MƏSAFƏ"
+      },
+      "biometrics": {
+        "eyebrow": "BİOMETRİKA",
+        "title": "Şəxsi ölçmə jurnalı",
+        "description": "UTC vaxt möhürlü bədən çəkisi, çevrə müşahidələri və itkisiz metrik/imperial vahid çevrilməsi.",
+        "metric": "KG · CM · UTC"
+      }
+    },
+    "telemetry": {
+      "eyebrow": "CANLI TELEMETRİYA SINAĞI",
+      "title": "Daxil olmadan əvvəl kabinə dəqiqliyini yoxlayın",
+      "description": "Yükü və təkrar sayını tənzimləyin; set həcmi və Epley təxmini 1RM göstəriciləri anında yenilənir.",
+      "ephemeralBadge": "YALNIZ ÖNİZLƏMƏ",
+      "loadLabel": "Əlavə yük",
+      "repsLabel": "Təkrarlar",
+      "unitKg": "kg",
+      "unitReps": "təkrar",
+      "decreaseLoad": "Yükü 2.5 kg azalt",
+      "increaseLoad": "Yükü 2.5 kg artır",
+      "decreaseReps": "Təkrar sayını 1 azalt",
+      "increaseReps": "Təkrar sayını 1 artır",
+      "volumeLabel": "Set həcmi",
+      "oneRmLabel": "Təxmini 1RM",
+      "epleyHint": "Epley təxmini: yük × (1 + təkrar / 30) — müvəqqəti önizləmə, heç nə saxlanılmır.",
+      "simulateAction": "Set qeydini sına",
+      "loggedAction": "Set qeyd olundu",
+      "loggedStatus": "Önizləmə seti təsdiqləndi. Heç bir şəxsi məlumat saxlanılmır.",
+      "readyStatus": "Real vaxt set telemetriyasını görmək üçün yükü və ya təkrarları dəyişin."
+    },
+    "flow": {
+      "eyebrow": "SİSTEM AXINI",
+      "title": "Kitabxanadan canlı məşqə üç dəqiq mərhələ",
+      "catalog": {
+        "title": "Kataloq",
+        "description": "Təsdiqlənmiş ikidilli hərəkətləri əzələ iştirakı, tələb olunan avadanlıq və qeydiyyat üsuluna görə süzgəcdən keçirin.",
+        "cta": "Hərəkət kitabxanasını aç"
+      },
+      "programs": {
+        "title": "Proqramlar",
+        "description": "Yoxlanılmış ictimai şablonları araşdırın, müstəqil surət köçürün və ya öz çoxgünlük rutininizi qurun.",
+        "cta": "Proqramlara bax"
+      },
+      "cockpit": {
+        "title": "Canlı kabinə",
+        "description": "Aktiv proqramınızdan məşqə başlayın, hər seti cədvəl dəqiqliyi ilə qeyd edin və tarixçənizi izləyin.",
+        "cta": "Məşq üçün daxil ol"
+      }
+    }
+  },
   "Shell": {
     "skip": "Əsas məzmuna keç",
     "language": "Dil",
@@ -202,7 +284,8 @@
       "distance_duration": "Məsafəni metrlə, keçən vaxtı saniyə ilə qeyd edin. Bu üsul sürət və ya intensivlik təyin etmir."
     },
     "emptyCatalog": "Hələ dərc edilmiş hərəkət yoxdur",
-    "emptyCatalogHint": "Hərəkətlər redaksiya yoxlamasından və dərc edildikdən sonra burada görünəcək."
+    "emptyCatalogHint": "Hərəkətlər redaksiya yoxlamasından və dərc edildikdən sonra burada görünəcək.",
+    "removeFilter": "{filter} filtrini sil"
   },
   "ManualQa": {
     "title": "Yerli əl ilə QA girişi",
@@ -471,7 +554,15 @@
     "mfaCode": "Autentifikator kodu",
     "mfaRenew": "Bu redaktorda MFA-nı təsdiqlə",
     "mfaSuccess": "Bu sessiya üçün MFA təsdiqləndi. Daxil etdiyiniz sahələr qorunur. Nəzərdə tutduğunuz əməliyyatı yenidən seçin; heç nə avtomatik saxlanılmayıb, yayımlanmayıb və ya arxivləşdirilməyib.",
-    "mfaFailed": "MFA təsdiqi alınmadı. Kodu yoxlayıb yenidən cəhd edin."
+    "mfaFailed": "MFA təsdiqi alınmadı. Kodu yoxlayıb yenidən cəhd edin.",
+    "libraryEyebrow": "Redaksiya şablonları",
+    "personalEyebrow": "Şəxsi iş sahəsi",
+    "editorialEyebrow": "Redaksiya masası",
+    "resetFilters": "Təmizlə",
+    "viewProgram": "Şablona bax",
+    "openProgram": "Redaktoru aç",
+    "editorialOverview": "Şablon əhatəsi və redaksiya yoxlaması",
+    "signInAction": "Daxil ol"
   },
   "Workouts": {
     "entry": {

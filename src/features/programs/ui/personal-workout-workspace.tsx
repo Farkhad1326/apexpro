@@ -22,12 +22,14 @@ export function PersonalWorkoutWorkspace({
   const [pending, setPending] = useState(false);
   return (
     <>
-      <ProgramWorkoutEntry
-        key={`${entry.context}:${entry.program.id}:${entry.program.version}`}
-        {...entry}
-        dirty={dirty}
-        onPendingChange={setPending}
-      />
+      <div className="mt-6 rounded-xl border border-primary/30 bg-surface px-6">
+        <ProgramWorkoutEntry
+          key={`${entry.context}:${entry.program.id}:${entry.program.version}`}
+          {...entry}
+          dirty={dirty}
+          onPendingChange={setPending}
+        />
+      </div>
       <ProgramEditor
         {...editor}
         onDirtyChange={setDirty}

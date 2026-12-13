@@ -35,11 +35,20 @@ export type FloatingNavLabels = {
   enLabel: string;
 };
 
+export type FloatingNavSection =
+  | "home"
+  | "exercises"
+  | "programs"
+  | "my-programs"
+  | "my-workouts"
+  | "profile"
+  | "admin";
+
 type NavIconName =
   "dumbbell" | "layers" | "folder" | "activity" | "user" | "shield";
 
 type NavItem = {
-  id: string;
+  id: Exclude<FloatingNavSection, "home">;
   href: string;
   label: string;
   mobileLabel: string;
@@ -75,22 +84,30 @@ function sanitizeShellPath(path: string): string {
   return withoutQuery.startsWith("/") ? withoutQuery : `/${withoutQuery}`;
 }
 
-function isRouteActive(cleanPath: string, itemHref: string): boolean {
+function isRouteActive(
+  cleanPath: string,
+  item: Pick<NavItem, "id" | "href">,
+  activeNav?: FloatingNavSection,
+): boolean {
+  if (activeNav) return activeNav === item.id;
   if (!cleanPath) return false;
-  return cleanPath === itemHref || cleanPath.startsWith(`${itemHref}/`);
+  return cleanPath === item.href || cleanPath.startsWith(`${item.href}/`);
 }
 
 export function FloatingNav({
   locale,
   path,
+  activeNav,
   labels,
 }: {
   locale: Locale;
   path: string;
+  activeNav?: FloatingNavSection;
   labels: FloatingNavLabels;
 }) {
   const prefersReducedMotion = useReducedMotion();
   const safePath = sanitizeShellPath(path);
+  const homeActive = activeNav ? activeNav === "home" : safePath === "";
   const dropletTransition = prefersReducedMotion
     ? { duration: 0 }
     : { type: "spring" as const, bounce: 0, duration: 0.35 };
@@ -156,6 +173,7 @@ export function FloatingNav({
           <div className="liquid-glass-capsule pointer-events-auto flex max-w-full items-center gap-1">
             <a
               href={`/${locale}`}
+              aria-current={homeActive ? "page" : undefined}
               data-full-document-link="true"
               className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-bold tracking-[-0.03em] text-foreground transition-colors duration-(--motion-fast) hover:text-primary"
             >
@@ -170,7 +188,7 @@ export function FloatingNav({
               className="flex items-center gap-0.5"
             >
               {desktopItems.map((item) => {
-                const active = isRouteActive(safePath, item.href);
+                const active = isRouteActive(safePath, item, activeNav);
                 return (
                   <a
                     key={item.id}
@@ -262,6 +280,7 @@ export function FloatingNav({
         <div className="liquid-glass-mobile-bar sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border px-4 py-2 md:hidden">
           <a
             href={`/${locale}`}
+            aria-current={homeActive ? "page" : undefined}
             data-full-document-link="true"
             className="inline-flex min-h-11 items-center gap-2 text-base font-bold tracking-[-0.03em] text-foreground"
           >
@@ -331,7 +350,7 @@ export function FloatingNav({
           className="liquid-glass-capsule pointer-events-auto grid w-full max-w-md grid-cols-5 items-center gap-0.5"
         >
           {primaryItems.map((item) => {
-            const active = isRouteActive(safePath, item.href);
+            const active = isRouteActive(safePath, item, activeNav);
             return (
               <a
                 key={item.id}

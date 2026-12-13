@@ -187,3 +187,45 @@
     box-shadow: none;
   }
 }
+
+/* Solid matte architectural Bento tile with pointer-tracked hairline edge glint
+ * (zero glassmorphism; glint disabled under prefers-reduced-motion). */
+.bento-matte-tile {
+  position: relative;
+  background-color: var(--surface);
+  transition: border-color var(--motion-standard) ease;
+}
+
+.bento-matte-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--bento-x, 50%) var(--bento-y, 50%),
+    color-mix(in srgb, var(--brand) 38%, transparent),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity var(--motion-standard) ease;
+}
+
+.bento-matte-tile:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-matte-tile::after {
+    display: none;
+  }
+}

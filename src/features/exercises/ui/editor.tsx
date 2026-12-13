@@ -1,7 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { buttonVariants } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   lateralities,
   mechanics,
@@ -17,6 +22,7 @@ export type EditorState = {
   error?: ErrorCode | "STALE_SESSION";
   issues?: string[];
 };
+
 type Props = {
   input: ExerciseInput;
   version: number;
@@ -30,8 +36,7 @@ type Props = {
   };
   action: (state: EditorState, data: FormData) => Promise<EditorState>;
 };
-const control =
-  "min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground";
+
 export function ExerciseEditor({
   input,
   labels: t,
@@ -43,232 +48,252 @@ export function ExerciseEditor({
   version,
 }: Props) {
   const [state, submit, pending] = useActionState(action, {});
+
   return (
-    <form action={submit} className="mt-7 space-y-9">
-      <p className="text-sm text-muted-foreground">
-        {t.statuses[status]} · {t.version} {version}
-      </p>
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive p-4 text-destructive"
+    <form action={submit} className="mt-6 space-y-8">
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge
+          variant={
+            status === "published"
+              ? "success"
+              : status === "archived"
+                ? "mono-meta"
+                : "neutral"
+          }
+          className="font-mono tabular-nums"
         >
-          {t.errors[state.error]}
-        </p>
+          {t.statuses[status]} · {t.version} {version}
+        </Badge>
+      </div>
+
+      {state.error && (
+        <Alert variant="destructive">{t.errors[state.error]}</Alert>
       )}
+
       {state.issues && (
-        <section role="status" className="rounded-md border bg-surface p-4">
-          <h2 className="font-bold">
+        <Alert
+          variant={state.issues.length ? "warning" : "success"}
+          role="status"
+        >
+          <p className="font-semibold text-foreground">
             {state.issues.length ? t.notEligible : t.eligible}
-          </h2>
-          <ul className="mt-2 list-disc pl-5">
-            {state.issues.map((issue) => (
-              <li key={issue}>
-                {t.publicationIssues[issue as keyof typeof t.publicationIssues]}
-              </li>
-            ))}
-          </ul>
-        </section>
+          </p>
+          {state.issues.length > 0 && (
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+              {state.issues.map((issue) => (
+                <li key={issue}>
+                  {
+                    t.publicationIssues[
+                      issue as keyof typeof t.publicationIssues
+                    ]
+                  }
+                </li>
+              ))}
+            </ul>
+          )}
+        </Alert>
       )}
+
       <fieldset disabled={pending} className="space-y-8 disabled:opacity-70">
-        <legend className="mb-4 text-xl font-bold">{t.metadata}</legend>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <label className="space-y-2">
-            <span>{t.code}</span>
-            <input
-              name="code"
-              defaultValue={input.code}
-              required
-              maxLength={80}
-              readOnly={existing}
-              className={control}
-            />
-          </label>
-          <label className="space-y-2">
-            <span>{t.slug}</span>
-            <input
-              name="slug"
-              defaultValue={input.slug}
-              required
-              maxLength={80}
-              readOnly={slugLocked}
-              className={control}
-            />
-          </label>
-          <label className="space-y-2">
-            <span>{t.tracking}</span>
-            <select
-              name="tracking"
-              defaultValue={input.tracking}
-              className={control}
-            >
-              {trackingModes.map((v) => (
-                <option key={v} value={v}>
-                  {t.trackingModes[v]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-2">
-            <span>{t.resistance}</span>
-            <select
-              name="resistance"
-              defaultValue={input.resistance}
-              className={control}
-            >
-              {resistanceModes.map((v) => (
-                <option key={v} value={v}>
-                  {t.resistances[v]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-2">
-            <span>{t.movement}</span>
-            <select
-              name="movement"
-              defaultValue={input.movement}
-              className={control}
-            >
-              {movementPatterns.map((v) => (
-                <option key={v} value={v}>
-                  {t.movements[v]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-2">
-            <span>{t.mechanics}</span>
-            <select
-              name="mechanics"
-              defaultValue={input.mechanics}
-              className={control}
-            >
-              {mechanics.map((v) => (
-                <option key={v} value={v}>
-                  {t.mechanicTypes[v]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-2">
-            <span>{t.laterality}</span>
-            <select
-              name="laterality"
-              defaultValue={input.laterality}
-              className={control}
-            >
-              {lateralities.map((v) => (
-                <option key={v} value={v}>
-                  {t.lateralities[v]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <p className="text-sm text-muted-foreground">{t.identityHint}</p>
-        <div className="grid gap-8 lg:grid-cols-2">
+        <fieldset className="rounded-xl border border-border bg-surface p-6">
+          <legend className="px-2 font-display text-lg font-semibold text-foreground">
+            {t.metadata}
+          </legend>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="space-y-2 text-sm font-medium text-foreground">
+              <span>{t.code}</span>
+              <Input
+                name="code"
+                defaultValue={input.code}
+                required
+                maxLength={80}
+                readOnly={existing}
+                className="font-mono"
+              />
+            </label>
+            <label className="space-y-2 text-sm font-medium text-foreground">
+              <span>{t.slug}</span>
+              <Input
+                name="slug"
+                defaultValue={input.slug}
+                required
+                maxLength={80}
+                readOnly={slugLocked}
+                className="font-mono"
+              />
+            </label>
+            <label className="space-y-2 text-sm font-medium text-foreground">
+              <span>{t.tracking}</span>
+              <Select name="tracking" defaultValue={input.tracking}>
+                {trackingModes.map((v) => (
+                  <option key={v} value={v}>
+                    {t.trackingModes[v]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="space-y-2 text-sm font-medium text-foreground">
+              <span>{t.resistance}</span>
+              <Select name="resistance" defaultValue={input.resistance}>
+                {resistanceModes.map((v) => (
+                  <option key={v} value={v}>
+                    {t.resistances[v]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="space-y-2 text-sm font-medium text-foreground">
+              <span>{t.movement}</span>
+              <Select name="movement" defaultValue={input.movement}>
+                {movementPatterns.map((v) => (
+                  <option key={v} value={v}>
+                    {t.movements[v]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="space-y-2 text-sm font-medium text-foreground">
+              <span>{t.mechanics}</span>
+              <Select name="mechanics" defaultValue={input.mechanics}>
+                {mechanics.map((v) => (
+                  <option key={v} value={v}>
+                    {t.mechanicTypes[v]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="space-y-2 text-sm font-medium text-foreground">
+              <span>{t.laterality}</span>
+              <Select name="laterality" defaultValue={input.laterality}>
+                {lateralities.map((v) => (
+                  <option key={v} value={v}>
+                    {t.lateralities[v]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+            {t.identityHint}
+          </p>
+        </fieldset>
+
+        <div className="grid gap-6 lg:grid-cols-2">
           {(["az", "en"] as const).map((locale) => (
-            <fieldset key={locale} className="space-y-4 rounded-lg border p-5">
-              <legend className="px-2 text-lg font-bold">{t[locale]}</legend>
-              <label className="block space-y-2">
+            <fieldset
+              key={locale}
+              className="space-y-4 rounded-xl border border-border bg-surface p-6"
+            >
+              <legend className="px-2 font-mono text-xs font-semibold tracking-[0.12em] text-primary uppercase">
+                {t[locale]}
+              </legend>
+              <label className="block space-y-2 text-sm font-medium text-foreground">
                 <span>{t.name}</span>
-                <input
+                <Input
                   name={`${locale}.name`}
                   defaultValue={input.translations[locale].name}
                   maxLength={160}
-                  className={control}
                 />
               </label>
-              <label className="block space-y-2">
+              <label className="block space-y-2 text-sm font-medium text-foreground">
                 <span>{t.description}</span>
-                <textarea
+                <Textarea
                   name={`${locale}.description`}
                   defaultValue={input.translations[locale].description}
                   rows={3}
                   maxLength={2000}
-                  className={control}
                 />
               </label>
-              <label className="block space-y-2">
+              <label className="block space-y-2 text-sm font-medium text-foreground">
                 <span>{t.instructions}</span>
-                <span className="block text-sm text-muted-foreground">
+                <span className="block text-xs font-normal text-muted-foreground">
                   {t.linesHint}
                 </span>
-                <textarea
+                <Textarea
                   name={`${locale}.instructions`}
                   defaultValue={input.translations[locale].instructions.join(
                     "\n",
                   )}
                   rows={6}
                   maxLength={20000}
-                  className={control}
                 />
               </label>
-              <label className="block space-y-2">
+              <label className="block space-y-2 text-sm font-medium text-foreground">
                 <span>{t.cautions}</span>
-                <textarea
+                <Textarea
                   name={`${locale}.cautions`}
                   defaultValue={input.translations[locale].cautions}
                   rows={3}
                   maxLength={2000}
-                  className={control}
                 />
               </label>
-              <label className="flex min-h-11 items-center gap-3">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface-raised px-3.5 py-2 text-sm text-foreground">
                 <input
                   name={`${locale}.approved`}
                   type="checkbox"
                   defaultChecked={input.translations[locale].approved}
+                  className="size-4 accent-primary"
                 />
                 <span>{t.translationApproved}</span>
               </label>
             </fieldset>
           ))}
         </div>
-        <fieldset>
-          <legend className="mb-4 text-xl font-bold">{t.muscle}</legend>
-          <p className="mb-4 text-sm text-muted-foreground">{t.muscleNote}</p>
+
+        <fieldset className="rounded-xl border border-border bg-surface p-6">
+          <legend className="px-2 font-display text-lg font-semibold text-foreground">
+            {t.muscle}
+          </legend>
+          <p className="mb-5 text-sm text-muted-foreground">{t.muscleNote}</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {options.muscles.map((m) => (
-              <label key={m.code} className="space-y-2">
+              <label
+                key={m.code}
+                className="space-y-2 text-sm font-medium text-foreground"
+              >
                 <span>{m.label}</span>
-                <select
+                <Select
                   name={`muscle.${m.code}`}
                   defaultValue={
                     input.muscles.find((r) => r.code === m.code)?.role ?? ""
                   }
-                  className={control}
                 >
                   <option value="">{t.unassigned}</option>
                   <option value="primary">{t.primary}</option>
                   <option value="secondary">{t.secondary}</option>
-                </select>
+                </Select>
               </label>
             ))}
           </div>
         </fieldset>
-        <fieldset>
-          <legend className="mb-4 text-xl font-bold">{t.equipment}</legend>
-          <p className="mb-4 leading-7 text-muted-foreground">
+
+        <fieldset className="rounded-xl border border-border bg-surface p-6">
+          <legend className="px-2 font-display text-lg font-semibold text-foreground">
+            {t.equipment}
+          </legend>
+          <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
             {t.configurationHint}
           </p>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, i) => (
-              <fieldset key={i} className="rounded-md border p-4">
-                <legend className="px-2">
+              <fieldset
+                key={i}
+                className="rounded-lg border border-border bg-surface-raised p-4"
+              >
+                <legend className="px-2 font-mono text-xs font-semibold text-muted-foreground uppercase">
                   {t.configuration} {i + 1}
                 </legend>
                 {options.equipment.map((e) => (
                   <label
                     key={e.code}
-                    className="flex min-h-11 items-center gap-3"
+                    className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-foreground"
                   >
                     <input
                       name={`equipment.${i}`}
                       value={e.code}
                       type="checkbox"
                       defaultChecked={input.equipment[i]?.includes(e.code)}
+                      className="size-4 accent-primary"
                     />
                     <span>{e.label}</span>
                   </label>
@@ -276,19 +301,22 @@ export function ExerciseEditor({
               </fieldset>
             ))}
           </div>
-          <fieldset className="mt-5">
-            <legend className="font-semibold">{t.optional}</legend>
-            <div className="flex flex-wrap gap-x-6">
+          <fieldset className="mt-5 border-t border-border pt-5">
+            <legend className="text-sm font-semibold text-foreground">
+              {t.optional}
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
               {options.equipment.map((e) => (
                 <label
                   key={e.code}
-                  className="flex min-h-11 items-center gap-3"
+                  className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-foreground"
                 >
                   <input
                     name="optionalEquipment"
                     value={e.code}
                     type="checkbox"
                     defaultChecked={input.optionalEquipment.includes(e.code)}
+                    className="size-4 accent-primary"
                   />
                   <span>{e.label}</span>
                 </label>
@@ -296,76 +324,84 @@ export function ExerciseEditor({
             </div>
           </fieldset>
         </fieldset>
-        <fieldset className="space-y-5">
-          <legend className="mb-4 text-xl font-bold">{t.review}</legend>
-          <label className="block space-y-2">
+
+        <fieldset className="space-y-5 rounded-xl border border-border bg-surface p-6">
+          <legend className="px-2 font-display text-lg font-semibold text-foreground">
+            {t.review}
+          </legend>
+          <label className="block space-y-2 text-sm font-medium text-foreground">
             <span>{t.provenance}</span>
-            <textarea
+            <Textarea
               name="provenance"
               defaultValue={input.provenance}
               rows={4}
               maxLength={4000}
-              className={control}
             />
           </label>
-          <label className="block space-y-2">
+          <label className="block space-y-2 text-sm font-medium text-foreground">
             <span>{t.sources}</span>
-            <span className="block text-sm text-muted-foreground">
+            <span className="block text-xs font-normal text-muted-foreground">
               {t.sourcesHint}
             </span>
-            <textarea
+            <Textarea
               name="sources"
               defaultValue={input.sources.join("\n")}
               rows={3}
               maxLength={10000}
-              className={control}
+              className="font-mono text-sm"
             />
           </label>
-          <label className="flex min-h-11 items-center gap-3">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface-raised px-3.5 py-2 text-sm text-foreground">
             <input
               type="checkbox"
               name="editorialApproved"
               defaultChecked={input.editorialApproved}
+              className="size-4 accent-primary"
             />
             <span>{t.editorialApproved}</span>
           </label>
         </fieldset>
-        <p className="max-w-3xl leading-7 text-muted-foreground">
+
+        <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
           {t.saveHint}
         </p>
-        <div className="flex flex-wrap gap-4 border-t pt-6">
-          <button name="intent" value="save" className={buttonVariants()}>
+
+        <div className="flex flex-wrap gap-3 border-t border-border pt-6">
+          <Button type="submit" name="intent" value="save" variant="primary">
             {pending ? t.saving : t.save}
-          </button>
+          </Button>
           {existing && (
             <>
-              <button
+              <Button
+                type="submit"
                 name="intent"
                 value="validate"
                 formNoValidate
-                className={buttonVariants({ variant: "outline" })}
+                variant="secondary"
               >
                 {t.validate}
-              </button>
+              </Button>
               {status === "draft" && (
-                <button
+                <Button
+                  type="submit"
                   name="intent"
                   value="publish"
                   formNoValidate
-                  className={buttonVariants({ variant: "outline" })}
+                  variant="outline"
                 >
                   {t.publish}
-                </button>
+                </Button>
               )}
               {status === "published" && (
-                <button
+                <Button
+                  type="submit"
                   name="intent"
                   value="archive"
                   formNoValidate
-                  className={buttonVariants({ variant: "destructive" })}
+                  variant="destructive"
                 >
                   {t.archive}
-                </button>
+                </Button>
               )}
             </>
           )}

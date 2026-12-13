@@ -30,10 +30,31 @@ vi.mock("next/navigation", () => ({
   notFound: serverMocks.notFound,
 }));
 
+vi.mock("next/dynamic", () => ({
+  default: () => () => null,
+}));
+
+vi.mock("next/image", () => ({
+  default: ({
+    src,
+    alt,
+    width,
+    height,
+    className,
+  }: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+    className?: string;
+  }) => createElement("img", { src, alt, width, height, className }),
+}));
+
 vi.mock("next-intl/server", () => ({
   setRequestLocale: (locale: Locale) => {
     serverMocks.activeLocale = locale;
   },
+  getLocale: async () => serverMocks.activeLocale,
   getMessages: async () => (serverMocks.activeLocale === "az" ? az : en),
   getTranslations: async (namespace?: string) => {
     const root: Record<string, unknown> =
@@ -430,7 +451,7 @@ describe("auth boundary navigation, query precedence, and TOTP input hardening",
     const element = await FoundationPage({
       params: Promise.resolve({ locale: "en" }),
     });
-    const html = renderToStaticMarkup(element);
+    const html = await renderServerMarkup(element);
     expect(html).toContain('href="/en/sign-in" data-full-document-link="true"');
     expect(html).toContain(
       'href="/en/exercises" data-full-document-link="true"',

@@ -33,9 +33,17 @@ test("root honors only a valid remembered locale", async ({
   await expect(page).toHaveURL(/\/az$/);
 });
 
-for (const [locale, title] of [
-  ["az", "İstehsal təməli"],
-  ["en", "Production foundation"],
+for (const [locale, metaTitle, subhead] of [
+  [
+    "az",
+    "Dəqiq məşq sistemi",
+    "Dəqiq güc proqramlaşdırması, strukturlaşdırılmış məşq planları və real vaxt sessiya telemetriyası.",
+  ],
+  [
+    "en",
+    "Precision training system",
+    "Precision strength programming, structured training plans, and live session telemetry.",
+  ],
 ] as const) {
   test(`${locale} renders localized HTML and metadata without browser errors`, async ({
     page,
@@ -48,8 +56,11 @@ for (const [locale, title] of [
     const response = await page.goto(`/${locale}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-    await expect(page).toHaveTitle(`APEXPRO | ${title}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("APEXPRO");
+    await expect(page.locator('[data-slot="hero-subhead"]')).toHaveText(
+      subhead,
+    );
+    await expect(page).toHaveTitle(`APEXPRO | ${metaTitle}`);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `http://localhost:3000/${locale}`,
@@ -71,8 +82,10 @@ for (const [locale, title] of [
     await expect(page).toHaveURL(
       new RegExp(`/${locale === "az" ? "en" : "az"}$`),
     );
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      locale === "az" ? "Production foundation" : "İstehsal təməli",
+    await expect(page.locator('[data-slot="hero-subhead"]')).toHaveText(
+      locale === "az"
+        ? "Precision strength programming, structured training plans, and live session telemetry."
+        : "Dəqiq güc proqramlaşdırması, strukturlaşdırılmış məşq planları və real vaxt sessiya telemetriyası.",
     );
     await page.goto("/");
     await expect(page).toHaveURL(
@@ -170,14 +183,15 @@ test("localized content remains available without JavaScript", async ({
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:3000/en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Production foundation",
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("APEXPRO");
+  await expect(page.locator('[data-slot="hero-subhead"]')).toHaveText(
+    "Precision strength programming, structured training plans, and live session telemetry.",
   );
   await page
     .getByRole("link", { name: "Azərbaycan dili", exact: true })
     .click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "İstehsal təməli",
+  await expect(page.locator('[data-slot="hero-subhead"]')).toHaveText(
+    "Dəqiq güc proqramlaşdırması, strukturlaşdırılmış məşq planları və real vaxt sessiya telemetriyası.",
   );
   await context.close();
 });
@@ -194,6 +208,8 @@ test("SEO endpoints list public launch pages and exclude management", async ({
   expect(xml).toContain("http://localhost:3000/en");
   expect(xml).toContain("http://localhost:3000/az/exercises");
   expect(xml).toContain("http://localhost:3000/en/exercises");
+  expect(xml).toContain("http://localhost:3000/az/programs");
+  expect(xml).toContain("http://localhost:3000/en/programs");
   expect(xml).not.toContain("admin");
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);

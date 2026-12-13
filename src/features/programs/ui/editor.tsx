@@ -1,7 +1,14 @@
 "use client";
+
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { AlertTriangle, Plus, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { EditorialMfa } from "@/features/programs/ui/editorial-mfa";
 import {
   emptyPlan,
@@ -33,8 +40,7 @@ const fields = [
   "restSeconds",
   "targetRir",
 ] as const;
-const controlClass =
-  "min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground";
+
 function supported(field: (typeof fields)[number], tracking: Tracking) {
   if (field === "sets" || field === "restSeconds") return true;
   if (field === "load") return tracking === "load_reps";
@@ -44,6 +50,7 @@ function supported(field: (typeof fields)[number], tracking: Tracking) {
     return ["duration", "distance_duration"].includes(tracking);
   return ["reps", "load_reps", "assisted_reps"].includes(tracking);
 }
+
 export function ProgramActions({
   locale,
   context,
@@ -109,72 +116,108 @@ function PersonalProgramActions({
   const [selected, setSelected] = useState<string | null>(null);
   const pending = activating || duplicating || archiving;
   const operations = [
-    { operation: "activate", action: activate, state: activateState },
-    { operation: "duplicate", action: duplicate, state: duplicateState },
-    { operation: "archive", action: archive, state: archiveState },
+    {
+      operation: "activate",
+      action: activate,
+      state: activateState,
+      variant: "primary" as const,
+    },
+    {
+      operation: "duplicate",
+      action: duplicate,
+      state: duplicateState,
+      variant: "secondary" as const,
+    },
+    {
+      operation: "archive",
+      action: archive,
+      state: archiveState,
+      variant: "destructive" as const,
+    },
   ] as const;
+
   return (
     <fieldset
       disabled={pending}
       aria-busy={pending}
-      className="mt-8 space-y-4 border-t pt-6"
+      className="mt-8 space-y-5 rounded-xl border border-border bg-surface p-6"
     >
       <legend className="sr-only">{t("savedPlan")}</legend>
-      <p className="text-muted-foreground">{t("savedActionsHelp")}</p>
-      {operations
-        .filter(({ operation }) => !archived || operation === "duplicate")
-        .map(({ operation, action, state }) => (
-          <form
-            key={operation}
-            action={action}
-            aria-label={t(operation)}
-            data-program-operation={operation}
-            onSubmit={(event) => {
-              if (pending) {
-                event.preventDefault();
-                return;
-              }
-              setSelected(operation);
-            }}
-            onKeyDown={(event) => {
-              // Enter in confirmation inputs must not implicitly perform a lifecycle mutation.
-              if (
-                event.key === "Enter" &&
-                !(event.target instanceof HTMLButtonElement)
-              )
-                event.preventDefault();
-            }}
-            className="space-y-3"
-          >
-            {operation === "archive" && (
-              <label className="flex gap-3">
-                <input type="checkbox" name="confirmArchive" />
-                {t("confirmArchive")}
-              </label>
-            )}
-            <Button
-              type="submit"
-              name="intent"
-              value={operation}
-              disabled={pending}
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {t("savedActionsHelp")}
+      </p>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {operations
+          .filter(({ operation }) => !archived || operation === "duplicate")
+          .map(({ operation, action, state, variant }) => (
+            <form
+              key={operation}
+              action={action}
+              aria-label={t(operation)}
+              data-program-operation={operation}
+              onSubmit={(event) => {
+                if (pending) {
+                  event.preventDefault();
+                  return;
+                }
+                setSelected(operation);
+              }}
+              onKeyDown={(event) => {
+                // Enter in confirmation inputs must not implicitly perform a lifecycle mutation.
+                if (
+                  event.key === "Enter" &&
+                  !(event.target instanceof HTMLButtonElement)
+                )
+                  event.preventDefault();
+              }}
+              className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface-raised p-4"
             >
-              {t(operation)}
-            </Button>
-            {selected === operation && !pending && state.error && (
-              <p role="alert">
-                {t(operation)}:{" "}
-                {state.reason
-                  ? t(
-                      `personalReasons.${state.reason as "confirmation" | "noDays" | "emptyDay" | "incompleteTargets" | "unavailable" | "incompatible" | "invalidState"}`,
-                    )
-                  : state.error === "VALIDATION_FAILED"
-                    ? t("personalValidation")
-                    : t(`errors.${state.error}`)}
-              </p>
-            )}
-          </form>
-        ))}
-      {pending && <p role="status">{t("pending")}</p>}
+              <div className="space-y-3">
+                {operation === "archive" && (
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 text-xs leading-relaxed text-foreground">
+                    <input
+                      type="checkbox"
+                      name="confirmArchive"
+                      className="mt-0.5 size-4 shrink-0 accent-primary"
+                    />
+                    <span>{t("confirmArchive")}</span>
+                  </label>
+                )}
+
+                <Button
+                  type="submit"
+                  name="intent"
+                  value={operation}
+                  variant={variant}
+                  disabled={pending}
+                  className="w-full"
+                >
+                  {t(operation)}
+                </Button>
+              </div>
+
+              {selected === operation && !pending && state.error && (
+                <Alert variant="destructive" role="alert">
+                  {t(operation)}:{" "}
+                  {state.reason
+                    ? t(
+                        `personalReasons.${state.reason as "confirmation" | "noDays" | "emptyDay" | "incompleteTargets" | "unavailable" | "incompatible" | "invalidState"}`,
+                      )
+                    : state.error === "VALIDATION_FAILED"
+                      ? t("personalValidation")
+                      : t(`errors.${state.error}`)}
+                </Alert>
+              )}
+            </form>
+          ))}
+      </div>
+
+      {pending && (
+        <p role="status" className="font-mono text-xs text-muted-foreground">
+          {t("pending")}
+        </p>
+      )}
     </fieldset>
   );
 }
@@ -192,21 +235,37 @@ function SharedProgramActions({
     submitProgram.bind(null, locale, context, target, editorial),
     {} as ProgramFormState,
   );
+
+  const intentVariant = (intent: string) => {
+    if (intent === "adopt" || intent === "publish" || intent === "activate") {
+      return "primary" as const;
+    }
+    if (intent === "archive") return "destructive" as const;
+    return "secondary" as const;
+  };
+
   return (
     <>
-      <form action={action} className="mt-8 space-y-4 border-t pt-6">
+      <form
+        action={action}
+        className="mt-8 space-y-5 rounded-xl border border-border bg-surface p-6"
+      >
         {!adopt && (
-          <p className="text-muted-foreground">{t("savedActionsHelp")}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {t("savedActionsHelp")}
+          </p>
         )}
+
         {state.error && (
-          <p role="alert">
+          <Alert variant="destructive" role="alert">
             {state.reason === "mfaRequired"
               ? t("mfaRequired")
               : t(`errors.${state.error}`)}
-          </p>
+          </Alert>
         )}
+
         {state.issues && (
-          <p role="status">
+          <Alert variant={state.valid ? "success" : "info"} role="status">
             {state.valid
               ? t("ready")
               : state.issues
@@ -216,30 +275,45 @@ function SharedProgramActions({
                     ),
                   )
                   .join(" ")}
-          </p>
+          </Alert>
         )}
+
         {adopt ? (
-          <label className="flex gap-3">
-            <input type="checkbox" name="confirmAdopt" required />
-            {t("confirmAdopt")}
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border bg-surface-raised p-3.5 text-sm leading-relaxed text-foreground">
+            <input
+              type="checkbox"
+              name="confirmAdopt"
+              required
+              className="mt-0.5 size-4 shrink-0 accent-primary"
+            />
+            <span>{t("confirmAdopt")}</span>
           </label>
         ) : (
           !archived && (
-            <>
-              <label className="flex gap-3">
-                <input type="checkbox" name="confirmArchive" />
-                {t("confirmArchive")}
+            <div className="space-y-3">
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border bg-surface-raised p-3.5 text-sm leading-relaxed text-foreground">
+                <input
+                  type="checkbox"
+                  name="confirmArchive"
+                  className="mt-0.5 size-4 shrink-0 accent-primary"
+                />
+                <span>{t("confirmArchive")}</span>
               </label>
               {editorial && (
-                <label className="flex gap-3">
-                  <input type="checkbox" name="confirmReview" />
-                  {t("confirmReview")}
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border bg-surface-raised p-3.5 text-sm leading-relaxed text-foreground">
+                  <input
+                    type="checkbox"
+                    name="confirmReview"
+                    className="mt-0.5 size-4 shrink-0 accent-primary"
+                  />
+                  <span>{t("confirmReview")}</span>
                 </label>
               )}
-            </>
+            </div>
           )
         )}
-        <div className="flex flex-wrap gap-3">
+
+        <div className="flex flex-wrap items-center gap-3">
           {(adopt
             ? ["adopt"]
             : editorial
@@ -255,6 +329,7 @@ function SharedProgramActions({
               type="submit"
               name="intent"
               value={intent}
+              variant={intentVariant(intent)}
               disabled={pending}
             >
               {t(
@@ -268,7 +343,14 @@ function SharedProgramActions({
               )}
             </Button>
           ))}
-          {pending && <p role="status">{t("pending")}</p>}
+          {pending && (
+            <p
+              role="status"
+              className="font-mono text-xs text-muted-foreground"
+            >
+              {t("pending")}
+            </p>
+          )}
         </div>
       </form>
       {editorial && state.reason === "mfaRequired" && (
@@ -277,6 +359,7 @@ function SharedProgramActions({
     </>
   );
 }
+
 export function ProgramEditor({
   locale,
   context,
@@ -317,6 +400,7 @@ export function ProgramEditor({
   const [searching, startSearch] = useTransition();
   const [selectedDay, setSelectedDay] = useState(0);
   const [dirty, setDirty] = useState(false);
+
   useEffect(() => {
     if ((!editorial && !onDirtyChange) || !dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -333,16 +417,19 @@ export function ProgramEditor({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, editorial, onDirtyChange]);
+
   const update = (next: Plan) => {
     setPlan(next);
     setDirty(true);
     onDirtyChange?.(true);
   };
+
   const dayUpdate = (index: number, next: Plan["days"][number]) =>
     update({
       ...plan,
       days: plan.days.map((d, i) => (i === index ? next : d)),
     });
+
   function move<T>(items: T[], index: number, direction: number): T[] {
     const copy = [...items];
     const other = index + direction;
@@ -350,6 +437,7 @@ export function ProgramEditor({
     [copy[index], copy[other]] = [copy[other]!, copy[index]!];
     return copy;
   }
+
   const search = (nextPage: number) =>
     startSearch(async () => {
       const result = await searchExercises(locale, context, {
@@ -368,6 +456,7 @@ export function ProgramEditor({
         setSearchError(undefined);
       }
     });
+
   const prescription = (
     di: number,
     ei: number,
@@ -384,9 +473,13 @@ export function ProgramEditor({
       ),
     });
   };
+
   return (
     <div className="mt-6 space-y-8">
-      <p className="max-w-3xl text-muted-foreground">{t("planningHelp")}</p>
+      <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+        {t("planningHelp")}
+      </p>
+
       <form
         action={action}
         className="space-y-6"
@@ -398,8 +491,9 @@ export function ProgramEditor({
       >
         <fieldset disabled={pending || interactionLocked} className="space-y-6">
           <input type="hidden" name="plan" value={JSON.stringify(plan)} />
+
           {state.error && (
-            <p role="alert">
+            <Alert variant="destructive" role="alert">
               {state.reason === "slugTaken"
                 ? t("slugTaken")
                 : state.reason === "mfaRequired"
@@ -412,161 +506,199 @@ export function ProgramEditor({
                   ),
                 )
                 .join(" ")}
-            </p>
+            </Alert>
           )}
-          <label className="block">
-            {t("title")}
-            <input
-              className={controlClass}
-              name="title"
-              maxLength={160}
-              required
-              value={plan.title}
-              onChange={(e) => update({ ...plan, title: e.target.value })}
-            />
-          </label>
-          <label className="block">
-            {t("description")}
-            <textarea
-              className={controlClass}
-              maxLength={4000}
-              value={plan.description}
-              onChange={(e) => update({ ...plan, description: e.target.value })}
-            />
-          </label>
-          <label className="block">
-            {t("objective")}
-            <select
-              className={controlClass}
-              value={plan.objective ?? ""}
-              onChange={(e) =>
-                update({
-                  ...plan,
-                  objective: e.target.value
-                    ? (e.target.value as Plan["objective"])
-                    : null,
-                })
-              }
-            >
-              <option value="">{t("unspecified")}</option>
-              {objectives.map((o) => (
-                <option key={o} value={o}>
-                  {t(`objectives.${o}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {editorial && (
-            <>
-              <label className="block">
-                {t("slug")}
-                <input
-                  className={controlClass}
-                  name="slug"
-                  value={publicSlug}
-                  onChange={(event) => {
-                    setPublicSlug(event.target.value);
-                    setDirty(true);
-                  }}
-                  required
-                  readOnly={!!target}
-                  pattern="[a-z][a-z0-9]*(-[a-z0-9]+)*"
-                  maxLength={80}
-                />
-              </label>
-              <label className="block">
-                {t("provenance")}
-                <textarea
-                  className={controlClass}
-                  value={plan.provenance}
-                  onChange={(e) =>
-                    update({ ...plan, provenance: e.target.value })
-                  }
-                  maxLength={4000}
-                />
-              </label>
-              {(["az", "en"] as const).map((language) => (
-                <fieldset
-                  key={language}
-                  className="space-y-3 rounded-md border p-5"
-                >
-                  <legend>{t(language)}</legend>
-                  {(
-                    [
-                      "name",
-                      "description",
-                      "audience",
-                      "limitations",
-                      "reviewNotes",
-                    ] as const
-                  ).map((key) => (
-                    <label key={key} className="block">
-                      {t(key)}
-                      <textarea
-                        className={controlClass}
-                        value={plan.translations[language][key]}
-                        onChange={(e) =>
-                          update({
-                            ...plan,
-                            translations: {
-                              ...plan.translations,
-                              [language]: {
-                                ...plan.translations[language],
-                                [key]: e.target.value,
-                              },
-                            },
-                          })
-                        }
-                        maxLength={
-                          key === "name"
-                            ? 160
-                            : key === "audience" || key === "limitations"
-                              ? 2000
-                              : 4000
-                        }
-                      />
-                    </label>
+
+          {/* Plan Metadata Card (preserves exact DOM order of title, description textarea, objective select, slug, provenance textarea) */}
+          <div className="space-y-5 rounded-xl border border-border bg-surface p-6">
+            <label className="block space-y-2 text-sm font-medium text-foreground">
+              <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {t("title")}
+              </span>
+              <Input
+                name="title"
+                maxLength={160}
+                required
+                value={plan.title}
+                onChange={(e) => update({ ...plan, title: e.target.value })}
+              />
+            </label>
+
+            <label className="block space-y-2 text-sm font-medium text-foreground">
+              <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {t("description")}
+              </span>
+              <Textarea
+                maxLength={4000}
+                rows={3}
+                value={plan.description}
+                onChange={(e) =>
+                  update({ ...plan, description: e.target.value })
+                }
+              />
+            </label>
+
+            <label className="block max-w-md space-y-2 text-sm font-medium text-foreground">
+              <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {t("objective")}
+              </span>
+              <Select
+                value={plan.objective ?? ""}
+                onChange={(e) =>
+                  update({
+                    ...plan,
+                    objective: e.target.value
+                      ? (e.target.value as Plan["objective"])
+                      : null,
+                  })
+                }
+              >
+                <option value="">{t("unspecified")}</option>
+                {objectives.map((o) => (
+                  <option key={o} value={o}>
+                    {t(`objectives.${o}`)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+
+            {editorial && (
+              <div className="space-y-5 border-t border-border pt-5">
+                <label className="block max-w-md space-y-2 text-sm font-medium text-foreground">
+                  <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                    {t("slug")}
+                  </span>
+                  <Input
+                    name="slug"
+                    value={publicSlug}
+                    onChange={(event) => {
+                      setPublicSlug(event.target.value);
+                      setDirty(true);
+                    }}
+                    required
+                    readOnly={!!target}
+                    pattern="[a-z][a-z0-9]*(-[a-z0-9]+)*"
+                    maxLength={80}
+                    className="font-mono"
+                  />
+                </label>
+
+                <label className="block space-y-2 text-sm font-medium text-foreground">
+                  <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                    {t("provenance")}
+                  </span>
+                  <Textarea
+                    rows={3}
+                    value={plan.provenance}
+                    onChange={(e) =>
+                      update({ ...plan, provenance: e.target.value })
+                    }
+                    maxLength={4000}
+                  />
+                </label>
+
+                <div className="grid gap-5 lg:grid-cols-2">
+                  {(["az", "en"] as const).map((language) => (
+                    <fieldset
+                      key={language}
+                      className="space-y-4 rounded-xl border border-border bg-surface-raised p-5"
+                    >
+                      <legend className="px-2 font-mono text-xs font-semibold tracking-[0.12em] text-primary uppercase">
+                        {t(language)}
+                      </legend>
+                      {(
+                        [
+                          "name",
+                          "description",
+                          "audience",
+                          "limitations",
+                          "reviewNotes",
+                        ] as const
+                      ).map((key) => (
+                        <label
+                          key={key}
+                          className="block space-y-2 text-sm font-medium text-foreground"
+                        >
+                          <span>{t(key)}</span>
+                          <Textarea
+                            rows={key === "name" ? 2 : 3}
+                            value={plan.translations[language][key]}
+                            onChange={(e) =>
+                              update({
+                                ...plan,
+                                translations: {
+                                  ...plan.translations,
+                                  [language]: {
+                                    ...plan.translations[language],
+                                    [key]: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                            maxLength={
+                              key === "name"
+                                ? 160
+                                : key === "audience" || key === "limitations"
+                                  ? 2000
+                                  : 4000
+                            }
+                          />
+                        </label>
+                      ))}
+                    </fieldset>
                   ))}
-                </fieldset>
-              ))}
-            </>
-          )}
-          <h2 className="text-xl font-semibold">{t("days")}</h2>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
+              {t("days")}
+            </h2>
+            <Badge variant="mono-meta" className="tabular-nums">
+              {t("dayCount", { count: plan.days.length })}
+            </Badge>
+          </div>
+
           {plan.days.map((day, di) => (
             <fieldset
               key={day.id}
-              className="space-y-4 rounded-md border p-5"
+              className="space-y-5 rounded-xl border border-border bg-surface p-6"
               data-program-day
             >
-              <legend className="px-2 font-semibold">
+              <legend className="px-2 font-mono text-xs font-semibold tracking-[0.1em] text-primary uppercase tabular-nums">
                 {t("dayNumber", { number: di + 1 })}
               </legend>
-              <label className="block">
-                {t("dayName")}
-                <input
-                  className={controlClass}
-                  required
-                  maxLength={160}
-                  value={day.name}
-                  onChange={(e) =>
-                    dayUpdate(di, { ...day, name: e.target.value })
-                  }
-                />
-              </label>
-              {editorial && (
-                <label className="block">
-                  {t("dayNameAz")}
-                  <input
-                    className={controlClass}
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block space-y-2 text-sm font-medium text-foreground">
+                  <span>{t("dayName")}</span>
+                  <Input
+                    required
                     maxLength={160}
-                    value={day.nameAz}
+                    value={day.name}
                     onChange={(e) =>
-                      dayUpdate(di, { ...day, nameAz: e.target.value })
+                      dayUpdate(di, { ...day, name: e.target.value })
                     }
                   />
                 </label>
-              )}
-              <div className="flex flex-wrap gap-3">
+
+                {editorial && (
+                  <label className="block space-y-2 text-sm font-medium text-foreground">
+                    <span>{t("dayNameAz")}</span>
+                    <Input
+                      maxLength={160}
+                      value={day.nameAz}
+                      onChange={(e) =>
+                        dayUpdate(di, { ...day, nameAz: e.target.value })
+                      }
+                    />
+                  </label>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2.5">
                 <Button
                   type="button"
                   variant="outline"
@@ -589,7 +721,7 @@ export function ProgramEditor({
                 </Button>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="destructive"
                   onClick={() => {
                     if (window.confirm(t("removeDayConfirm"))) {
                       update({
@@ -603,35 +735,53 @@ export function ProgramEditor({
                   {t("removeDay")}
                 </Button>
               </div>
+
               {day.exercises.map((entry, ei) => {
                 const snapshot = snapshots[entry.id];
                 if (!snapshot) return null;
                 return (
                   <fieldset
                     key={entry.id}
-                    className="space-y-3 border-t pt-4"
+                    className="space-y-4 rounded-lg border border-border bg-surface-raised p-4 sm:p-5"
                     data-planned-exercise
                   >
-                    <legend className="font-semibold">
+                    <legend className="px-2 font-display text-base font-semibold text-foreground">
                       {snapshot.names[locale as "az" | "en"]}
                     </legend>
+
                     {initial?.availability[entry.id] === false && (
-                      <p>{t("unavailableExercise")}</p>
+                      <div className="flex items-start gap-2 rounded-md border border-warning/35 bg-warning/10 px-3 py-2 text-xs text-warning">
+                        <AlertTriangle
+                          className="mt-0.5 size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <p>{t("unavailableExercise")}</p>
+                      </div>
                     )}
-                    <p className="text-sm text-muted-foreground">
-                      {snapshot.version
-                        ? t("snapshot", { version: snapshot.version })
-                        : t("snapshotOnSave")}
-                    </p>
-                    <div className="grid gap-3 sm:grid-cols-3">
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-mono text-xs text-muted-foreground tabular-nums">
+                        {snapshot.version
+                          ? t("snapshot", { version: snapshot.version })
+                          : t("snapshotOnSave")}
+                      </p>
+                      <Badge variant="mono-meta">
+                        {t(`trackingModes.${snapshot.tracking}`)}
+                      </Badge>
+                    </div>
+
+                    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                       {fields
                         .filter((key) => supported(key, snapshot.tracking))
                         .map((key) => (
-                          <label key={key}>
-                            {t(key)}
-                            <input
-                              className={controlClass}
+                          <label
+                            key={key}
+                            className="space-y-1.5 text-xs font-medium text-muted-foreground"
+                          >
+                            <span className="block">{t(key)}</span>
+                            <Input
                               type="number"
+                              className="bg-background font-mono tabular-nums"
                               step={
                                 [
                                   "load",
@@ -668,10 +818,10 @@ export function ProgramEditor({
                       {["load_reps", "assisted_reps"].includes(
                         snapshot.tracking,
                       ) && (
-                        <label>
-                          {t("loadUnit")}
-                          <select
-                            className={controlClass}
+                        <label className="space-y-1.5 text-xs font-medium text-muted-foreground">
+                          <span className="block">{t("loadUnit")}</span>
+                          <Select
+                            className="bg-background font-mono"
                             value={entry.prescription.loadUnit ?? ""}
                             onChange={(e) =>
                               prescription(
@@ -685,11 +835,12 @@ export function ProgramEditor({
                             <option value="">{t("unspecified")}</option>
                             <option value="kg">{t("kg")}</option>
                             <option value="lb">{t("lb")}</option>
-                          </select>
+                          </Select>
                         </label>
                       )}
                     </div>
-                    <div className="flex flex-wrap gap-3">
+
+                    <div className="flex flex-wrap gap-2.5 border-t border-border pt-3.5">
                       <Button
                         type="button"
                         variant="outline"
@@ -718,7 +869,7 @@ export function ProgramEditor({
                       </Button>
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="destructive"
                         onClick={() =>
                           dayUpdate(di, {
                             ...day,
@@ -734,145 +885,202 @@ export function ProgramEditor({
               })}
             </fieldset>
           ))}
-          <Button
-            type="button"
-            variant="outline"
-            disabled={plan.days.length >= 14}
-            onClick={() =>
-              update({
-                ...plan,
-                days: [
-                  ...plan.days,
-                  {
-                    id: crypto.randomUUID(),
-                    name: t("newDay"),
-                    nameAz: "",
-                    exercises: [],
-                  },
-                ],
-              })
-            }
-          >
-            {t("addDay")}
-          </Button>
-          <div className="flex items-center gap-4">
-            <Button type="submit" name="intent" value="save">
-              {pending ? t("pending") : t("save")}
-            </Button>
-            <span role="status">{dirty ? t("unsaved") : t("savedPlan")}</span>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={plan.days.length >= 14}
+                onClick={() =>
+                  update({
+                    ...plan,
+                    days: [
+                      ...plan.days,
+                      {
+                        id: crypto.randomUUID(),
+                        name: t("newDay"),
+                        nameAz: "",
+                        exercises: [],
+                      },
+                    ],
+                  })
+                }
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                <span>{t("addDay")}</span>
+              </Button>
+
+              <Button
+                type="submit"
+                name="intent"
+                value="save"
+                variant="primary"
+              >
+                {pending ? t("pending") : t("save")}
+              </Button>
+            </div>
+
+            <Badge
+              role="status"
+              variant={dirty ? "warning" : "mono-meta"}
+              className="font-mono"
+            >
+              {dirty ? t("unsaved") : t("savedPlan")}
+            </Badge>
           </div>
         </fieldset>
       </form>
+
       {editorial && state.reason === "mfaRequired" && (
         <EditorialMfa context={context} />
       )}
+
+      {/* Keep this as the ONLY <section> in ProgramEditor to preserve E2E `section input` / `section button` selectors */}
       {!!plan.days.length && (
         <section
-          className="space-y-4 rounded-md border bg-surface p-5"
+          className="space-y-5 rounded-xl border border-border bg-surface p-6"
           aria-label={t("exerciseSearch")}
         >
-          <h2 className="text-xl font-semibold">{t("exerciseSearch")}</h2>
-          <label className="block">
-            {t("addToDay")}
-            <select
-              className={controlClass}
-              value={selectedDay}
-              onChange={(e) => setSelectedDay(Number(e.target.value))}
-            >
-              {plan.days.map((d, i) => (
-                <option key={d.id} value={i}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            {t("search")}
-            <input
-              className={controlClass}
-              maxLength={100}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
-          </label>
-          <label className="block">
-            {t("tracking")}
-            <select
-              className={controlClass}
-              value={tracking}
-              onChange={(e) => setTracking(e.target.value)}
-            >
-              <option value="">{t("all")}</option>
-              {(
-                [
-                  "reps",
-                  "load_reps",
-                  "assisted_reps",
-                  "duration",
-                  "distance_duration",
-                ] as const
-              ).map((mode) => (
-                <option key={mode} value={mode}>
-                  {t(`trackingModes.${mode}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button
-            type="button"
-            disabled={searching || pending || interactionLocked}
-            onClick={() => search(1)}
-          >
-            {searching ? t("loading") : t("search")}
-          </Button>
-          {searchError && <p role="alert">{t(`errors.${searchError}`)}</p>}
-          {!results.length && <p>{t("searchEmpty")}</p>}
-          <ul className="space-y-3">
-            {results.map((e) => (
-              <li
-                key={e.id}
-                className="flex flex-wrap items-center justify-between gap-3"
+          <div className="space-y-1">
+            <h2 className="font-display text-lg font-semibold text-foreground">
+              {t("exerciseSearch")}
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className="block space-y-2 text-sm font-medium text-foreground">
+              <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {t("addToDay")}
+              </span>
+              <Select
+                value={selectedDay}
+                onChange={(e) => setSelectedDay(Number(e.target.value))}
               >
-                <span>{e.name}</span>
-                <Button
-                  type="button"
-                  disabled={
-                    pending ||
-                    interactionLocked ||
-                    (plan.days[selectedDay]?.exercises.length ?? 50) >= 50
-                  }
-                  onClick={() => {
-                    const day = plan.days[selectedDay];
-                    if (!day) return;
-                    const id = crypto.randomUUID();
-                    setSnapshots({
-                      ...snapshots,
-                      [id]: {
-                        exerciseId: e.id,
-                        version: 0,
-                        tracking: e.tracking,
-                        names: { az: e.name, en: e.name },
-                      },
-                    });
-                    dayUpdate(selectedDay, {
-                      ...day,
-                      exercises: [
-                        ...day.exercises,
-                        {
-                          id,
-                          exerciseId: e.id,
-                          prescription: emptyPrescription(),
-                        },
-                      ],
-                    });
-                  }}
+                {plan.days.map((d, i) => (
+                  <option key={d.id} value={i}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+
+            <label className="block space-y-2 text-sm font-medium text-foreground">
+              <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {t("search")}
+              </span>
+              <Input
+                maxLength={100}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </label>
+
+            <label className="block space-y-2 text-sm font-medium text-foreground">
+              <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                {t("tracking")}
+              </span>
+              <Select
+                value={tracking}
+                onChange={(e) => setTracking(e.target.value)}
+              >
+                <option value="">{t("all")}</option>
+                {(
+                  [
+                    "reps",
+                    "load_reps",
+                    "assisted_reps",
+                    "duration",
+                    "distance_duration",
+                  ] as const
+                ).map((mode) => (
+                  <option key={mode} value={mode}>
+                    {t(`trackingModes.${mode}`)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          </div>
+
+          <div>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={searching || pending || interactionLocked}
+              onClick={() => search(1)}
+            >
+              <Search className="size-4" aria-hidden="true" />
+              <span>{searching ? t("loading") : t("search")}</span>
+            </Button>
+          </div>
+
+          {searchError && (
+            <Alert variant="destructive" role="alert">
+              {t(`errors.${searchError}`)}
+            </Alert>
+          )}
+
+          {!results.length && (
+            <p className="text-sm text-muted-foreground">{t("searchEmpty")}</p>
+          )}
+
+          {results.length > 0 && (
+            <ul className="divide-y divide-border rounded-lg border border-border bg-surface-raised">
+              {results.map((e) => (
+                <li
+                  key={e.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                 >
-                  {t("addExercise")}
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <div className="flex gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="text-sm font-medium text-foreground">
+                      {e.name}
+                    </span>
+                    <Badge variant="mono-meta">
+                      {t(`trackingModes.${e.tracking}`)}
+                    </Badge>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={
+                      pending ||
+                      interactionLocked ||
+                      (plan.days[selectedDay]?.exercises.length ?? 50) >= 50
+                    }
+                    onClick={() => {
+                      const day = plan.days[selectedDay];
+                      if (!day) return;
+                      const id = crypto.randomUUID();
+                      setSnapshots({
+                        ...snapshots,
+                        [id]: {
+                          exerciseId: e.id,
+                          version: 0,
+                          tracking: e.tracking,
+                          names: { az: e.name, en: e.name },
+                        },
+                      });
+                      dayUpdate(selectedDay, {
+                        ...day,
+                        exercises: [
+                          ...day.exercises,
+                          {
+                            id,
+                            exerciseId: e.id,
+                            prescription: emptyPrescription(),
+                          },
+                        ],
+                      });
+                    }}
+                  >
+                    {t("addExercise")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex items-center gap-3">
             <Button
               type="button"
               variant="outline"

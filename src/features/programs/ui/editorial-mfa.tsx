@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { authFetch } from "@/lib/auth-transition";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { authFetch } from "@/lib/auth-transition";
 
 /** Renew assurance in the existing session without navigating or replaying edits.
  * Account/session changes still trigger PrivateBoundary's document reset. */
@@ -17,10 +20,11 @@ export function EditorialMfa({
   const t = useTranslations("Programs");
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<"success" | "failed" | "limited">();
+
   return (
     <form
       aria-label={t("mfaRenew")}
-      className="mt-6 space-y-4 rounded-md border p-5"
+      className="mt-6 space-y-4 rounded-xl border border-warning/40 bg-surface p-6"
       onSubmit={async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
@@ -57,28 +61,46 @@ export function EditorialMfa({
         }
       }}
     >
-      <p>{t("mfaRequired")}</p>
-      <label className="block">
-        {t("mfaCode")}
-        <input
+      <div className="flex items-start gap-3">
+        <ShieldCheck
+          className="mt-0.5 size-5 shrink-0 text-warning"
+          aria-hidden="true"
+        />
+        <p className="text-sm leading-relaxed text-foreground">
+          {t("mfaRequired")}
+        </p>
+      </div>
+
+      <label className="block max-w-xs space-y-2 text-sm font-medium text-foreground">
+        <span className="block font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+          {t("mfaCode")}
+        </span>
+        <Input
           name="code"
           autoComplete="one-time-code"
           inputMode="numeric"
           pattern="[0-9]{6}"
           required
           disabled={pending}
-          className="min-h-11 w-full rounded-md border border-border-strong bg-background px-3 py-2 text-foreground"
+          className="font-mono tracking-[0.2em] tabular-nums"
         />
       </label>
-      <Button disabled={pending}>{t("mfaRenew")}</Button>
+
+      <Button type="submit" variant="primary" disabled={pending}>
+        {t("mfaRenew")}
+      </Button>
+
       {status && (
-        <p role={status === "success" ? "status" : "alert"}>
+        <Alert
+          variant={status === "success" ? "success" : "destructive"}
+          role={status === "success" ? "status" : "alert"}
+        >
           {status === "success"
             ? t("mfaSuccess")
             : status === "limited"
               ? t("errors.RATE_LIMITED")
               : t("mfaFailed")}
-        </p>
+        </Alert>
       )}
     </form>
   );
