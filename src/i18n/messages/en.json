@@ -8,84 +8,398 @@
   },
   "Home": {
     "brand": "APEXPRO",
-    "metaTitle": "Precision training system",
-    "metaDescription": "Precision strength programming, verified movement catalog, and live workout telemetry.",
+    "metaTitle": "Kinetic strength & telemetry",
+    "metaDescription": "Structured strength programming, verified movement mechanics, and live session telemetry built for serious lifters.",
     "hero": {
-      "eyebrow": "PRECISION TRAINING SYSTEM",
-      "subhead": "Precision strength programming, structured training plans, and live session telemetry.",
+      "headlineLine1": "PRECISION",
+      "headlineLine2": "UNDER LOAD.",
+      "modeGroupLabel": "Training discipline selector",
+      "modes": {
+        "strength": {
+          "label": "STRENGTH",
+          "description": "Structured heavy compound blocks, calibrated load progression, and live Epley 1RM telemetry."
+        },
+        "hypertrophy": {
+          "label": "HYPERTROPHY",
+          "description": "Targeted muscle volume architecture, disciplined rep windows, and verified session tonnage."
+        },
+        "performance": {
+          "label": "PERFORMANCE",
+          "description": "Explosive output tracking, structured rest cadence, and zero-noise platform execution."
+        }
+      },
       "startTraining": "Start Training",
-      "exerciseLibrary": "Exercise Library",
-      "specs": {
-        "architectureLabel": "ARCHITECTURE",
-        "architectureValue": "Obsidian v2",
-        "telemetryLabel": "TELEMETRY",
-        "telemetryValue": "Set · Load · 1RM",
-        "languagesLabel": "LOCALES",
-        "languagesValue": "AZ · EN"
-      }
+      "exploreExercises": "Exercise Library",
+      "scrollCue": "Jump to cockpit"
     },
-    "bento": {
-      "eyebrow": "MODULAR ARCHITECTURE",
-      "title": "Calibrated clarity across every training set",
-      "subtitle": "Equipment-indexed movement reference, versioned program authoring, and distraction-free session telemetry.",
-      "strength": {
-        "eyebrow": "STRENGTH",
-        "title": "Progressive overload",
-        "description": "Barbell and dumbbell programming anchored by explicit load targets, repetition windows, rest intervals, and RIR cues.",
-        "metric": "LOAD + REPS"
-      },
-      "conditioning": {
-        "eyebrow": "CONDITIONING",
-        "title": "Work capacity & pace",
-        "description": "Consistent tracking contracts for kettlebell, duration, and distance sessions without ambiguous scoring.",
-        "metric": "DURATION + DISTANCE"
-      },
-      "biometrics": {
-        "eyebrow": "BIOMETRICS",
-        "title": "Private measurement log",
-        "description": "UTC-timestamped body weight, circumference observations, and lossless metric/imperial display conversion.",
-        "metric": "KG · CM · UTC"
-      }
-    },
-    "telemetry": {
-      "eyebrow": "LIVE TELEMETRY PLAYGROUND",
-      "title": "Test cockpit precision before signing in",
-      "description": "Step load and repetitions to inspect instant set volume and Epley estimated 1RM readouts.",
-      "ephemeralBadge": "PREVIEW ONLY",
-      "loadLabel": "Added load",
-      "repsLabel": "Repetitions",
+    "cockpit": {
+      "heading": "The workout cockpit, built for iron.",
+      "subtitle": "Adjust load, commit every set, and inspect real-time session volume and Epley 1RM before signing in.",
+      "ephemeralTag": "LIVE PREVIEW",
+      "exerciseTabsLabel": "Sample workout exercises",
+      "setColumnLabel": "Set",
+      "loadColumnLabel": "Load",
+      "repsColumnLabel": "Reps",
+      "statusColumnLabel": "Action",
       "unitKg": "kg",
       "unitReps": "reps",
       "decreaseLoad": "Decrease load by 2.5 kg",
       "increaseLoad": "Increase load by 2.5 kg",
       "decreaseReps": "Decrease repetitions by 1",
       "increaseReps": "Increase repetitions by 1",
-      "volumeLabel": "Set volume",
-      "oneRmLabel": "Estimated 1RM",
-      "epleyHint": "Epley estimate: load × (1 + reps / 30) — ephemeral preview, nothing stored.",
-      "simulateAction": "Simulate Log Set",
-      "loggedAction": "Set Logged",
-      "loggedStatus": "Preview set confirmed. No personal data is stored.",
-      "readyStatus": "Adjust load or reps to inspect real-time set telemetry."
-    },
-    "flow": {
-      "eyebrow": "SYSTEM FLOW",
-      "title": "Three calibrated stages from library to live session",
-      "catalog": {
-        "title": "Catalog",
-        "description": "Filter verified bilingual exercises by muscle contribution, required equipment, and tracking contract.",
-        "cta": "Open exercise library"
-      },
-      "programs": {
-        "title": "Programs",
-        "description": "Inspect reviewed public templates, adopt an independent copy, or structure your own multi-day routine.",
-        "cta": "Browse programs"
-      },
-      "cockpit": {
-        "title": "Live Cockpit",
-        "description": "Launch a workout from your active program, log each set with tabular precision, and audit history.",
-        "cta": "Sign in to train"
+      "logSetAction": "Log Set",
+      "loggedAction": "Logged",
+      "sessionVolumeLabel": "Session volume",
+      "peakOneRmLabel": "Estimated 1RM",
+      "setsCompletedLabel": "Sets logged",
+      "epleyFormulaNote": "Epley estimate: load × (1 + reps / 30). Interactive preview only; nothing is saved.",
+      "statusLogged": "Preview set confirmed. Sign in to record real sessions.",
+      "statusReady": "Step load or reps and log a set to update live telemetry.",
+      "exercises": {
+        "bench": {
+          "name": "Barbell Bench Press",
+          "muscle": "Chest · Horizontal Push",
+          "target": "3 × 5–8"
+        },
+        "pullup": {
+          "name": "Weighted Pull-Up",
+          "muscle": "Lats · Vertical Pull",
+          "target": "3 × 5–8"
+        },
+        "rdl": {
+          "name": "Romanian Deadlift",
+          "muscle": "Posterior Chain · Hip Hinge",
+          "target": "3 × 6–8"
+        }
       }
+    },
+    "ecosystemMap": {
+      "headingLine1": "FIVE APPS.",
+      "headingLine2": "ONE SYSTEM.",
+      "tablistLabel": "APEXPRO ecosystem modules",
+      "canvasAriaLabel": "Interactive stage of six floating APEXPRO ecosystem hardware artifacts",
+      "scrollCue": "SCROLL TO EXPLORE ↓",
+      "swipeHint": "Swipe to switch",
+      "statusLabels": {
+        "live": "LIVE IN V2",
+        "roadmap": "ECOSYSTEM MODULE · NEXT PHASE"
+      },
+      "modules": {
+        "programs": {
+          "title": "Ready Programs",
+          "subtitle": "Calibrated 3-day and 4-day strength blocks engineered for progressive overload.",
+          "specLine": "FULL BODY 3× · 4× STRENGTH BLOCKS",
+          "calloutTitle": "READY PROGRAMS",
+          "calloutMeta": "8 WEEKS"
+        },
+        "builder": {
+          "title": "Routine Builder",
+          "subtitle": "Assemble custom training days, set schemes, and rest cadence straight from the Atlas.",
+          "specLine": "MODULAR DAYS · SETS × REPS · REST CADENCE",
+          "calloutTitle": "ROUTINE BUILDER",
+          "calloutMeta": "DAY · SET · TEMPO"
+        },
+        "exercises": {
+          "title": "Exercise Atlas",
+          "subtitle": "Indexed compound and isolation lifts with muscle demand, setup, and tracking rules.",
+          "specLine": "PRIMARY · SYNERGIST · EQUIPMENT INDEX",
+          "calloutTitle": "EXERCISE ATLAS",
+          "calloutMeta": "BIOMECHANICS"
+        },
+        "nutrition": {
+          "title": "Nutrition Engine",
+          "subtitle": "Daily calorie and macro targets calibrated directly to your active training load.",
+          "specLine": "KCAL · PROTEIN · CARBS · FATS",
+          "calloutTitle": "NUTRITION ENGINE",
+          "calloutMeta": "KCAL · MACROS"
+        },
+        "cabinet": {
+          "title": "Personal Cabinet",
+          "subtitle": "Live session logs, PR progression, and expanding Coach and Student cabinets in the next phase.",
+          "specLine": "1RM TRAJECTORY · COACH & STUDENT · NEXT PHASE",
+          "calloutTitle": "PERSONAL CABINET",
+          "calloutMeta": "COACH · STUDENT"
+        },
+        "store": {
+          "title": "APEXPRO Lab Store",
+          "subtitle": "Curated forged-carbon lifting belts, steel shakers, and essential performance hardware.",
+          "specLine": "CARBON BELT · STEEL SHAKER · CURATED HARDWARE",
+          "calloutTitle": "LAB STORE",
+          "calloutMeta": "NEXT PHASE"
+        }
+      },
+      "actions": {
+        "openPrograms": "Explore Programs",
+        "openBuilder": "Open Routine Builder",
+        "openExercises": "Open Exercise Atlas",
+        "openCabinet": "Open Personal Cabinet",
+        "roadmapPill": "Ecosystem Module · Next Phase",
+        "jumpNextLive": "Next live module"
+      }
+    },
+    "trainingArchitecture": {
+      "headingLine1": "SCULPT",
+      "headingLine2": "THE LOAD.",
+      "modesLabel": "Training load profiles",
+      "modes": {
+        "fullBody": "Full Body 3×",
+        "upperLower": "Upper / Lower 4×",
+        "strengthPeak": "Strength Peak",
+        "custom": "Custom Builder"
+      },
+      "muscles": {
+        "chest": "Chest",
+        "upperBack": "Upper Back",
+        "quads": "Quads",
+        "arms": "Arms",
+        "core": "Core"
+      },
+      "setsUnit": "SETS",
+      "setsPerWeek": "SETS / WK",
+      "whisperLine1": "CLICK ANY MUSCLE ZONE",
+      "whisperLine2": "TO ASSIGN LIFTS",
+      "sculptureAriaLabel": "Interactive 3D anatomical muscle load sculpture",
+      "calloutsGroupLabel": "Muscle zone volume callouts",
+      "inspector": {
+        "weeklyVolume": "WEEKLY LOAD",
+        "assignedLifts": "ASSIGNED LIFTS",
+        "cycleLift": "Cycle Lift",
+        "decreaseSets": "Decrease weekly sets",
+        "increaseSets": "Increase weekly sets",
+        "close": "Close muscle inspector",
+        "customActiveNote": "Custom Builder active",
+        "zoneSelectorLabel": "Select muscle zone"
+      },
+      "exercises": {
+        "barbellBench": "Barbell Bench Press",
+        "inclineDbPress": "Incline DB Press",
+        "weightedDip": "Weighted Chest Dip",
+        "weightedPullup": "Weighted Pull-Up",
+        "chestSupportedRow": "Chest-Supported Row",
+        "pendlayRow": "Pendlay Barbell Row",
+        "backSquat": "Barbell Back Squat",
+        "hackSquat": "Hack Squat",
+        "bulgarianSplitSquat": "Bulgarian Split Squat",
+        "inclineCurl": "Incline DB Curl",
+        "overheadTriceps": "Overhead Cable Extension",
+        "hammerCurl": "Strict Hammer Curl",
+        "hangingLegRaise": "Hanging Leg Raise",
+        "abWheelRollout": "Ab Wheel Rollout",
+        "cableWoodchop": "Cable Pallof Press"
+      },
+      "actions": {
+        "explorePrograms": "Explore Programs",
+        "openBuilder": "Open Full Builder"
+      }
+    },
+    "manifesto": {
+      "sectionLabel": "Performance manifesto",
+      "s1": {
+        "w1": "Every",
+        "w2": "kilogram",
+        "w3": "earned",
+        "w4": "leaves",
+        "w5": "evidence."
+      },
+      "s2": {
+        "w1": "Zero",
+        "w2": "noise.",
+        "w3": "Only",
+        "w4": "verified",
+        "w5": "progression."
+      },
+      "s3": {
+        "w1": "Train",
+        "w2": "with",
+        "w3": "surgical",
+        "w4": "intent."
+      },
+      "ticker": {
+        "item1": "LOAD × REPS",
+        "item2": "PROGRESSIVE OVERLOAD",
+        "item3": "ZERO DISTRACTION",
+        "item4": "OBSIDIAN TELEMETRY",
+        "item5": "VERIFIED MECHANICS"
+      }
+    },
+    "exerciseAtlas": {
+      "headingLine1": "MASTER THE",
+      "headingLine2": "MECHANICS.",
+      "liftSelectorLabel": "Compound lift selector",
+      "canvasAriaLabel": "Biomechanical bar-path trajectory and joint angle stage",
+      "cta": "Explore Exercise Atlas",
+      "controls": {
+        "playRep": "Play Rep",
+        "pauseRep": "Pause",
+        "scrubberAriaLabel": "Repetition progress scrubber"
+      },
+      "phases": {
+        "eccentric": "ECCENTRIC",
+        "depth": "DEPTH",
+        "concentric": "LOCKOUT"
+      },
+      "lifts": {
+        "squat": {
+          "name": "Barbell Back Squat",
+          "equipmentLine": "EQUIPMENT · BARBELL + RACK",
+          "trackingLine": "TRACKING · LOAD × REPS",
+          "mobileSummary": "QUADS · GLUTES · TEMPO 3-1-X-0",
+          "angleLabel": "DEPTH",
+          "callouts": {
+            "primary": "QUADS · PRIMARY",
+            "synergist": "GLUTES · SYNERGIST",
+            "tempo": "TEMPO 3-1-X-0"
+          }
+        },
+        "rdl": {
+          "name": "Romanian Deadlift",
+          "equipmentLine": "EQUIPMENT · OLYMPIC BARBELL",
+          "trackingLine": "TRACKING · LOAD × REPS",
+          "mobileSummary": "HAMSTRINGS · GLUTES · TEMPO 3-1-X-0",
+          "angleLabel": "HINGE",
+          "callouts": {
+            "primary": "HAMSTRINGS · PRIMARY",
+            "synergist": "GLUTES · SYNERGIST",
+            "tempo": "TEMPO 3-1-X-0"
+          }
+        },
+        "incline": {
+          "name": "Incline Barbell Press",
+          "equipmentLine": "EQUIPMENT · BARBELL + BENCH",
+          "trackingLine": "TRACKING · LOAD × REPS",
+          "mobileSummary": "UPPER CHEST · TRICEPS · TEMPO 3-1-X-0",
+          "angleLabel": "CHEST",
+          "callouts": {
+            "primary": "UPPER CHEST · PRIMARY",
+            "synergist": "TRICEPS · SYNERGIST",
+            "tempo": "TEMPO 3-1-X-0"
+          }
+        },
+        "pullup": {
+          "name": "Weighted Pull-Up",
+          "equipmentLine": "EQUIPMENT · BAR + DIP BELT",
+          "trackingLine": "TRACKING · LOAD × REPS",
+          "mobileSummary": "LATS · BICEPS · TEMPO X-1-3-0",
+          "angleLabel": "PEAK",
+          "callouts": {
+            "primary": "LATS · PRIMARY",
+            "synergist": "BICEPS · SYNERGIST",
+            "tempo": "TEMPO X-1-3-0"
+          }
+        }
+      }
+    },
+    "personalCabinet": {
+      "headingLine1": "FUEL THE",
+      "headingLine2": "CABINET.",
+      "subtitle": "Nutrition, session archive, and future coach collaboration, unified inside your personal cabinet.",
+      "modeTablistLabel": "Personal cabinet modules",
+      "loadTierGroupLabel": "Daily training load calibration",
+      "ingredientSelectorLabel": "Plate ingredient optical scanner",
+      "canvasAriaLabel": "Personal cabinet living nutrition optical scanner, PR progression surface, and coach sync stage",
+      "cta": "Open Personal Cabinet",
+      "modes": {
+        "nutrition": {
+          "title": "Nutrition Engine",
+          "tag": "Ecosystem Module"
+        },
+        "prVault": {
+          "title": "PR & Session Vault",
+          "tag": "Live in V2"
+        },
+        "coachSync": {
+          "title": "Coach & Student",
+          "tag": "Next Phase"
+        }
+      },
+      "loadTiers": {
+        "recovery": "Recovery Day",
+        "upper": "Upper Body",
+        "legs": "Heavy Leg Day"
+      },
+      "units": {
+        "kcal": "KCAL",
+        "proteinShort": "PRO",
+        "carbsShort": "CARB",
+        "fatsShort": "FAT",
+        "weeksSummary": "+17.5 KG · 8 WKS",
+        "coachSummary": "ATHLETE ↔ COACH · NEXT PHASE"
+      },
+      "mobileIngredients": {
+        "steak": "Steak",
+        "broccolini": "Broccolini",
+        "avocado": "Avocado",
+        "carafe": "Water / Creatine"
+      },
+      "hud": {
+        "hotspots": {
+          "steak": {
+            "label": "SEARED STEAK",
+            "metricPrefix": "PROTEIN"
+          },
+          "broccolini": {
+            "label": "BROCCOLINI · BLACK GRAINS",
+            "metricPrefix": "CARBS"
+          },
+          "avocado": {
+            "label": "AVOCADO",
+            "metricPrefix": "HEALTHY FATS"
+          },
+          "carafe": {
+            "label": "SMOKED CARAFE",
+            "metricPrefix": "HYDRATION",
+            "creatineTag": "CREATINE"
+          }
+        },
+        "prVault": {
+          "squatLabel": "SQUAT",
+          "rdlLabel": "RDL",
+          "consistencyLabel": "CONSISTENCY",
+          "progressionDeltaLabel": "+17.5 KG · 8 WKS"
+        },
+        "coachSync": {
+          "athleteNodeLabel": "ATHLETE LOAD · LIVE",
+          "coachNodeLabel": "COACH OVERSIGHT · NEXT PHASE",
+          "lockStatusLabel": "MAGNETIC SYNC"
+        }
+      }
+    },
+    "proofOfLoad": {
+      "chapterIndex": "06",
+      "headingLine1": "PROOF OF",
+      "headingLine2": "LOAD.",
+      "profilesTablistLabel": "Athlete block profiles",
+      "canvasAriaLabel": "3D Lidar physique reconstruction chamber",
+      "weekPrefix": "WEEK",
+      "sessionsUnit": "SESSIONS",
+      "weightLabel": "MASS",
+      "cta": "Start Your Block",
+      "disclaimer": "Illustrative block progression · real results depend on discipline & load",
+      "hud": {
+        "sliderLabel": "Reconstruction laser plane",
+        "reconstructionLabel": "RECONSTRUCTION",
+        "weekShortPrefix": "W",
+        "reducedModeGroupLabel": "Select block phase"
+      },
+      "profiles": {
+        "profile01": {
+          "title": "Strength & Mass",
+          "meta": "16 Weeks · Male"
+        },
+        "profile02": {
+          "title": "Recomposition & Tone",
+          "meta": "12 Weeks · Female"
+        },
+        "profile03": {
+          "title": "Athletic Definition",
+          "meta": "16 Weeks · Male"
+        }
+      }
+    },
+    "closing": {
+      "heading": "Step onto the platform with clarity.",
+      "subtitle": "Sign in to adopt structured programs and log every working set with real-time precision.",
+      "browsePrograms": "Browse Programs"
     }
   },
   "Shell": {
@@ -109,12 +423,15 @@
     "nav": {
       "exercises": "Exercises",
       "programs": "Programs",
+      "liveCockpit": "Live Cockpit",
+      "builder": "Builder",
       "myPrograms": "My Programs",
       "workouts": "Workouts",
       "profile": "Profile",
       "editorial": "Editorial"
     },
     "mobileNav": {
+      "home": "Home",
       "exercises": "Exercises",
       "programs": "Programs",
       "myPrograms": "Plans",
@@ -123,11 +440,26 @@
     }
   },
   "Visuals": {
-    "heroBarbellPlates": "Machined matte obsidian Olympic barbell sleeve and calibrated weight plates",
-    "bentoStrength": "Sculpted dark anodized titanium knurled dumbbell head",
-    "bentoConditioning": "Matte carbon-fiber and cast-iron competition kettlebell",
-    "bentoBiometrics": "Precision dark titanium biomechanical measurement caliper",
-    "studioBackdrop": "Minimalist dark obsidian architectural studio backdrop"
+    "heroEditorialAlt": "Strength athlete with chalked hands gripping a loaded Olympic barbell in a dark studio",
+    "studioBackdrop": "Minimalist dark obsidian architectural studio backdrop",
+    "ecosystemProgramsAlt": "Three stepped matte black calibrated Olympic steel weight plates marked 25 KG, 20 KG, and 15 KG levitating in pure black void under cold overhead rim light",
+    "ecosystemBuilderAlt": "Precision-machined matte black anodized aluminum modular grid tray with two chamfered brushed steel blocks hovering mid-assembly in pure black void",
+    "ecosystemAtlasAlt": "Diagonal knurled chrome and matte black Olympic barbell shaft sleeve floating in pure black void with suspended magnesium chalk motes",
+    "ecosystemNutritionAlt": "Minimalist architectural matte black honed obsidian ceramic bowl levitating in pure black void with crisp cold studio rim lighting",
+    "ecosystemCabinetAlt": "Monolithic matte black milled titanium performance chronograph watch case with brushed dark steel bevel floating in pure black void",
+    "ecosystemStoreAlt": "Sculptural matte black forged-carbon leather lever powerlifting belt coiled cleanly in pure black void with an anodized black steel buckle",
+    "trainingAnatomyAlt": "Front-facing monochrome anatomical particle and muscle-fiber sculpture illuminated across active muscle zones on a deep obsidian void",
+    "atlasSquatAlt": "Strength athlete executing a loaded Olympic barbell back squat under directional dark studio lighting",
+    "atlasRdlAlt": "Strength athlete performing a controlled Olympic barbell Romanian deadlift in a dark performance studio",
+    "atlasInclineAlt": "Strength athlete pressing a loaded Olympic barbell on an incline bench under dark studio lighting",
+    "atlasPullupAlt": "Strength athlete performing a weighted dip-belt pull-up on a dark overhead bar in a minimalist studio",
+    "cabinetNutritionAlt": "Overhead dark obsidian studio plate with sliced seared steak, charred broccolini over black wild grains, sliced avocado, and a smoked-glass water carafe",
+    "proofBlock01BeforeAlt": "Waist-up dark-studio portrait of a 74 kg male strength athlete at Week 01 baseline posture against pure black void",
+    "proofBlock01AfterAlt": "Waist-up dark-studio portrait of the same male strength athlete at Week 16 and 80 kg with fuller deltoids, chest, and arms under cold rim lighting",
+    "proofBlock02BeforeAlt": "Waist-up dark-studio portrait of a 63 kg female athlete in matte-black training wear at Week 01 baseline posture against pure black void",
+    "proofBlock02AfterAlt": "Waist-up dark-studio portrait of the same female athlete at Week 12 and 58 kg with a leaner defined waist, sculpted shoulders, and toned arms",
+    "proofBlock03BeforeAlt": "Waist-up dark-studio portrait of an 89 kg male athlete at Week 01 fuller baseline build against pure black void",
+    "proofBlock03AfterAlt": "Waist-up dark-studio portrait of the same male athlete at Week 16 and 79 kg with sharper jawline, lean sculpted chest, abs, and defined arms"
   },
   "Error": {
     "title": "Something went wrong",

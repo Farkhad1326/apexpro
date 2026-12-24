@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import {
   FloatingNav,
   type FloatingNavSection,
+  type FloatingNavVariant,
 } from "@/components/app-shell/floating-nav";
 import { LiquidGlassFilter } from "@/components/app-shell/liquid-glass-filter";
 import { PrivateBoundary } from "@/components/private-boundary";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 export type AppShellChrome = "full" | "minimal";
 export type AppShellNavSection = FloatingNavSection;
+export type AppShellNavVariant = FloatingNavVariant;
 
 const maxWidthClass = {
   "5xl": "max-w-5xl",
@@ -28,7 +30,9 @@ export async function AppShell({
   locale: explicitLocale,
   path = "/",
   activeNav,
+  navVariant = "workspace",
   context,
+  privateContext,
   chrome = "full",
   maxWidth = "6xl",
   fullBleed = false,
@@ -38,7 +42,9 @@ export async function AppShell({
   locale?: Locale;
   path?: string;
   activeNav?: AppShellNavSection;
+  navVariant?: AppShellNavVariant;
   context?: string;
+  privateContext?: string;
   chrome?: AppShellChrome;
   maxWidth?: keyof typeof maxWidthClass;
   fullBleed?: boolean;
@@ -47,6 +53,8 @@ export async function AppShell({
   const locale = explicitLocale ?? resolveLocale(await getLocale());
   const t = await getTranslations("AppShell");
   const safePath = sanitizeFooterPath(path);
+  const isPublic = navVariant === "public";
+  const resolvedContext = context ?? privateContext;
 
   const mainBody = (
     <>
@@ -59,6 +67,7 @@ export async function AppShell({
     <div
       data-slot="app-shell"
       data-chrome={chrome}
+      data-nav-variant={navVariant}
       className="flex min-h-screen flex-col bg-background text-foreground"
     >
       {chrome === "full" && (
@@ -67,6 +76,7 @@ export async function AppShell({
           <FloatingNav
             locale={locale}
             path={path}
+            navVariant={navVariant}
             {...(activeNav ? { activeNav } : {})}
             labels={{
               brand: t("brand"),
@@ -75,10 +85,13 @@ export async function AppShell({
               languageSwitch: t("languageSwitch"),
               exercises: t("nav.exercises"),
               programs: t("nav.programs"),
+              liveCockpit: t("nav.liveCockpit"),
+              builder: t("nav.builder"),
               myPrograms: t("nav.myPrograms"),
               workouts: t("nav.workouts"),
               profile: t("nav.profile"),
               editorial: t("nav.editorial"),
+              mobileHome: t("mobileNav.home"),
               mobileExercises: t("mobileNav.exercises"),
               mobilePrograms: t("mobileNav.programs"),
               mobileMyPrograms: t("mobileNav.myPrograms"),
@@ -104,15 +117,15 @@ export async function AppShell({
                 "mx-auto w-full flex-1 px-4 sm:px-8",
                 maxWidthClass[maxWidth],
                 chrome === "full"
-                  ? "pt-6 pb-28 sm:pt-8 md:pt-24 md:pb-14"
+                  ? "pt-20 pb-28 sm:pt-22 md:pt-24 md:pb-14"
                   : "py-6 sm:py-8",
               ),
         )}
       >
-        {context ? (
+        {resolvedContext ? (
           <PrivateBoundary
-            key={context}
-            context={context}
+            key={resolvedContext}
+            context={resolvedContext}
             loadingLabel={t("loadingPrivate")}
           >
             {mainBody}
@@ -123,11 +136,18 @@ export async function AppShell({
       </main>
 
       {chrome === "full" && (
-        <footer className="border-t border-border bg-background/80 pb-24 md:pb-0">
+        <footer
+          data-slot="app-footer"
+          className={cn(
+            "relative overflow-hidden border-t border-border bg-background pb-24 md:pb-0",
+          )}
+        >
           <div
             className={cn(
-              "mx-auto flex w-full flex-col gap-5 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8",
-              maxWidthClass[maxWidth],
+              "relative z-10 mx-auto flex w-full flex-col gap-5 px-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8",
+              isPublic
+                ? "max-w-7xl py-10 sm:py-12"
+                : cn(maxWidthClass[maxWidth], "py-8"),
             )}
           >
             <div className="flex flex-wrap items-center gap-3">
@@ -148,21 +168,29 @@ export async function AppShell({
               <a
                 href={`/${locale}/exercises`}
                 data-full-document-link="true"
-                className="inline-flex min-h-9 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
               >
                 {t("nav.exercises")}
               </a>
               <a
                 href={`/${locale}/programs`}
                 data-full-document-link="true"
-                className="inline-flex min-h-9 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
               >
                 {t("nav.programs")}
               </a>
+              {isPublic && (
+                <a
+                  href="#cockpit-stage"
+                  className="inline-flex min-h-11 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
+                >
+                  {t("nav.liveCockpit")}
+                </a>
+              )}
               <a
                 href={`/${locale}/sign-in`}
                 data-full-document-link="true"
-                className="inline-flex min-h-9 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
               >
                 {t("signIn")}
               </a>
@@ -175,7 +203,7 @@ export async function AppShell({
                 hrefLang="az"
                 data-full-document-link="true"
                 className={cn(
-                  "inline-flex min-h-9 items-center font-mono transition-colors duration-(--motion-fast)",
+                  "inline-flex min-h-11 items-center font-mono transition-colors duration-(--motion-fast)",
                   locale === "az"
                     ? "font-semibold text-foreground"
                     : "hover:text-foreground",
@@ -189,7 +217,7 @@ export async function AppShell({
                 hrefLang="en"
                 data-full-document-link="true"
                 className={cn(
-                  "inline-flex min-h-9 items-center font-mono transition-colors duration-(--motion-fast)",
+                  "inline-flex min-h-11 items-center font-mono transition-colors duration-(--motion-fast)",
                   locale === "en"
                     ? "font-semibold text-foreground"
                     : "hover:text-foreground",
@@ -199,6 +227,18 @@ export async function AppShell({
               </a>
             </div>
           </div>
+
+          {isPublic && (
+            <div
+              aria-hidden="true"
+              data-slot="footer-watermark"
+              className="pointer-events-none mx-auto max-w-7xl overflow-hidden px-4 pt-2 pb-4 select-none sm:px-8"
+            >
+              <p className="text-center font-display text-[clamp(4.25rem,17.5vw,15.5rem)] leading-[0.8] font-bold tracking-[-0.06em] text-[#161920]">
+                {t("brand")}
+              </p>
+            </div>
+          )}
         </footer>
       )}
     </div>

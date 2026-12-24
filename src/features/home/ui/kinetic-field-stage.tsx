@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, type ReactNode } from "react";
+import { ArrowDown } from "lucide-react";
+import type { ReactNode } from "react";
 import { VISUAL_ASSETS } from "@/lib/visual-assets";
-import { computeDampedPointer } from "@/features/home/ui/kinetic-field-math";
 
 const DynamicKineticFieldCanvas = dynamic(
   () =>
@@ -15,150 +15,95 @@ const DynamicKineticFieldCanvas = dynamic(
 );
 
 /**
- * Spatial Hero backdrop stage: immediately paints the static WebP studio
- * backdrop during SSR (zero CLS) and progressively mounts the client-only
- * WebGL2/WebGL1 GLSL Kinetic Field over it when motion is allowed.
+ * Act 1 — Full-bleed Spatial Editorial Hero Stage (100svh).
+ * Layer 0: Full-bleed hero-editorial.webp blended seamlessly into #090A0C.
+ * Layer 1: Native WebGL2/WebGL1 GLSL Kinetic Field composited with mix-blend-screen.
+ * Layer 2: Left-aligned Swiss architectural typography + magnetic CTA composition.
  */
 export function KineticFieldStage({
+  heroAlt,
   backdropAlt,
+  scrollCueLabel,
   children,
 }: {
+  heroAlt: string;
   backdropAlt: string;
+  scrollCueLabel: string;
   children: ReactNode;
 }) {
-  const backdrop = VISUAL_ASSETS.studioBackdrop;
+  const heroPhoto = VISUAL_ASSETS.heroEditorial;
+  const fallbackBackdrop = VISUAL_ASSETS.studioBackdrop;
 
   return (
     <section
       data-slot="spatial-hero"
-      className="relative flex min-h-[calc(100svh-5rem)] w-full items-center overflow-hidden border-b border-border bg-background pt-12 pb-16 md:pt-28 md:pb-20"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-background"
     >
-      {/* Zero-CLS static fallback backdrop (SSR, reduced-motion, no-WebGL, context lost) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
+      {/* Layer 0: Full-bleed studio photograph + static WebGL reduced-motion ground */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <Image
-          src={backdrop.src}
+          src={fallbackBackdrop.src}
           alt={backdropAlt}
-          width={backdrop.width}
-          height={backdrop.height}
+          width={fallbackBackdrop.width}
+          height={fallbackBackdrop.height}
           sizes="100vw"
-          className="h-full w-full object-cover opacity-50"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover opacity-0 motion-reduce:opacity-30"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/45" />
+        <Image
+          src={heroPhoto.src}
+          alt={heroAlt}
+          width={heroPhoto.width}
+          height={heroPhoto.height}
+          preload
+          sizes="100vw"
+          className="h-full w-full object-cover object-[74%_24%] opacity-80 sm:object-[78%_center] sm:opacity-95 lg:object-right"
+        />
+
+        {/* Smooth multi-stop obsidian vignettes fusing photography into #090A0C */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#090A0C] via-[#090A0C]/85 via-44% to-[#090A0C]/15 md:via-[#090A0C]/78 md:via-42% md:to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#090A0C] via-[#090A0C]/25 via-30% to-[#090A0C]/60"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#090A0C]/85 to-transparent"
+        />
       </div>
 
-      {/* Progressive client-only WebGL2/WebGL1 GLSL force-field contour plane */}
-      <DynamicKineticFieldCanvas accentIntensity={0.88} />
-
-      {/* Crisp bottom vignette transitioning cleanly into Act 2 matte Bento Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background to-transparent"
+      {/* Layer 1: Native WebGL2/WebGL1 GLSL topographic contours + Kinetic Lime ridge */}
+      <DynamicKineticFieldCanvas
+        accentIntensity={0.86}
+        className="opacity-65 mix-blend-screen"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-8">
-        {children}
+      {/* Layer 2: Editorial Swiss Typography & Magnetic CTA Content */}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-end px-5 pt-24 pb-10 sm:px-8 md:items-center md:pt-28 md:pb-14">
+        <div className="w-full max-w-2xl">{children}</div>
+      </div>
+
+      {/* Subtle bottom scroll-cue hairline */}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 pb-6 sm:px-8 md:pb-8">
+        <a
+          href="#cockpit-stage"
+          className="group inline-flex min-h-11 items-center gap-3 font-mono text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase transition-colors duration-(--motion-fast) hover:text-foreground"
+        >
+          <span
+            aria-hidden="true"
+            className="block h-px w-8 bg-border-strong transition-all duration-(--motion-standard) group-hover:w-12 group-hover:bg-primary"
+          />
+          <span>{scrollCueLabel}</span>
+          <ArrowDown
+            className="size-3.5 text-primary transition-transform duration-(--motion-standard) group-hover:translate-y-0.5 motion-reduce:transform-none"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </a>
       </div>
     </section>
-  );
-}
-
-/**
- * Damped pointer-parallax frame for the foreground studio barbell hardware.
- * Completely static when prefers-reduced-motion: reduce is active.
- */
-export function HeroHardwareParallax({ children }: { children: ReactNode }) {
-  const frameRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const node = frameRef.current;
-    if (!node) return;
-
-    const reducedMotionMedia = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
-
-    let current = { x: 0, y: 0 };
-    let target = { x: 0, y: 0 };
-    let rafId: number | null = null;
-    let pointerListening = false;
-
-    const step = () => {
-      rafId = null;
-      if (!pointerListening) return;
-      current = computeDampedPointer(current, target, 0.08);
-      const tx = current.x * 10;
-      const ty = current.y * 8;
-      node.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
-
-      const delta =
-        Math.abs(target.x - current.x) + Math.abs(target.y - current.y);
-      if (delta > 0.002) {
-        rafId = window.requestAnimationFrame(step);
-      }
-    };
-
-    const handlePointerMove = (event: PointerEvent) => {
-      if (!pointerListening) return;
-      const nx = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      const ny = (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-      target = { x: -nx, y: -ny };
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(step);
-      }
-    };
-
-    const attachPointer = () => {
-      if (pointerListening) return;
-      pointerListening = true;
-      window.addEventListener("pointermove", handlePointerMove, {
-        passive: true,
-      });
-    };
-
-    const detachPointer = () => {
-      if (pointerListening) {
-        window.removeEventListener("pointermove", handlePointerMove);
-        pointerListening = false;
-      }
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      current = { x: 0, y: 0 };
-      target = { x: 0, y: 0 };
-      node.style.transform = "";
-    };
-
-    const handleMotionChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
-        detachPointer();
-      } else {
-        attachPointer();
-      }
-    };
-
-    if (!reducedMotionMedia.matches) {
-      attachPointer();
-    }
-    reducedMotionMedia.addEventListener("change", handleMotionChange);
-
-    return () => {
-      detachPointer();
-      reducedMotionMedia.removeEventListener("change", handleMotionChange);
-    };
-  }, []);
-
-  return (
-    <div
-      ref={frameRef}
-      data-slot="hero-hardware-parallax"
-      className="relative will-change-transform motion-reduce:transform-none"
-    >
-      {children}
-    </div>
   );
 }

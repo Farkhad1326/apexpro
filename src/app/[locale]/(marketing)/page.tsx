@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { PrivateLink } from "@/components/private-link";
-import { buttonVariants } from "@/components/ui/button";
 import { isLocale } from "@/i18n/locales";
-import { VISUAL_ASSETS } from "@/lib/visual-assets";
+import { EcosystemMapSection } from "@/features/home/sections/ecosystem";
+import { ExerciseAtlasSection } from "@/features/home/sections/exercise-atlas";
+import { HeroSection } from "@/features/home/sections/hero-section";
+import { PersonalCabinetSection } from "@/features/home/sections/personal-cabinet";
+import { ProofOfLoadSection } from "@/features/home/sections/proof-of-load";
+import { TrainingArchitectureSection } from "@/features/home/sections/training-architecture";
+import { MagneticButton } from "@/features/home/ui/magnetic-button";
 import {
-  HeroHardwareParallax,
-  KineticFieldStage,
-} from "@/features/home/ui/kinetic-field-stage";
-import { BentoGrid, type BentoPillarItem } from "@/features/home/ui/bento-grid";
+  ScrollManifesto,
+  type ManifestoStatement,
+} from "@/features/home/ui/scroll-manifesto";
 
 type Props = Readonly<{ params: Promise<{ locale: string }> }>;
 
@@ -36,271 +39,168 @@ export default async function HomePage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations("Home");
+  const ecosystemT = await getTranslations("Home.ecosystemMap");
+  const trainingT = await getTranslations("Home.trainingArchitecture");
+  const atlasT = await getTranslations("Home.exerciseAtlas");
+  const cabinetT = await getTranslations("Home.personalCabinet");
+  const proofT = await getTranslations("Home.proofOfLoad");
   const visuals = await getTranslations("Visuals");
 
-  const heroPlates = VISUAL_ASSETS.heroBarbellPlates;
-
-  const bentoPillars: readonly BentoPillarItem[] = [
+  const manifestoStatements: readonly ManifestoStatement[] = [
     {
-      index: "01",
-      eyebrow: t("bento.strength.eyebrow"),
-      title: t("bento.strength.title"),
-      description: t("bento.strength.description"),
-      metric: t("bento.strength.metric"),
-      assetId: "bentoStrength",
-      alt: visuals("bentoStrength"),
+      id: "line-1",
+      tokens: [
+        { text: t("manifesto.s1.w1") },
+        { text: t("manifesto.s1.w2") },
+        { text: t("manifesto.s1.w3"), accent: true },
+        { text: t("manifesto.s1.w4") },
+        { text: t("manifesto.s1.w5") },
+      ],
     },
     {
-      index: "02",
-      eyebrow: t("bento.conditioning.eyebrow"),
-      title: t("bento.conditioning.title"),
-      description: t("bento.conditioning.description"),
-      metric: t("bento.conditioning.metric"),
-      assetId: "bentoConditioning",
-      alt: visuals("bentoConditioning"),
+      id: "line-2",
+      tokens: [
+        { text: t("manifesto.s2.w1") },
+        { text: t("manifesto.s2.w2") },
+        { text: t("manifesto.s2.w3") },
+        { text: t("manifesto.s2.w4"), accent: true },
+        { text: t("manifesto.s2.w5") },
+      ],
     },
     {
-      index: "03",
-      eyebrow: t("bento.biometrics.eyebrow"),
-      title: t("bento.biometrics.title"),
-      description: t("bento.biometrics.description"),
-      metric: t("bento.biometrics.metric"),
-      assetId: "bentoBiometrics",
-      alt: visuals("bentoBiometrics"),
+      id: "line-3",
+      tokens: [
+        { text: t("manifesto.s3.w1") },
+        { text: t("manifesto.s3.w2") },
+        { text: t("manifesto.s3.w3") },
+        { text: t("manifesto.s3.w4"), accent: true },
+      ],
     },
   ];
 
-  const telemetryLabels = {
-    index: "04",
-    eyebrow: t("telemetry.eyebrow"),
-    title: t("telemetry.title"),
-    description: t("telemetry.description"),
-    ephemeralBadge: t("telemetry.ephemeralBadge"),
-    loadLabel: t("telemetry.loadLabel"),
-    repsLabel: t("telemetry.repsLabel"),
-    unitKg: t("telemetry.unitKg"),
-    unitReps: t("telemetry.unitReps"),
-    decreaseLoad: t("telemetry.decreaseLoad"),
-    increaseLoad: t("telemetry.increaseLoad"),
-    decreaseReps: t("telemetry.decreaseReps"),
-    increaseReps: t("telemetry.increaseReps"),
-    volumeLabel: t("telemetry.volumeLabel"),
-    oneRmLabel: t("telemetry.oneRmLabel"),
-    epleyHint: t("telemetry.epleyHint"),
-    simulateAction: t("telemetry.simulateAction"),
-    loggedAction: t("telemetry.loggedAction"),
-    loggedStatus: t("telemetry.loggedStatus"),
-    readyStatus: t("telemetry.readyStatus"),
-  } as const;
-
-  const flowSteps = [
-    {
-      number: "01",
-      title: t("flow.catalog.title"),
-      description: t("flow.catalog.description"),
-      cta: t("flow.catalog.cta"),
-      href: `/${locale}/exercises`,
-      isPrivate: false,
-    },
-    {
-      number: "02",
-      title: t("flow.programs.title"),
-      description: t("flow.programs.description"),
-      cta: t("flow.programs.cta"),
-      href: `/${locale}/programs`,
-      isPrivate: false,
-    },
-    {
-      number: "03",
-      title: t("flow.cockpit.title"),
-      description: t("flow.cockpit.description"),
-      cta: t("flow.cockpit.cta"),
-      href: "/sign-in",
-      isPrivate: true,
-    },
+  const tickerItems = [
+    t("manifesto.ticker.item1"),
+    t("manifesto.ticker.item2"),
+    t("manifesto.ticker.item3"),
+    t("manifesto.ticker.item4"),
+    t("manifesto.ticker.item5"),
   ] as const;
 
   return (
-    <AppShell locale={locale} path="/" activeNav="home" fullBleed>
-      {/* Act 1 — Glass-Free Spatial Obsidian Hero */}
-      <KineticFieldStage backdropAlt={visuals("studioBackdrop")}>
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="space-y-6 lg:col-span-6">
-            <p className="inline-flex items-center gap-2 font-mono text-[0.6875rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-primary"
-              />
-              <span>{t("hero.eyebrow")}</span>
-            </p>
+    <AppShell
+      locale={locale}
+      path="/"
+      activeNav="home"
+      navVariant="public"
+      fullBleed
+    >
+      {/* Act 1 — Kinetic Aperture Hero (Nike Lab Chiaroscuro x Porsche Design) */}
+      <HeroSection
+        locale={locale}
+        labels={{
+          headlineLine1: t("hero.headlineLine1"),
+          headlineLine2: t("hero.headlineLine2"),
+          modeGroupLabel: t("hero.modeGroupLabel"),
+          modes: {
+            strength: {
+              label: t("hero.modes.strength.label"),
+              description: t("hero.modes.strength.description"),
+            },
+            hypertrophy: {
+              label: t("hero.modes.hypertrophy.label"),
+              description: t("hero.modes.hypertrophy.description"),
+            },
+            performance: {
+              label: t("hero.modes.performance.label"),
+              description: t("hero.modes.performance.description"),
+            },
+          },
+          startTraining: t("hero.startTraining"),
+          exploreExercises: t("hero.exploreExercises"),
+          scrollCue: t("hero.scrollCue"),
+          heroAlt: visuals("heroEditorialAlt"),
+          backdropAlt: visuals("studioBackdrop"),
+        }}
+      />
 
-            <h1 className="font-display text-[clamp(3.25rem,8vw,6.5rem)] leading-[0.94] font-bold tracking-[-0.04em] text-foreground">
-              {t("brand")}
-            </h1>
+      {/* Section 02: Unified Ecosystem (Editorial Photography Showcase & Live Specimens) */}
+      <EcosystemMapSection locale={locale} t={ecosystemT} visuals={visuals} />
 
-            <p
-              data-slot="hero-subhead"
-              className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg"
-            >
-              {t("hero.subhead")}
-            </p>
+      {/* Section 03: Training Architecture (Ready Programs ↔ Routine Builder Workbench) */}
+      <TrainingArchitectureSection
+        locale={locale}
+        t={trainingT}
+        visuals={visuals}
+      />
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+      {/* Act 4 — Scroll-Reveal Manifesto + Kinetic Ticker */}
+      <ScrollManifesto
+        ariaLabel={t("manifesto.sectionLabel")}
+        statements={manifestoStatements}
+        tickerItems={tickerItems}
+      />
+
+      {/* Section 04 — Exercise Atlas: Scroll-Scrubbed <canvas> Biomechanics Stage */}
+      <ExerciseAtlasSection locale={locale} t={atlasT} visuals={visuals} />
+
+      {/* Section 05 — Personal Cabinet & Living Nutrition Engine */}
+      <PersonalCabinetSection locale={locale} t={cabinetT} visuals={visuals} />
+
+      {/* Section 06 — Proof of Load: Swiss Architectural Performance Ledger */}
+      <ProofOfLoadSection locale={locale} t={proofT} visuals={visuals} />
+
+      {/* Act 6 — Kinetic Horizon Closing CTA */}
+      <section
+        aria-labelledby="closing-horizon-heading"
+        data-slot="closing-horizon"
+        className="relative overflow-hidden border-t border-border bg-background py-28 sm:py-36"
+      >
+        <div
+          aria-hidden="true"
+          className="kinetic-horizon-glow pointer-events-none absolute inset-0"
+        />
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-5 sm:px-8">
+          <h2
+            id="closing-horizon-heading"
+            className="max-w-3xl font-display text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[0.98] font-bold tracking-[-0.04em] text-foreground text-balance"
+          >
+            {t("closing.heading")}
+          </h2>
+
+          <p className="max-w-xl text-base leading-relaxed text-foreground/75 sm:text-lg">
+            {t("closing.subtitle")}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <MagneticButton>
               <PrivateLink
                 href="/sign-in"
                 locale={locale}
-                className={buttonVariants({
-                  variant: "primary",
-                  size: "lg",
-                  className: "min-h-11",
-                })}
+                className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-primary py-1.5 pr-1.5 pl-6 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-[background-color,transform] duration-(--motion-fast) hover:bg-primary/90 active:scale-[0.98]"
               >
                 <span>{t("hero.startTraining")}</span>
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-9 items-center justify-center rounded-full bg-primary-foreground/12 transition-transform duration-(--motion-standard) ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                >
+                  <ArrowUpRight className="size-4" strokeWidth={2} />
+                </span>
               </PrivateLink>
+            </MagneticButton>
 
-              <a
-                href={`/${locale}/exercises`}
-                data-full-document-link="true"
-                className={buttonVariants({
-                  variant: "secondary",
-                  size: "lg",
-                  className: "min-h-11",
-                })}
-              >
-                {t("hero.exerciseLibrary")}
-              </a>
-            </div>
-
-            <dl className="grid max-w-lg grid-cols-3 gap-4 border-t border-border pt-6">
-              <div>
-                <dt className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
-                  {t("hero.specs.architectureLabel")}
-                </dt>
-                <dd className="mt-1 font-mono text-xs font-medium text-foreground">
-                  {t("hero.specs.architectureValue")}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
-                  {t("hero.specs.telemetryLabel")}
-                </dt>
-                <dd className="mt-1 font-mono text-xs font-medium text-foreground">
-                  {t("hero.specs.telemetryValue")}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
-                  {t("hero.specs.languagesLabel")}
-                </dt>
-                <dd className="mt-1 font-mono text-xs font-medium text-foreground">
-                  {t("hero.specs.languagesValue")}
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="relative flex items-center justify-center lg:col-span-6">
-            <HeroHardwareParallax>
-              <Image
-                src={heroPlates.src}
-                alt={visuals("heroBarbellPlates")}
-                width={heroPlates.width}
-                height={heroPlates.height}
-                preload
-                sizes="(max-width: 1024px) 92vw, 48vw"
-                className="h-auto w-full max-w-[34rem] object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.72)]"
+            <a
+              href={`/${locale}/programs`}
+              data-full-document-link="true"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border-strong bg-surface/85 px-6 text-sm font-semibold whitespace-nowrap text-foreground transition-colors duration-(--motion-fast) hover:border-foreground/60 hover:bg-surface-raised"
+            >
+              <span>{t("closing.browsePrograms")}</span>
+              <ArrowUpRight
+                className="size-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
               />
-            </HeroHardwareParallax>
+            </a>
           </div>
-        </div>
-      </KineticFieldStage>
-
-      {/* Act 2 — Architectural 1px Hairline Bento Grid + Telemetry Playground */}
-      <section
-        aria-labelledby="home-bento-heading"
-        className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-8 sm:py-20"
-      >
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2">
-            <p className="font-mono text-[0.6875rem] font-medium tracking-[0.12em] text-muted-foreground uppercase">
-              {t("bento.eyebrow")}
-            </p>
-            <h2
-              id="home-bento-heading"
-              className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground"
-            >
-              {t("bento.title")}
-            </h2>
-          </div>
-          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-            {t("bento.subtitle")}
-          </p>
-        </div>
-
-        <BentoGrid pillars={bentoPillars} telemetryLabels={telemetryLabels} />
-      </section>
-
-      {/* Act 3 — Precision System Flow Strip */}
-      <section
-        aria-labelledby="home-flow-heading"
-        className="border-t border-border bg-surface/40"
-      >
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-8 sm:py-20">
-          <div className="mb-8 space-y-2">
-            <p className="font-mono text-[0.6875rem] font-medium tracking-[0.12em] text-muted-foreground uppercase">
-              {t("flow.eyebrow")}
-            </p>
-            <h2
-              id="home-flow-heading"
-              className="font-display text-[clamp(1.5rem,2.6vw,2.125rem)] leading-[1.12] font-bold tracking-[-0.03em] text-foreground"
-            >
-              {t("flow.title")}
-            </h2>
-          </div>
-
-          <ol className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3">
-            {flowSteps.map((step) => (
-              <li
-                key={step.number}
-                className="flex flex-col justify-between gap-6 bg-surface p-6 sm:p-7"
-              >
-                <div className="space-y-3">
-                  <span className="inline-block font-mono text-xs font-semibold tracking-[0.12em] text-primary tabular-nums">
-                    {step.number}
-                  </span>
-                  <h3 className="font-display text-lg font-semibold tracking-[-0.015em] text-foreground">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {step.description}
-                  </p>
-                </div>
-
-                <div className="pt-2">
-                  {step.isPrivate ? (
-                    <PrivateLink
-                      href={step.href}
-                      locale={locale}
-                      className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground transition-colors duration-(--motion-fast) hover:text-primary"
-                    >
-                      <span>{step.cta}</span>
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </PrivateLink>
-                  ) : (
-                    <a
-                      href={step.href}
-                      data-full-document-link="true"
-                      className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground transition-colors duration-(--motion-fast) hover:text-primary"
-                    >
-                      <span>{step.cta}</span>
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
     </AppShell>

@@ -8,84 +8,398 @@
   },
   "Home": {
     "brand": "APEXPRO",
-    "metaTitle": "Dəqiq məşq sistemi",
-    "metaDescription": "Dəqiq güc proqramlaşdırması, təsdiqlənmiş hərəkət kitabxanası və canlı sessiya telemetriyası.",
+    "metaTitle": "Kinetik güc və telemetriya",
+    "metaDescription": "Ciddi məşq üçün strukturlaşdırılmış güc proqramları, yoxlanılmış hərəkət mexanikası və canlı sessiya telemetriyası.",
     "hero": {
-      "eyebrow": "DƏQİQ MƏŞQ SİSTEMİ",
-      "subhead": "Dəqiq güc proqramlaşdırması, strukturlaşdırılmış məşq planları və real vaxt sessiya telemetriyası.",
-      "startTraining": "Məşqə başla",
-      "exerciseLibrary": "Hərəkət kitabxanası",
-      "specs": {
-        "architectureLabel": "ARXİTEKTURA",
-        "architectureValue": "Obsidian v2",
-        "telemetryLabel": "TELEMETRİYA",
-        "telemetryValue": "Set · Yük · 1RM",
-        "languagesLabel": "DİLLƏR",
-        "languagesValue": "AZ · EN"
-      }
-    },
-    "bento": {
-      "eyebrow": "MODUL ARXİTEKTURASI",
-      "title": "Hər məşq seti üçün ölçülə bilən dəqiqlik",
-      "subtitle": "Avadanlıq üzrə indekslənmiş hərəkət bələdçisi, versiyalı proqram qurucusu və diqqəti yayındırmayan sessiya telemetriyası.",
-      "strength": {
-        "eyebrow": "GÜC",
-        "title": "Proqressiv yüklənmə",
-        "description": "Açıq yük hədəfləri, təkrar aralığı, istirahət müddəti və RIR göstəriciləri ilə qurulan ştanq və qantel proqramları.",
-        "metric": "YÜK + TƏKRAR"
+      "headlineLine1": "YÜK ALTINDA",
+      "headlineLine2": "TAM DƏQİQLİK.",
+      "modeGroupLabel": "Məşq rejimi seçimi",
+      "modes": {
+        "strength": {
+          "label": "GÜC",
+          "description": "Strukturlaşdırılmış baza güc blokları, dəqiq yük proqressiyası və canlı Epley 1RM telemetriyası."
+        },
+        "hypertrophy": {
+          "label": "HİPERTROFİYA",
+          "description": "Hədəfli əzələ həcmi arxitekturası, nizamlı təkrar aralıqları və yoxlanılmış sessiya tonnajı."
+        },
+        "performance": {
+          "label": "PERFORMANS",
+          "description": "Partlayıcı çıxış izləməsi, dəqiq istirahət ritmi və səs-küysüz platforma icrası."
+        }
       },
-      "conditioning": {
-        "eyebrow": "DÖZÜMLÜLÜK",
-        "title": "İş tutumu və ritm",
-        "description": "Girya, müddət və məsafə əsaslı sessiyalar üçün qeyri-müəyyənlik olmadan vahid qeydiyyat müqavilələri.",
-        "metric": "MÜDDƏT + MƏSAFƏ"
-      },
-      "biometrics": {
-        "eyebrow": "BİOMETRİKA",
-        "title": "Şəxsi ölçmə jurnalı",
-        "description": "UTC vaxt möhürlü bədən çəkisi, çevrə müşahidələri və itkisiz metrik/imperial vahid çevrilməsi.",
-        "metric": "KG · CM · UTC"
-      }
+      "startTraining": "Məşqə Başla",
+      "exploreExercises": "Hərəkət Kataloqu",
+      "scrollCue": "Canlı kabinəyə keç"
     },
-    "telemetry": {
-      "eyebrow": "CANLI TELEMETRİYA SINAĞI",
-      "title": "Daxil olmadan əvvəl kabinə dəqiqliyini yoxlayın",
-      "description": "Yükü və təkrar sayını tənzimləyin; set həcmi və Epley təxmini 1RM göstəriciləri anında yenilənir.",
-      "ephemeralBadge": "YALNIZ ÖNİZLƏMƏ",
-      "loadLabel": "Əlavə yük",
-      "repsLabel": "Təkrarlar",
+    "cockpit": {
+      "heading": "Ağır məşqlər üçün hazırlanan canlı kabinə.",
+      "subtitle": "Yükü tənzimləyin, hər seti qeyd edin; sessiya həcmi və Epley 1RM göstəriciləri daxil olmadan əvvəl canlı hesablansın.",
+      "ephemeralTag": "CANLI ÖNİZLƏMƏ",
+      "exerciseTabsLabel": "Nümunə məşq hərəkətləri",
+      "setColumnLabel": "Set",
+      "loadColumnLabel": "Yük",
+      "repsColumnLabel": "Təkrar",
+      "statusColumnLabel": "Qeyd",
       "unitKg": "kg",
       "unitReps": "təkrar",
       "decreaseLoad": "Yükü 2.5 kg azalt",
       "increaseLoad": "Yükü 2.5 kg artır",
       "decreaseReps": "Təkrar sayını 1 azalt",
       "increaseReps": "Təkrar sayını 1 artır",
-      "volumeLabel": "Set həcmi",
-      "oneRmLabel": "Təxmini 1RM",
-      "epleyHint": "Epley təxmini: yük × (1 + təkrar / 30) — müvəqqəti önizləmə, heç nə saxlanılmır.",
-      "simulateAction": "Set qeydini sına",
-      "loggedAction": "Set qeyd olundu",
-      "loggedStatus": "Önizləmə seti təsdiqləndi. Heç bir şəxsi məlumat saxlanılmır.",
-      "readyStatus": "Real vaxt set telemetriyasını görmək üçün yükü və ya təkrarları dəyişin."
-    },
-    "flow": {
-      "eyebrow": "SİSTEM AXINI",
-      "title": "Kitabxanadan canlı məşqə üç dəqiq mərhələ",
-      "catalog": {
-        "title": "Kataloq",
-        "description": "Təsdiqlənmiş ikidilli hərəkətləri əzələ iştirakı, tələb olunan avadanlıq və qeydiyyat üsuluna görə süzgəcdən keçirin.",
-        "cta": "Hərəkət kitabxanasını aç"
-      },
-      "programs": {
-        "title": "Proqramlar",
-        "description": "Yoxlanılmış ictimai şablonları araşdırın, müstəqil surət köçürün və ya öz çoxgünlük rutininizi qurun.",
-        "cta": "Proqramlara bax"
-      },
-      "cockpit": {
-        "title": "Canlı kabinə",
-        "description": "Aktiv proqramınızdan məşqə başlayın, hər seti cədvəl dəqiqliyi ilə qeyd edin və tarixçənizi izləyin.",
-        "cta": "Məşq üçün daxil ol"
+      "logSetAction": "Seti qeyd et",
+      "loggedAction": "Qeyd olundu",
+      "sessionVolumeLabel": "Sessiya həcmi",
+      "peakOneRmLabel": "Təxmini 1RM",
+      "setsCompletedLabel": "Tamamlanan set",
+      "epleyFormulaNote": "Epley düsturu: yük × (1 + təkrar / 30). Yalnız canlı önizləmədir, məlumat saxlanılmır.",
+      "statusLogged": "Önizləmə seti təsdiqləndi. Real sessiyalar üçün daxil olun.",
+      "statusReady": "Canlı telemetriyanı görmək üçün yükü və ya təkrarı dəyişib seti qeyd edin.",
+      "exercises": {
+        "bench": {
+          "name": "Ştanqla sinə itələmə",
+          "muscle": "Sinə · Üfüqi itələmə",
+          "target": "3 × 5–8"
+        },
+        "pullup": {
+          "name": "Əlavə yüklü turnik dartınması",
+          "muscle": "Kürək · Şaquli dartma",
+          "target": "3 × 5–8"
+        },
+        "rdl": {
+          "name": "Rumın dartması",
+          "muscle": "Arxa zəncir · Çanaq əyilməsi",
+          "target": "3 × 6–8"
+        }
       }
+    },
+    "ecosystemMap": {
+      "headingLine1": "Beş ayrı tətbiqə son.",
+      "headingLine2": "Tək performans sistemi.",
+      "tablistLabel": "APEXPRO ekosistem modulları",
+      "canvasAriaLabel": "APEXPRO ekosisteminin altı fiziki modul artefaktı",
+      "scrollCue": "SÜRÜŞDÜR VƏ KƏŞF ET ↓",
+      "swipeHint": "Keçid üçün sürüşdür",
+      "statusLabels": {
+        "live": "V2-DƏ CANLI",
+        "roadmap": "EKOSİSTEM MODULU · NÖVBƏTİ MƏRHƏLƏ"
+      },
+      "modules": {
+        "programs": {
+          "title": "Hazır Proqramlar",
+          "subtitle": "Proqressiv yük artımı və bərpa ritmi ilə sınanmış 3 və 4 günlük güc blokları.",
+          "specLine": "TAM BƏDƏN 3× · 4× GÜC BLOKLARI",
+          "calloutTitle": "HAZIR PROQRAMLAR",
+          "calloutMeta": "8 HƏFTƏ"
+        },
+        "builder": {
+          "title": "Proqram Qurucusu",
+          "subtitle": "Hərəkət Atlasından öz məşq günlərini, set sxemini və istirahət ritmini yığ.",
+          "specLine": "MODUL GÜNLƏRİ · SET × TƏKRAR · İSTİRAHƏT",
+          "calloutTitle": "PROQRAM QURUCUSU",
+          "calloutMeta": "GÜN · SET · RİTM"
+        },
+        "exercises": {
+          "title": "Hərəkət Atlası",
+          "subtitle": "Əsas əzələ aktivasiyası, avadanlıq tələbi və qeydiyyat qaydası ilə yoxlanılmış baza.",
+          "specLine": "ƏSAS · SİNERGİST · AVADANLIQ FİLTRİ",
+          "calloutTitle": "HƏRƏKƏT ATLASI",
+          "calloutMeta": "BİOMEXANİKA"
+        },
+        "nutrition": {
+          "title": "Qidalanma Sistemi",
+          "subtitle": "Aktiv məşq yükünə uyğun kalibrlənmiş gündəlik kalori və makro qidalanma mühərriki.",
+          "specLine": "KALORİ · ZÜLAL · KARBOHİDRAT · YAĞ",
+          "calloutTitle": "QİDALANMA SİSTEMİ",
+          "calloutMeta": "KALORİ · MAKRO"
+        },
+        "cabinet": {
+          "title": "Şəxsi Kabinet",
+          "subtitle": "Canlı sessiya qeydləri, rekord dinamikası və növbəti mərhələdə məşqçi-tələbə kabineti.",
+          "specLine": "1RM DİNAMİKASI · MƏŞQÇİ VƏ TƏLƏBƏ · NÖVBƏTİ MƏRHƏLƏ",
+          "calloutTitle": "ŞƏXSİ KABİNET",
+          "calloutMeta": "MƏŞQÇİ · TƏLƏBƏ"
+        },
+        "store": {
+          "title": "APEXPRO Lab Mağaza",
+          "subtitle": "Ağır güc blokları üçün seçilmiş karbon kəmərlər, polad şeykerlər və performans avadanlığı.",
+          "specLine": "KARBON KƏMƏR · POLAD ŞEYKER · SEÇİLMİŞ SERİYA",
+          "calloutTitle": "LAB MAĞAZA",
+          "calloutMeta": "NÖVBƏTİ MƏRHƏLƏ"
+        }
+      },
+      "actions": {
+        "openPrograms": "Proqramlara Keç",
+        "openBuilder": "Proqram Qurucusunu Aç",
+        "openExercises": "Hərəkət Atlasını Aç",
+        "openCabinet": "Şəxsi Kabinetə Keç",
+        "roadmapPill": "Ekosistem Modulu · Növbəti Mərhələ",
+        "jumpNextLive": "Növbəti canlı modul"
+      }
+    },
+    "trainingArchitecture": {
+      "headingLine1": "YÜKÜ",
+      "headingLine2": "FORMALAŞDIR.",
+      "modesLabel": "Məşq yükü profilləri",
+      "modes": {
+        "fullBody": "Tam Bədən 3×",
+        "upperLower": "Yuxarı / Aşağı 4×",
+        "strengthPeak": "Güc Piki",
+        "custom": "Fərdi Qurucu"
+      },
+      "muscles": {
+        "chest": "Sinə",
+        "upperBack": "Yuxarı Kürək",
+        "quads": "Ayaqlar",
+        "arms": "Qollar",
+        "core": "Gövdə"
+      },
+      "setsUnit": "SET",
+      "setsPerWeek": "SET / HƏFTƏ",
+      "whisperLine1": "HƏRƏKƏT TƏYİN ETMƏK ÜÇÜN",
+      "whisperLine2": "ƏZƏLƏ ZONASINA KLİKLƏ",
+      "sculptureAriaLabel": "İnteraktiv 3D anatomik əzələ yükü heykəli",
+      "calloutsGroupLabel": "Əzələ zonası həcm göstəriciləri",
+      "inspector": {
+        "weeklyVolume": "HƏFTƏLİK YÜK",
+        "assignedLifts": "TƏYİN EDİLMİŞ HƏRƏKƏTLƏR",
+        "cycleLift": "Hərəkəti Dəyiş",
+        "decreaseSets": "Həftəlik set sayını azalt",
+        "increaseSets": "Həftəlik set sayını artır",
+        "close": "Əzələ panelini bağla",
+        "customActiveNote": "Fərdi Qurucu aktivdir",
+        "zoneSelectorLabel": "Əzələ zonasını seç"
+      },
+      "exercises": {
+        "barbellBench": "Ştanqla sinə itələmə",
+        "inclineDbPress": "Maili qantel itələmə",
+        "weightedDip": "Yüklü paralel itələmə",
+        "weightedPullup": "Yüklü turnik dartınması",
+        "chestSupportedRow": "Dayaqlı kürək dartması",
+        "pendlayRow": "Pendley ştanq dartması",
+        "backSquat": "Ştanqla çömbəlmə",
+        "hackSquat": "Hak çömbəlməsi",
+        "bulgarianSplitSquat": "Bolqar çömbəlməsi",
+        "inclineCurl": "Maili qantel bükülməsi",
+        "overheadTriceps": "Başüstü blok triseps",
+        "hammerCurl": "Çəkic tutuş biseps",
+        "hangingLegRaise": "Turnikdə ayaq qaldırma",
+        "abWheelRollout": "Qarın çarxı açılışı",
+        "cableWoodchop": "Blokla gövdə sabitləmə"
+      },
+      "actions": {
+        "explorePrograms": "Proqramlara Bax",
+        "openBuilder": "Tam Qurucunu Aç"
+      }
+    },
+    "manifesto": {
+      "sectionLabel": "Performans manifesti",
+      "s1": {
+        "w1": "Qazanılan",
+        "w2": "hər",
+        "w3": "kiloqram",
+        "w4": "dəqiq",
+        "w5": "sübutdur."
+      },
+      "s2": {
+        "w1": "Səs-küysüz",
+        "w2": "mühit,",
+        "w3": "yalnız",
+        "w4": "ölçülən",
+        "w5": "inkişaf."
+      },
+      "s3": {
+        "w1": "Hər",
+        "w2": "setdə",
+        "w3": "tam",
+        "w4": "nəzarət."
+      },
+      "ticker": {
+        "item1": "YÜK × TƏKRAR",
+        "item2": "PROQRESSİV YÜKLƏNMƏ",
+        "item3": "SIFIR YAYINMA",
+        "item4": "OBSİDİAN TELEMETRİYA",
+        "item5": "YOXLANILMIŞ MEXANİKA"
+      }
+    },
+    "exerciseAtlas": {
+      "headingLine1": "MEXANİKANI",
+      "headingLine2": "MƏNİMSƏ.",
+      "liftSelectorLabel": "Baza hərəkətləri seçimi",
+      "canvasAriaLabel": "Biomexaniki hərəkət trayektoriyası və oynaq bucağı səhnəsi",
+      "cta": "Hərəkət Atlasına Bax",
+      "controls": {
+        "playRep": "Təkrarı Oynat",
+        "pauseRep": "Fasilə",
+        "scrubberAriaLabel": "Təkrar irəliləyişi tənzimləyicisi"
+      },
+      "phases": {
+        "eccentric": "EKSENTRİK",
+        "depth": "DƏRİNLİK",
+        "concentric": "QALXMA"
+      },
+      "lifts": {
+        "squat": {
+          "name": "Ştanqla Çömbəlmə",
+          "equipmentLine": "AVADANLIQ · ŞTANQ + RƏF",
+          "trackingLine": "QEYDİYYAT · YÜK × TƏKRAR",
+          "mobileSummary": "ÖN BUD · SAĞRI · TEMPO 3-1-X-0",
+          "angleLabel": "DƏRİNLİK",
+          "callouts": {
+            "primary": "ÖN BUD · ƏSAS",
+            "synergist": "SAĞRI · KÖMƏKÇİ",
+            "tempo": "TEMPO 3-1-X-0"
+          }
+        },
+        "rdl": {
+          "name": "Rumın Dartması",
+          "equipmentLine": "AVADANLIQ · OLİMPİYA ŞTANQI",
+          "trackingLine": "QEYDİYYAT · YÜK × TƏKRAR",
+          "mobileSummary": "ARXA BUD · SAĞRI · TEMPO 3-1-X-0",
+          "angleLabel": "ƏYİLMƏ",
+          "callouts": {
+            "primary": "ARXA BUD · ƏSAS",
+            "synergist": "SAĞRI · KÖMƏKÇİ",
+            "tempo": "TEMPO 3-1-X-0"
+          }
+        },
+        "incline": {
+          "name": "Maili Ştanq İtələmə",
+          "equipmentLine": "AVADANLIQ · ŞTANQ + SKAMYA",
+          "trackingLine": "QEYDİYYAT · YÜK × TƏKRAR",
+          "mobileSummary": "YUXARI SİNƏ · TRİSEPS · TEMPO 3-1-X-0",
+          "angleLabel": "SİNƏ",
+          "callouts": {
+            "primary": "YUXARI SİNƏ · ƏSAS",
+            "synergist": "TRİSEPS · KÖMƏKÇİ",
+            "tempo": "TEMPO 3-1-X-0"
+          }
+        },
+        "pullup": {
+          "name": "Yüklü Turnik Dartınması",
+          "equipmentLine": "AVADANLIQ · TURNİK + KƏMƏR",
+          "trackingLine": "QEYDİYYAT · YÜK × TƏKRAR",
+          "mobileSummary": "GENİŞ KÜRƏK · BİSEPS · TEMPO X-1-3-0",
+          "angleLabel": "ZİRVƏ",
+          "callouts": {
+            "primary": "GENİŞ KÜRƏK · ƏSAS",
+            "synergist": "BİSEPS · KÖMƏKÇİ",
+            "tempo": "TEMPO X-1-3-0"
+          }
+        }
+      }
+    },
+    "personalCabinet": {
+      "headingLine1": "KABİNETİ",
+      "headingLine2": "YANACAQLA.",
+      "subtitle": "Qidalanma, məşq arxivi və gələcək məşqçi əlaqəsi: şəxsi kabinetdə vahid sistem.",
+      "modeTablistLabel": "Şəxsi kabinet modulları",
+      "loadTierGroupLabel": "Gündəlik məşq yükü kalibrasiyası",
+      "ingredientSelectorLabel": "Qida zonası optik skaneri",
+      "canvasAriaLabel": "Şəxsi kabinetin canlı qidalanma optik skaneri, PR dinamikası və məşqçi sinxronizasiya səhnəsi",
+      "cta": "Şəxsi Kabinetə Keç",
+      "modes": {
+        "nutrition": {
+          "title": "Qidalanma Sistemi",
+          "tag": "Ekosistem Modulu"
+        },
+        "prVault": {
+          "title": "PR & Məşq Arxivi",
+          "tag": "V2-də Canlı"
+        },
+        "coachSync": {
+          "title": "Məşqçi & Tələbə",
+          "tag": "Növbəti Mərhələ"
+        }
+      },
+      "loadTiers": {
+        "recovery": "İstirahət Günü",
+        "upper": "Yuxarı Bədən",
+        "legs": "Ağır Ayaq Günü"
+      },
+      "units": {
+        "kcal": "KCAL",
+        "proteinShort": "ZÜL",
+        "carbsShort": "KARB",
+        "fatsShort": "YAĞ",
+        "weeksSummary": "+17.5 KG · 8 HƏFTƏ",
+        "coachSummary": "ATLET ↔ MƏŞQÇİ · NÖVBƏTİ MƏRHƏLƏ"
+      },
+      "mobileIngredients": {
+        "steak": "Steyk",
+        "broccolini": "Brokkoli",
+        "avocado": "Avokado",
+        "carafe": "Su / Kreatin"
+      },
+      "hud": {
+        "hotspots": {
+          "steak": {
+            "label": "MAL ƏTİ STEYKİ",
+            "metricPrefix": "ZÜLAL"
+          },
+          "broccolini": {
+            "label": "BROKKOLİ · QARA DÜYÜ",
+            "metricPrefix": "KARBOHİDRAT"
+          },
+          "avocado": {
+            "label": "AVOKADO",
+            "metricPrefix": "SAĞLAM YAĞ"
+          },
+          "carafe": {
+            "label": "TÜND ŞÜŞƏ QRAFİN",
+            "metricPrefix": "HİDRASİYA",
+            "creatineTag": "KREATİN"
+          }
+        },
+        "prVault": {
+          "squatLabel": "ÇÖMBƏLMƏ",
+          "rdlLabel": "RDL",
+          "consistencyLabel": "DAVAMLILIQ",
+          "progressionDeltaLabel": "+17.5 KG · 8 HƏFTƏ"
+        },
+        "coachSync": {
+          "athleteNodeLabel": "ATLET YÜKÜ · CANLI",
+          "coachNodeLabel": "MƏŞQÇİ PROQRAMI · NÖVBƏTİ MƏRHƏLƏ",
+          "lockStatusLabel": "MAQNİT SİNXRONİZASİYA"
+        }
+      }
+    },
+    "proofOfLoad": {
+      "chapterIndex": "06",
+      "headingLine1": "YÜKÜN",
+      "headingLine2": "SÜBUTU.",
+      "profilesTablistLabel": "Atlet blok profilləri",
+      "canvasAriaLabel": "3D Lidar bədən rekonstruksiya kamerası",
+      "weekPrefix": "HƏFTƏ",
+      "sessionsUnit": "MƏŞQ",
+      "weightLabel": "ÇƏKİ",
+      "cta": "Blokuna Başla",
+      "disclaimer": "İllüstrativ blok proqresi · real nəticə intizam və yükdən asılıdır",
+      "hud": {
+        "sliderLabel": "Rekonstruksiya lazer müstəvisi",
+        "reconstructionLabel": "REKONSTRUKSİYA",
+        "weekShortPrefix": "W",
+        "reducedModeGroupLabel": "Həftə vəziyyəti seçimi"
+      },
+      "profiles": {
+        "profile01": {
+          "title": "Güc & Kütlə",
+          "meta": "16 Həftə · Kişi"
+        },
+        "profile02": {
+          "title": "Rekompozisiya & Tonus",
+          "meta": "12 Həftə · Qadın"
+        },
+        "profile03": {
+          "title": "Atletik Definisiya",
+          "meta": "16 Həftə · Kişi"
+        }
+      }
+    },
+    "closing": {
+      "heading": "Platformaya tam aydınlıqla çıxın.",
+      "subtitle": "Strukturlaşdırılmış proqramlara qoşulmaq və hər işçi seti real vaxtda qeyd etmək üçün daxil olun.",
+      "browsePrograms": "Proqramlara bax"
     }
   },
   "Shell": {
@@ -109,12 +423,15 @@
     "nav": {
       "exercises": "Hərəkətlər",
       "programs": "Proqramlar",
+      "liveCockpit": "Canlı kabinə",
+      "builder": "Qurucu",
       "myPrograms": "Proqramlarım",
       "workouts": "Məşqlər",
       "profile": "Profil",
       "editorial": "Redaksiya"
     },
     "mobileNav": {
+      "home": "Ana səhifə",
       "exercises": "Hərəkət",
       "programs": "Proqram",
       "myPrograms": "Mənim",
@@ -123,11 +440,26 @@
     }
   },
   "Visuals": {
-    "heroBarbellPlates": "Cilalanmış mat obsidian Olimpiya ştanq qolu və kalibrlənmiş çəki diskləri",
-    "bentoStrength": "Tünd anodlaşdırılmış titan tırtıllı qantel başlığı",
-    "bentoConditioning": "Mat karbon lifli və çuqun yarış giryası",
-    "bentoBiometrics": "Dəqiq tünd titan biomexaniki ölçmə ştangensirkulu",
-    "studioBackdrop": "Minimalist tünd obsidian memarlıq studiyası fonu"
+    "heroEditorialAlt": "Tünd məşq studiyasında təbaşirli əlləri ilə yüklənmiş Olimpiya ştanqını tutan idmançı",
+    "studioBackdrop": "Minimalist tünd obsidian memarlıq studiyası fonu",
+    "ecosystemProgramsAlt": "Qara boşluqda soyuq üst işıq altında pilləli ardıcıllıqla asılı qalan 25 KG, 20 KG və 15 KG kalibrlənmiş üç mat qara Olimpiya polad çəki diski",
+    "ecosystemBuilderAlt": "Qara boşluqda maqnit yuvalarının üzərində iki tünd fırçalanmış polad blok asılı qalan anodlaşdırılmış mat qara alüminium modul proqram qurucu lövhəsi",
+    "ecosystemAtlasAlt": "Qara boşluqda incə maqnezium təbaşiri zərrələri ilə çarpaz asılı qalan tırtıllı xrom və mat qara Olimpiya ştanq qolu",
+    "ecosystemNutritionAlt": "Qara boşluqda kənarları soyuq studiya işığı ilə vurğulanan minimalist mat qara obsidian keramika qab",
+    "ecosystemCabinetAlt": "Qara boşluqda tünd fırçalanmış polad çərçivəli mat qara titan xronoqraf performans saatı korpusu",
+    "ecosystemStoreAlt": "Qara boşluqda anodlaşdırılmış qara polad kilidi ilə halqa şəklində asılı qalan mat qara karbon dəri ağırlıq kəməri",
+    "trainingAnatomyAlt": "Tünd obsidian fonda aktiv əzələ zonaları işıqlandırılan, incə hissəcik və əzələ liflərindən qurulmuş ön anatomik heykəl",
+    "atlasSquatAlt": "Tünd studiya işığı altında yüklənmiş Olimpiya ştanqı ilə çömbəlmə icra edən güc idmançısı",
+    "atlasRdlAlt": "Tünd performans studiyasında Olimpiya ştanqı ilə Rumın dartması icra edən güc idmançısı",
+    "atlasInclineAlt": "Tünd studiyada maili skamyada yüklənmiş ştanqla yuxarı sinə itələmə icra edən idmançı",
+    "atlasPullupAlt": "Tünd studiyada əlavə çəki kəməri ilə şaquli turnik dartınması icra edən güc idmançısı",
+    "cabinetNutritionAlt": "Tünd obsidian səthdə mat qara keramika qabda dilimlənmiş mal əti steyki, közlənmiş brokkoli, qara düyü, avokado və tünd şüşə su qrafini",
+    "proofBlock01BeforeAlt": "Tünd studiya boşluğunda 1-ci həftə başlanğıc vəziyyətində dayanan 74 kiloqramlıq kişi güc idmançısının beldən yuxarı portreti",
+    "proofBlock01AfterAlt": "Tünd studiya boşluğunda 16-cı həftə sonunda daha dolğun çiyin, sinə və qol kütləsi ilə 80 kiloqramlıq həmin kişi güc idmançısının portreti",
+    "proofBlock02BeforeAlt": "Tünd studiya boşluğunda mat qara idman geyimində 1-ci həftə başlanğıc vəziyyətində dayanan 63 kiloqramlıq qadın idmançının beldən yuxarı portreti",
+    "proofBlock02AfterAlt": "Tünd studiya boşluğunda 12-ci həftə rekompozisiya sonunda daha incə bel və relyefli çiyin-qol xətləri ilə 58 kiloqramlıq həmin qadın idmançının portreti",
+    "proofBlock03BeforeAlt": "Tünd studiya boşluğunda 1-ci həftə başlanğıc vəziyyətində dayanan 89 kiloqramlıq kişi idmançısının beldən yuxarı portreti",
+    "proofBlock03AfterAlt": "Tünd studiya boşluğunda 16-cı həftə definisiya sonunda kəskin çənə, sinə və qarın relyefi ilə 79 kiloqramlıq həmin kişi idmançısının portreti"
   },
   "Error": {
     "title": "Xəta baş verdi",

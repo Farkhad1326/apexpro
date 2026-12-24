@@ -47,6 +47,7 @@
     color-scheme: dark;
     background-color: var(--background);
     color: var(--foreground);
+    scroll-behavior: smooth;
   }
 
   body {
@@ -87,145 +88,171 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Authentic Apple iOS Liquid Glass Navigation Chrome
- * Strictly scoped to Desktop Top Floating Capsule Navbar & Mobile Thumb Dock.
- * Zero generic milky frosted glassmorphism. */
-.liquid-glass-capsule {
-  position: relative;
-  isolation: isolate;
-  border-radius: 9999px;
-  padding: 6px;
-  background: rgba(16, 18, 22, 0.3);
-  backdrop-filter: blur(12px) saturate(185%) brightness(1.06);
-  -webkit-backdrop-filter: blur(12px) saturate(185%) brightness(1.06);
-  box-shadow:
-    inset 0 1px 0.75px rgba(255, 255, 255, 0.45),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.14),
-    inset -1px -1px 3px color-mix(in srgb, var(--brand) 12%, transparent),
-    0 0 0 0.5px rgba(255, 255, 255, 0.14),
-    0 14px 36px rgba(0, 0, 0, 0.55),
-    0 2px 8px rgba(0, 0, 0, 0.35);
-}
-
-.liquid-glass-capsule::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    138deg,
-    rgba(255, 255, 255, 0.52) 0%,
-    rgba(255, 255, 255, 0.16) 24%,
-    rgba(255, 255, 255, 0.03) 56%,
-    color-mix(in srgb, var(--brand) 14%, transparent) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-
-@supports (backdrop-filter: url("#apex-liquid-glass-refract")) {
-  html[data-liquid-glass-refract="ready"] .liquid-glass-capsule {
-    backdrop-filter: url("#apex-liquid-glass-refract") blur(12px) saturate(185%)
-      brightness(1.06);
-  }
-}
-
-/* Concentric inner active glass droplet inside .liquid-glass-capsule */
-.liquid-glass-droplet {
-  border-radius: 9999px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.35),
-    inset 0 -0.5px 1px rgba(255, 255, 255, 0.12),
-    0 2px 8px rgba(0, 0, 0, 0.28);
-}
-
-/* Mobile compact top bar (< md) with reduced-transparency solid fallback */
-.liquid-glass-mobile-bar {
-  background-color: color-mix(in srgb, var(--background) 95%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .liquid-glass-mobile-bar {
-    background-color: var(--background);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .liquid-glass-capsule,
-  html[data-liquid-glass-refract="ready"] .liquid-glass-capsule {
-    background: var(--surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 1px solid var(--border-strong);
+/* Optical web approximation of Apple iOS 26 / visionOS Liquid Glass
+ * (navigation chrome only — zero glassmorphism on page content).
+ * Preserves ~80-85% background detail through a crystal-clear optical center
+ * while per-capsule Snell meniscus filters refract and prism-tint only the rim. */
+@layer components {
+  .liquid-glass-capsule {
+    --liquid-glass-filter: url("#apex-liquid-glass-refract");
+    position: relative;
+    isolation: isolate;
+    border-radius: 9999px;
+    padding: 6px;
+    background: rgba(10, 12, 16, 0.22);
+    /* Non-Chromium fallback (Safari, Firefox, iOS): crisp low-blur crystal glass */
+    backdrop-filter: blur(4px) saturate(190%) contrast(1.06) brightness(1.08);
+    -webkit-backdrop-filter: blur(4px) saturate(190%) contrast(1.06)
+      brightness(1.08);
     box-shadow:
-      0 10px 28px rgba(0, 0, 0, 0.5),
-      0 2px 6px rgba(0, 0, 0, 0.3);
+      inset 0 1px 0.75px rgba(255, 255, 255, 0.42),
+      inset 0 -1px 1.5px rgba(255, 255, 255, 0.14),
+      inset 1px 0 1px rgba(255, 255, 255, 0.12),
+      inset -1px 0 1.25px rgba(186, 224, 255, 0.12),
+      inset 0 -1.5px 3px color-mix(in srgb, var(--brand) 10%, transparent),
+      0 0 0 0.5px rgba(255, 255, 255, 0.16),
+      0 18px 42px rgba(0, 0, 0, 0.52),
+      0 4px 12px rgba(0, 0, 0, 0.34);
   }
 
+  /* Dual-directional 1px specular catchlight rim */
   .liquid-glass-capsule::before {
-    display: none;
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      138deg,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(255, 255, 255, 0.16) 24%,
+      rgba(255, 255, 255, 0.04) 52%,
+      rgba(190, 224, 255, 0.14) 78%,
+      color-mix(in srgb, var(--brand) 16%, rgba(255, 255, 255, 0.22)) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
   }
 
+  /* Subtle top curved-glass specular glaze (keeps central transmission clear) */
+  .liquid-glass-capsule::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(255, 255, 255, 0.015) 36%,
+      transparent 56%
+    );
+  }
+
+  /* Desktop Chromium: real-time Snell refraction + RGB chromatic rim dispersion */
+  @supports (backdrop-filter: url("#apex-liquid-glass-refract")) {
+    html[data-liquid-glass-refract="ready"] .liquid-glass-capsule,
+    .liquid-glass-capsule[data-glass-refract="ready"] {
+      backdrop-filter: var(--liquid-glass-filter) blur(1.75px) saturate(180%)
+        contrast(1.06) brightness(1.06);
+    }
+  }
+
+  /* Concentric floating inner optical glass lens indicator */
   .liquid-glass-droplet {
-    background: var(--surface-raised);
-    border: 1px solid var(--border-strong);
-    box-shadow: none;
+    border-radius: 9999px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.07) 58%,
+      rgba(255, 255, 255, 0.12) 100%
+    );
+    box-shadow:
+      inset 0 1px 0.75px rgba(255, 255, 255, 0.44),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+      0 0 0 0.5px rgba(255, 255, 255, 0.18),
+      0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Floating mobile top header container (< md) */
+  .liquid-glass-mobile-bar {
+    background-color: transparent;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .liquid-glass-mobile-bar {
+      background-color: transparent;
+    }
+
+    .liquid-glass-capsule,
+    html[data-liquid-glass-refract="ready"] .liquid-glass-capsule,
+    .liquid-glass-capsule[data-glass-refract="ready"] {
+      background: var(--surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.5),
+        0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .liquid-glass-capsule::before,
+    .liquid-glass-capsule::after {
+      display: none;
+    }
+
+    .liquid-glass-droplet {
+      background: var(--surface-raised);
+      border: 1px solid var(--border-strong);
+      box-shadow: none;
+    }
   }
 }
 
-/* Solid matte architectural Bento tile with pointer-tracked hairline edge glint
- * (zero glassmorphism; glint disabled under prefers-reduced-motion). */
-.bento-matte-tile {
-  position: relative;
-  background-color: var(--surface);
-  transition: border-color var(--motion-standard) ease;
+/* Act 4 architectural ticker: GPU transform glide, paused cleanly under reduced motion */
+@keyframes kinetic-ticker-glide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-.bento-matte-tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    260px circle at var(--bento-x, 50%) var(--bento-y, 50%),
-    color-mix(in srgb, var(--brand) 38%, transparent),
-    transparent 70%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  transition: opacity var(--motion-standard) ease;
+.kinetic-ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: kinetic-ticker-glide 36s linear infinite;
 }
 
-.bento-matte-tile:hover::after {
-  opacity: 1;
+.kinetic-ticker-track:hover {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bento-matte-tile::after {
-    display: none;
+  .kinetic-ticker-track {
+    animation: none;
+    transform: none;
+    will-change: auto;
   }
+}
+
+/* Act 6 closing Kinetic Horizon radial glow (strictly derived from --brand) */
+.kinetic-horizon-glow {
+  background: radial-gradient(
+    75% 85% at 50% 100%,
+    color-mix(in srgb, var(--brand) 16%, transparent) 0%,
+    color-mix(in srgb, var(--brand) 5%, transparent) 38%,
+    transparent 72%
+  );
 }

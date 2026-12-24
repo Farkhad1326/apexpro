@@ -33,16 +33,18 @@ test("root honors only a valid remembered locale", async ({
   await expect(page).toHaveURL(/\/az$/);
 });
 
-for (const [locale, metaTitle, subhead] of [
+for (const [locale, metaTitle, headline, subhead] of [
   [
     "az",
-    "Dəqiq məşq sistemi",
-    "Dəqiq güc proqramlaşdırması, strukturlaşdırılmış məşq planları və real vaxt sessiya telemetriyası.",
+    "Kinetik güc və telemetriya",
+    "YÜK ALTINDA TAM DƏQİQLİK.",
+    "Strukturlaşdırılmış baza güc blokları, dəqiq yük proqressiyası və canlı Epley 1RM telemetriyası.",
   ],
   [
     "en",
-    "Precision training system",
-    "Precision strength programming, structured training plans, and live session telemetry.",
+    "Kinetic strength & telemetry",
+    "PRECISION UNDER LOAD.",
+    "Structured heavy compound blocks, calibrated load progression, and live Epley 1RM telemetry.",
   ],
 ] as const) {
   test(`${locale} renders localized HTML and metadata without browser errors`, async ({
@@ -56,7 +58,7 @@ for (const [locale, metaTitle, subhead] of [
     const response = await page.goto(`/${locale}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("APEXPRO");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(headline);
     await expect(page.locator('[data-slot="hero-subhead"]')).toHaveText(
       subhead,
     );
@@ -84,8 +86,8 @@ for (const [locale, metaTitle, subhead] of [
     );
     await expect(page.locator('[data-slot="hero-subhead"]')).toHaveText(
       locale === "az"
-        ? "Precision strength programming, structured training plans, and live session telemetry."
-        : "Dəqiq güc proqramlaşdırması, strukturlaşdırılmış məşq planları və real vaxt sessiya telemetriyası.",
+        ? "Structured heavy compound blocks, calibrated load progression, and live Epley 1RM telemetry."
+        : "Strukturlaşdırılmış baza güc blokları, dəqiq yük proqressiyası və canlı Epley 1RM telemetriyası.",
     );
     await page.goto("/");
     await expect(page).toHaveURL(
@@ -183,15 +185,17 @@ test("localized content remains available without JavaScript", async ({
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:3000/en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("APEXPRO");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "PRECISION UNDER LOAD.",
+  );
   await expect(page.locator('[data-slot="hero-subhead"]')).toHaveText(
-    "Precision strength programming, structured training plans, and live session telemetry.",
+    "Structured heavy compound blocks, calibrated load progression, and live Epley 1RM telemetry.",
   );
   await page
     .getByRole("link", { name: "Azərbaycan dili", exact: true })
     .click();
   await expect(page.locator('[data-slot="hero-subhead"]')).toHaveText(
-    "Dəqiq güc proqramlaşdırması, strukturlaşdırılmış məşq planları və real vaxt sessiya telemetriyası.",
+    "Strukturlaşdırılmış baza güc blokları, dəqiq yük proqressiyası və canlı Epley 1RM telemetriyası.",
   );
   await context.close();
 });

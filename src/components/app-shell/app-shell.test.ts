@@ -70,7 +70,22 @@ vi.mock("@/components/private-link", () => ({
 }));
 
 import { AppShell } from "@/components/app-shell/app-shell";
-import { supportsBackdropSvgRefraction } from "@/components/app-shell/liquid-glass-filter";
+import {
+  buildCapsuleDisplacementPixels,
+  computeCapsuleDisplacementPixel,
+  computeSnellDeflection,
+  LIQUID_GLASS_OPTICS,
+  sanitizeGlassDimensions,
+  supportsBackdropSvgRefraction,
+} from "@/components/app-shell/liquid-glass-filter";
+import {
+  getDesktopNavItems,
+  MOBILE_DOCK_ITEMS,
+  PRIMARY_NAV_ITEMS,
+  resolveActiveNavId,
+  resolveLocalizedHref,
+  sanitizeShellPath,
+} from "@/components/app-shell/nav-config";
 import { PrivateBoundary } from "@/components/private-boundary";
 import { ProfileShell } from "@/features/profile/ui/shell";
 
@@ -128,7 +143,7 @@ describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
     ["az", az.AppShell],
     ["en", en.AppShell],
   ] as const)(
-    "renders public AppShell in %s with Liquid Glass chrome, full-document private/auth links, and mobile thumb dock targets",
+    "renders 3-island desktop Liquid Glass chrome, chromatic SVG filter, 5-item mobile thumb dock, and full-document private/auth links in %s",
     async (locale, copy) => {
       mocks.activeLocale = locale;
       mocks.pathname = `/${locale}/exercises`;
@@ -140,30 +155,56 @@ describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
       });
       const html = renderToStaticMarkup(element);
 
-      // Liquid Glass capsule + active inner droplet + SVG bezel filter
+      // Desktop 3-island split architecture + mobile floating header + thumb dock
+      expect(html).toContain('data-slot="desktop-floating-islands"');
+      expect(html).toContain('data-glass-island="brand"');
+      expect(html).toContain('data-glass-island="ecosystem"');
+      expect(html).toContain('data-glass-island="actions"');
+      expect(html).toContain('data-slot="mobile-floating-header"');
+      expect(html).toContain('data-glass-island="mobile-brand"');
+      expect(html).toContain('data-glass-island="mobile-actions"');
+      expect(html).toContain('data-slot="mobile-thumb-dock"');
+      expect(html).toContain('data-glass-island="mobile-dock"');
+
+      // Liquid Glass surfaces + spring lens droplet + RGB chromatic dispersion SVG filter
       expect(html).toContain("liquid-glass-capsule");
       expect(html).toContain("liquid-glass-droplet");
+      expect(html).toContain('data-slot="liquid-lens"');
+      expect(html).toContain('data-slot="active-route-dot"');
       expect(html).toContain('id="apex-liquid-glass-refract"');
+      expect(html).toContain("<feColorMatrix");
+      expect(html).toContain('mode="screen"');
+      expect(html).toContain('operator="in"');
+      expect(html).toContain(`scale="${LIQUID_GLASS_OPTICS.scaleR}"`);
+      expect(html).toContain(`scale="${LIQUID_GLASS_OPTICS.scaleG}"`);
+      expect(html).toContain(`scale="${LIQUID_GLASS_OPTICS.scaleB}"`);
 
-      // Primary navigation & localized copy
+      // Primary 5-pillar ecosystem navigation & localized copy
       expect(html).toContain(`aria-label="${copy.primaryNavigation}"`);
       expect(html).toContain(`aria-label="${copy.mobileNavigation}"`);
       expect(html).toContain(copy.nav.exercises);
       expect(html).toContain(copy.nav.programs);
-      expect(html).toContain(copy.nav.myPrograms);
+      expect(html).toContain(copy.nav.builder);
       expect(html).toContain(copy.nav.workouts);
       expect(html).toContain(copy.nav.profile);
       expect(html).toContain(copy.signIn);
       expect(html).not.toContain("AppShell.");
 
+      // Mobile dock 5 ergonomic targets >= 48px (min-h-12)
+      expect(html).toContain("grid-cols-5");
+      expect(html).toContain(copy.mobileNav.home);
+      expect(html).toContain(copy.mobileNav.exercises);
+      expect(html).toContain(copy.mobileNav.programs);
+      expect(html).toContain(copy.mobileNav.workouts);
+      expect(html).toContain(copy.mobileNav.profile);
+      expect(html).toContain("min-h-12");
+      expect(html).toContain("min-h-11");
+
       // Accessible skip-link target landmark
       expect(html).toContain('id="main-content"');
       expect(html).toContain('tabindex="-1"');
 
-      // Mobile dock tactile targets >= 48px (min-h-12)
-      expect(html).toContain("min-h-12");
-
-      // All auth & private routes use full-document <a> links, zero client <Link>
+      // Every auth & private route renders as a full-document <a data-full-document-link="true">
       for (const route of [
         `/${locale}/sign-in`,
         `/${locale}/my-programs`,
@@ -172,7 +213,11 @@ describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
         "/az/exercises",
         "/en/exercises",
       ]) {
-        expect(html).toContain(`href="${route}"`);
+        expect(html).toMatch(
+          new RegExp(
+            `<a[^>]*href="${route.replaceAll("/", "\\/")}"[^>]*data-full-document-link="true"`,
+          ),
+        );
       }
       expect(html).not.toContain("data-client-link");
 
@@ -185,13 +230,66 @@ describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
     },
   );
 
-  it("omits marketing navigation chrome and footer in minimal cockpit mode", async () => {
+  it.each([
+    ["az", az.AppShell],
+    ["en", en.AppShell],
+  ] as const)(
+    "renders navVariant=public with the unified 3-island 5-pillar ecosystem navbar, 5-item mobile dock, and monumental watermark footer in %s",
+    async (locale, copy) => {
+      mocks.activeLocale = locale;
+      mocks.pathname = `/${locale}`;
+
+      const element = await AppShell({
+        locale,
+        path: "/",
+        activeNav: "home",
+        navVariant: "public",
+        fullBleed: true,
+        children: createElement("h1", null, "Kinetic Lab"),
+      });
+      const html = renderToStaticMarkup(element);
+
+      expect(html).toContain('data-nav-variant="public"');
+      expect(html).toContain("liquid-glass-capsule");
+      expect(html).toContain('data-glass-island="brand"');
+      expect(html).toContain('data-glass-island="ecosystem"');
+      expect(html).toContain('data-glass-island="actions"');
+      expect(html).toContain('data-slot="home-active-dot"');
+      expect(html).toContain("grid-cols-5");
+
+      // Full 5 V2 ecosystem pillars live on homepage + cockpit footer link
+      expect(html).toContain(copy.nav.exercises);
+      expect(html).toContain(copy.nav.programs);
+      expect(html).toContain(copy.nav.builder);
+      expect(html).toContain(copy.nav.workouts);
+      expect(html).toContain(copy.nav.profile);
+      expect(html).toContain(copy.nav.liveCockpit);
+      expect(html).toContain('href="#cockpit-stage"');
+
+      // Clean flagship brand without developer v2 pill, plus monumental footer watermark
+      expect(html).not.toContain(">v2<");
+      expect(html).toContain('data-slot="footer-watermark"');
+      expect(html).toContain('aria-hidden="true" data-slot="footer-watermark"');
+
+      // Mobile dock 5 tactile targets >= 48px
+      expect(html).toContain(copy.mobileNav.home);
+      expect(html).toContain("min-h-12");
+
+      // Full-document auth & locale links and zero <button> elements in shell chrome
+      expect(html).toContain(`href="/${locale}/sign-in"`);
+      expect(html).toContain(`href="/az"`);
+      expect(html).toContain(`href="/en"`);
+      expect(html).not.toContain("<button");
+    },
+  );
+
+  it("omits navigation chrome, Liquid Glass, and footer in minimal cockpit mode and supports privateContext alias", async () => {
     mocks.activeLocale = "en";
     const element = await AppShell({
       locale: "en",
       path: "/my-workouts/session-1",
       chrome: "minimal",
-      context: "b".repeat(64),
+      privateContext: "b".repeat(64),
       children: createElement("p", null, "Cockpit"),
     });
     const html = renderToStaticMarkup(element);
@@ -199,9 +297,169 @@ describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
     expect(html).toContain('data-chrome="minimal"');
     expect(html).toContain('id="main-content"');
     expect(html).not.toContain("liquid-glass-capsule");
+    expect(html).not.toContain("apex-liquid-glass-refract");
+    expect(html).not.toContain("<header");
     expect(html).not.toContain("<footer");
     expect(html).toContain("data-private-content");
     expect(html).toContain("data-private-skeleton");
+  });
+
+  it("validates pure Snell displacement geometry math (flat neutral 128 center, symmetric curved rim, zero NaN on edge inputs)", () => {
+    const width = 320;
+    const height = 52;
+
+    // Central optical reading zone must stay strictly neutral rgb(128, 128, 128)
+    const center = computeCapsuleDisplacementPixel(
+      width / 2,
+      height / 2,
+      width,
+      height,
+    );
+    expect(center.inBezel).toBe(false);
+    expect(center.r).toBe(128);
+    expect(center.g).toBe(128);
+    expect(center.b).toBe(128);
+    expect(center.a).toBe(255);
+
+    // Off-center interior inside 78% flat spine stays strictly neutral
+    const interiorLeft = computeCapsuleDisplacementPixel(
+      60,
+      height / 2,
+      width,
+      height,
+    );
+    expect(interiorLeft.inBezel).toBe(false);
+    expect(interiorLeft.r).toBe(128);
+    expect(interiorLeft.g).toBe(128);
+
+    // Outer top and bottom meniscus rims curve symmetrically inward
+    const topRim = computeCapsuleDisplacementPixel(width / 2, 1, width, height);
+    const bottomRim = computeCapsuleDisplacementPixel(
+      width / 2,
+      height - 2,
+      width,
+      height,
+    );
+    expect(topRim.inBezel).toBe(true);
+    expect(bottomRim.inBezel).toBe(true);
+    expect(topRim.r).toBe(128);
+    expect(bottomRim.r).toBe(128);
+    expect(topRim.g).toBeGreaterThan(128);
+    expect(bottomRim.g).toBeLessThan(128);
+    expect(Math.abs(topRim.g - 128 - (128 - bottomRim.g))).toBeLessThanOrEqual(
+      1,
+    );
+
+    // Outer left and right circular endcaps curve symmetrically inward
+    const leftRim = computeCapsuleDisplacementPixel(
+      1,
+      height / 2,
+      width,
+      height,
+    );
+    const rightRim = computeCapsuleDisplacementPixel(
+      width - 2,
+      height / 2,
+      width,
+      height,
+    );
+    expect(leftRim.inBezel).toBe(true);
+    expect(rightRim.inBezel).toBe(true);
+    expect(leftRim.r).toBeGreaterThan(128);
+    expect(rightRim.r).toBeLessThan(128);
+    expect(Math.abs(leftRim.r - 128 - (128 - rightRim.r))).toBeLessThanOrEqual(
+      1,
+    );
+
+    // Snell deflection monotonicity & boundary behavior
+    expect(computeSnellDeflection(0)).toBe(0);
+    expect(computeSnellDeflection(0.5)).toBeGreaterThan(0);
+    expect(computeSnellDeflection(0.5)).toBeLessThan(1);
+    expect(computeSnellDeflection(1)).toBeCloseTo(1, 5);
+    expect(computeSnellDeflection(Number.NaN)).toBe(0);
+    expect(computeSnellDeflection(-1)).toBe(0);
+
+    // Full RGBA buffer generation for a real pill island
+    const buffer = buildCapsuleDisplacementPixels(120, 48);
+    expect(buffer).not.toBeNull();
+    expect(buffer?.width).toBe(120);
+    expect(buffer?.height).toBe(48);
+    expect(buffer?.pixels.length).toBe(120 * 48 * 4);
+    let neutralCount = 0;
+    let refractedCount = 0;
+    for (let i = 0; i < (buffer?.pixels.length ?? 0); i += 4) {
+      const r = buffer?.pixels[i] ?? 128;
+      const g = buffer?.pixels[i + 1] ?? 128;
+      expect(Number.isNaN(r)).toBe(false);
+      expect(Number.isNaN(g)).toBe(false);
+      if (r === 128 && g === 128) neutralCount += 1;
+      else refractedCount += 1;
+    }
+    expect(neutralCount).toBeGreaterThan(refractedCount);
+    expect(refractedCount).toBeGreaterThan(0);
+
+    // Degenerate / edge dimensions never produce NaN
+    expect(sanitizeGlassDimensions(0, 0)).toEqual({ width: 0, height: 0 });
+    expect(sanitizeGlassDimensions(-40, 52)).toEqual({ width: 0, height: 0 });
+    expect(sanitizeGlassDimensions(Number.NaN, 52)).toEqual({
+      width: 0,
+      height: 0,
+    });
+    expect(sanitizeGlassDimensions(Number.POSITIVE_INFINITY, 52)).toEqual({
+      width: 0,
+      height: 0,
+    });
+    expect(buildCapsuleDisplacementPixels(0, 0)).toBeNull();
+    expect(buildCapsuleDisplacementPixels(Number.NaN, 50)).toBeNull();
+
+    const edgePixel = computeCapsuleDisplacementPixel(Number.NaN, 0, 0, -5, {
+      neutralRatio: Number.NaN,
+      refractionIndex: Number.NaN,
+    });
+    expect(edgePixel.r).toBe(128);
+    expect(edgePixel.g).toBe(128);
+    expect(Number.isNaN(edgePixel.normalizedRadius)).toBe(false);
+  });
+
+  it("validates scalable nav-config route matching and private full-document flags", () => {
+    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual([
+      "exercises",
+      "programs",
+      "my-programs",
+      "my-workouts",
+      "profile",
+    ]);
+    expect(MOBILE_DOCK_ITEMS.map((item) => item.id)).toEqual([
+      "home",
+      "exercises",
+      "programs",
+      "my-workouts",
+      "profile",
+    ]);
+
+    for (const item of [...PRIMARY_NAV_ITEMS, ...MOBILE_DOCK_ITEMS]) {
+      expect(item.fullDocument).toBe(true);
+    }
+
+    expect(sanitizeShellPath("/my-programs/plan-1?tab=days#top")).toBe(
+      "/my-programs/plan-1",
+    );
+    expect(resolveLocalizedHref("az", "/my-programs")).toBe("/az/my-programs");
+    expect(resolveLocalizedHref("en", "")).toBe("/en");
+
+    expect(resolveActiveNavId("/my-programs/new", PRIMARY_NAV_ITEMS)).toBe(
+      "my-programs",
+    );
+    expect(resolveActiveNavId("", MOBILE_DOCK_ITEMS)).toBe("home");
+    expect(resolveActiveNavId("", PRIMARY_NAV_ITEMS)).toBeNull();
+
+    // Admin editorial link appears contextually only on /admin/* paths
+    expect(getDesktopNavItems("/exercises")).toHaveLength(5);
+    const adminItems = getDesktopNavItems("/admin/exercises/1");
+    expect(adminItems).toHaveLength(6);
+    expect(adminItems[5]?.id).toBe("admin");
+    expect(adminItems[5]?.isPrivate).toBe(true);
+    expect(resolveActiveNavId("/admin/exercises/1", adminItems)).toBe("admin");
   });
 
   it("keeps outer Liquid Glass AppShell visible while PrivateBoundary conceals private content behind a clean skeleton", async () => {
@@ -398,7 +656,7 @@ describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
     ).toBe(false);
   });
 
-  it("enforces WCAG 2.2 SC 1.4.11 >= 3.0 contrast on --border-strong and zero hardcoded brand RGB literals in globals.css", () => {
+  it("enforces WCAG 2.2 SC 1.4.11 >= 3.0 contrast on --border-strong, crystal-clear Liquid Glass CSS, and zero hardcoded brand RGB literals", () => {
     const tokensSource = readFileSync(
       resolve(process.cwd(), "src/styles/tokens.css"),
       "utf8",
@@ -425,6 +683,11 @@ describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
     expect(globalsSource).not.toMatch(/200\s*,\s*255\s*,\s*0/);
     expect(globalsSource).toContain("color-mix(in srgb, var(--brand)");
     expect(globalsSource).toContain(".liquid-glass-mobile-bar");
+    expect(globalsSource).toContain("blur(1.75px)");
+    expect(globalsSource).toContain("blur(4px)");
+    expect(globalsSource).not.toContain("blur(12px)");
+    expect(globalsSource).not.toContain("blur(20px)");
+    expect(globalsSource).toContain("prefers-reduced-transparency: reduce");
   });
 
   it("renders PrivateBoundary skeleton with sr-only label and without aria-label on the roleless wrapper div", () => {
