@@ -147,7 +147,7 @@ it("upgrades valid applied-0013 data without changing immutable content, publica
           "SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations",
         )
       ).rows[0].n,
-    ).toBe(18);
+    ).toBe(19);
     expect(await persisted(f, ref.pid)).toEqual(before);
     await expect(
       f.pool.query("DELETE FROM template_publication WHERE program_id=$1", [

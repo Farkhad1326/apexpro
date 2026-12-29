@@ -128,7 +128,7 @@ describe("real PostgreSQL exercise workflows", () => {
           "SELECT count(*)::int AS n FROM muscle_translation",
         )
       ).rows[0]?.n,
-    ).toBe(22);
+    ).toBe(38);
     expect(await fixture.db.select().from(exercise)).toHaveLength(0);
   });
   it("denies anonymous and ordinary callers and ignores forged permission fields", async () => {

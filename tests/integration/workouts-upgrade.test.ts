@@ -207,7 +207,7 @@ it.each([
             "SELECT count(*)::int n FROM drizzle.__drizzle_migrations",
           )
         ).rows[0].n,
-      ).toBe(testCase.valid ? 18 : 17);
+      ).toBe(testCase.valid ? 19 : 17);
       expect(await data()).toEqual(before);
       expect(await persisted(f, active.data.id)).toEqual(source);
     } finally {
@@ -234,7 +234,7 @@ it("upgrades applied 0015 twice preserving sealed Stage 5 records and guards", a
           "SELECT count(*)::int n FROM drizzle.__drizzle_migrations",
         )
       ).rows[0].n,
-    ).toBe(18);
+    ).toBe(19);
     expect(await persisted(f, ref.pid)).toEqual(before);
     expect(
       (
