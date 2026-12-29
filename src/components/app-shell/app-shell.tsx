@@ -4,6 +4,7 @@ import {
   type FloatingNavSection,
   type FloatingNavVariant,
 } from "@/components/app-shell/floating-nav";
+import { SiteFooter } from "@/components/app-shell/footer";
 import { LiquidGlassFilter } from "@/components/app-shell/liquid-glass-filter";
 import { PrivateBoundary } from "@/components/private-boundary";
 import { resolveLocale, type Locale } from "@/i18n/locales";
@@ -18,12 +19,6 @@ const maxWidthClass = {
   "6xl": "max-w-6xl",
   "7xl": "max-w-7xl",
 } as const;
-
-function sanitizeFooterPath(path: string): string {
-  const withoutQuery = (path.split(/[?#]/)[0] ?? "/").trim();
-  if (!withoutQuery || withoutQuery === "/") return "";
-  return withoutQuery.startsWith("/") ? withoutQuery : `/${withoutQuery}`;
-}
 
 export async function AppShell({
   children,
@@ -52,8 +47,6 @@ export async function AppShell({
 }) {
   const locale = explicitLocale ?? resolveLocale(await getLocale());
   const t = await getTranslations("AppShell");
-  const safePath = sanitizeFooterPath(path);
-  const isPublic = navVariant === "public";
   const resolvedContext = context ?? privateContext;
 
   const mainBody = (
@@ -136,110 +129,38 @@ export async function AppShell({
       </main>
 
       {chrome === "full" && (
-        <footer
-          data-slot="app-footer"
-          className={cn(
-            "relative overflow-hidden border-t border-border bg-background pb-24 md:pb-0",
-          )}
-        >
-          <div
-            className={cn(
-              "relative z-10 mx-auto flex w-full flex-col gap-5 px-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8",
-              isPublic
-                ? "max-w-7xl py-10 sm:py-12"
-                : cn(maxWidthClass[maxWidth], "py-8"),
-            )}
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={`/${locale}`}
-                data-full-document-link="true"
-                className="font-display font-bold tracking-[-0.03em] text-foreground transition-colors duration-(--motion-fast) hover:text-primary"
-              >
-                {t("brand")}
-              </a>
-              <span aria-hidden="true" className="text-border-strong">
-                /
-              </span>
-              <p className="text-xs text-muted-foreground">{t("tagline")}</p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-              <a
-                href={`/${locale}/exercises`}
-                data-full-document-link="true"
-                className="inline-flex min-h-11 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
-              >
-                {t("nav.exercises")}
-              </a>
-              <a
-                href={`/${locale}/programs`}
-                data-full-document-link="true"
-                className="inline-flex min-h-11 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
-              >
-                {t("nav.programs")}
-              </a>
-              {isPublic && (
-                <a
-                  href="#cockpit-stage"
-                  className="inline-flex min-h-11 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
-                >
-                  {t("nav.liveCockpit")}
-                </a>
-              )}
-              <a
-                href={`/${locale}/sign-in`}
-                data-full-document-link="true"
-                className="inline-flex min-h-11 items-center transition-colors duration-(--motion-fast) hover:text-foreground"
-              >
-                {t("signIn")}
-              </a>
-              <span aria-hidden="true" className="text-border-strong">
-                ·
-              </span>
-              <a
-                href={`/az${safePath}`}
-                lang="az"
-                hrefLang="az"
-                data-full-document-link="true"
-                className={cn(
-                  "inline-flex min-h-11 items-center font-mono transition-colors duration-(--motion-fast)",
-                  locale === "az"
-                    ? "font-semibold text-foreground"
-                    : "hover:text-foreground",
-                )}
-              >
-                {t("azShort")}
-              </a>
-              <a
-                href={`/en${safePath}`}
-                lang="en"
-                hrefLang="en"
-                data-full-document-link="true"
-                className={cn(
-                  "inline-flex min-h-11 items-center font-mono transition-colors duration-(--motion-fast)",
-                  locale === "en"
-                    ? "font-semibold text-foreground"
-                    : "hover:text-foreground",
-                )}
-              >
-                {t("enShort")}
-              </a>
-            </div>
-          </div>
-
-          {isPublic && (
-            <div
-              aria-hidden="true"
-              data-slot="footer-watermark"
-              className="pointer-events-none mx-auto max-w-7xl overflow-hidden px-4 pt-2 pb-4 select-none sm:px-8"
-            >
-              <p className="text-center font-display text-[clamp(4.25rem,17.5vw,15.5rem)] leading-[0.8] font-bold tracking-[-0.06em] text-[#161920]">
-                {t("brand")}
-              </p>
-            </div>
-          )}
-        </footer>
+        <SiteFooter
+          locale={locale}
+          path={path}
+          navVariant={navVariant}
+          labels={{
+            brand: t("brand"),
+            statement: t("footer.statement"),
+            chassisStamp: t("footer.chassisStamp"),
+            navigationLabel: t("footer.navigationLabel"),
+            languageSwitch: t("languageSwitch"),
+            azShort: t("azShort"),
+            enShort: t("enShort"),
+            copyright: t("footer.copyright"),
+            backToTop: t("footer.backToTop"),
+            columns: {
+              platform: t("footer.columns.platform"),
+              workspace: t("footer.columns.workspace"),
+              index: t("footer.columns.index"),
+            },
+            links: {
+              exerciseAtlas: t("footer.links.exerciseAtlas"),
+              programs: t("footer.links.programs"),
+              routineBuilder: t("footer.links.routineBuilder"),
+              workouts: t("footer.links.workouts"),
+              profile: t("footer.links.profile"),
+              signIn: t("footer.links.signIn"),
+              systemAccess: t("footer.links.systemAccess"),
+              specifications: t("footer.links.specifications"),
+              loadTheBar: t("footer.links.loadTheBar"),
+            },
+          }}
+        />
       )}
     </div>
   );

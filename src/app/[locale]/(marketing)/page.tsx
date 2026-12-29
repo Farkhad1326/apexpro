@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppShell } from "@/components/app-shell/app-shell";
-import { PrivateLink } from "@/components/private-link";
 import { isLocale } from "@/i18n/locales";
+import { ClosingCtaSection } from "@/features/home/sections/closing-cta";
 import { EcosystemMapSection } from "@/features/home/sections/ecosystem";
 import { ExerciseAtlasSection } from "@/features/home/sections/exercise-atlas";
+import { FaqSection } from "@/features/home/sections/faq";
 import { HeroSection } from "@/features/home/sections/hero-section";
 import { PersonalCabinetSection } from "@/features/home/sections/personal-cabinet";
+import { PricingSection } from "@/features/home/sections/pricing";
 import { ProofOfLoadSection } from "@/features/home/sections/proof-of-load";
 import { TrainingArchitectureSection } from "@/features/home/sections/training-architecture";
-import { MagneticButton } from "@/features/home/ui/magnetic-button";
 import {
   ScrollManifesto,
   type ManifestoStatement,
@@ -44,6 +44,9 @@ export default async function HomePage({ params }: Props) {
   const atlasT = await getTranslations("Home.exerciseAtlas");
   const cabinetT = await getTranslations("Home.personalCabinet");
   const proofT = await getTranslations("Home.proofOfLoad");
+  const pricingT = await getTranslations("Home.pricing");
+  const faqT = await getTranslations("Home.faq");
+  const closingT = await getTranslations("Home.closing");
   const visuals = await getTranslations("Visuals");
 
   const manifestoStatements: readonly ManifestoStatement[] = [
@@ -149,60 +152,14 @@ export default async function HomePage({ params }: Props) {
       {/* Section 06 — Proof of Load: Swiss Architectural Performance Ledger */}
       <ProofOfLoadSection locale={locale} t={proofT} visuals={visuals} />
 
-      {/* Act 6 — Kinetic Horizon Closing CTA */}
-      <section
-        aria-labelledby="closing-horizon-heading"
-        data-slot="closing-horizon"
-        className="relative overflow-hidden border-t border-border bg-background py-28 sm:py-36"
-      >
-        <div
-          aria-hidden="true"
-          className="kinetic-horizon-glow pointer-events-none absolute inset-0"
-        />
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-5 sm:px-8">
-          <h2
-            id="closing-horizon-heading"
-            className="max-w-3xl font-display text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[0.98] font-bold tracking-[-0.04em] text-foreground text-balance"
-          >
-            {t("closing.heading")}
-          </h2>
+      {/* Section 07 — System Access: 3D System Capacity & Module Morph Field */}
+      <PricingSection locale={locale} t={pricingT} />
 
-          <p className="max-w-xl text-base leading-relaxed text-foreground/75 sm:text-lg">
-            {t("closing.subtitle")}
-          </p>
+      {/* Section 08 — Specifications: Interactive Verification Bench + Leica Vernier Rail */}
+      <FaqSection locale={locale} t={faqT} />
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <MagneticButton>
-              <PrivateLink
-                href="/sign-in"
-                locale={locale}
-                className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-primary py-1.5 pr-1.5 pl-6 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-[background-color,transform] duration-(--motion-fast) hover:bg-primary/90 active:scale-[0.98]"
-              >
-                <span>{t("hero.startTraining")}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex size-9 items-center justify-center rounded-full bg-primary-foreground/12 transition-transform duration-(--motion-standard) ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
-                >
-                  <ArrowUpRight className="size-4" strokeWidth={2} />
-                </span>
-              </PrivateLink>
-            </MagneticButton>
-
-            <a
-              href={`/${locale}/programs`}
-              data-full-document-link="true"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border-strong bg-surface/85 px-6 text-sm font-semibold whitespace-nowrap text-foreground transition-colors duration-(--motion-fast) hover:border-foreground/60 hover:bg-surface-raised"
-            >
-              <span>{t("closing.browsePrograms")}</span>
-              <ArrowUpRight
-                className="size-4"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </a>
-          </div>
-        </div>
-      </section>
+      {/* Section 09 — Closing CTA: The Tension Horizon */}
+      <ClosingCtaSection locale={locale} t={closingT} />
     </AppShell>
   );
 }

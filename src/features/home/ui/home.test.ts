@@ -713,14 +713,18 @@ describe("Homepage v2 Kinetic Performance Lab SSR & security invariants (AZ and 
       const resolved = await resolveAsyncElement(pageTree);
       const html = renderToStaticMarkup(resolved);
 
-      // Decluttered public Liquid Glass AppShell + monumental footer watermark
+      // Decluttered public Liquid Glass AppShell + Chassis Backplate footer
       expect(html).toContain('data-nav-variant="public"');
       expect(html).toContain("liquid-glass-capsule");
       expect(html).toContain('id="apex-liquid-glass-refract"');
       expect(html).toContain('id="main-content"');
-      expect(html).toContain('href="#cockpit-stage"');
-      expect(html).toContain(messages.AppShell.nav.liveCockpit);
+      expect(html).toContain(`href="/${locale}#pricing"`);
+      expect(html).toContain(`href="/${locale}#faq"`);
+      expect(html).toContain(`href="/${locale}#start"`);
+      expect(html).toContain(messages.AppShell.footer.statement);
       expect(html).toContain('data-slot="footer-watermark"');
+      expect(html).toContain('data-slot="footer-wordmark-svg"');
+      expect(html).toContain(messages.AppShell.footer.backToTop);
 
       // Act 1 — Kinetic Aperture Hero (Optical Spotlight, Live Force Oscilloscope, Mode Switcher, Single Ignition CTA)
       expect(html).toContain('data-slot="spatial-hero"');
@@ -896,21 +900,24 @@ describe("Homepage v2 Kinetic Performance Lab SSR & security invariants (AZ and 
         escapeHtml(messages.Home.exerciseAtlas.lifts.pullup.name),
       );
 
-      // Section 05 — Personal Cabinet & Living Nutrition Engine
+      // Section 05 — Adaptive Nutrition (Optical Macro Aperture, WebGL-free)
       expect(html).toContain('id="personal-cabinet"');
       expect(html).toContain('data-slot="personal-cabinet"');
-      expect(html).toContain('data-slot="cabinet-desktop-stage"');
-      expect(html).toContain('data-slot="cabinet-webgl-canvas"');
-      expect(html).toContain('data-slot="cabinet-hud-overlay"');
+      expect(html).toContain('data-slot="nutrition-stage"');
+      expect(html).toContain('data-slot="nutrition-optical-ring"');
+      expect(html).toContain('data-slot="nutrition-leica-svg"');
       expect(html).toContain('data-slot="personal-cabinet-cta"');
-      expect(html).toContain(VISUAL_ASSETS.cabinetNutrition.src);
-      expect(html).toContain(escapeHtml(messages.Visuals.cabinetNutritionAlt));
+      expect(html).toContain("/images/nutrition/upper-body-bowl.png");
+      expect(html).toContain(
+        escapeHtml(messages.Visuals.nutritionUpperBowlAlt),
+      );
       expect(html).toContain(
         escapeHtml(messages.Home.personalCabinet.headingLine1),
       );
       expect(html).toContain(
         escapeHtml(messages.Home.personalCabinet.headingLine2),
       );
+      expect(html).not.toContain('data-slot="cabinet-webgl-canvas"');
 
       // Section 06 — Proof of Load: 3D Lidar Reconstruction Chamber
       expect(html).toContain('id="proof-of-load"');
@@ -932,10 +939,45 @@ describe("Homepage v2 Kinetic Performance Lab SSR & security invariants (AZ and 
       expect(html).toContain("75 → 105");
       expect(html).not.toContain('data-slot="proof-ledger-rows"');
 
-      // Act 6 — Kinetic Horizon Closing CTA
-      expect(html).toContain('data-slot="closing-horizon"');
-      expect(html).toContain("kinetic-horizon-glow");
-      expect(html).toContain(messages.Home.closing.heading);
+      // Section 07 — System Access: 3D System Capacity & Module Morph Field directly below Section 06
+      expect(html).toContain('id="pricing"');
+      expect(html).toContain('data-slot="pricing"');
+      expect(html).toContain('data-slot="pricing-chapter"');
+      expect(html).toContain('data-slot="pricing-webgl-canvas"');
+      expect(html).toContain('data-slot="pricing-billing-toggle"');
+      expect(html).toContain('data-slot="pricing-tier-tabs"');
+      expect(html).toContain('data-slot="pricing-module-strip"');
+      expect(html).toContain('data-slot="pricing-primary-cta"');
+      expect(html).toContain(escapeHtml(messages.Home.pricing.heading));
+      expect(html.indexOf('id="proof-of-load"')).toBeLessThan(
+        html.indexOf('id="pricing"'),
+      );
+
+      // Section 08 — Specifications: Interactive Verification Bench + Leica Vernier Rail directly below Section 07
+      expect(html).toContain('id="faq"');
+      expect(html).toContain('data-slot="faq"');
+      expect(html).toContain('data-slot="faq-chapter"');
+      expect(html).toContain('data-slot="faq-bench-stage"');
+      expect(html).toContain('data-slot="faq-vernier-rail"');
+      expect(html).toContain('data-slot="faq-vernier-needle"');
+      expect(html).toContain('data-slot="faq-instrument-nutrition"');
+      expect(html).toContain(escapeHtml(messages.Home.faq.heading));
+      expect(html.indexOf('id="pricing"')).toBeLessThan(
+        html.indexOf('id="faq"'),
+      );
+      expect(html.indexOf('id="faq"')).toBeLessThan(html.indexOf('id="start"'));
+
+      // Section 09 — Closing CTA: The Tension Horizon directly below Section 08
+      expect(html).toContain('id="start"');
+      expect(html).toContain('data-slot="closing-cta"');
+      expect(html).toContain('data-slot="closing-cta-chapter"');
+      expect(html).toContain('data-slot="tension-horizon-svg"');
+      expect(html).toContain('data-slot="tension-chalk-canvas"');
+      expect(html).toContain('data-slot="closing-cta-primary"');
+      expect(html).toContain('data-slot="closing-cta-secondary"');
+      expect(html).toContain(`href="/${locale}/sign-up"`);
+      expect(html).toContain(escapeHtml(messages.Home.closing.heading));
+      expect(html).not.toContain('data-slot="closing-horizon"');
 
       // Full-document links, public DB-free isolation, zero missing i18n keys
       expect(html).toContain(`href="/${locale}/sign-in"`);

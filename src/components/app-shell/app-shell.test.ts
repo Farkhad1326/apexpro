@@ -257,29 +257,38 @@ describe("AppShell Liquid Glass SSR & boundary invariants (AZ and EN)", () => {
       expect(html).toContain('data-slot="home-active-dot"');
       expect(html).toContain("grid-cols-5");
 
-      // Full 5 V2 ecosystem pillars live on homepage + cockpit footer link
+      // Full 5 V2 ecosystem pillars live on homepage + 3-column Chassis Backplate footer
       expect(html).toContain(copy.nav.exercises);
       expect(html).toContain(copy.nav.programs);
       expect(html).toContain(copy.nav.builder);
       expect(html).toContain(copy.nav.workouts);
       expect(html).toContain(copy.nav.profile);
-      expect(html).toContain(copy.nav.liveCockpit);
-      expect(html).toContain('href="#cockpit-stage"');
+      expect(html).toContain(copy.footer.statement);
+      expect(html).toContain(copy.footer.chassisStamp);
+      expect(html).toContain(`href="/${locale}#pricing"`);
+      expect(html).toContain(`href="/${locale}#faq"`);
+      expect(html).toContain(`href="/${locale}#start"`);
+      expect(html).not.toContain('href="#cockpit-stage"');
 
-      // Clean flagship brand without developer v2 pill, plus monumental footer watermark
+      // Clean flagship brand without developer v2 pill, plus machined titanium footer wordmark
       expect(html).not.toContain(">v2<");
       expect(html).toContain('data-slot="footer-watermark"');
       expect(html).toContain('aria-hidden="true" data-slot="footer-watermark"');
+      expect(html).toContain('data-slot="footer-wordmark-svg"');
+      expect(html).toContain(copy.footer.copyright);
+      expect(html).toContain(copy.footer.backToTop);
 
       // Mobile dock 5 tactile targets >= 48px
       expect(html).toContain(copy.mobileNav.home);
       expect(html).toContain("min-h-12");
 
-      // Full-document auth & locale links and zero <button> elements in shell chrome
+      // Full-document auth & locale links, zero <button> inside <header>, mechanical return button in public footer
       expect(html).toContain(`href="/${locale}/sign-in"`);
       expect(html).toContain(`href="/az"`);
       expect(html).toContain(`href="/en"`);
-      expect(html).not.toContain("<button");
+      const headerHtml = html.slice(0, html.indexOf("<main"));
+      expect(headerHtml).not.toContain("<button");
+      expect(html).toContain('type="button" data-slot="footer-back-to-top"');
     },
   );
 

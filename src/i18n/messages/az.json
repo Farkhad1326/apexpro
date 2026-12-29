@@ -290,78 +290,48 @@
       }
     },
     "personalCabinet": {
-      "headingLine1": "KABİNETİ",
-      "headingLine2": "YANACAQLA.",
-      "subtitle": "Qidalanma, məşq arxivi və gələcək məşqçi əlaqəsi: şəxsi kabinetdə vahid sistem.",
-      "modeTablistLabel": "Şəxsi kabinet modulları",
-      "loadTierGroupLabel": "Gündəlik məşq yükü kalibrasiyası",
-      "ingredientSelectorLabel": "Qida zonası optik skaneri",
-      "canvasAriaLabel": "Şəxsi kabinetin canlı qidalanma optik skaneri, PR dinamikası və məşqçi sinxronizasiya səhnəsi",
-      "cta": "Şəxsi Kabinetə Keç",
-      "modes": {
-        "nutrition": {
-          "title": "Qidalanma Sistemi",
-          "tag": "Ekosistem Modulu"
+      "chapterIndex": "05",
+      "headingLine1": "ADAPTİV",
+      "headingLine2": "QİDALANMA.",
+      "subtitle": "Gündəlik məşq yükünə uyğun avtomatik kalibrlənən kalori və makro sistemi.",
+      "dayTablistLabel": "Məşq günü qidalanma kalibrasiyası",
+      "macroGroupLabel": "Makro bölgüsü optik seçici",
+      "ringAriaLabel": "Gündəlik kalori payına görə kalibrlənən dairəvi makro optik halqası",
+      "cta": "Planını Kalibrlə",
+      "days": {
+        "recovery": {
+          "label": "BƏRPA",
+          "meal": "QIZILBALIQ · VƏHŞİ KİNOA · BROKKOLİ"
         },
-        "prVault": {
-          "title": "PR & Məşq Arxivi",
-          "tag": "V2-də Canlı"
+        "upper": {
+          "label": "YUXARI BƏDƏN",
+          "meal": "STEYK · QARA DÜYÜ · BROKKOLİ"
         },
-        "coachSync": {
-          "title": "Məşqçi & Tələbə",
-          "tag": "Növbəti Mərhələ"
+        "heavy": {
+          "label": "AĞIR AYAQ",
+          "meal": "İKİLİ STEYK · QARA DÜYÜ · ŞİRİN KARTOF"
         }
       },
-      "loadTiers": {
-        "recovery": "İstirahət Günü",
-        "upper": "Yuxarı Bədən",
-        "legs": "Ağır Ayaq Günü"
+      "macros": {
+        "protein": {
+          "shortLabel": "ZÜLAL",
+          "fullLabel": "ZÜLAL"
+        },
+        "carbs": {
+          "shortLabel": "KARBO",
+          "fullLabel": "KARBOHİDRAT"
+        },
+        "fats": {
+          "shortLabel": "YAĞ",
+          "fullLabel": "SAĞLAM YAĞ"
+        }
       },
       "units": {
         "kcal": "KCAL",
-        "proteinShort": "ZÜL",
-        "carbsShort": "KARB",
-        "fatsShort": "YAĞ",
-        "weeksSummary": "+17.5 KG · 8 HƏFTƏ",
-        "coachSummary": "ATLET ↔ MƏŞQÇİ · NÖVBƏTİ MƏRHƏLƏ"
-      },
-      "mobileIngredients": {
-        "steak": "Steyk",
-        "broccolini": "Brokkoli",
-        "avocado": "Avokado",
-        "carafe": "Su / Kreatin"
-      },
-      "hud": {
-        "hotspots": {
-          "steak": {
-            "label": "MAL ƏTİ STEYKİ",
-            "metricPrefix": "ZÜLAL"
-          },
-          "broccolini": {
-            "label": "BROKKOLİ · QARA DÜYÜ",
-            "metricPrefix": "KARBOHİDRAT"
-          },
-          "avocado": {
-            "label": "AVOKADO",
-            "metricPrefix": "SAĞLAM YAĞ"
-          },
-          "carafe": {
-            "label": "TÜND ŞÜŞƏ QRAFİN",
-            "metricPrefix": "HİDRASİYA",
-            "creatineTag": "KREATİN"
-          }
-        },
-        "prVault": {
-          "squatLabel": "ÇÖMBƏLMƏ",
-          "rdlLabel": "RDL",
-          "consistencyLabel": "DAVAMLILIQ",
-          "progressionDeltaLabel": "+17.5 KG · 8 HƏFTƏ"
-        },
-        "coachSync": {
-          "athleteNodeLabel": "ATLET YÜKÜ · CANLI",
-          "coachNodeLabel": "MƏŞQÇİ PROQRAMI · NÖVBƏTİ MƏRHƏLƏ",
-          "lockStatusLabel": "MAQNİT SİNXRONİZASİYA"
-        }
+        "waterLabel": "SU",
+        "creatineLabel": "KREATİN",
+        "energyShareSuffix": "ENERJİ PAYI",
+        "ringHint": "MAKROYA TOXUN · OPTİK HALQANI FOKUSLA"
       }
     },
     "proofOfLoad": {
@@ -396,10 +366,228 @@
         }
       }
     },
+    "pricing": {
+      "chapterIndex": "07",
+      "heading": "SİSTEMƏ GİRİŞ.",
+      "billingGroupLabel": "Ödəniş dövrü seçimi",
+      "billing": {
+        "monthly": "AYLIQ",
+        "annual": "İLLİK",
+        "annualBadge": "-25%"
+      },
+      "tiersTablistLabel": "Sistem giriş səviyyələri",
+      "modulesGroupLabel": "Modul kalibrasiya paneli",
+      "canvasAriaLabel": "Seçilmiş giriş səviyyəsini və modulun 3D strukturunu əks etdirən interaktiv zərrəcik səhnəsi",
+      "perMonthSuffix": "/ AY",
+      "perYearSuffix": "/ İL",
+      "microNote": "İstənilən vaxt ləğv et · gizli ödəniş yoxdur",
+      "depthLabels": {
+        "w04": "W04",
+        "w16": "W16",
+        "w52": "W52"
+      },
+      "statusBadges": {
+        "active": "AKTİV",
+        "baseline": "BAZA LİMİT",
+        "unlocksInAthlete": "ATLET TARİFİNDƏ AÇILIR",
+        "nextPhaseCoach": "NÖVBƏTİ MƏRHƏLƏ · MƏŞQÇİ & LAB",
+        "pinnedHint": "Bərkidilib · çıxmaq üçün yenidən toxun və ya Esc"
+      },
+      "tiers": {
+        "base": {
+          "title": "BAZA",
+          "tag": "$0",
+          "priceLabel": "ÖDƏNİŞSİZ",
+          "cta": "Pulsuz Başla"
+        },
+        "athlete": {
+          "title": "ATLET",
+          "tag": "AKTİV",
+          "priceLabel": "TAM GİRİŞ",
+          "cta": "Atlet Girişini Aktivləşdir"
+        },
+        "coach": {
+          "title": "MƏŞQÇİ & LAB",
+          "tag": "NÖVBƏTİ MƏRHƏLƏ",
+          "priceLabel": "ERKƏN GİRİŞ",
+          "cta": "Erkən Girişə Bax"
+        }
+      },
+      "modules": {
+        "atlas": {
+          "shortLabel": "ATLAS",
+          "fullName": "HƏRƏKƏT ATLASI",
+          "spec": "Kalibrasiyalı biomexanika kitabxanası və hərəkət trayektoriyası bələdçisi."
+        },
+        "builder": {
+          "shortLabel": "QURUCU",
+          "fullName": "PROQRAM & BLOK QURUCU",
+          "spec": "Çoxhəftəlik periodizasiya blokları, proqressiv yük və bərpa dövrləri."
+        },
+        "nutrition": {
+          "shortLabel": "QİDALANMA MÜHƏRRİKİ",
+          "fullName": "QİDALANMA MÜHƏRRİKİ",
+          "spec": "Gündəlik enerji balansı, sirkadian ritm və adaptiv makro kalibrasiyası."
+        },
+        "vault": {
+          "shortLabel": "PR ARXİVİ",
+          "fullName": "PR & YÜK ARXİVİ",
+          "spec": "Təxmini 1RM tarixçəsi, tonnaj dinamikası və fərdi rekord arxivi."
+        },
+        "coachSync": {
+          "shortLabel": "MƏŞQÇİ SİNX",
+          "fullName": "MƏŞQÇİ SİNXRONİZASİYASI",
+          "spec": "Çox-atlet heyəti, canlı telemetriya körpüsü və uzaqdan blok düzəlişləri."
+        }
+      }
+    },
+    "faq": {
+      "chapterIndex": "08",
+      "heading": "TEXNİKİ ŞƏRTLƏR.",
+      "keyboardHint": "← / →",
+      "railAriaLabel": "Texniki şərtlər kalibrasiya xətkeşi",
+      "railHint": "XƏTKEŞİ SÜRÜŞDÜR VƏ YA SEÇ",
+      "benchAriaLabel": "İnteraktiv texniki ölçmə skamyası",
+      "stops": {
+        "baseFree": {
+          "railLabel": "BAZA $0",
+          "categoryTag": "01 · BAZA TARİFİ",
+          "headline": "Baza girişi müddətsiz olaraq $0 qalır.",
+          "explanation": "Hərəkət Atlası və Baza Jurnal kart tələbi olmadan daimi açıqdır. Yalnız tam blok qurucusu və adaptiv qidalanma üçün Atlet tarifinə keçid edirsiniz.",
+          "specLeft": "MÜDDƏT: DAİMİ",
+          "specRight": "TARİF: BAZA $0"
+        },
+        "cancelAnytime": {
+          "railLabel": "1-KLİK LƏĞV",
+          "categoryTag": "02 · ABUNƏLİK NƏZARƏTİ",
+          "headline": "Atlet girişi bir kliklə cəriməsiz dayandırılır.",
+          "explanation": "Aylıq ($19) və illik ($14/ay) planlar hesab ayarlarından dərhal ləğv olunur. Ödənilmiş dövrün sonuna qədər tam giriş və bütün məşq tarixçəniz qorunur.",
+          "specLeft": "LƏĞV: 1 KLİK",
+          "specRight": "TARİF: ATLET $19 / $14"
+        },
+        "nutritionAdaptive": {
+          "railLabel": "QİDALANMA",
+          "categoryTag": "03 · QİDALANMA ADAPTASİYASI",
+          "headline": "Makrolar ağır məşq və istirahət gününə görə avtomatik yenilənir.",
+          "explanation": "Qidalanma Mühərriki məşq təqviminizdəki yük həcminə əsasən karbohidrat və yağ balansını sirkadian ritmlə sinxronlaşdırır. Zülal hədəfi bərpa sabitliyi üçün qorunur.",
+          "specLeft": "SİNXRON: AVTOMATİK",
+          "specRight": "TARİF: ATLET"
+        },
+        "experienceLevel": {
+          "railLabel": "SƏVİYYƏ",
+          "categoryTag": "04 · SƏVİYYƏ KALİBRASİYASI",
+          "headline": "Başlanğıcdan təcrübəli bloka qədər dəqiq proqressiya məntiqi.",
+          "explanation": "Yeni başlayanlar aydın xətti yük artımı və Hərəkət Atlası bələdçisi ilə başlayır. Təcrübəli atletlər RPE, təxmini 1RM və dalğalı periodizasiya bloklarına keçir.",
+          "specLeft": "REJİM: 3 SƏVİYYƏ",
+          "specRight": "MODUL: PROQRAM & BLOK QURUCU"
+        },
+        "gymSpeed": {
+          "railLabel": "ZAL SÜRƏTİ",
+          "categoryTag": "05 · ZALDA İCRA SÜRƏTİ",
+          "headline": "Bir setin qeydiyyatı 1.2 saniyədən az vaxt aparır.",
+          "explanation": "Əvvəlki yük və təkrar dəyərləri əvvəlcədən hazır gəlir, seti təsdiqləmək üçün tək toxunuş kifayətdir. Tonnaj və Epley 1RM hesablaması istirahət müddətini pozmadan dərhal yenilənir.",
+          "specLeft": "QEYD VAXTI: < 1.2s",
+          "specRight": "MODUL: PR & YÜK ARXİVİ"
+        },
+        "coachLab": {
+          "railLabel": "MƏŞQÇİ & LAB",
+          "categoryTag": "06 · NÖVBƏTİ MƏRHƏLƏ",
+          "headline": "Məşqçi & Lab çox-atlet heyətini vahid telemetriya körpüsündə birləşdirir.",
+          "explanation": "Tək məşqçi panelindən 12 və daha çox atletin yük blokları, PR arxivi və adaptiv qidalanması sinxronlaşdırılır. Erkən giriş növbəti mərhələdə aktivləşdirilir.",
+          "specLeft": "STATUS: NÖVBƏTİ MƏRHƏLƏ",
+          "specRight": "TARİF: MƏŞQÇİ & LAB"
+        }
+      },
+      "instruments": {
+        "baseFree": {
+          "sliderLabel": "Baza tarifi il üfüqü seçimi",
+          "horizonPrefix": "ZAMAN ÜFÜQÜ",
+          "monthlyRateLabel": "AYLIQ ÖDƏNİŞ",
+          "perMonthSuffix": "/ AY",
+          "atlasLabel": "HƏRƏKƏT ATLASI",
+          "baseLogLabel": "BAZA JURNAL",
+          "alwaysActiveLabel": "DAİMİ AKTİV"
+        },
+        "cancelAnytime": {
+          "switchAriaLabel": "Abunəlik statusu seçimi",
+          "activeOption": "AKTİV ABUNƏLİK",
+          "cancelledOption": "LƏĞV EDİLDİ",
+          "penaltyLabel": "CƏRİMƏ",
+          "accessLabel": "GİRİŞ",
+          "accessActiveValue": "TAM AKTİV",
+          "accessCancelledValue": "DÖVR SONUNA QƏDƏR",
+          "dataLabel": "MƏLUMATLAR",
+          "dataRetainedValue": "QORUNUR",
+          "cycleStartLabel": "DÖVR BAŞLANĞICI",
+          "cycleEndLabel": "DÖVR SONU"
+        },
+        "nutritionAdaptive": {
+          "toggleAriaLabel": "Gün növü seçimi",
+          "restDay": "İSTİRAHƏT GÜNÜ",
+          "heavyDay": "AĞIR MƏŞQ GÜNÜ",
+          "proteinLabel": "ZÜLAL",
+          "carbsLabel": "KARBOHİDRAT",
+          "fatsLabel": "YAĞ",
+          "baseTag": "BAZA",
+          "steadyTag": "SABİT"
+        },
+        "experienceLevel": {
+          "selectorAriaLabel": "Təcrübə səviyyəsi kalibrasiyası",
+          "cycleHeader": "SİKL",
+          "progressionHeader": "PROQRESSİYA",
+          "volumeHeader": "HƏCİM",
+          "levels": {
+            "beginner": {
+              "label": "BAŞLANĞIC",
+              "cycle": "4 HƏFTƏ",
+              "progression": "XƏTTİ (+2.5 KG)",
+              "volume": "10-12 SET"
+            },
+            "intermediate": {
+              "label": "ORTA",
+              "cycle": "8 HƏFTƏ",
+              "progression": "İKİLİ PROQRESSİYA",
+              "volume": "14-16 SET"
+            },
+            "advanced": {
+              "label": "TƏCRÜBƏLİ",
+              "cycle": "12 HƏFTƏ",
+              "progression": "DALĞALI RPE / 1RM",
+              "volume": "18-22 SET"
+            }
+          }
+        },
+        "gymSpeed": {
+          "addSetButton": "+1 SET (100 KG × 5)",
+          "resetSetButton": "SIFIRLA (5 / 5 SET)",
+          "setsHeader": "İŞÇİ SETLƏR",
+          "tonnageHeader": "TONNAJ",
+          "oneRmHeader": "TƏXMİNİ 1RM",
+          "latencyHeader": "QEYD VAXTI",
+          "kgUnit": "KG"
+        },
+        "coachLab": {
+          "switchLabel": "SİNXRONİZASİYA",
+          "singleOption": "1 ATLET",
+          "rosterOption": "12 ATLET",
+          "coachNodeLabel": "MƏŞQÇİ",
+          "channelsHeader": "AKTİV KANALLAR",
+          "publicLinkLabel": "Proqram arxitekturasına bax"
+        }
+      }
+    },
     "closing": {
-      "heading": "Platformaya tam aydınlıqla çıxın.",
-      "subtitle": "Strukturlaşdırılmış proqramlara qoşulmaq və hər işçi seti real vaxtda qeyd etmək üçün daxil olun.",
-      "browsePrograms": "Proqramlara bax"
+      "chapterIndex": "09",
+      "heading": "ŞTANQI YÜKLƏ.",
+      "specLeft": "810MM",
+      "kgUnit": "KG",
+      "lockoutLabel": "KİLİDLƏNDİ",
+      "primaryCta": "Pulsuz Başla",
+      "factBase": "BAZA: $0 DAİMİ",
+      "factNoCard": "KART TƏLƏB OLUNMUR",
+      "factCancel": "1 KLİKLƏ LƏĞV",
+      "secondaryCta": "Hərəkət Atlasına bax",
+      "barbellAriaLabel": "İnteraktiv elastik polad ştanq xətti"
     }
   },
   "Shell": {
@@ -437,6 +625,29 @@
       "myPrograms": "Mənim",
       "workouts": "Məşq",
       "profile": "Profil"
+    },
+    "footer": {
+      "statement": "Güc məşqləri və performans mühəndisliyi.",
+      "chassisStamp": "APEXPRO · BURAXILIŞ 2026 · METRİK / KG",
+      "navigationLabel": "Alt naviqasiya",
+      "columns": {
+        "platform": "01 · PLATFORMA",
+        "workspace": "02 · KABİNET",
+        "index": "03 · İNDEKS"
+      },
+      "links": {
+        "exerciseAtlas": "Hərəkət Atlası",
+        "programs": "Proqramlar",
+        "routineBuilder": "Blok Qurucu",
+        "workouts": "Məşqlərim",
+        "profile": "Profil",
+        "signIn": "Daxil ol",
+        "systemAccess": "Sistemə Giriş",
+        "specifications": "Texniki Şərtlər",
+        "loadTheBar": "Ştanqı Yüklə"
+      },
+      "copyright": "© 2026 APEXPRO",
+      "backToTop": "YUXARI · 01"
     }
   },
   "Visuals": {
@@ -453,7 +664,9 @@
     "atlasRdlAlt": "Tünd performans studiyasında Olimpiya ştanqı ilə Rumın dartması icra edən güc idmançısı",
     "atlasInclineAlt": "Tünd studiyada maili skamyada yüklənmiş ştanqla yuxarı sinə itələmə icra edən idmançı",
     "atlasPullupAlt": "Tünd studiyada əlavə çəki kəməri ilə şaquli turnik dartınması icra edən güc idmançısı",
-    "cabinetNutritionAlt": "Tünd obsidian səthdə mat qara keramika qabda dilimlənmiş mal əti steyki, közlənmiş brokkoli, qara düyü, avokado və tünd şüşə su qrafini",
+    "nutritionRecoveryBowlAlt": "Tünd obsidian fonda mat qara keramika qabda qızardılmış qızılbalıq, közlənmiş brokkoli, dilimlənmiş avokado və vəhşi kinoa",
+    "nutritionUpperBowlAlt": "Tünd obsidian fonda mat qara keramika qabda dilimlənmiş qızardılmış mal əti steyki, qara düyü, közlənmiş brokkoli və avokado",
+    "nutritionHeavyBowlAlt": "Tünd obsidian fonda mat qara keramika qabda ikili porsiya qızardılmış can əti steyki, qara və jasmin düyüsü, qovrulmuş şirin kartof və qulançar",
     "proofBlock01BeforeAlt": "Tünd studiya boşluğunda 1-ci həftə başlanğıc vəziyyətində dayanan 74 kiloqramlıq kişi güc idmançısının beldən yuxarı portreti",
     "proofBlock01AfterAlt": "Tünd studiya boşluğunda 16-cı həftə sonunda daha dolğun çiyin, sinə və qol kütləsi ilə 80 kiloqramlıq həmin kişi güc idmançısının portreti",
     "proofBlock02BeforeAlt": "Tünd studiya boşluğunda mat qara idman geyimində 1-ci həftə başlanğıc vəziyyətində dayanan 63 kiloqramlıq qadın idmançının beldən yuxarı portreti",

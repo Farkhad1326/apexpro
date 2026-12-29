@@ -12,7 +12,6 @@ export const visualAssetIds = [
   "atlasRdl",
   "atlasIncline",
   "atlasPullup",
-  "cabinetNutrition",
   "proofBlock01Before",
   "proofBlock01After",
   "proofBlock02Before",
@@ -37,7 +36,6 @@ export type VisualAssetAltKey =
   | "Visuals.atlasRdlAlt"
   | "Visuals.atlasInclineAlt"
   | "Visuals.atlasPullupAlt"
-  | "Visuals.cabinetNutritionAlt"
   | "Visuals.proofBlock01BeforeAlt"
   | "Visuals.proofBlock01AfterAlt"
   | "Visuals.proofBlock02BeforeAlt"
@@ -181,15 +179,6 @@ export const VISUAL_ASSETS = {
     hasAlpha: false,
     mimeType: "image/webp",
     altKey: "Visuals.atlasPullupAlt",
-  },
-  cabinetNutrition: {
-    id: "cabinetNutrition",
-    src: "/visuals/cabinet/nutrition-ritual.webp",
-    width: 1600,
-    height: 900,
-    hasAlpha: false,
-    mimeType: "image/webp",
-    altKey: "Visuals.cabinetNutritionAlt",
   },
   proofBlock01Before: {
     id: "proofBlock01Before",

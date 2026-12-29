@@ -290,78 +290,48 @@
       }
     },
     "personalCabinet": {
-      "headingLine1": "FUEL THE",
-      "headingLine2": "CABINET.",
-      "subtitle": "Nutrition, session archive, and future coach collaboration, unified inside your personal cabinet.",
-      "modeTablistLabel": "Personal cabinet modules",
-      "loadTierGroupLabel": "Daily training load calibration",
-      "ingredientSelectorLabel": "Plate ingredient optical scanner",
-      "canvasAriaLabel": "Personal cabinet living nutrition optical scanner, PR progression surface, and coach sync stage",
-      "cta": "Open Personal Cabinet",
-      "modes": {
-        "nutrition": {
-          "title": "Nutrition Engine",
-          "tag": "Ecosystem Module"
+      "chapterIndex": "05",
+      "headingLine1": "ADAPTIVE",
+      "headingLine2": "NUTRITION.",
+      "subtitle": "Calories and macros calibrated automatically to your daily training load.",
+      "dayTablistLabel": "Training day nutrition calibration",
+      "macroGroupLabel": "Macronutrient optical focus selector",
+      "ringAriaLabel": "Circular optical macronutrient ring calibrated to daily caloric share",
+      "cta": "Calibrate Your Plan",
+      "days": {
+        "recovery": {
+          "label": "RECOVERY",
+          "meal": "WILD SALMON · QUINOA · BROCCOLINI"
         },
-        "prVault": {
-          "title": "PR & Session Vault",
-          "tag": "Live in V2"
+        "upper": {
+          "label": "UPPER BODY",
+          "meal": "SEARED STEAK · BLACK RICE · BROCCOLINI"
         },
-        "coachSync": {
-          "title": "Coach & Student",
-          "tag": "Next Phase"
+        "heavy": {
+          "label": "HEAVY LEG",
+          "meal": "DOUBLE SIRLOIN · RICE · SWEET POTATO"
         }
       },
-      "loadTiers": {
-        "recovery": "Recovery Day",
-        "upper": "Upper Body",
-        "legs": "Heavy Leg Day"
+      "macros": {
+        "protein": {
+          "shortLabel": "PROTEIN",
+          "fullLabel": "PROTEIN"
+        },
+        "carbs": {
+          "shortLabel": "CARBS",
+          "fullLabel": "CARBOHYDRATES"
+        },
+        "fats": {
+          "shortLabel": "FATS",
+          "fullLabel": "HEALTHY FATS"
+        }
       },
       "units": {
         "kcal": "KCAL",
-        "proteinShort": "PRO",
-        "carbsShort": "CARB",
-        "fatsShort": "FAT",
-        "weeksSummary": "+17.5 KG · 8 WKS",
-        "coachSummary": "ATHLETE ↔ COACH · NEXT PHASE"
-      },
-      "mobileIngredients": {
-        "steak": "Steak",
-        "broccolini": "Broccolini",
-        "avocado": "Avocado",
-        "carafe": "Water / Creatine"
-      },
-      "hud": {
-        "hotspots": {
-          "steak": {
-            "label": "SEARED STEAK",
-            "metricPrefix": "PROTEIN"
-          },
-          "broccolini": {
-            "label": "BROCCOLINI · BLACK GRAINS",
-            "metricPrefix": "CARBS"
-          },
-          "avocado": {
-            "label": "AVOCADO",
-            "metricPrefix": "HEALTHY FATS"
-          },
-          "carafe": {
-            "label": "SMOKED CARAFE",
-            "metricPrefix": "HYDRATION",
-            "creatineTag": "CREATINE"
-          }
-        },
-        "prVault": {
-          "squatLabel": "SQUAT",
-          "rdlLabel": "RDL",
-          "consistencyLabel": "CONSISTENCY",
-          "progressionDeltaLabel": "+17.5 KG · 8 WKS"
-        },
-        "coachSync": {
-          "athleteNodeLabel": "ATHLETE LOAD · LIVE",
-          "coachNodeLabel": "COACH OVERSIGHT · NEXT PHASE",
-          "lockStatusLabel": "MAGNETIC SYNC"
-        }
+        "waterLabel": "WATER",
+        "creatineLabel": "CREATINE",
+        "energyShareSuffix": "ENERGY SHARE",
+        "ringHint": "FOCUS ANY MACRO · CALIBRATE RING"
       }
     },
     "proofOfLoad": {
@@ -396,10 +366,228 @@
         }
       }
     },
+    "pricing": {
+      "chapterIndex": "07",
+      "heading": "SYSTEM ACCESS.",
+      "billingGroupLabel": "Billing cadence",
+      "billing": {
+        "monthly": "MONTHLY",
+        "annual": "ANNUAL",
+        "annualBadge": "-25%"
+      },
+      "tiersTablistLabel": "System access tiers",
+      "modulesGroupLabel": "Module calibration strip",
+      "canvasAriaLabel": "Interactive 3D GPU particle capacity field and module sculpture morph stage",
+      "perMonthSuffix": "/ MO",
+      "perYearSuffix": "/ YR",
+      "microNote": "Cancel anytime · zero hidden lock-in",
+      "depthLabels": {
+        "w04": "W04",
+        "w16": "W16",
+        "w52": "W52"
+      },
+      "statusBadges": {
+        "active": "ACTIVE",
+        "baseline": "BASELINE",
+        "unlocksInAthlete": "UNLOCKS IN ATHLETE",
+        "nextPhaseCoach": "NEXT PHASE · COACH & LAB",
+        "pinnedHint": "Pinned · click again or press Esc to reset"
+      },
+      "tiers": {
+        "base": {
+          "title": "BASE",
+          "tag": "$0",
+          "priceLabel": "FREE",
+          "cta": "Start Free"
+        },
+        "athlete": {
+          "title": "ATHLETE",
+          "tag": "ACTIVE",
+          "priceLabel": "FULL ACCESS",
+          "cta": "Activate Athlete Access"
+        },
+        "coach": {
+          "title": "COACH & LAB",
+          "tag": "NEXT PHASE",
+          "priceLabel": "EARLY ACCESS",
+          "cta": "Explore Early Access"
+        }
+      },
+      "modules": {
+        "atlas": {
+          "shortLabel": "ATLAS",
+          "fullName": "EXERCISE ATLAS",
+          "spec": "Calibrated biomechanics library with full range-of-motion execution cues."
+        },
+        "builder": {
+          "shortLabel": "BUILDER",
+          "fullName": "ROUTINE & BLOCK BUILDER",
+          "spec": "Multi-week periodization monoliths, progressive overload vectors, and deloads."
+        },
+        "nutrition": {
+          "shortLabel": "NUTRITION ENGINE",
+          "fullName": "NUTRITION ENGINE",
+          "spec": "Circadian energy timing paired with adaptive protein, carb, and fat targets."
+        },
+        "vault": {
+          "shortLabel": "PR VAULT",
+          "fullName": "PR & LOAD VAULT",
+          "spec": "Verified 1RM progression ledger, session tonnage tracking, and milestone history."
+        },
+        "coachSync": {
+          "shortLabel": "COACH SYNC",
+          "fullName": "COACH SYNCHRONIZATION",
+          "spec": "Dual-core Coach and Athlete telemetry bridge for live multi-roster programming."
+        }
+      }
+    },
+    "faq": {
+      "chapterIndex": "08",
+      "heading": "SPECIFICATIONS.",
+      "keyboardHint": "← / →",
+      "railAriaLabel": "Specifications calibration rail",
+      "railHint": "DRAG OR SELECT CALIBRATION RAIL",
+      "benchAriaLabel": "Interactive specification measurement bench",
+      "stops": {
+        "baseFree": {
+          "railLabel": "BASE $0",
+          "categoryTag": "01 · BASE TIER",
+          "headline": "Base access stays $0 with no trial expiry.",
+          "explanation": "Exercise Atlas and Base Log remain permanently open with no card required. Upgrade to Athlete only when you want full block building and adaptive nutrition.",
+          "specLeft": "TERM: PERMANENT",
+          "specRight": "TIER: BASE $0"
+        },
+        "cancelAnytime": {
+          "railLabel": "1-CLICK CANCEL",
+          "categoryTag": "02 · BILLING CONTROL",
+          "headline": "Cancel Athlete access in one click with zero lock-in.",
+          "explanation": "Monthly ($19) and annual ($14/mo) plans cancel directly from account settings. Full access continues through cycle end and every logged session stays intact.",
+          "specLeft": "CANCEL: 1 CLICK",
+          "specRight": "TIER: ATHLETE $19 / $14"
+        },
+        "nutritionAdaptive": {
+          "railLabel": "NUTRITION",
+          "categoryTag": "03 · NUTRITION ADAPTATION",
+          "headline": "Macros recalibrate automatically between heavy training and rest days.",
+          "explanation": "Nutrition Engine syncs daily carbohydrate and fat targets with your scheduled training load across the circadian cycle. Protein holds steady to anchor recovery.",
+          "specLeft": "SYNC: AUTOMATIC",
+          "specRight": "TIER: ATHLETE"
+        },
+        "experienceLevel": {
+          "railLabel": "EXPERIENCE",
+          "categoryTag": "04 · LEVEL CALIBRATION",
+          "headline": "Calibrated progression logic from first block to advanced peaking.",
+          "explanation": "Beginners start with clear linear progression and guided Exercise Atlas cues. Experienced lifters scale directly into RPE, estimated 1RM, and undulating block waves.",
+          "specLeft": "MODES: 3 LEVELS",
+          "specRight": "MODULE: ROUTINE & BLOCK BUILDER"
+        },
+        "gymSpeed": {
+          "railLabel": "SESSION SPEED",
+          "categoryTag": "05 · FLOOR LOGGING SPEED",
+          "headline": "Logging a working set takes under 1.2 seconds.",
+          "explanation": "Prior working load and reps pre-fill automatically so confirming a set takes a single tap. Session tonnage and Epley 1RM update instantly without breaking rest tempo.",
+          "specLeft": "LOG TIME: < 1.2s",
+          "specRight": "MODULE: PR & LOAD VAULT"
+        },
+        "coachLab": {
+          "railLabel": "COACH & LAB",
+          "categoryTag": "06 · NEXT PHASE",
+          "headline": "Coach & Lab unifies multi-athlete rosters under one telemetry bridge.",
+          "explanation": "Synchronize training blocks, PR vaults, and adaptive nutrition across 12+ athletes from one coach console. Early access rolls out in the next phase.",
+          "specLeft": "STATUS: NEXT PHASE",
+          "specRight": "TIER: COACH & LAB"
+        }
+      },
+      "instruments": {
+        "baseFree": {
+          "sliderLabel": "Base tier year horizon selector",
+          "horizonPrefix": "TIME HORIZON",
+          "monthlyRateLabel": "MONTHLY RATE",
+          "perMonthSuffix": "/ MO",
+          "atlasLabel": "EXERCISE ATLAS",
+          "baseLogLabel": "BASE LOG",
+          "alwaysActiveLabel": "ALWAYS ACTIVE"
+        },
+        "cancelAnytime": {
+          "switchAriaLabel": "Subscription state selector",
+          "activeOption": "ACTIVE",
+          "cancelledOption": "CANCELLED",
+          "penaltyLabel": "PENALTY",
+          "accessLabel": "ACCESS",
+          "accessActiveValue": "FULL ACCESS",
+          "accessCancelledValue": "CYCLE END",
+          "dataLabel": "DATA",
+          "dataRetainedValue": "RETAINED",
+          "cycleStartLabel": "CYCLE START",
+          "cycleEndLabel": "CYCLE END"
+        },
+        "nutritionAdaptive": {
+          "toggleAriaLabel": "Day type selector",
+          "restDay": "REST DAY",
+          "heavyDay": "HEAVY TRAINING DAY",
+          "proteinLabel": "PROTEIN",
+          "carbsLabel": "CARBS",
+          "fatsLabel": "FATS",
+          "baseTag": "BASE",
+          "steadyTag": "STEADY"
+        },
+        "experienceLevel": {
+          "selectorAriaLabel": "Experience level calibration",
+          "cycleHeader": "CYCLE",
+          "progressionHeader": "PROGRESSION",
+          "volumeHeader": "VOLUME",
+          "levels": {
+            "beginner": {
+              "label": "BEGINNER",
+              "cycle": "4 WEEKS",
+              "progression": "LINEAR (+2.5 KG)",
+              "volume": "10-12 SETS"
+            },
+            "intermediate": {
+              "label": "INTERMEDIATE",
+              "cycle": "8 WEEKS",
+              "progression": "DOUBLE PROGRESSION",
+              "volume": "14-16 SETS"
+            },
+            "advanced": {
+              "label": "ADVANCED",
+              "cycle": "12 WEEKS",
+              "progression": "UNDULATING RPE / 1RM",
+              "volume": "18-22 SETS"
+            }
+          }
+        },
+        "gymSpeed": {
+          "addSetButton": "+1 SET (100 KG × 5)",
+          "resetSetButton": "RESET (5 / 5 SETS)",
+          "setsHeader": "WORKING SETS",
+          "tonnageHeader": "TONNAGE",
+          "oneRmHeader": "EST. 1RM",
+          "latencyHeader": "LOG TIME",
+          "kgUnit": "KG"
+        },
+        "coachLab": {
+          "switchLabel": "ROSTER SYNC",
+          "singleOption": "1 ATHLETE",
+          "rosterOption": "12 ATHLETES",
+          "coachNodeLabel": "COACH",
+          "channelsHeader": "ACTIVE CHANNELS",
+          "publicLinkLabel": "Inspect program architecture"
+        }
+      }
+    },
     "closing": {
-      "heading": "Step onto the platform with clarity.",
-      "subtitle": "Sign in to adopt structured programs and log every working set with real-time precision.",
-      "browsePrograms": "Browse Programs"
+      "chapterIndex": "09",
+      "heading": "LOAD THE BAR.",
+      "specLeft": "810MM",
+      "kgUnit": "KG",
+      "lockoutLabel": "LOCKOUT",
+      "primaryCta": "Start Free",
+      "factBase": "BASE: $0 FOREVER",
+      "factNoCard": "NO CARD REQUIRED",
+      "factCancel": "1-CLICK CANCEL",
+      "secondaryCta": "Explore Exercise Atlas",
+      "barbellAriaLabel": "Interactive elastic steel barbell horizon"
     }
   },
   "Shell": {
@@ -437,6 +625,29 @@
       "myPrograms": "Plans",
       "workouts": "Workouts",
       "profile": "Profile"
+    },
+    "footer": {
+      "statement": "Strength training and performance engineering.",
+      "chassisStamp": "APEXPRO · EDITION 2026 · METRIC / KG",
+      "navigationLabel": "Footer navigation",
+      "columns": {
+        "platform": "01 · PLATFORM",
+        "workspace": "02 · WORKSPACE",
+        "index": "03 · INDEX"
+      },
+      "links": {
+        "exerciseAtlas": "Exercise Atlas",
+        "programs": "Programs",
+        "routineBuilder": "Routine Builder",
+        "workouts": "Workouts",
+        "profile": "Profile",
+        "signIn": "Sign In",
+        "systemAccess": "System Access",
+        "specifications": "Specifications",
+        "loadTheBar": "Load The Bar"
+      },
+      "copyright": "© 2026 APEXPRO",
+      "backToTop": "TOP · 01"
     }
   },
   "Visuals": {
@@ -453,7 +664,9 @@
     "atlasRdlAlt": "Strength athlete performing a controlled Olympic barbell Romanian deadlift in a dark performance studio",
     "atlasInclineAlt": "Strength athlete pressing a loaded Olympic barbell on an incline bench under dark studio lighting",
     "atlasPullupAlt": "Strength athlete performing a weighted dip-belt pull-up on a dark overhead bar in a minimalist studio",
-    "cabinetNutritionAlt": "Overhead dark obsidian studio plate with sliced seared steak, charred broccolini over black wild grains, sliced avocado, and a smoked-glass water carafe",
+    "nutritionRecoveryBowlAlt": "Overhead dark-studio matte black ceramic bowl with pan-seared wild salmon fillet, charred broccolini, fanned avocado slices, and dark wild quinoa",
+    "nutritionUpperBowlAlt": "Overhead dark-studio matte black ceramic bowl with sliced seared ribeye steak, forbidden black rice, charred broccolini, and fresh avocado",
+    "nutritionHeavyBowlAlt": "Overhead dark-studio matte black ceramic bowl with double grilled beef sirloin, forbidden black and jasmine rice, roasted sweet potato cubes, and charred asparagus tips",
     "proofBlock01BeforeAlt": "Waist-up dark-studio portrait of a 74 kg male strength athlete at Week 01 baseline posture against pure black void",
     "proofBlock01AfterAlt": "Waist-up dark-studio portrait of the same male strength athlete at Week 16 and 80 kg with fuller deltoids, chest, and arms under cold rim lighting",
     "proofBlock02BeforeAlt": "Waist-up dark-studio portrait of a 63 kg female athlete in matte-black training wear at Week 01 baseline posture against pure black void",
