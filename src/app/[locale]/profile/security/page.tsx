@@ -11,8 +11,10 @@ import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { database } from "@/db/client";
 import { isLocale } from "@/i18n/locales";
+import { failure } from "@/lib/result";
 import { renderContext } from "@/server/auth/render-context";
-import { currentActor } from "@/server/auth/runtime";
+import { safeCurrentActor } from "@/server/auth/runtime";
+import { signInHref } from "@/features/auth/domain/contracts";
 import { getAccountSecurityState } from "@/features/auth/server/security-state";
 import { SecurityPanel } from "@/features/auth/ui/security-panel";
 import { ProfileShell } from "@/features/profile/ui/shell";
@@ -31,9 +33,12 @@ export default async function ProfileSecurityPage({
 
   const t = await getTranslations("Auth");
   const messages = await getMessages();
-  const actor = await currentActor(await headers());
+  const actorResult = await safeCurrentActor(await headers());
+  const actor = actorResult.ok ? actorResult.actor : null;
   const context = renderContext(actor);
-  const result = await getAccountSecurityState(database(), actor);
+  const result = actorResult.ok
+    ? await getAccountSecurityState(database(), actor)
+    : failure("DEPENDENCY_UNAVAILABLE");
 
   return (
     <ProfileShell context={context} path="/profile/security">
@@ -57,7 +62,8 @@ export default async function ProfileSecurityPage({
           </Alert>
           {result.error.code === "UNAUTHENTICATED" && (
             <a
-              href={`/${locale}/sign-in?returnTo=${encodeURIComponent(`/${locale}/profile/security`)}`}
+              href={signInHref(locale, `/${locale}/profile/security`)}
+              data-full-document-link="true"
               className={buttonVariants({ variant: "primary" })}
             >
               {t("common.goToSignIn")}

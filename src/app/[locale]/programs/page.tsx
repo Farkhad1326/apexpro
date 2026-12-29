@@ -120,7 +120,9 @@ export default async function Page({ params, searchParams }: Props) {
       </SearchForm>
 
       {!result.ok ? (
-        <Alert variant="destructive">{t(`errors.${result.error.code}`)}</Alert>
+        <Alert variant="destructive" role="alert">
+          {t(`errors.${result.error.code}`)}
+        </Alert>
       ) : (
         <>
           {result.data.items.length > 0 ? (

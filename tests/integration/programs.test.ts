@@ -462,7 +462,10 @@ it("requires trusted staff and fresh MFA; unreviewed templates stay hidden", asy
   expect(validation.ok && validation.data.issues).toContain("translations");
   const r = await program(f.db, staff, ref.id, true);
   if (!r.ok) throw new Error("read");
-  expect(await publicProgram(f.db, r.data.slug!)).toBeNull();
+  expect(await publicProgram(f.db, r.data.slug!)).toMatchObject({
+    ok: false,
+    error: { code: "NOT_FOUND" },
+  });
 });
 it("publishes immutable snapshots, stages edits separately and preserves adopted copies and provenance", async () => {
   const ref = await create(true);
@@ -470,8 +473,9 @@ it("publishes immutable snapshots, stages edits separately and preserves adopted
   if (!published.ok) throw new Error("publish");
   const admin = await program(f.db, staff, ref.id, true);
   if (!admin.ok) throw new Error("read");
-  const pub = await publicProgram(f.db, admin.data.slug!);
-  if (!pub) throw new Error("public");
+  const pubResult = await publicProgram(f.db, admin.data.slug!);
+  if (!pubResult.ok) throw new Error("public");
+  const pub = pubResult.data;
   const adopted = await copyProgram(
     f.db,
     other,
@@ -483,8 +487,9 @@ it("publishes immutable snapshots, stages edits separately and preserves adopted
   staged.title = staged.translations.en.name = "Staged new name";
   const edit = await saveProgram(f.db, staff, published.data, staged, true);
   expect(edit.ok).toBe(true);
+  const stagedPublic = await publicProgram(f.db, admin.data.slug!);
   expect(
-    (await publicProgram(f.db, admin.data.slug!))?.plan.translations.en.name,
+    stagedPublic.ok ? stagedPublic.data.plan.translations.en.name : null,
   ).toBe("Isolated template");
   if (!edit.ok) throw new Error("edit");
   expect(
@@ -543,7 +548,7 @@ it("serializes concurrent staff publication and commits exactly one reviewed pub
   const row = await program(f.db, staff, ref.id, true);
   if (!row.ok) throw new Error("read");
   const published = await publicProgram(f.db, row.data.slug!);
-  expect(published?.version).toBe(2);
+  expect(published.ok ? published.data.version : null).toBe(2);
   expect(row.data.version).toBe(2);
 });
 it("retains archived exercise references but denies new selection and activation", async () => {

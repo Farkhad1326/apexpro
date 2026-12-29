@@ -24,8 +24,10 @@ import {
   trackingModes,
   type CatalogSearch,
 } from "@/features/exercises/domain/catalog";
-import { publicExercises } from "@/features/exercises/server/service";
-import { taxonomy } from "@/features/exercises/server/repository";
+import {
+  publicExercises,
+  publicTaxonomy,
+} from "@/features/exercises/server/service";
 import { SearchForm } from "@/features/exercises/ui/search-form";
 import { CatalogShell } from "@/features/exercises/ui/shell";
 
@@ -94,11 +96,42 @@ export default async function ExerciseLibrary({ params, searchParams }: Props) {
   }
 
   const search = parsed.data;
-  const [result, options] = await Promise.all([
+  const [result, taxonomyResult] = await Promise.all([
     publicExercises(database(), locale, search),
-    taxonomy(database(), locale),
+    publicTaxonomy(database(), locale),
   ]);
-  if (!result.ok) throw new Error("Catalog unavailable");
+  if (!result.ok || !taxonomyResult.ok) {
+    const errorCode = !result.ok
+      ? result.error.code
+      : !taxonomyResult.ok
+        ? taxonomyResult.error.code
+        : "DEPENDENCY_UNAVAILABLE";
+    return (
+      <CatalogShell>
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <p className="inline-flex items-center gap-2 font-mono text-[0.6875rem] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-primary"
+              />
+              <span>{t("eyebrow")}</span>
+            </p>
+            <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
+              {t("title")}
+            </h1>
+            <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-muted-foreground">
+              {t("intro")}
+            </p>
+          </div>
+          <Alert variant="destructive" role="alert">
+            {t(`errors.${errorCode}`)}
+          </Alert>
+        </div>
+      </CatalogShell>
+    );
+  }
+  const options = taxonomyResult.data;
   const { items, total } = result.data;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const emptyCatalog =

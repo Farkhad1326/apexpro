@@ -401,48 +401,60 @@ export async function publicPrograms(
 ) {
   const query = searchSchema.safeParse(raw);
   if (!query.success) return failure("VALIDATION_FAILED");
-  return success(
-    await db.transaction((tx) => library(tx, locale, query.data), {
-      isolationLevel: "repeatable read",
-      accessMode: "read only",
-    }),
-  );
+  try {
+    return success(
+      await db.transaction((tx) => library(tx, locale, query.data), {
+        isolationLevel: "repeatable read",
+        accessMode: "read only",
+      }),
+    );
+  } catch {
+    return failure("DEPENDENCY_UNAVAILABLE");
+  }
 }
 export async function publicProgram(db: Database, slug: string) {
-  if (!codeSchema.safeParse(slug).success) return null;
-  return db.transaction(
-    async (tx) => {
-      const { programRevision } = await import("@/db/schema/programs");
-      const [row] = await tx
-        .select({
-          id: trainingProgram.id,
-          revisionId: templatePublication.revisionId,
-          version: programRevision.version,
-          reviewedBy: templatePublication.reviewedBy,
-          publishedAt: templatePublication.publishedAt,
-        })
-        .from(trainingProgram)
-        .innerJoin(
-          templatePublication,
-          eq(templatePublication.programId, trainingProgram.id),
-        )
-        .innerJoin(
-          programRevision,
-          eq(programRevision.id, templatePublication.revisionId),
-        )
-        .where(
-          and(
-            eq(trainingProgram.slug, slug),
-            eq(trainingProgram.kind, "template"),
-            eq(trainingProgram.status, "published"),
-          ),
-        );
-      if (!row) return null;
-      const plan = await readRevision(tx, row.revisionId);
-      return plan
-        ? { ...row, publishedAt: row.publishedAt.toISOString(), plan }
-        : null;
-    },
-    { isolationLevel: "repeatable read", accessMode: "read only" },
-  );
+  if (!codeSchema.safeParse(slug).success) return failure("NOT_FOUND");
+  try {
+    return await db.transaction(
+      async (tx) => {
+        const { programRevision } = await import("@/db/schema/programs");
+        const [row] = await tx
+          .select({
+            id: trainingProgram.id,
+            revisionId: templatePublication.revisionId,
+            version: programRevision.version,
+            reviewedBy: templatePublication.reviewedBy,
+            publishedAt: templatePublication.publishedAt,
+          })
+          .from(trainingProgram)
+          .innerJoin(
+            templatePublication,
+            eq(templatePublication.programId, trainingProgram.id),
+          )
+          .innerJoin(
+            programRevision,
+            eq(programRevision.id, templatePublication.revisionId),
+          )
+          .where(
+            and(
+              eq(trainingProgram.slug, slug),
+              eq(trainingProgram.kind, "template"),
+              eq(trainingProgram.status, "published"),
+            ),
+          );
+        if (!row) return failure("NOT_FOUND");
+        const plan = await readRevision(tx, row.revisionId);
+        return plan
+          ? success({
+              ...row,
+              publishedAt: row.publishedAt.toISOString(),
+              plan,
+            })
+          : failure("NOT_FOUND");
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
+  } catch {
+    return failure("DEPENDENCY_UNAVAILABLE");
+  }
 }

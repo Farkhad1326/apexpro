@@ -22,6 +22,7 @@ import {
   metadata,
   referencesExist,
   replaceRelationships,
+  taxonomy,
 } from "@/features/exercises/server/repository";
 import type { Locale } from "@/i18n/locales";
 
@@ -197,6 +198,13 @@ export async function adminExercise(
     return row ? success(row) : failure("NOT_FOUND");
   });
 }
+export async function publicTaxonomy(db: Database, locale: Locale) {
+  try {
+    return success(await taxonomy(db, locale));
+  } catch {
+    return failure("DEPENDENCY_UNAVAILABLE");
+  }
+}
 export async function publicExercises(
   db: Database,
   locale: Locale,
@@ -204,23 +212,32 @@ export async function publicExercises(
 ) {
   const parsed = searchSchema.safeParse(raw);
   if (!parsed.success) return failure("VALIDATION_FAILED");
-  return success(
-    await db.transaction((tx) => listPublic(tx, locale, parsed.data), {
-      isolationLevel: "repeatable read",
-      accessMode: "read only",
-    }),
-  );
+  try {
+    return success(
+      await db.transaction((tx) => listPublic(tx, locale, parsed.data), {
+        isolationLevel: "repeatable read",
+        accessMode: "read only",
+      }),
+    );
+  } catch {
+    return failure("DEPENDENCY_UNAVAILABLE");
+  }
 }
 export async function publicExercise(
   db: Database,
   locale: Locale,
   slug: string,
 ) {
-  if (!codeSchema.safeParse(slug).success) return null;
-  return db.transaction((tx) => detailPublic(tx, locale, slug), {
-    isolationLevel: "repeatable read",
-    accessMode: "read only",
-  });
+  if (!codeSchema.safeParse(slug).success) return failure("NOT_FOUND");
+  try {
+    const item = await db.transaction((tx) => detailPublic(tx, locale, slug), {
+      isolationLevel: "repeatable read",
+      accessMode: "read only",
+    });
+    return item ? success(item) : failure("NOT_FOUND");
+  } catch {
+    return failure("DEPENDENCY_UNAVAILABLE");
+  }
 }
 
 export async function importCandidates(

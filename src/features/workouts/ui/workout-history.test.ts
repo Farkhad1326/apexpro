@@ -46,7 +46,9 @@ vi.mock("next-intl/server", () => ({
         ? en.Workouts
         : namespace === "Workouts.shell"
           ? en.Workouts.shell
-          : en;
+          : namespace === "Auth"
+            ? en.Auth
+            : en;
     return (key: string) => {
       const parts = key.split(".");
       let current: unknown = scope;
@@ -62,7 +64,16 @@ vi.mock("next-intl/server", () => ({
   },
 }));
 vi.mock("@/db/client", () => ({ database: () => "database" }));
-vi.mock("@/server/auth/runtime", () => ({ currentActor: mocks.actor }));
+vi.mock("@/server/auth/runtime", () => ({
+  currentActor: mocks.actor,
+  safeCurrentActor: async () => {
+    try {
+      return { ok: true, actor: await mocks.actor() };
+    } catch {
+      return { ok: false, code: "DEPENDENCY_UNAVAILABLE" as const };
+    }
+  },
+}));
 vi.mock("@/server/auth/render-context", () => ({
   renderContext: (actor: { userId: string } | null) =>
     actor ? "a".repeat(64) : "b".repeat(64),
@@ -315,7 +326,10 @@ describe("workout history SSR, timestamps, and storage hygiene", () => {
       await PrivateHistoryPage({ locale: "en" }),
     );
     expect(unauthHtml).toContain(en.Workouts.detail.unauthenticated);
-    expect(unauthHtml).toContain('href="/en/my-programs"');
+    expect(unauthHtml).toContain(
+      'href="/en/sign-in?returnTo=%2Fen%2Fmy-workouts"',
+    );
+    expect(unauthHtml).not.toContain('href="/en/my-programs"');
 
     mocks.actor.mockResolvedValue({ userId: "owner", sessionId: "s" });
     mocks.readWorkoutHistory.mockResolvedValueOnce({

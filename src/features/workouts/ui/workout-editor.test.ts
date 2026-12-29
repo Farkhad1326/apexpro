@@ -59,7 +59,9 @@ vi.mock("next-intl/server", () => ({
           ? en.Workouts.shell
           : namespace === "AppShell"
             ? en.AppShell
-            : en;
+            : namespace === "Auth"
+              ? en.Auth
+              : en;
     return (key: string) => {
       const parts = key.split(".");
       let current: unknown = scope;
@@ -75,7 +77,16 @@ vi.mock("next-intl/server", () => ({
   },
 }));
 vi.mock("@/db/client", () => ({ database: () => "database" }));
-vi.mock("@/server/auth/runtime", () => ({ currentActor: mocks.actor }));
+vi.mock("@/server/auth/runtime", () => ({
+  currentActor: mocks.actor,
+  safeCurrentActor: async () => {
+    try {
+      return { ok: true, actor: await mocks.actor() };
+    } catch {
+      return { ok: false, code: "DEPENDENCY_UNAVAILABLE" as const };
+    }
+  },
+}));
 vi.mock("@/server/auth/render-context", () => ({
   renderContext: (actor: { userId: string } | null) =>
     actor ? "a".repeat(64) : "b".repeat(64),
@@ -330,7 +341,10 @@ describe("workout editor SSR and route contracts", () => {
       }),
     );
     expect(unauthHtml).toContain(en.Workouts.detail.unauthenticated);
-    expect(unauthHtml).toContain('href="/en/my-programs"');
+    expect(unauthHtml).toContain(
+      'href="/en/sign-in?returnTo=%2Fen%2Fmy-workouts%2F8b70c69a-29fd-4f7c-b0d4-617f53a2a121"',
+    );
+    expect(unauthHtml).not.toContain('href="/en/my-programs"');
     expect(unauthHtml).toContain('data-chrome="full"');
 
     mocks.actor.mockResolvedValue({ userId: "owner", sessionId: "s" });

@@ -8,19 +8,20 @@ import {
   getTranslations,
   setRequestLocale,
 } from "next-intl/server";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PrivateBoundary } from "@/components/private-boundary";
-import { PrivateLink } from "@/components/private-link";
 import { database } from "@/db/client";
 import { isLocale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
+import { signInHref } from "@/features/auth/domain/contracts";
 import { publicProgram } from "@/features/programs/server/service";
 import { ProgramShell } from "@/features/programs/ui/shell";
 import { PlanDetail } from "@/features/programs/ui/plan-detail";
 import { ProgramActions } from "@/features/programs/ui/editor";
-import { currentActor } from "@/server/auth/runtime";
+import { safeCurrentActor } from "@/server/auth/runtime";
 import { renderContext } from "@/server/auth/render-context";
 
 export const dynamic = "force-dynamic";
@@ -30,8 +31,16 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const record = await publicProgram(database(), slug);
-  if (!record) notFound();
+  const result = await publicProgram(database(), slug);
+  if (!result.ok) {
+    if (result.error.code === "NOT_FOUND") notFound();
+    const t = await getTranslations({ locale, namespace: "Programs" });
+    return {
+      title: t("library"),
+      robots: { index: false, follow: false },
+    };
+  }
+  const record = result.data;
   const text = record.plan.translations[locale];
   return {
     title: text.name,
@@ -50,12 +59,30 @@ export default async function Page({ params }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  const record = await publicProgram(database(), slug);
-  if (!record) notFound();
   const t = await getTranslations("Programs");
+  const result = await publicProgram(database(), slug);
+  if (!result.ok) {
+    if (result.error.code === "NOT_FOUND") notFound();
+    return (
+      <ProgramShell path={`/programs/${encodeURIComponent(slug)}`}>
+        <Link
+          href="/programs"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors duration-(--motion-fast) hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          <span>{t("library")}</span>
+        </Link>
+        <Alert variant="destructive" role="alert" className="mt-6">
+          {t(`errors.${result.error.code}`)}
+        </Alert>
+      </ProgramShell>
+    );
+  }
+  const record = result.data;
   const messages = await getMessages();
   const text = record.plan.translations[locale];
-  const actor = await currentActor(await headers());
+  const actorResult = await safeCurrentActor(await headers());
+  const actor = actorResult.ok ? actorResult.actor : null;
   const context = renderContext(actor);
 
   return (
@@ -133,7 +160,11 @@ export default async function Page({ params }: Props) {
 
       <PlanDetail plan={record.plan} locale={locale} editorial />
 
-      {actor ? (
+      {!actorResult.ok ? (
+        <Alert variant="destructive" role="alert" className="mt-8">
+          {t("errors.DEPENDENCY_UNAVAILABLE")}
+        </Alert>
+      ) : actor ? (
         <PrivateBoundary context={context}>
           <NextIntlClientProvider messages={{ Programs: messages.Programs }}>
             <ProgramActions
@@ -150,15 +181,17 @@ export default async function Page({ params }: Props) {
             <p className="text-sm leading-relaxed text-foreground">
               {t("signInAdopt")}
             </p>
-            <PrivateLink
-              href="/sign-in"
-              locale={locale}
+            <a
+              href={signInHref(
+                locale,
+                `/${locale}/programs/${encodeURIComponent(slug)}`,
+              )}
               data-full-document-link="true"
               className={buttonVariants({ variant: "primary" })}
             >
               <span>{t("signInAction")}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
-            </PrivateLink>
+            </a>
           </CardContent>
         </Card>
       )}

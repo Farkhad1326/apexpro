@@ -15,10 +15,12 @@ import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Separator } from "@/components/ui/separator";
 import { database } from "@/db/client";
-import { currentActor } from "@/server/auth/runtime";
+import { failure } from "@/lib/result";
+import { safeCurrentActor } from "@/server/auth/runtime";
 import { renderContext } from "@/server/auth/render-context";
 import { isLocale } from "@/i18n/locales";
 import { PrivateLink as Link } from "@/components/private-link";
+import { signInHref } from "@/features/auth/domain/contracts";
 import { program, programs } from "@/features/programs/server/service";
 import { ProgramEditor, ProgramActions } from "@/features/programs/ui/editor";
 import { EditorialMfa } from "@/features/programs/ui/editorial-mfa";
@@ -49,10 +51,14 @@ export async function PrivateProgramsPage({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("Programs");
+  const tAuth = await getTranslations("Auth");
   const messages = await getMessages();
-  const actor = await currentActor(await headers());
+  const actorResult = await safeCurrentActor(await headers());
+  const actor = actorResult.ok ? actorResult.actor : null;
   const context = renderContext(actor);
-  const result = await programs(database(), actor, editorial, page);
+  const result = actorResult.ok
+    ? await programs(database(), actor, editorial, page)
+    : failure("DEPENDENCY_UNAVAILABLE");
   const path = editorial ? "/admin/programs" : "/my-programs";
 
   return (
@@ -84,17 +90,34 @@ export async function PrivateProgramsPage({
 
       {!result.ok ? (
         <div className="mt-6 space-y-4">
-          <Alert variant="destructive">
+          <Alert variant="destructive" role="alert">
             {t(`errors.${result.error.code}`)}
           </Alert>
+          {result.error.code === "UNAUTHENTICATED" && (
+            <a
+              href={signInHref(locale, `/${locale}${path}`)}
+              data-full-document-link="true"
+              className={buttonVariants({ variant: "primary" })}
+            >
+              {tAuth("common.goToSignIn")}
+            </a>
+          )}
           {editorial &&
             result.error.code === "FORBIDDEN" &&
             actor?.permissions.includes("programs.write") && (
-              <NextIntlClientProvider
-                messages={{ Programs: messages.Programs }}
-              >
-                <EditorialMfa context={context} reload />
-              </NextIntlClientProvider>
+              <>
+                <NextIntlClientProvider
+                  messages={{ Programs: messages.Programs }}
+                >
+                  <EditorialMfa context={context} reload />
+                </NextIntlClientProvider>
+                <Link
+                  href="/profile/security"
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  {tAuth("security.title")}
+                </Link>
+              </>
             )}
         </div>
       ) : (
@@ -217,18 +240,21 @@ export async function PrivateProgramPage({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("Programs");
+  const tAuth = await getTranslations("Auth");
   const messages = await getMessages();
-  const actor = await currentActor(await headers());
+  const actorResult = await safeCurrentActor(await headers());
+  const actor = actorResult.ok ? actorResult.actor : null;
   const context = renderContext(actor);
-  const result =
-    id === "new"
+  const result = actorResult.ok
+    ? id === "new"
       ? await programs(database(), actor, editorial)
-      : await program(database(), actor, id, editorial);
+      : await program(database(), actor, id, editorial)
+    : failure("DEPENDENCY_UNAVAILABLE");
   const record = result.ok && "plan" in result.data ? result.data : null;
   const basePath = editorial ? "/admin/programs" : "/my-programs";
-  const path = `${basePath}/${id}`;
+  const path = `${basePath}/${encodeURIComponent(id)}`;
   const resume =
-    record && !editorial
+    actorResult.ok && record && !editorial
       ? await workoutResume(database(), actor, { context })
       : null;
 
@@ -281,17 +307,34 @@ export async function PrivateProgramPage({
 
       {!result.ok ? (
         <div className="mt-6 space-y-4">
-          <Alert variant="destructive">
+          <Alert variant="destructive" role="alert">
             {t(`errors.${result.error.code}`)}
           </Alert>
+          {result.error.code === "UNAUTHENTICATED" && (
+            <a
+              href={signInHref(locale, `/${locale}${path}`)}
+              data-full-document-link="true"
+              className={buttonVariants({ variant: "primary" })}
+            >
+              {tAuth("common.goToSignIn")}
+            </a>
+          )}
           {editorial &&
             result.error.code === "FORBIDDEN" &&
             actor?.permissions.includes("programs.write") && (
-              <NextIntlClientProvider
-                messages={{ Programs: messages.Programs }}
-              >
-                <EditorialMfa context={context} reload />
-              </NextIntlClientProvider>
+              <>
+                <NextIntlClientProvider
+                  messages={{ Programs: messages.Programs }}
+                >
+                  <EditorialMfa context={context} reload />
+                </NextIntlClientProvider>
+                <Link
+                  href="/profile/security"
+                  className={buttonVariants({ variant: "secondary" })}
+                >
+                  {tAuth("security.title")}
+                </Link>
+              </>
             )}
         </div>
       ) : (

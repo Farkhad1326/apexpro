@@ -10,8 +10,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { database } from "@/db/client";
 import { isLocale } from "@/i18n/locales";
+import { failure } from "@/lib/result";
 import { renderContext } from "@/server/auth/render-context";
-import { currentActor } from "@/server/auth/runtime";
+import { safeCurrentActor } from "@/server/auth/runtime";
+import { signInHref } from "@/features/auth/domain/contracts";
 import { displayMeasurement } from "@/features/profile/domain/contracts";
 import { getHistory, getProfile } from "@/features/profile/server/service";
 import { ProfileShell } from "@/features/profile/ui/shell";
@@ -30,7 +32,9 @@ export default async function Measurements({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("Profile");
-  const actor = await currentActor(await headers());
+  const tAuth = await getTranslations("Auth");
+  const actorResult = await safeCurrentActor(await headers());
+  const actor = actorResult.ok ? actorResult.actor : null;
   const query = await searchParams;
   const page =
     query.page === undefined
@@ -38,10 +42,13 @@ export default async function Measurements({
       : /^\d+$/.test(query.page)
         ? Number(query.page)
         : NaN;
-  const result = await getHistory(database(), actor, page);
-  const profile = result.ok
-    ? await getProfile(database(), actor, locale)
-    : null;
+  const result = actorResult.ok
+    ? await getHistory(database(), actor, page)
+    : failure("DEPENDENCY_UNAVAILABLE");
+  const profile =
+    actorResult.ok && result.ok
+      ? await getProfile(database(), actor, locale)
+      : null;
   const units = profile?.ok
     ? (profile.data.profile?.units ?? "metric")
     : "metric";
@@ -60,9 +67,20 @@ export default async function Measurements({
       </div>
 
       {!result.ok ? (
-        <Alert variant="destructive" role="alert" className="mt-6">
-          {t(`errors.${result.error.code}`)}
-        </Alert>
+        <div className="mt-6 space-y-4">
+          <Alert variant="destructive" role="alert">
+            {t(`errors.${result.error.code}`)}
+          </Alert>
+          {result.error.code === "UNAUTHENTICATED" && (
+            <a
+              href={signInHref(locale, `/${locale}/profile/measurements`)}
+              data-full-document-link="true"
+              className={buttonVariants({ variant: "primary" })}
+            >
+              {tAuth("common.goToSignIn")}
+            </a>
+          )}
+        </div>
       ) : (
         <>
           <div className="my-6 flex flex-wrap items-center gap-3">

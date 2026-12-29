@@ -11,6 +11,7 @@ import {
   parseSignInNotice,
   resolveVerifyEmailQuery,
   sanitizeReturnTo,
+  signInHref,
   validateName,
   validatePassword,
 } from "@/features/auth/domain/contracts";
@@ -77,6 +78,33 @@ describe("sanitizeReturnTo", () => {
     expect(sanitizeReturnTo(undefined, "az")).toBe("/az/my-programs");
     expect(sanitizeReturnTo(null, "az")).toBe("/az/my-programs");
     expect(sanitizeReturnTo(["/az/profile"], "az")).toBe("/az/my-programs");
+  });
+});
+
+describe("signInHref", () => {
+  it("builds locale-preserving encoded returnTo URLs for valid internal paths", () => {
+    expect(signInHref("az")).toBe("/az/sign-in");
+    expect(signInHref("az", "/az/profile")).toBe(
+      "/az/sign-in?returnTo=%2Faz%2Fprofile",
+    );
+    expect(signInHref("en", "/en/my-workouts/session-1")).toBe(
+      "/en/sign-in?returnTo=%2Fen%2Fmy-workouts%2Fsession-1",
+    );
+    expect(signInHref("en", "/en/programs/strength-101")).toBe(
+      "/en/sign-in?returnTo=%2Fen%2Fprograms%2Fstrength-101",
+    );
+  });
+
+  it.each([
+    "//evil.com",
+    "https://evil.com/en/profile",
+    "/en/sign-in",
+    "/az/profile",
+    "/en/my-programs/../sign-in",
+  ])("sanitizes unsafe returnPath (%s) to the locale default", (unsafe) => {
+    expect(signInHref("en", unsafe)).toBe(
+      `/en/sign-in?returnTo=${encodeURIComponent(defaultReturnTo("en"))}`,
+    );
   });
 });
 

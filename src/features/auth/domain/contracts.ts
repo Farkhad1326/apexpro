@@ -102,6 +102,12 @@ export function sanitizeReturnTo(raw: unknown, locale: Locale): string {
   return `${parsed.pathname}${parsed.search}${parsed.hash}`;
 }
 
+export function signInHref(locale: Locale, returnPath?: string): string {
+  if (!returnPath) return `/${locale}/sign-in`;
+  const safeTarget = sanitizeReturnTo(returnPath, locale);
+  return `/${locale}/sign-in?returnTo=${encodeURIComponent(safeTarget)}`;
+}
+
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
 }

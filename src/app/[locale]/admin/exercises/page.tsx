@@ -9,9 +9,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { database } from "@/db/client";
-import { currentActor } from "@/server/auth/runtime";
+import { failure } from "@/lib/result";
+import { safeCurrentActor } from "@/server/auth/runtime";
 import { isLocale } from "@/i18n/locales";
 import { PrivateLink as Link } from "@/components/private-link";
+import { signInHref } from "@/features/auth/domain/contracts";
 import { adminExercises } from "@/features/exercises/server/service";
 import { pageSize, searchSchema } from "@/features/exercises/domain/catalog";
 import { CatalogShell } from "@/features/exercises/ui/shell";
@@ -37,10 +39,14 @@ export default async function AdminExercises({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("Catalog");
+  const tAuth = await getTranslations("Auth");
   const query = searchSchema.safeParse(await searchParams);
   const page = query.success ? query.data.page : 1;
-  const actor = await currentActor(await headers());
-  const result = await adminExercises(database(), actor, page);
+  const actorResult = await safeCurrentActor(await headers());
+  const actor = actorResult.ok ? actorResult.actor : null;
+  const result = actorResult.ok
+    ? await adminExercises(database(), actor, page)
+    : failure("DEPENDENCY_UNAVAILABLE");
 
   return (
     <CatalogShell context={renderContext(actor)} path="/admin/exercises">
@@ -70,9 +76,29 @@ export default async function AdminExercises({
       </div>
 
       {!result.ok ? (
-        <Alert variant="destructive" className="mt-6">
-          {t(`errors.${result.error.code}`)}
-        </Alert>
+        <div className="mt-6 space-y-4">
+          <Alert variant="destructive" role="alert">
+            {t(`errors.${result.error.code}`)}
+          </Alert>
+          {result.error.code === "UNAUTHENTICATED" && (
+            <a
+              href={signInHref(locale, `/${locale}/admin/exercises`)}
+              data-full-document-link="true"
+              className={buttonVariants({ variant: "primary" })}
+            >
+              {tAuth("common.goToSignIn")}
+            </a>
+          )}
+          {result.error.code === "FORBIDDEN" &&
+            actor?.permissions.includes("exercises.read") && (
+              <Link
+                href="/profile/security"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                {tAuth("security.title")}
+              </Link>
+            )}
+        </div>
       ) : (
         <>
           {result.data.items.length > 0 ? (

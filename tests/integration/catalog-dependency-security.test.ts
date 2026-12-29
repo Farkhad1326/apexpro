@@ -106,7 +106,7 @@ it("reproduces 0014 catalog republication and relationship lock shadowing with o
         // Demonstrate the credible S5 dependency: status/version alone formerly trusted this row.
         const ref = await committedTemplate(f, plan);
         expect(await publicProgram(f.db, `integrity-${ref.pid}`)).toMatchObject(
-          { id: ref.pid },
+          { ok: true, data: { id: ref.pid } },
         );
       } finally {
         await blocker.query("ROLLBACK");
@@ -137,9 +137,10 @@ for (const value of ["infinity", "-infinity"]) {
           )
         ).rows,
       ).toEqual([{ value }]);
-      await expect(publicProgram(f.db, `integrity-${ref.pid}`)).rejects.toThrow(
-        RangeError,
-      );
+      expect(await publicProgram(f.db, `integrity-${ref.pid}`)).toMatchObject({
+        ok: false,
+        error: { code: "DEPENDENCY_UNAVAILABLE" },
+      });
     } finally {
       await f.close();
       old.close();
@@ -222,7 +223,7 @@ it("rejects shadowed invalid republication, retains the real row and protects S5
       const valid = await rawTemplate(c, f, plan);
       await c.query("COMMIT");
       expect(await publicProgram(f.db, `integrity-${valid.pid}`)).toMatchObject(
-        { id: valid.pid },
+        { ok: true, data: { id: valid.pid } },
       );
     });
   } finally {
@@ -346,7 +347,10 @@ for (const value of ["infinity", "-infinity"]) {
         });
         expect(await persisted(f, ref.pid)).toEqual(before);
         const detail = await publicProgram(f.db, `integrity-${ref.pid}`);
-        expect(detail).toMatchObject({ id: ref.pid, publishedAt: finite });
+        expect(detail).toMatchObject({
+          ok: true,
+          data: { id: ref.pid, publishedAt: finite },
+        });
         expect(() => JSON.stringify(detail)).not.toThrow();
       });
     } finally {
@@ -391,7 +395,8 @@ for (const value of ["infinity", "-infinity"]) {
       );
       await migrate(f.db, { migrationsFolder: "./drizzle" });
       expect(await publicProgram(f.db, `integrity-${ref.pid}`)).toMatchObject({
-        publishedAt: "2026-10-10T08:30:00.000Z",
+        ok: true,
+        data: { publishedAt: "2026-10-10T08:30:00.000Z" },
       });
     } finally {
       await f.close();
@@ -445,7 +450,8 @@ it("upgrades valid applied-0014 content without drift and preserves invoker func
     ).toBe(18);
     expect(await persisted(f, ref.pid)).toEqual(before);
     expect(await publicProgram(f.db, `integrity-${ref.pid}`)).toMatchObject({
-      id: ref.pid,
+      ok: true,
+      data: { id: ref.pid },
     });
   } finally {
     await f.close();

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -19,8 +20,16 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const item = await publicExercise(database(), locale, slug);
-  if (!item) notFound();
+  const result = await publicExercise(database(), locale, slug);
+  if (!result.ok) {
+    if (result.error.code === "NOT_FOUND") notFound();
+    const t = await getTranslations({ locale, namespace: "Catalog" });
+    return {
+      title: t("title"),
+      robots: { index: false, follow: false },
+    };
+  }
+  const item = result.data;
   return {
     title: item.name,
     description: item.description,
@@ -39,8 +48,25 @@ export default async function ExerciseDetail({ params }: Props) {
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("Catalog");
-  const item = await publicExercise(database(), locale, slug);
-  if (!item) notFound();
+  const result = await publicExercise(database(), locale, slug);
+  if (!result.ok) {
+    if (result.error.code === "NOT_FOUND") notFound();
+    return (
+      <CatalogShell path={`/exercises/${encodeURIComponent(slug)}`}>
+        <Link
+          href="/exercises"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors duration-(--motion-fast) hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          <span>{t("back")}</span>
+        </Link>
+        <Alert variant="destructive" role="alert" className="mt-6">
+          {t(`errors.${result.error.code}`)}
+        </Alert>
+      </CatalogShell>
+    );
+  }
+  const item = result.data;
 
   const configurations = [
     ...new Set(

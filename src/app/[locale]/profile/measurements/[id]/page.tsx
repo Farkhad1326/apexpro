@@ -8,10 +8,13 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { Alert } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import { database } from "@/db/client";
 import { isLocale } from "@/i18n/locales";
+import { failure } from "@/lib/result";
 import { renderContext } from "@/server/auth/render-context";
-import { currentActor } from "@/server/auth/runtime";
+import { safeCurrentActor } from "@/server/auth/runtime";
+import { signInHref } from "@/features/auth/domain/contracts";
 import { getObservation } from "@/features/profile/server/service";
 import { MeasurementForm } from "@/features/profile/ui/forms";
 import { ProfileShell } from "@/features/profile/ui/shell";
@@ -28,31 +31,44 @@ export default async function MeasurementPage({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("Profile");
+  const tAuth = await getTranslations("Auth");
   const messages = await getMessages();
-  const actor = await currentActor(await headers());
-  const result =
-    id === "new" ? null : await getObservation(database(), actor, id);
+  const actorResult = await safeCurrentActor(await headers());
+  const actor = actorResult.ok ? actorResult.actor : null;
+  const context = renderContext(actor);
+  const path = `/profile/measurements/${encodeURIComponent(id)}`;
+  const result = !actorResult.ok
+    ? failure("DEPENDENCY_UNAVAILABLE")
+    : !actor
+      ? failure("UNAUTHENTICATED")
+      : id === "new"
+        ? null
+        : await getObservation(database(), actor, id);
 
   return (
-    <ProfileShell
-      context={renderContext(actor)}
-      path={`/profile/measurements/${id}`}
-    >
+    <ProfileShell context={context} path={path}>
       <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
         {t(id === "new" ? "add" : "edit")}
       </h1>
-      {!actor ? (
-        <Alert variant="destructive" role="alert" className="mt-6">
-          {t("errors.UNAUTHENTICATED")}
-        </Alert>
-      ) : result && !result.ok ? (
-        <Alert variant="destructive" role="alert" className="mt-6">
-          {t(`errors.${result.error.code}`)}
-        </Alert>
+      {result && !result.ok ? (
+        <div className="mt-6 space-y-4">
+          <Alert variant="destructive" role="alert">
+            {t(`errors.${result.error.code}`)}
+          </Alert>
+          {result.error.code === "UNAUTHENTICATED" && (
+            <a
+              href={signInHref(locale, `/${locale}${path}`)}
+              data-full-document-link="true"
+              className={buttonVariants({ variant: "primary" })}
+            >
+              {tAuth("common.goToSignIn")}
+            </a>
+          )}
+        </div>
       ) : (
         <NextIntlClientProvider messages={{ Profile: messages.Profile }}>
           <MeasurementForm
-            context={renderContext(actor)}
+            context={context}
             locale={locale}
             {...(result?.ok ? { record: result.data } : {})}
           />

@@ -177,7 +177,10 @@ describe("real PostgreSQL exercise workflows", () => {
       code: "incomplete",
       slug: "incomplete",
     });
-    expect(await publicExercise(fixture.db, "en", "incomplete")).toBeNull();
+    expect(await publicExercise(fixture.db, "en", "incomplete")).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
     expect(
       await transitionExercise(fixture.db, staff, target, "validate"),
     ).toMatchObject({
@@ -196,10 +199,14 @@ describe("real PostgreSQL exercise workflows", () => {
     expect(
       (await transitionExercise(fixture.db, staff, target, "publish")).ok,
     ).toBe(true);
-    const az = await publicExercise(fixture.db, "az", "public-squat");
-    const en = await publicExercise(fixture.db, "en", "public-squat");
-    expect(az?.name).toBe("Bədən çəkisi ilə çömbəlmə");
-    expect(en?.muscles).toHaveLength(3);
+    const azResult = await publicExercise(fixture.db, "az", "public-squat");
+    const enResult = await publicExercise(fixture.db, "en", "public-squat");
+    if (!azResult.ok || !enResult.ok)
+      throw new Error("Expected published exercise");
+    const az = azResult.data;
+    const en = enResult.data;
+    expect(az.name).toBe("Bədən çəkisi ilə çömbəlmə");
+    expect(en.muscles).toHaveLength(3);
     for (const key of [
       "provenance",
       "reviewedBy",
@@ -222,8 +229,13 @@ describe("real PostgreSQL exercise workflows", () => {
     expect(
       (await transitionExercise(fixture.db, staff, target, "publish")).ok,
     ).toBe(true);
+    const equipmentExercise = await publicExercise(
+      fixture.db,
+      "en",
+      input.slug,
+    );
     expect(
-      (await publicExercise(fixture.db, "en", input.slug))?.equipment,
+      equipmentExercise.ok ? equipmentExercise.data.equipment : null,
     ).toHaveLength(4);
     expect(
       await publicExercises(fixture.db, "en", { equipment: "mat" }),
@@ -248,7 +260,10 @@ describe("real PostgreSQL exercise workflows", () => {
         )
       ).ok,
     ).toBe(true);
-    expect(await publicExercise(fixture.db, "en", input.slug)).toBeNull();
+    expect(await publicExercise(fixture.db, "en", input.slug)).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
     expect(await adminExercise(fixture.db, staff, target.id)).toMatchObject({
       ok: true,
       data: {
@@ -282,7 +297,10 @@ describe("real PostgreSQL exercise workflows", () => {
         )
       ).ok,
     ).toBe(true);
-    expect(await publicExercise(fixture.db, "az", input.slug)).toBeNull();
+    expect(await publicExercise(fixture.db, "az", input.slug)).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
     expect(await adminExercise(fixture.db, staff, target.id)).toMatchObject({
       ok: true,
       data: { id: target.id, status: "archived", input: { code: input.code } },
@@ -440,7 +458,10 @@ describe("real PostgreSQL exercise workflows", () => {
     expect(
       await importCandidates(fixture.db, staff, initialExercises),
     ).toMatchObject({ ok: true, data: { dryRun: true } });
-    expect(await publicExercise(fixture.db, "en", "push-up")).toBeNull();
+    expect(await publicExercise(fixture.db, "en", "push-up")).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
     expect(
       await fixture.db
         .select()
@@ -472,7 +493,10 @@ describe("real PostgreSQL exercise workflows", () => {
       (await importCandidates(fixture.db, ordinary, initialExercises, false))
         .ok,
     ).toBe(false);
-    expect(await publicExercise(fixture.db, "az", "push-up")).toBeNull();
+    expect(await publicExercise(fixture.db, "az", "push-up")).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
   });
 });
 
@@ -801,9 +825,12 @@ describe("publication synchronization boundaries", () => {
       "SELECT slug FROM exercise WHERE id = $1",
       [published.id],
     );
-    expect(
-      (await publicExercise(fixture.db, "en", stored.rows[0].slug))?.muscles,
-    ).toHaveLength(1);
+    const storedPublic = await publicExercise(
+      fixture.db,
+      "en",
+      stored.rows[0].slug,
+    );
+    expect(storedPublic.ok ? storedPublic.data.muscles : null).toHaveLength(1);
   });
   it("revalidates malformed persisted draft sources on service and direct SQL publication", async () => {
     const target = await draft();

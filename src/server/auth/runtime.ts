@@ -7,7 +7,11 @@ import {
   type IdentityAuth,
 } from "@/server/auth/create-auth";
 import { localEmail, productionEmail } from "@/server/email/delivery";
-import { resolveActor } from "@/server/auth/actor";
+import {
+  resolveActor,
+  resolveActorResult,
+  type ActorLookupResult,
+} from "@/server/auth/actor";
 
 let instance: IdentityAuth | undefined;
 export function identityAuth() {
@@ -33,4 +37,10 @@ export async function currentActor(headers: Headers) {
       ? { sessionId: current.session.id, userId: current.user.id }
       : null;
   });
+}
+
+export async function safeCurrentActor(
+  headers: Headers,
+): Promise<ActorLookupResult> {
+  return resolveActorResult(() => currentActor(headers));
 }
